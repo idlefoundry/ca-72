@@ -1,0 +1,59 @@
+id	stock_x	stock_y	basalt_x	basalt_y	dx	dy	hit_basis
+tune	229	403	245	831	16	428	circle radius 62
+osc_mod	444	399	1890	831	1446	432	rocker bbox +4
+glide	126	610	630	831	504	221	circle radius 62
+mod_mix	332	610	1440	831	1108	221	circle radius 62
+osc1_range	617	293	245	247	-372	-46	selector body + legend hits
+osc2_range	617	500	245	432	-372	-68	selector body + legend hits
+osc3_range	617	706	245	644	-372	-62	selector body + legend hits
+osc2_frequency	820	503	496	432	-324	-71	circle radius 73
+osc3_frequency	820	711	496	644	-324	-67	circle radius 73
+osc1_waveform	1021	293	748	247	-273	-46	selector body + legend hits
+osc2_waveform	1021	500	748	432	-273	-68	selector body + legend hits
+osc3_waveform	1021	706	748	644	-273	-62	selector body + legend hits
+osc3_control	480	715	107	660	-373	-55	rocker bbox +4
+osc2_timed	617	584	245	530	-372	-54	asymmetric key bbox
+osc3_timed	617	790	245	731	-372	-59	asymmetric key bbox
+osc1_shape_mod	1021	377	907	338	-114	-39	asymmetric key bbox
+osc2_shape_mod	1021	584	748	530	-273	-54	asymmetric key bbox
+osc3_shape_mod	1021	790	748	731	-273	-59	asymmetric key bbox
+osc1_volume	1220	300	1155	225	-65	-75	circle radius 62
+osc1_on	1419	300	1360	225	-59	-75	rocker bbox +4
+ext_volume	1621	404	1565	327	-56	-77	circle radius 62
+ext_on	1419	404	1360	327	-59	-77	rocker bbox +4
+osc2_volume	1220	507	1155	426	-65	-81	circle radius 62
+osc2_on	1419	507	1360	426	-59	-81	rocker bbox +4
+noise_volume	1621	611	1565	541	-56	-70	circle radius 62
+noise_on	1419	611	1360	541	-59	-70	rocker bbox +4
+osc3_volume	1220	713	1155	656	-65	-57	circle radius 62
+osc3_on	1419	713	1360	656	-59	-57	rocker bbox +4
+noise_type	1766	611	936	650	-830	39	rocker bbox +4
+filter_mode	1907	452	1915	618	8	166	selector body + legend hits
+filter_mod	1907	593	1810	738	-97	145	rocker bbox +4
+keyboard_control_1	1907	688	2015	738	108	50	rocker bbox +4
+keyboard_control_2	1907	788	2220	738	313	-50	rocker bbox +4
+filter_poles	1907	290	2115	618	208	328	selector body + legend hits
+cutoff	2081	300	1824	283	-257	-17	circle radius 62
+emphasis	2281	300	2015	283	-266	-17	circle radius 62
+contour_amount	2483	300	2220	291	-263	-9	circle radius 62
+filter_attack	2080	488	1810	478	-270	-10	circle radius 62
+filter_decay	2281	488	2015	478	-266	-10	circle radius 62
+filter_sustain	2483	488	2220	478	-263	-10	circle radius 62
+loudness_attack	2080	709	2507	288	427	-421	circle radius 62
+loudness_decay	2281	709	2507	464	226	-245	circle radius 62
+loudness_sustain	2483	709	2507	652	24	-57	circle radius 62
+volume	2680	297	2894	271	214	-26	circle radius 62
+main_output	2853	295	2894	452	41	157	rocker bbox +4
+a440	2682	505	1114	831	-1568	326	rocker bbox +4
+feedback	2680	710	1565	674	-1115	-36	circle radius 62
+quality	3023	396	2300	849	-723	453	toggle bbox
+power	3023	710	2980	835	-43	125	52 × 128 rectangle
+lamp	3023	556	2785	835	-238	279	fixture
+overload	1764	404	1600	198	-164	-206	fixture
+ultra	3023	222	2530	848	-493	626	fixture
+phones	2855	711	2894	645	39	-66	fixture
+plate.1	2578	24	2578	24	0	0	static fixture
+screws.1	155.4	108	155.4	108	0	0	static fixture
+screws.2	1087.8	108	1087.8	108	0	0	static fixture
+screws.3	2020.2	108	2020.2	108	0	0	static fixture
+screws.4	2952.6	108	2952.6	108	0	0	static fixture

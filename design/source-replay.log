@@ -1,0 +1,51 @@
+Frozen source brief f41270bd68e605e07daa633288b4da4603f5ce00
+Parent and live editor/DSP source a561a27e135c699823a4360534b3fca5af26348a
+Pinned plugin-kit-materials source 91faf69ae98045b9c1d3b4846c7831262353be98
+
+Synchronized input and skill verification
+.agents/skills/themed-3d-plugin-ui/SKILL.md: OK
+.agents/skills/vst-3d-ui/SKILL.md: OK
+plugin-ui-renders/shared/parts/jack.glb: OK
+plugin-ui-renders/shared/parts/key-dark.glb: OK
+plugin-ui-renders/shared/parts/key-light.glb: OK
+plugin-ui-renders/shared/parts/knob.glb: OK
+plugin-ui-renders/shared/parts/lamp.glb: OK
+plugin-ui-renders/shared/parts/rocker.glb: OK
+plugin-ui-renders/shared/parts/toggle.glb: OK
+plugin-ui-themes/inputs/craft-references.md: OK
+plugin-ui-themes/inputs/inventories/README.md: OK
+plugin-ui-themes/inputs/inventories/ca-72.toml: OK
+plugin-ui-themes/inputs/inventories/ca-74.json: OK
+plugin-ui-themes/inputs/inventories/if-20.json: OK
+plugin-ui-themes/inputs/overnight-brief.md: OK
+plugin-ui-themes/inputs/theme-entries.md: OK
+plugin-ui-themes/inputs/themes-50.md: OK
+plugin-ui-themes/shared/.gitignore: OK
+plugin-ui-themes/shared/LICENSE: OK
+plugin-ui-themes/shared/README.md: OK
+plugin-ui-themes/shared/build_parts.py: OK
+plugin-ui-themes/shared/palettes.tsv: OK
+plugin-ui-themes/shared/render_batch.py: OK
+plugin-ui-themes/shared/render_parts.py: OK
+plugin-ui-themes/shared/studio_rig.py: OK
+plugin-ui-themes/shared/theme_palette.py: OK
+
+Deterministic source drawing replay
+Python 3.14.6
+rsvg-convert version 2.62.3
+upper hit bodies: 49 source-shaped areas inside the face; 0 body overlaps
+tracked upper captions: 74; minimum box gap 0.556 cap heights
+upper: 48 stock ids, 10 fixture placements; 0 missing, 0 extra
+rails: {'KEYS buttons': 12, 'KEYS_FX buttons': 13}
+lower planning records: {'arp': 15, 'exp': 16, 'global': 24, 'keys': 47, 'lfo': 48, 'macro': 18, 'wheels': 17}
+44 keyboard keys: 26 white and 18 black, including source offsets
+SVG proofs: 27 XML documents and local references OK
+stock width 1380; expanded height 788; compact height 462
+Committed and replayed drawings match byte for byte.
+All drawings rasterized at 1380 px, plus default and source comparison at 3840 px.
+Placement raster spots: 21 upper knob centres at both stock and proposed positions.
+Default raster dimensions: 1380x788 3840x2193
+Comparison raster dimensions: 1380x953 3840x2652
+Visual source/vector inspection: default, stock comparison, compact, keys, LFO/MACRO,
+EXP, ARP, settings, MIDI list, FX browser/parameters, Audio & MIDI, and routing drag.
+The 3840 px image is a rasterization of the 2D SVG coordinate system.
