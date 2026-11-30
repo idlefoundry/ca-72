@@ -63,7 +63,7 @@ lower drawers and EXP. The browser can momentarily force the expanded height.
   the swept volume of moving controls and the intended shadow footprint out of the rail clearance.
   The rail section uses two 5-unit diameters and a 6-unit gap, with a 20-unit total footprint
   including the edges. At callout A the level knob centre sits 61 units from the rail centreline.
-  Allowing 38.5 units for the target and 10 for the rail leaves 12.5 units of clear space there.
+  Allowing 38.5 units for the target and 10 for the rail leaves 12.5 units of planned clear space there. The round-two audit measures updated geometry in the physical scene.
 - Standalone effects process the synth output after its meters. Keep the terminal marble on
   the synth face and the optional post-synth chain in its lower drawer.
   [Audio process source](../crates/ca72-plugin/src/lib.rs#L1159)
@@ -77,10 +77,10 @@ The layout proofs use representative values and UI states.
 | Surface | Concept evidence |
 | --- | --- |
 | Upper panel, performance wheels, resize | `cycles-hero.png`, `default-hero.png`, `console-profile.png` |
-| POWER, QUALITY, dormant PHONES | Hero and `study-quality-{lo,hi,ultra}.png`, `quality-states.png`, `study-dormant-phones.png` |
+| POWER, QUALITY, dormant PHONES | Hero and `study-quality-{lo,hi,ultra}.png`, `quality-states.png`, `crop-output.png` and `study-power-*.png` |
 | Standalone tempo, typing, MIDI and panic | Hero and `layout-standalone.png` |
 | Preset and page rail, compact frame | `layout-proof.png`, `layout-collapsed.png` |
-| KEYS | `layout-proof.png`, `study-key-released.png`, `study-key-depressed.png` |
+| KEYS | `layout-proof.png`, `study-white-key-*.png`, `study-black-key-*.png` |
 | GLOBAL | `layout-global.png`, `study-seven-segment.png` |
 | LFO and its context menu | `layout-lfo.png`, `layout-lfo-menu.png`, `layout-lfo-waveform.png` |
 | MACRO | `layout-macro.png` |

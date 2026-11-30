@@ -6,7 +6,7 @@ use ca72_panel::strip::mpe::{Response, readout_overlay, response_svg, screen_ove
 use ca72_panel::ultra::{APERTURE, Opening, RING};
 use ca72_panel::{Arrangement, Renderer, Scene, Skin, keyboard};
 use resvg::{
-    tiny_skia::{IntRect, Pixmap},
+    tiny_skia::{IntRect, Pixmap, PixmapPaint, Transform},
     usvg,
 };
 
@@ -22,6 +22,43 @@ fn aperture(image: &mut Pixmap, radius: i32) {
             *pixel = resvg::tiny_skia::PremultipliedColorU8::TRANSPARENT;
         }
     }
+}
+
+/// The concept glass can have a different aspect ratio from the stock display.
+fn centered_screen(scale: f64, (width, height): (u32, u32), text: &str) -> Pixmap {
+    let padding = 32;
+    let source = screen_overlay(scale, (width, height + 2 * padding), text).expect("dot matrix");
+    let (mut left, mut top, mut right, mut bottom) = (width, source.height(), 0, 0);
+    for (index, pixel) in source.pixels().iter().enumerate() {
+        if pixel.alpha() < 200 {
+            continue;
+        }
+        let index = index as u32;
+        let (x, y) = (index % width, index / width);
+        left = left.min(x);
+        top = top.min(y);
+        right = right.max(x + 1);
+        bottom = bottom.max(y + 1);
+    }
+    assert!(right > left && bottom > top, "no lit dots in {text:?}");
+    let center = |extent: u32, first: u32, last: u32| {
+        ((f64::from(extent) - f64::from(first + last)) / 2.0).round() as i32
+    };
+    let dx = center(width, left, right);
+    let dy = center(height, top, bottom);
+    let mut glass = Pixmap::new(width, height).expect("glass");
+    glass.draw_pixmap(
+        dx,
+        dy,
+        source.as_ref(),
+        &PixmapPaint::default(),
+        Transform::identity(),
+        None,
+    );
+    println!(
+        "{text:?} glass {width}×{height}, lit bounds {left},{top}..{right},{bottom}, shift {dx},{dy}"
+    );
+    glass
 }
 
 fn main() {
@@ -87,16 +124,15 @@ fn main() {
         name: "First Run".into(),
         ..BarScene::default()
     };
-    for (name, value, size) in [
-        ("preset", bar.name.to_ascii_uppercase(), (1250, 100)),
-        ("range", range, (696, 66)),
-        ("tempo", "120 BPM".into(), (498, 140)),
-        ("exp-input", "MPE".into(), (480, 100)),
-        ("exp-last", "C4 76".into(), (480, 100)),
-        ("exp-modulates", "UNASSIGNED".into(), (664, 100)),
+    for (name, value, size, pitch_scale) in [
+        ("preset", bar.name.to_ascii_uppercase(), (3144, 84), 1.62),
+        ("range", range, (676, 50), 1.05),
+        ("tempo", "120 BPM".into(), (478, 124), 2.0),
+        ("exp-input", "MPE".into(), (480, 100), 2.0),
+        ("exp-last", "C4 76".into(), (480, 100), 2.0),
+        ("exp-modulates", "UNASSIGNED".into(), (664, 100), 2.0),
     ] {
-        screen_overlay(scale, size, &value)
-            .expect("dot matrix")
+        centered_screen(pitch_scale, size, &value)
             .save_png(out.join(format!("display-{name}.png")))
             .expect("write dot matrix");
     }

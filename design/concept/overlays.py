@@ -1,5 +1,5 @@
 """Themed compositions of the editor's menus, browser states and dialogs."""
-from draw import AMBER, DARK, EDGE, HEIGHT, IVORY as INK, WIDTH, box, dot, line, text
+from draw import AMBER, DARK, EDGE, HEIGHT, IVORY, WIDTH, box, dot, line, text
 
 GLASS = "#211b15"
 MODULATION = "#adcbfa"
@@ -12,13 +12,13 @@ def panel(x, y, w, h, title):
     return [
         box(x + 9, y + 12, w, h, "#10171be0", radius=9),
         box(x, y, w, h, TRAY, EDGE, 9),
-        text(x + 36, y + 39, title, 36, left=True),
+        text(x + 36, y + 39, title, 36, IVORY, left=True),
         line(x + 25, y + 73, x + w - 25, y + 73),
     ]
 
 
 def action(x, y, w, label):
-    return [box(x, y, w, 58, DARK, EDGE, 5), text(x + w/2, y + 29, label, 30)]
+    return [box(x, y, w, 58, DARK, EDGE, 5), text(x + w/2, y + 29, label, 30, IVORY)]
 
 
 def field(x, y, w, value):
@@ -45,7 +45,7 @@ def menu(title, x, y, col_width, columns):
                 checked = option.startswith("✓ ")
                 if checked:
                     marks.append(box(left + 22, yy - 21, col_width - 44, 42, SELECTED, radius=4))
-                marks.append(text(left + 44, yy, option, 31, AMBER if checked else INK, left=True))
+                marks.append(text(left + 44, yy, option, 31, AMBER if checked else IVORY, left=True))
                 yy += 46
     return marks
 
@@ -89,9 +89,9 @@ def quality_menu():
 
 
 def update_notice():
-    return [*panel(2354, 1326, 678, 431, "UPDATE AVAILABLE"),
-            text(2386, 1440, "A newer version is available.", 31, left=True),
-            *action(2386, 1516, 340, "View release…")]
+    return [*dialog("UPDATE AVAILABLE", 2335, 1272, 729, 500),
+            text(2386, 1385, "A newer version is available.", 31, IVORY, left=True),
+            *action(2386, 1472, 340, "View release…")]
 
 
 def waveform():
@@ -119,7 +119,7 @@ def modulation(control_by_id):
         dot(sx, sy, 15, MODULATION, "#18232b"),
         f'<circle cx="{tx}" cy="{ty}" r="60" fill="none" stroke="{MODULATION}" stroke-width="4"/>',
         *panel(1678, 204, 625, 250, "CUTOFF · LFO 1"),
-        text(1710, 317, "Start depth", 31, left=True),
+        text(1710, 317, "Start depth", 31, IVORY, left=True),
         *field(1960, 288, 300, "+25 %"),
         *action(1710, 369, 260, "Remove"),
         text(2010, 398, "Enter to apply", 28, DIM, left=True),
@@ -127,12 +127,12 @@ def modulation(control_by_id):
 
 
 def preset_edit(delete=False):
-    x, y, w, h = 2354, 1326, 678, 431
+    x, y, w, h = 2335, 1272, 729, 500
     title = "DELETE BLUE CHUTE?" if delete else "SAVE AS"
-    marks = panel(x, y, w, h, title)
+    marks = dialog(title, x, y, w, h)
     if delete:
         marks.extend([
-            text(x+31, y+120, "Blue Chute · Yours", 33, left=True),
+            text(x+31, y+120, "Blue Chute · Yours", 33, IVORY, left=True),
             text(x+31, y+187, "Enter: Delete    Esc: Keep", 31, AMBER, left=True),
         ])
     else:
@@ -161,7 +161,7 @@ def fx_browser(parameters=False):
         if i == 0:
             marks.append(box(x+26, yy-28, w-52, 56, SELECTED, radius=4))
         for dx, value in [(52, name), (800, kind), (1185, detail)]:
-            marks.append(text(x+dx, yy, value, 35, AMBER if i == 0 else INK, left=True))
+            marks.append(text(x+dx, yy, value, 35, AMBER if i == 0 else IVORY, left=True))
     return marks
 
 
@@ -177,7 +177,7 @@ def audio_dialog():
     ]
     for i, (label, value) in enumerate(rows):
         yy = y + 104 + i * 86
-        marks.append(text(x+42, yy+28, label, 35, left=True))
+        marks.append(text(x+42, yy+28, label, 35, IVORY, left=True))
         marks.extend(field(x+700, yy, 1175, f"{value}     ▾"))
     marks.extend(action(x+1285, y+918, 265, "Cancel"))
     marks.extend(action(x+1580, y+918, 265, "Apply"))
@@ -189,9 +189,9 @@ def release_notes():
     marks = dialog("WHAT’S NEW", x, y, w, 792)
     marks.extend([
         text(x+46, y+136, "RELEASE NOTES", 32, MODULATION, left=True),
-        text(x+46, y+244, "Oscillator timing", 43, left=True),
+        text(x+46, y+244, "Oscillator timing", 43, IVORY, left=True),
         text(x+46, y+324, "Sync oscillators 2 and 3 to note divisions at LO range.", 35, DIM, left=True),
-        text(x+46, y+448, "Performance and routing", 43, left=True),
+        text(x+46, y+448, "Performance and routing", 43, IVORY, left=True),
         text(x+46, y+528, "Assign modulation from an LFO, a macro or velocity.", 35, DIM, left=True),
         box(x+w-31, y+104, 8, 500, DARK, radius=3),
         box(x+w-31, y+104, 8, 139, EDGE, radius=3),
@@ -204,7 +204,7 @@ def audio_error():
     x, y, w = 740, 626, 1628
     return [
         *dialog("AUDIO DEVICE UNAVAILABLE", x, y, w, 472),
-        text(x+43, y+150, "The selected output device could not be opened.", 38, left=True),
+        text(x+43, y+150, "The selected output device could not be opened.", 38, IVORY, left=True),
         text(x+43, y+241, "Reconnect the device or choose a different output in Audio & MIDI.", 34, DIM, left=True),
         *action(x+w-391, y+344, 319, "Close"),
     ]

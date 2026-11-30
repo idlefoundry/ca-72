@@ -11,6 +11,8 @@ import tomllib
 
 DESIGN = Path(__file__).resolve().parents[1]
 WIDTH = 3108
+BAY_TOP = 1045
+BAY_BOTTOM = 1771
 PANEL_FOOT = 925  # ca72_panel::art::PANEL_H, the origin of the existing lower strip
 HEIGHT = 1775
 INK = "#121d32"
@@ -68,8 +70,7 @@ def display_art(directory, control):
     w, h = x1 - x0, y1 - y0
     identifier = control["id"]
     if identifier in DOTS:
-        width = min(w - 12, 625) if identifier == "rail.name" else w - 8
-        return stock_art(directory, f"display-{DOTS[identifier]}", x0 + 8, y0 + 3, width, h - 6)
+        return stock_art(directory, f"display-{DOTS[identifier]}", x0 + 5, y0 + 4, w - 10, h - 8)
     if identifier == "exp.response":
         return (directory / "native-art/exp-response.svg-part").read_text()
     if identifier in {"exp.input", "exp.last", "exp.modulates"}:
@@ -88,7 +89,7 @@ def grip_marks(x=3062, y=1744):
 
 
 def velocity_label():
-    return text(232, 1409, "VELOCITY", 23, MODULATION)
+    return text(232, 1413, "VELOCITY", 23, MODULATION)
 
 
 def performance_label(control):
@@ -153,7 +154,13 @@ def save(out, stem, data, width):
         )
 
 
-BALL = (2953, 405)
+BALL = (2953, 411)
+MIX = (1431, 355, 40)
+INLETS = (1447, 816, 24)
+TRACK_ROWS = (120, 355, 590)
+# 7 units between a rail's centre and track centreline plus its 4-unit radius.
+TRACK_HALF_WIDTH = 11
+ARROWS = (1519, 2118, 2588)
 
 
 def bend(start, first, second, end):
@@ -168,19 +175,40 @@ def bend(start, first, second, end):
 
 
 def tracks(face_top):
-    junction = (1440, 336)
-    paths = []
-    for y in (126, 336, 546):
-        shoulder = (1260, y)
-        paths.append([(350, y), shoulder,
-                      *bend(shoulder, (1360, y), (1347, 336), junction)])
-    shoulder = (2780, 336)
-    paths.append([junction, shoulder, *bend(shoulder, (2850, 336), (2870, 405), BALL)])
-    inlet = (1450, 625)
-    paths.append([(1140, 699), (1380, 699), *bend((1380, 699), (1430, 699), (1450, 663), inlet),
-                  *bend(inlet, (1450, 552), (1460, 360), junction)])
-    paths.append([(1305, 727), (1400, 727), *bend((1400, 727), (1440, 727), (1450, 660), inlet)])
+    first, middle, third = TRACK_ROWS
+    x, y, _ = MIX
+    u, v, _ = INLETS
+    paths = [
+        [(344, first), (1255, first),
+         *bend((1255, first), (1371, first), (1338, 281), (x-18, y-25))],
+        [(344, middle), (x-32, y)],
+        [(344, third), (1264, third),
+         *bend((1264, third), (1373, third), (1347, 459), (x-19, y+25))],
+        [(x+32, y), (2766, y), *bend((2766, y), (2842, y), (2855, 411), BALL)],
+        [(1386, v), (u-16, v)],
+        [(1386, 914), (1402, 914), *bend((1402, 914), (1447, 914), (1447, 883), (u, v+17))],
+        [(u, v-17), (u, y+31)],
+    ]
     return [[(x, y + face_top) for x, y in path] for path in paths]
+
+
+def route_furniture(face_top, *, physical=False):
+    marks = []
+    for x in ARROWS:
+        y = face_top + TRACK_ROWS[1]
+        marks.append(f'<path d="M{x-8} {y-3.8}l16 3.8-16 3.8z" fill="{COBALT}"/>')
+    marks.extend([
+        text(1386, face_top+785, "NOISE IN", 19, COBALT),
+        text(1386, face_top+883, "EXT IN", 19, COBALT),
+        line(2730, face_top + 316, 2730, face_top + 345, 2.6, COBALT),
+        dot(2730, face_top + 348, 3, COBALT),
+    ])
+    if not physical:
+        x, y, r = MIX
+        marks.extend([dot(x, y+face_top, r, COBALT, DARK), text(x, y+face_top, "MIX", 24, IVORY)])
+        x, y, r = INLETS
+        marks.append(dot(x, y+face_top, r, COBALT, DARK))
+    return marks
 
 
 def route_ink(face_top):
@@ -190,10 +218,28 @@ def route_ink(face_top):
         for width, color in ((20, COBALT), (8, "#cfb88e")):
             marks.append(f'<polyline points="{points}" fill="none" stroke="{color}" '
                          f'stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round"/>')
-    for x in (1540, 2110, 2550):
-        y = face_top + 336
-        marks.append(f'<path d="M{x} {y-9}l14 9-14 9z" fill="{IVORY}"/>')
-    return marks
+    return [*marks, *route_furniture(face_top)]
+
+
+def dial_radius(c):
+    x0, y0, x1, y1 = c["hit"]
+    factor = .37 if c["id"] in {"osc2_frequency", "osc3_frequency"} else .40
+    return min(x1-x0, y1-y0) * factor
+
+
+def dial_ticks(c):
+    x, y = c["pos"]
+    radius = dial_radius(c) + 7
+    if c["kind"] == "selector":
+        prefix = f"{c['param'][0]}:"
+        ticks = sum(state.startswith(prefix) for state in c["states"])
+    else:
+        ticks = 11
+    for i in range(ticks):
+        angle = radians(-102 + 204 * i / (ticks - 1))
+        dx, dy = sin(angle), cos(angle)
+        outer = radius + (6 if i in {0, ticks // 2, ticks - 1} else 3)
+        yield (x + dx*radius, y - dy*radius, x + dx*outer, y - dy*outer)
 
 
 def print_layers(layout, controls):
@@ -221,22 +267,7 @@ def print_layers(layout, controls):
     for c in controls:
         if c["surface"] != "upper" or c["kind"] not in {"knob", "selector"}:
             continue
-        x, y = c["pos"]
-        radius = (c["hit"][2] - c["hit"][0]) * (.38 if c["id"] in {"osc2_frequency", "osc3_frequency"} else .41) + 7
-        if c["kind"] == "selector":
-            prefix = f"{c['param'][0]}:"
-            ticks = sum(state.startswith(prefix) for state in c["states"])
-        else:
-            ticks = 11
-        for i in range(ticks):
-            fraction = i / (ticks - 1)
-            angle = radians(-102 + 204 * fraction)
-            dx, dy = sin(angle), cos(angle)
-            a = radius
-            b = radius + (6 if i in {0, ticks // 2, ticks - 1} else 3)
-            if any(abs(y - dy * b - (row + face_top)) < 14 for row in (126, 336, 546)) and x < 1380:
-                continue
-            marks.append(line(x + dx * a, y - dy * a, x + dx * b, y - dy * b, 2.5, INK))
+        marks.extend(line(*tick, 2.5, INK) for tick in dial_ticks(c))
     return marks
 
 
@@ -246,14 +277,14 @@ def face_control(c, artwork=None):
     w, h = x1 - x0, y1 - y0
     kind = c["kind"]
     if kind in {"knob", "selector"}:
-        r = min(w, h) * .40
+        r = dial_radius(c)
         return dot(x, y, r, GRAPHITE, "#9caaa9") + line(x, y - r * .8, x, y - r * .36, 4, IVORY)
     if c["id"] == "quality_indicator" and artwork:
-        return box(x - 54, y - 45, 108, 90, "#201e18", EDGE, 6)
+        return box(x - 54, y - 45, 108, 90, "#201e18", EDGE, 6) + quality_art(artwork, c, "hi")
     if kind == "lamp":
         r = min(w, h) * .32
         colour = "#a34f3a" if c["id"] == "power_lamp" else "#674735"
-        return dot(x, y, r + 4, "#9caaa9") + dot(x, y, r, colour)
+        return dot(x, y, r + 4, "#9caaa9") + dot(x, y, r, "#e48143" if c["id"] == "power_lamp" else colour)
     if kind == "jack":
         r = min(w, h) * .4
         return dot(x, y, r, "#9caaa9") + dot(x, y, r * .6, "#111717")
@@ -282,13 +313,14 @@ def rail(controls, selected, artwork):
         x0, y0, x1, y1 = c["hit"]
         w = x1 - x0
         if c["id"] == "rail.name":
-            marks.extend([box(x0, y0, w, y1 - y0, "#211b15", "#7f7969", 5),
+            marks.extend([box(x0, y0, w, y1 - y0, "#233552", EDGE, 5),
+                          box(x0+4, y0+3, w-8, y1-y0-6, "#211b15", radius=3),
                           display_art(artwork, c)])
             continue
         word = c["id"].split(".")[1].upper()
         word = {"PREV": "‹", "NEXT": "›", "STAR": "★", "SETTINGS": "⚙"}.get(word, word)
         fill = COBALT if c["id"] == f"rail.{selected}" else DARK
-        marks.extend([box(x0, y0, w, y1 - y0, fill, EDGE, 5), text(x, y, word, 21, IVORY)])
+        marks.extend([box(x0, y0, w, y1 - y0, fill, EDGE, 5), text(x, y, word, 40 if word in {"‹", "›"} else 21, IVORY)])
     return marks
 
 
@@ -311,6 +343,8 @@ def bay_parts(controls, surfaces, key_shapes, artwork):
             last_keys.append(box(x0, y0, w, h, DARK, "#657174", 4))
         elif kind in {"display", "field"}:
             marks.append(box(x0, y0, w, h, "#211b15", EDGE, 4))
+            if c["id"] == "keyboard_range":
+                marks.append(box(x0+4, y0+3, w-8, h-6, "#211b15", radius=3))
             value = display_art(artwork, c)
             if c["id"].endswith(".scope"):
                 samples = [f"{x0+18+i*(w-36)/64:.1f},{y+sin(i/64*12.57)*h*.23:.1f}" for i in range(65)]
@@ -338,10 +372,12 @@ def bay_parts(controls, surfaces, key_shapes, artwork):
         elif kind == "wheel":
             marks.extend([box(x0, y0, w, h, GRAPHITE, EDGE, 6),
                           line(x0 + 15, y, x1 - 15, y, 5, AMBER),
-                          text(x, y1 + 16, performance_label(c), 23)])
+                          text(x, y1 + 18, performance_label(c), 23)])
         else:
             marks.append(face_control(c))
-            if c["surface"] == "lfo" and c["id"].endswith("_mode"):
+            if c["surface"] == "wheels" and kind in {"toggle", "switch"}:
+                marks.append(text(132, y, performance_label(c), 20))
+            elif c["surface"] == "lfo" and c["id"].endswith("_mode"):
                 marks.append(text(x, y0 - 22, "MODE · FREE", 24))
             elif c["surface"] == "lfo" and c["id"].endswith("_level"):
                 marks.append(text(x, y1 + 16, "OUT", 22))
@@ -356,7 +392,7 @@ def bay_parts(controls, surfaces, key_shapes, artwork):
 
 
 def bay(controls, surfaces, selected, key_shapes, artwork):
-    marks = [box(26, 1045, 3056, 706, ENAMEL, EDGE, 7), *rail(controls, selected.split("-")[0], artwork)]
+    marks = [box(26, BAY_TOP, 3056, BAY_BOTTOM - BAY_TOP, ENAMEL, EDGE, 7), *rail(controls, selected.split("-")[0], artwork)]
     depth = {"arp": 265, "fx": 170, "fx-pins": 370}.get(selected)
     if depth:
         marks.extend(bay_parts(controls, {"keys", "wheels"}, key_shapes, artwork))
@@ -376,7 +412,7 @@ def preset_bay(controls, output, key_shapes, midi=False):
     """Use the existing browser window geometry with theme print and example rows."""
     source = json.loads((output / "source-layout/page-presets.json").read_text())
     windows = {c["param"]: c for c in source["controls"] if c.get("role") == "preset"}
-    marks = [box(26, 1045, 3056, 706, "#e6d4b2", EDGE, 7), *rail(controls, "presets", output)]
+    marks = [box(26, BAY_TOP, 3056, BAY_BOTTOM - BAY_TOP, "#e6d4b2", EDGE, 7), *rail(controls, "presets", output)]
     examples = {
         "tags": ["FACTORY", "BASS", "LEAD", "PERCUSSIVE", "SEQUENCE"],
         "list": ["FIRST RUN", "BLUE CHUTE", "BEECH TONE", "CASCADE"],
@@ -424,7 +460,7 @@ def main():
              box(0, top, WIDTH, layout["panel"]["wood"], "#e5d1ab"),
              *route_ink(face_top), dot(bx, by + face_top, 49, DARK),
              dot(bx, by + face_top, 34, VERMILION, COBALT),
-             *marks, *(face_control(c, options.output) for c in controls if c["surface"] == "upper" and c["id"] != "phones")]
+             *marks, *(face_control(c, options.output) for c in controls if c["surface"] == "upper")]
     save(options.output, "face-ink", svg(PANEL_FOOT - top, marks, top), 6216)
     save(options.output, "layout-proof", svg(HEIGHT - top, [*upper, *bay(controls, {"keys", "wheels"}, "keys", key_shapes, options.output), *grip_marks()], top), 3840)
     for name, surfaces in [

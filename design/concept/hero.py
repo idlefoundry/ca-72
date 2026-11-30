@@ -9,8 +9,9 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from draw import (
-    BALL, DARK, DESIGN, DOTS, HEIGHT, PANEL_FOOT, SAMPLE, WIDTH, drawing_top,
-    inputs, line, performance_label, print_layers, save, svg, text, tracks,
+    BALL, DARK, DESIGN, DOTS, HEIGHT, INLETS, MIX, PANEL_FOOT, SAMPLE, WIDTH,
+    dial_radius, drawing_top,
+    inputs, line, performance_label, print_layers, route_furniture, save, svg, text, tracks,
     velocity_label, white_key_shapes,
 )
 
@@ -152,7 +153,7 @@ class Panel:
         self.bevel(obj, bevel)
         return obj
 
-    def natural_key(self, name, outline):
+    def hinged_key(self, name, outline, depth, base, material):
         outline = [self.xy(x, y) for x, y in outline]
         pivot_x = sum(x for x, _ in outline) / len(outline)
         pivot_y = max(y for _, y in outline)
@@ -161,7 +162,7 @@ class Panel:
         if area < 0:
             outline.reverse()
         count = len(outline)
-        points = [(x, y, z) for z in (0., .011) for x, y in outline]
+        points = [(x, y, z) for z in (0., depth) for x, y in outline]
         faces = [tuple(range(count - 1, -1, -1)), tuple(range(count, 2 * count))]
         for i in range(count):
             j = (i + 1) % count
@@ -171,8 +172,8 @@ class Panel:
         mesh.update()
         obj = bpy.data.objects.new(name, mesh)
         bpy.context.collection.objects.link(obj)
-        self.finish(obj, name, "keys")
-        obj.location = (pivot_x, pivot_y, FACE_Z + .0025)
+        self.finish(obj, name, material)
+        obj.location = (pivot_x, pivot_y, FACE_Z + base)
         self.keys[name] = obj
         rounding = obj.modifiers.new("Key cap edges", "BEVEL")
         rounding.width = .0011
@@ -205,6 +206,7 @@ class Panel:
         self.finish(obj, name, mat)
         for polygon in mesh.polygons[1:-1]:
             polygon.use_smooth = True
+        return obj
 
     def round_control(self, name, x, y, radius, selector):
         self.lathe(name, x, y, radius,
@@ -219,17 +221,18 @@ class Panel:
 
     def jewel(self, name, x, y, r, colour):
         self.lathe(f"{name}.bezel", x, y, r, [(.95, 0), (1., .001), (.91, .003), (.77, .0036)], "alloy")
-        self.lathe(name, x, y, r, [(.71, .0036), (.74, .0055), (.66, .0072), (.44, .0088), (.20, .0092)], colour)
+        return self.lathe(name, x, y, r, [(.71, .0036), (.74, .0055), (.66, .0072), (.44, .0088), (.20, .0092)], colour)
 
     def jack(self, name, x, y, r):
         self.lathe(f"{name}.bezel", x, y, r, [(.95, 0), (1., .002), (.91, .004), (.59, .0042)], "alloy")
         self.lathe(name, x, y, r, [(.60, .0042), (.49, .0049), (.38, .0051)], "base")
 
-    def toggle(self, name, x, y, w, h):
+    def toggle(self, name, x, y, w, h, angle=-.25):
         self.cuboid(f"{name}.recess", x, y, w * .78, h * .88, FACE_Z, .004, "base")
         self.cuboid(f"{name}.slot", x, y, w * .48, h * .62, FACE_Z + .004, .001, "alloy")
         lever = self.cuboid(name, x, y - h * .05, w * .26, h * .46, FACE_Z + .005, .011, "alloy")
-        lever.rotation_euler.x = -.25
+        lever.rotation_euler.x = angle
+        return lever
 
     def switch(self, name, x, y, w, h):
         self.cuboid(f"{name}.recess", x, y, w * .91, h * .86, FACE_Z, .0035, "base")
@@ -245,20 +248,34 @@ class Panel:
 
     def set_switch(self, name, active):
         cap, lens, horizontal = self.rockers[name]
-        angle = .14 if active else -.14
+        angle = .32 if active else -.32
         cap.rotation_euler.y = angle if horizontal else 0
         cap.rotation_euler.x = -angle if not horizontal else 0
-        cap.location.z = FACE_Z + (.0053 if active else .0060)
-        material_name = "button_off"
-        if active:
-            material_name = "button_lit"
-        lens.data.materials[0] = self.mats[material_name]
+        cap.location.z = FACE_Z + .0095
 
-    def lamp_button(self, name, x, y, w, h, lit):
-        self.cuboid(f"{name}.frame", x, y, w * .98, h * .97, FACE_Z, .0044, "base")
-        self.cuboid(f"{name}.rim", x, y, w * .88, h * .82, FACE_Z + .0038, .0031, "alloy")
-        lens = "button_lit" if lit else "button_off"
-        return self.cuboid(name, x, y, w * .86, h * .73, FACE_Z + .006, .0029, lens, .0009)
+    def lamp_button(self, name, x, y, w, h):
+        self.cuboid(f"{name}.seat", x, y, w*.98, h*.97, FACE_Z, .0026, "base")
+        # Four sides leave an aperture so the plunger can travel inside the rim.
+        rail_w, rail_h = w*.055, h*.07
+        for side in (-1, 1):
+            self.cuboid(f"{name}.rim.x{side:+}", x+side*w*.46, y, rail_w, h*.96,
+                        FACE_Z + .002, .0032, "base", .00028)
+            self.cuboid(f"{name}.rim.y{side:+}", x, y+side*h*.445, w*.865, rail_h,
+                        FACE_Z + .002, .0032, "base", .00028)
+        return self.cuboid(name, x, y, w*.83, h*.75, FACE_Z + .0053, .0048,
+                           "button_off", .00065)
+
+    def chevron(self, name, x, y, z, direction):
+        # Rooted cap legend; 15 design units of vertical ink.
+        outline = [(-6,-7.5), (-1,-7.5), (6,0), (-1,7.5), (-6,7.5), (1,0)]
+        px, py = self.xy(x, y)
+        mesh = bpy.data.meshes.new(f"{name}.glyph")
+        mesh.from_pydata([(px + u*direction*SCALE, py + v*SCALE, z) for u, v in outline],
+                         [], [(0, 1, 2, 3, 4, 5)])
+        mesh.update()
+        obj = bpy.data.objects.new(f"{name}.glyph", mesh)
+        bpy.context.collection.objects.link(obj)
+        self.finish(obj, obj.name, "ink")
 
     def lettering(self, label, x, y, z, size, material="ink", max_width=None):
         name = f"Raised ink · {label}"
@@ -274,26 +291,24 @@ class Panel:
         if max_width is not None and obj.dimensions.x > max_width * SCALE:
             obj.scale.x = max_width * SCALE / obj.dimensions.x
         bounds = obj.bound_box
-        margin = (bounds[0][1] + bounds[6][1]) * .5
         obj.location = (*self.xy(x, y), z)
-        obj.location.y -= margin
+        obj.location.x -= (bounds[0][0] + bounds[6][0]) * .5 * obj.scale.x
+        obj.location.y -= (bounds[0][1] + bounds[6][1]) * .5
         return obj
 
     def glass(self, name, x, y, w, h, art=None):
         self.cuboid(f"{name}.bezel", x, y, w, h, FACE_Z, .0036, "base")
         self.cuboid(name, x, y, w - 8, h - 6, FACE_Z + .0033, .0013, "glass")
-        if art is None:
-            return None
-        art_w, art_h = (min(w - 12, 625), h - 7) if art == "display-preset" else (w - 10, h - 7)
-        if art.startswith("quality-"):
-            art_w = art_h
-        if art == "display-preset":
-            x += (art_w - w) / 2 + 12
+        if art is not None:
+            return self.glass_art(name, x, y, w-10, h-8, art)
+        return None
+
+    def glass_art(self, name, x, y, w, h, art):
         px, py = self.xy(x, y)
-        bpy.ops.mesh.primitive_plane_add(size=1, location=(px, py, FACE_Z + .0047))
+        bpy.ops.mesh.primitive_plane_add(size=1, location=(px, py, FACE_Z + .0048))
         artwork = bpy.context.object
         artwork.name = f"{name}.art"
-        artwork.scale = (art_w * SCALE, art_h * SCALE, 1)
+        artwork.scale = (w * SCALE, h * SCALE, 1)
         artwork.data.materials.append(display_shader(self.artwork / f"{art}.png", 1.1))
         return artwork
 
@@ -318,19 +333,19 @@ class Panel:
         w, h = x1 - x0, y1 - y0
         name, kind = c["element"], c["kind"]
         if kind in {"knob", "selector"}:
-            size = .38 if c["id"] in {"osc2_frequency", "osc3_frequency"} else .41
-            self.round_control(name, x, y, min(w, h) * size, kind == "selector")
+            self.round_control(name, x, y, dial_radius(c), kind == "selector")
         elif c["id"] == "quality_indicator":
             self.glass(name, x, y, w * .94, h * .95)
+            self.quality_art = self.glass_art(name, x, y, 85, 85, "quality-hi")
         elif kind == "lamp":
-            shade = "overload"
-            self.jewel(name, x, y, min(w, h) * .37, shade)
+            shade = "power" if c["id"] == "power_lamp" else "overload"
+            self.jewel(name, x, y, min(w, h)*.37, shade)
         elif kind == "jack":
             self.jack(name, x, y, min(w, h) * .43)
         elif kind == "toggle" or c["id"] == "power":
-            self.toggle(name, x, y, w, h)
+            self.toggle(name, x, y, w, h, 0 if name == "quality" else -.25)
         elif kind == "button":
-            self.lamp_button(name, x, y, 66, 34, False)
+            self.lamp_button(name, x, y, 66, 34)
         else:
             self.switch(name, x, y, w, h)
 
@@ -344,9 +359,9 @@ class Panel:
         if c["id"] == "resize_grip":
             self.grip(name, x, y)
         elif kind == "white_key":
-            self.natural_key(name, self.key_shapes[c["id"]])
+            self.hinged_key(name, self.key_shapes[c["id"]], .013, .003, "keys")
         elif kind == "black_key":
-            self.cuboid(name, x, (y0 + y1) / 2, w, h, FACE_Z + .003, .015, "guard", .0012)
+            self.hinged_key(name, [(x0,y0),(x1,y0),(x1,y1),(x0,y1)], .020, .004, "guard")
         elif kind == "display":
             self.glass(name, x, y, w, h, f"display-{DOTS[c['id']]}" if c["id"] in DOTS else None)
         elif kind == "wheel":
@@ -354,16 +369,19 @@ class Panel:
         elif kind == "jack":
             self.jack(name, x, y, min(w, h) * .36)
         elif kind == "lamp":
-            self.jewel(name, x, y, min(w, h) * .42, "overload")
+            self.jewel(name, x, y, min(w, h) * .42, "velocity")
         elif kind == "toggle":
             self.toggle(name, x, y, w, h)
         elif kind == "button" and c["surface"] in {"rail", "standalone", "keys"}:
-            cap = self.lamp_button(name, x, y, w * .91, h * .84, False)
+            cap = self.lamp_button(name, x, y, w*.91, h*.84)
             word = c["id"].split(".")[-1].upper()
-            word = {"PREV": "‹", "NEXT": "›", "STAR": "FAV", "TYPING": "KEYS",
+            if word in {"PREV", "NEXT"}:
+                self.chevron(name, x, y, cap.location.z + .00246, 1 if word == "NEXT" else -1)
+                return
+            word = {"STAR": "FAV", "TYPING": "KEYS",
                     "SETTINGS": "SETUP", "OCTAVE_UP": "+", "OCTAVE_DOWN": "−"}.get(word, word)
             size = 23 if len(word) <= 4 else 21
-            self.lettering(word, x, y, cap.location.z + .00152, size, max_width=w*.66)
+            self.lettering(word, x, y, cap.location.z + .00246, size, max_width=w*.61)
         else:
             self.switch(name, x, y, w, h)
 
@@ -390,6 +408,11 @@ def make_tracks(panel, layout):
             obj = bpy.data.objects.new(name, curve)
             bpy.context.collection.objects.link(obj)
             obj.data.materials.append(panel.mats["blue"])
+    for name, (x, y, r) in (("Mixer collector", MIX), ("Auxiliary combiner", INLETS)):
+        panel.lathe(name, x, y + face_top, r, [(1, 0), (1, .002), (.92, .0032)], "blue")
+        panel.lathe(name + ".insert", x, y + face_top, r*.58, [(1, .003), (.9, .0037)], "base")
+        if name == "Mixer collector":
+            panel.lettering("MIX", x, y + face_top, FACE_Z + .0039, 24, max_width=r)
     x, y = BALL[0], BALL[1] + face_top
     panel.lathe("End cup · cobalt rim", x, y, 48,
                 [(1, 0), (1, .002), (.94, .005), (.83, .006), (.76, .004), (.68, .001)],
@@ -404,6 +427,7 @@ def make_tracks(panel, layout):
 
 def engravings(layout, controls):
     marks = print_layers(layout, controls)
+    marks.extend(route_furniture(PANEL_FOOT-layout["panel"]["face"], physical=True))
     marks.extend([line(30, PANEL_FOOT + 1, WIDTH - 30, PANEL_FOOT + 1, 4),
                   line(30, 1047, WIDTH - 30, 1047, 3),
                   text(195, 1058, "PERFORMANCE", 22), velocity_label()])
@@ -462,8 +486,9 @@ def main():
         "blue": material("Cobalt painted nylon rails", "#102e9b", .63),
         "glass": material("Smoked display glass", "#120c08", .54, .03),
         "button_off": material("Unlit amber lens", "#913823", .72),
-        "button_lit": material("Lit amber lens", "#ff8f32", .41, emission=.6),
-        "overload": material("Unlit red jewel", "#6d261b", .41),
+        "overload": material("Overload red lens", "#662018", .40),
+        "power": material("Power amber lens", "#734526", .39),
+        "velocity": material("Velocity amber lens", "#733c20", .41),
         "ink": material("Cream molded witness mark", "#fff3dc", .74),
         "keys": material("Warm white key caps", "#f6efdc", .62),
         "marble": material("Tinted vermilion glass", "#d94023", .14),
@@ -471,7 +496,7 @@ def main():
     marble = mats["marble"].node_tree.nodes.get("Principled BSDF")
     marble.inputs["Transmission Weight"].default_value = .30
     marble.inputs["IOR"].default_value = 1.50
-    face_material(mats["enamel"], args.output / "hero-ink.png", .11)
+    face_material(mats["enamel"], args.output / "hero-ink.png", .16)
     face_material(mats["cabinet"], None, .24)
     mats["phenolic"].node_tree.nodes.get("Principled BSDF").inputs["Specular IOR Level"].default_value = .15
     panel = Panel(top, mats, white_key_shapes(args.output), args.output / "native-art")
@@ -493,15 +518,13 @@ def main():
     by_id = {c["id"]: c for c in controls}
     static_objects = set(scene.objects)
     for c in controls:
-        if c["id"] == "phones":  # Source declares the headphone socket inactive.
-            continue
         if c["surface"] == "upper":
             panel.upper(c)
         else:
             panel.lower(c)
 
     missing = [c["element"] for c in controls if c["surface"] in visible
-               and c["id"] != "phones" and c["element"] not in scene.objects]
+               and c["element"] not in scene.objects]
     if missing:
         raise RuntimeError(f"Representative hero objects are missing: {missing}")
     sample_lights(scene)
@@ -519,8 +542,15 @@ def main():
         scene.render.border_min_y = 1 - (bottom - top) / (HEIGHT - top)
         scene.render.border_max_y = 1 - (top_y - top) / (HEIGHT - top)
 
+    lens_colors = {"power": "#ff9441", "overload": "#ff4a28", "velocity": "#ff9341"}
+    def drive_lens(kind, intensity):
+        shader = mats[kind].node_tree.nodes.get("Principled BSDF")
+        shader.inputs["Emission Color"].default_value = studio_rig.hex_to_lin(lens_colors[kind])
+        shader.inputs["Emission Strength"].default_value = intensity
+
+    drive_lens("power", .56)
     print(f"{backend}: {width} × {height}, {args.samples} samples, "
-          f"{sum(c['surface'] in visible for c in controls) - 1} named hero placements", flush=True)
+          f"{sum(c['surface'] in visible for c in controls)} named hero placements", flush=True)
     # Live glyph objects and actuated elements never form part of the face texture.
     render("cycles-hero")
     if args.hero_only:
@@ -538,51 +568,72 @@ def main():
     for obj in controls_and_art:
         obj.hide_render = False
 
-    key = panel.keys[by_id["key.1"]["element"]]
-    set_crop(376, 1085, 700, 1754)
-    render("study-key-released")
-    key.rotation_euler.x = .025
-    render("study-key-depressed")
-    key.rotation_euler.x = 0
+    def oblique_study(x, y, region_w, region_h):
+        scene.render.use_border = False
+        scene.render.resolution_x = round(region_w*width/WIDTH)
+        scene.render.resolution_y = round(region_h*width/WIDTH)
+        px, py = panel.xy(x, y)
+        centre = Vector((px, py, .006))
+        camera.location = centre + Vector((.075, -.32, .28))
+        camera.rotation_euler = (centre - camera.location).to_track_quat("-Z", "Y").to_euler()
+        camera.data.ortho_scale = region_w*SCALE
+
+    def face_study():
+        camera.location = (0, 0, .95)
+        camera.rotation_euler = (0, 0, 0)
+        camera.data.ortho_scale = WIDTH*SCALE
+        scene.render.resolution_x, scene.render.resolution_y = width, height
+
+    for kind, identifier, angle, travel in (("white", "key.1", .054, 8.8),
+                                              ("black", "key.2", .062, 6.7)):
+        c = by_id[identifier]
+        x, y = c["pos"]
+        key = panel.keys[c["element"]]
+        _, t, _, b = c["hit"]
+        oblique_study(x + 38, (t+b)*.5, 290, 550 if kind == "white" else 370)
+        render(f"study-{kind}-key-released")
+        key.rotation_euler.x = angle
+        render(f"study-{kind}-key-depressed")
+        key.rotation_euler.x = 0
+        print(f"{kind} key: nominal hinge tip travel {travel:.1f} mm", flush=True)
 
     switch = by_id["osc1_on"]
     x, y = switch["pos"]
-    set_crop(x-89, y-51, x+89, y+80)
+    oblique_study(x, y, 208, 140)
     render("study-rocker-off")
     panel.set_switch("osc1_on", True)
     render("study-rocker-on")
     panel.set_switch("osc1_on", False)
+    print("Rocker: -0.32 rad to +0.32 rad, fixed hinge depth and same materials", flush=True)
 
     button = scene.objects["osc2_timed"]
     x, y = by_id["osc2_timed"]["pos"]
-    set_crop(x-54, y-27, x+135, y+37)
+    oblique_study(x+27, y, 218, 132)
     render("study-button-released")
-    button.location.z -= .0026
+    button.location.z -= .0039
     render("study-button-pressed")
-    button.location.z += .0026
+    button.location.z += .0039
+    print("Pushbutton: 3.9 mm stroke, stationary open-sided bezel", flush=True)
+    face_study()
+
+    for kind, identifier, region in (("power", "power_lamp", (48,45)), ("overload", "overload", (48,45)),
+                                      ("velocity", "velocity_lamp.6", (135,31))):
+        x, y = by_id[identifier]["pos"]
+        dx, dy = region
+        set_crop(x-dx, y-dy, min(x+dx, WIDTH), y+dy)
+        for state, intensity in (("off", 0), ("dim", .21), ("mid", .72), ("bright", 2.1)):
+            drive_lens(kind, intensity)
+            render(f"study-{kind}-{state}")
+        drive_lens(kind, .56 if kind == "power" else 0)
 
     c = by_id["quality_indicator"]
     x, y = c["pos"]
-    l, t, r, b = c["hit"]
-    set_crop(x-77, y-64, x+77, y+66)
+    set_crop(x-95, y-65, x+95, y+73)
     for state in ("lo", "hi", "ultra"):
-        image = panel.glass(c["element"] + f".sample-{state}", x, y, (r-l)*.89, (b-t)*.89,
-                            f"quality-{state}")
-        image.location.z += .00018
+        replacement = display_shader(panel.artwork / f"quality-{state}.png", 1.1)
+        panel.quality_art.data.materials[0] = replacement
         render(f"study-quality-{state}")
-        for obj in scene.objects:
-            if obj.name.startswith(c["element"] + f".sample-{state}"):
-                obj.hide_render = True
-    c = by_id["phones"]
-    x, y = c["pos"]
-    panel.upper(c)
-    phone_label = panel.lettering("PHONES", x, y + 61, FACE_Z + .0002, 26, "base")
-    set_crop(x-75, y-47, x+91, y+82)
-    render("study-dormant-phones")
-    phone_label.hide_render = True
-    for name in ("phones", "phones.bezel"):
-        scene.objects[name].hide_render = True
-
+    panel.quality_art.data.materials[0] = display_shader(panel.artwork / "quality-hi.png", 1.1)
     # Render a separate page specimen with the real segmented GLOBAL display.
     for control in controls:
         if control["surface"] == "keys":

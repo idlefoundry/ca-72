@@ -10,7 +10,7 @@ wood = 90
 [fixtures]
 power = [2950, 906]
 lamp = [3030, 906]
-overload = [1405, 169]
+overload = [1434, 165]
 ultra = [2770, 906]
 plate = [2530, -85]
 phones = [2980, 595, 32]
@@ -37,155 +37,155 @@ at = [165, 613]
 
 [[control]]
 param = "osc1_range"
-at = [440, 193]
+at = [440, 215]
 
 [[control]]
 param = "osc2_range"
-at = [440, 403]
+at = [440, 450]
 
 [[control]]
 param = "osc3_range"
-at = [440, 613]
+at = [440, 685]
 
 [[control]]
 param = "osc2_frequency"
-at = [640, 403]
+at = [640, 450]
 big = true
 
 [[control]]
 param = "osc3_frequency"
-at = [640, 613]
+at = [640, 685]
 big = true
 
 [[control]]
 param = "osc1_waveform"
-at = [840, 193]
+at = [840, 215]
 
 [[control]]
 param = "osc2_waveform"
-at = [840, 403]
+at = [840, 450]
 
 [[control]]
 param = "osc3_waveform"
-at = [840, 613]
+at = [840, 685]
 
 [[control]]
 param = "osc3_control"
-at = [853, 810]
+at = [866, 883]
 size = [55, 111]
 colour = "red"
 on = "top"
 
 [[control]]
 param = "osc2_timed"
-at = [381, 512]
+at = [381, 539]
 
 [[control]]
 param = "osc3_timed"
-at = [381, 722]
+at = [381, 774]
 
 [[control]]
 param = "osc1_shape_mod"
-at = [774, 303]
+at = [774, 305]
 
 [[control]]
 param = "osc2_shape_mod"
-at = [774, 513]
+at = [774, 540]
 
 [[control]]
 param = "osc3_shape_mod"
-at = [774, 723]
+at = [774, 775]
 
 [[control]]
 param = "osc1_volume"
-at = [1060, 193]
+at = [1086, 215]
 
 [[control]]
 param = "osc1_on"
-at = [1230, 193]
+at = [1230, 215]
 size = [108, 50]
 colour = "blue"
 on = "right"
 
 [[control]]
 param = "ext_volume"
-at = [1280, 798]
+at = [1038, 914]
 
 [[control]]
 param = "ext_on"
-at = [1410, 798]
+at = [1304, 914]
 size = [108, 50]
 colour = "blue"
 on = "right"
 
 [[control]]
 param = "osc2_volume"
-at = [1060, 403]
+at = [1086, 450]
 
 [[control]]
 param = "osc2_on"
-at = [1230, 403]
+at = [1230, 450]
 size = [108, 50]
 colour = "blue"
 on = "right"
 
 [[control]]
 param = "noise_volume"
-at = [1020, 798]
+at = [1178, 816]
 
 [[control]]
 param = "noise_on"
-at = [1160, 798]
+at = [1304, 816]
 size = [108, 50]
 colour = "blue"
 on = "right"
 
 [[control]]
 param = "osc3_volume"
-at = [1060, 613]
+at = [1086, 685]
 
 [[control]]
 param = "osc3_on"
-at = [1230, 613]
+at = [1230, 685]
 size = [108, 50]
 colour = "blue"
 on = "right"
 
 [[control]]
 param = "noise_type"
-at = [1160, 890]
+at = [996, 780]
 size = [44, 114]
 colour = "blue"
 on = "bottom"
 
 [[control]]
 param = "filter_mode"
-at = [1590, 405]
+at = [1590, 452]
 
 [[control]]
 param = "filter_mod"
-at = [2010, 405]
+at = [2010, 452]
 size = [108, 50]
 colour = "red"
 on = "right"
 
 [[control]]
 param = "keyboard_control_1"
-at = [1800, 540]
+at = [1800, 576]
 size = [108, 48]
 colour = "red"
 on = "right"
 
 [[control]]
 param = "keyboard_control_2"
-at = [2010, 540]
+at = [2010, 576]
 size = [108, 48]
 colour = "red"
 on = "right"
 
 [[control]]
 param = "filter_poles"
-at = [1800, 405]
+at = [1800, 452]
 
 [[control]]
 param = "cutoff"
@@ -201,15 +201,15 @@ at = [2010, 214]
 
 [[control]]
 param = "filter_attack"
-at = [1590, 724]
+at = [1590, 777]
 
 [[control]]
 param = "filter_decay"
-at = [1800, 724]
+at = [1800, 777]
 
 [[control]]
 param = "filter_sustain"
-at = [2010, 724]
+at = [2010, 777]
 
 [[control]]
 param = "loudness_attack"
@@ -257,23 +257,23 @@ text = "PERFORMANCE"
 size = 31
 
 [[line]]
-from = [38, 80]
-to = [292, 80]
+from = [38, 72]
+to = [292, 72]
 width = 2
 
 [[line]]
-from = [38, 80]
-to = [38, 833]
+from = [38, 72]
+to = [38, 1001]
 width = 2
 
 [[line]]
-from = [292, 80]
-to = [292, 833]
+from = [292, 72]
+to = [292, 1001]
 width = 2
 
 [[line]]
-from = [38, 833]
-to = [292, 833]
+from = [38, 1001]
+to = [292, 1001]
 width = 2
 
 [[text]]
@@ -282,23 +282,23 @@ text = "OSCILLATORS"
 size = 31
 
 [[line]]
-from = [317, 80]
-to = [950, 80]
+from = [317, 72]
+to = [950, 72]
 width = 2
 
 [[line]]
-from = [317, 80]
-to = [317, 879]
+from = [317, 72]
+to = [317, 1001]
 width = 2
 
 [[line]]
-from = [950, 80]
-to = [950, 879]
+from = [950, 72]
+to = [950, 1001]
 width = 2
 
 [[line]]
-from = [317, 879]
-to = [950, 879]
+from = [317, 1001]
+to = [950, 1001]
 width = 2
 
 [[text]]
@@ -307,23 +307,23 @@ text = "MIXER"
 size = 31
 
 [[line]]
-from = [974, 80]
-to = [1465, 80]
+from = [974, 72]
+to = [1465, 72]
 width = 2
 
 [[line]]
-from = [974, 80]
-to = [974, 995]
+from = [974, 72]
+to = [974, 1001]
 width = 2
 
 [[line]]
-from = [1465, 80]
-to = [1465, 995]
+from = [1465, 72]
+to = [1465, 1001]
 width = 2
 
 [[line]]
-from = [974, 995]
-to = [1465, 995]
+from = [974, 1001]
+to = [1465, 1001]
 width = 2
 
 [[text]]
@@ -332,23 +332,23 @@ text = "FILTER"
 size = 31
 
 [[line]]
-from = [1490, 80]
-to = [2120, 80]
+from = [1490, 72]
+to = [2120, 72]
 width = 2
 
 [[line]]
-from = [1490, 80]
-to = [1490, 833]
+from = [1490, 72]
+to = [1490, 1001]
 width = 2
 
 [[line]]
-from = [2120, 80]
-to = [2120, 833]
+from = [2120, 72]
+to = [2120, 1001]
 width = 2
 
 [[line]]
-from = [1490, 833]
-to = [2120, 833]
+from = [1490, 1001]
+to = [2120, 1001]
 width = 2
 
 [[text]]
@@ -357,23 +357,23 @@ text = "AMPLIFIER"
 size = 31
 
 [[line]]
-from = [2145, 80]
-to = [2590, 80]
+from = [2145, 72]
+to = [2590, 72]
 width = 2
 
 [[line]]
-from = [2145, 80]
-to = [2145, 833]
+from = [2145, 72]
+to = [2145, 831]
 width = 2
 
 [[line]]
-from = [2590, 80]
-to = [2590, 833]
+from = [2590, 72]
+to = [2590, 831]
 width = 2
 
 [[line]]
-from = [2145, 833]
-to = [2590, 833]
+from = [2145, 831]
+to = [2590, 831]
 width = 2
 
 [[text]]
@@ -382,47 +382,47 @@ text = "OUTPUT"
 size = 31
 
 [[line]]
-from = [2615, 80]
-to = [3070, 80]
+from = [2615, 72]
+to = [3070, 72]
 width = 2
 
 [[line]]
-from = [2615, 80]
-to = [2615, 833]
+from = [2615, 72]
+to = [2615, 831]
 width = 2
 
 [[line]]
-from = [3070, 80]
-to = [3070, 833]
+from = [3070, 72]
+to = [3070, 831]
 width = 2
 
 [[line]]
-from = [2615, 833]
-to = [3070, 833]
+from = [2615, 831]
+to = [3070, 831]
 width = 2
 
 [[text]]
-at = [615, 100]
+at = [615, 86]
 text = "OSC 1"
 size = 23
 
 [[text]]
-at = [615, 309]
+at = [615, 321]
 text = "OSC 2"
 size = 23
 
 [[text]]
-at = [615, 519]
+at = [615, 556]
 text = "OSC 3"
 size = 23
 
 [[text]]
-at = [1382, 113]
+at = [1414, 109]
 text = "OVERLOAD"
 size = 23
 
 [[text]]
-at = [1800, 635]
+at = [1800, 686]
 text = "FILTER ENVELOPE"
 size = 27
 
@@ -442,9 +442,9 @@ text = "POWER"
 size = 25
 
 [[text]]
-at = [2770, 966]
-text = "QUALITY"
-size = 24
+at = [2770, 975]
+text = "INDICATOR"
+size = 22
 
 [[text]]
 at = [2730, 707]
@@ -472,152 +472,144 @@ text = "MOD MIX"
 size = 27
 
 [[text]]
-at = [440, 270]
+at = [440, 278]
 text = "RANGE"
 size = 27
 
 [[text]]
-at = [440, 480]
+at = [440, 513]
 text = "RANGE"
 size = 27
 
 [[text]]
-at = [440, 690]
+at = [440, 748]
 text = "RANGE"
 size = 27
 
 [[text]]
-at = [640, 480]
+at = [640, 513]
 text = "FREQUENCY"
 size = 27
 
 [[text]]
-at = [640, 690]
+at = [640, 748]
 text = "FREQUENCY"
 size = 27
 
 [[text]]
-at = [840, 270]
+at = [840, 278]
 text = "WAVEFORM"
 size = 27
 
 [[text]]
-at = [840, 480]
+at = [840, 513]
 text = "WAVEFORM"
 size = 27
 
 [[text]]
-at = [840, 690]
+at = [840, 748]
 text = "WAVEFORM"
 size = 27
 
 [[text]]
-at = [741, 810]
+at = [713, 883]
 text = "OSC 3 KEY CTRL"
 size = 23
 
 [[text]]
-at = [468, 512]
+at = [468, 539]
 text = "TIMED"
 size = 21
 
 [[text]]
-at = [468, 722]
+at = [468, 774]
 text = "TIMED"
 size = 21
 
 [[text]]
-at = [856, 303]
+at = [856, 305]
 text = "MOD"
 size = 21
 
 [[text]]
-at = [856, 513]
+at = [856, 540]
 text = "MOD"
 size = 21
 
 [[text]]
-at = [856, 723]
+at = [856, 775]
 text = "MOD"
 size = 21
 
 [[text]]
-at = [1060, 270]
+at = [1086, 288]
 text = "LEVEL"
 size = 27
 
 [[text]]
-at = [1230, 245]
+at = [1230, 257]
 text = "IN"
 size = 24
 
 [[text]]
-at = [1280, 875]
+at = [1038, 985]
 text = "EXT LEVEL"
-size = 27
+size = 23
+
 
 [[text]]
-at = [1410, 850]
-text = "IN"
-size = 24
-
-[[text]]
-at = [1060, 480]
+at = [1086, 523]
 text = "LEVEL"
 size = 27
 
 [[text]]
-at = [1230, 455]
+at = [1230, 493]
 text = "IN"
 size = 24
 
 [[text]]
-at = [1020, 875]
+at = [1167, 889]
 text = "NOISE LEVEL"
 size = 27
 
-[[text]]
-at = [1160, 850]
-text = "IN"
-size = 24
 
 [[text]]
-at = [1060, 690]
+at = [1086, 758]
 text = "LEVEL"
 size = 27
 
 [[text]]
-at = [1230, 665]
+at = [1230, 728]
 text = "IN"
 size = 24
 
 [[text]]
-at = [1160, 968]
+at = [1031, 845]
 text = "NOISE TYPE"
-size = 27
+size = 20
 
 [[text]]
-at = [1590, 482]
+at = [1590, 527]
 text = "MODE"
 size = 27
 
 [[text]]
-at = [2010, 457]
+at = [2010, 502]
 text = "MOD"
 size = 24
 
 [[text]]
-at = [1800, 592]
+at = [1800, 625]
 text = "KEY FOLLOW 1"
 size = 24
 
 [[text]]
-at = [2010, 592]
+at = [2010, 625]
 text = "KEY FOLLOW 2"
 size = 24
 
 [[text]]
-at = [1800, 482]
+at = [1800, 527]
 text = "POLES"
 size = 27
 
@@ -637,17 +629,17 @@ text = "CONTOUR"
 size = 27
 
 [[text]]
-at = [1590, 801]
+at = [1590, 854]
 text = "ATTACK"
 size = 27
 
 [[text]]
-at = [1800, 801]
+at = [1800, 854]
 text = "DECAY"
 size = 27
 
 [[text]]
-at = [2010, 801]
+at = [2010, 854]
 text = "SUSTAIN"
 size = 27
 
@@ -687,16 +679,41 @@ text = "FEEDBACK"
 size = 27
 
 [[text]]
-at = [2615, 967]
-text = "MODE"
+at = [2615, 975]
+text = "QUALITY"
 size = 27
 
 [[line]]
-from = [1515, 651]
-to = [2095, 651]
+from = [1515, 705]
+to = [2095, 705]
 width = 2
 
 [[line]]
 from = [2170, 575]
 to = [2565, 575]
 width = 2
+
+[[text]]
+at = [2980, 653]
+text = "PHONES"
+size = 25
+
+[[text]]
+at = [2953, 481]
+text = "MAIN OUTPUT"
+size = 24
+
+[[text]]
+at = [2529, 874]
+text = "ULTRA"
+size = 20
+
+[[text]]
+at = [2529, 909]
+text = "HI"
+size = 20
+
+[[text]]
+at = [2529, 944]
+text = "LO"
+size = 20

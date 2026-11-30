@@ -3,8 +3,7 @@
 The concept combines a checked CA-72 skin layout, editorial proofs for the alternate surfaces,
 and a flat orthographic Cycles render. The two Cycles hero sizes use independent renders with
 the same camera and lighting. The display samples come from the CA-72 dot-matrix and segmented
-renderers. LO, HI and ULTRA reuse the source QUALITY artwork. PHONES is inert in the source and
-appears separately. The output marble is a permanent decorative endpoint with no input or
+renderers. LO, HI and ULTRA reuse the source QUALITY artwork. PHONES is inert in the source and is drawn in place. The output marble is a permanent decorative endpoint with no input or
 metering role.
 
 The concept reuses the live inventory, panel art exporter and proof scripts from
@@ -49,7 +48,7 @@ python3 "$HOME/plugin-ui-themes/shared/render_batch.py" --eta 8 -- \
 python3 -B design/concept/audit.py "$out" | tee "$out/render-audit.log"
 ```
 
-Review `cycles-hero.png`, `default-hero.png`, `console-profile.png`, the `crop-*.png` and
+See [the round-two changes](changes-round-2.md). Review `cycles-hero.png`, `default-hero.png`, `console-profile.png`, the `crop-*.png` and
 `study-*.png` files, and `static-plate.png`. Lower pages and overlays have full-size
 `layout-*.png` and `default/layout-*.png` proofs. See the
 [surface evidence map](../surfaces.md#concept-evidence) for file names.
