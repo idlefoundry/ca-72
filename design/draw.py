@@ -33,8 +33,8 @@ UPPER = {
     "osc2_waveform": (740, 462, "WAVEFORM"), "osc3_range": (297, 669, "RANGE"),
     "osc3_frequency": (520, 669, "FREQUENCY"), "osc3_waveform": (740, 669, "WAVEFORM"),
     "osc3_control": (879, 685, "KYBD"),
-    "osc1_shape_mod": (857, 346, "MOD"), "osc2_timed": (392, 553, "TIMED"),
-    "osc2_shape_mod": (857, 553, "MOD"), "osc3_timed": (392, 760, "TIMED"),
+    "osc1_shape_mod": (857, 346, "MOD"), "osc2_timed": (135, 529, "TIMED"),
+    "osc2_shape_mod": (857, 553, "MOD"), "osc3_timed": (135, 736, "TIMED"),
     "osc3_shape_mod": (795, 773, "MOD"),
     "osc1_volume": (1170, 234, "LEVEL"), "osc1_on": (1320, 234, "ON"),
     "osc2_volume": (1170, 365, "LEVEL"), "osc2_on": (1320, 365, "ON"),
@@ -554,7 +554,7 @@ def upper(d, rows, standalone, conditional=False):
     d.path("M68 111H3040", stroke="#7d825e", stroke_width=2)
     for x, w in ((61, 876), (950, 523), (1486, 704), (2203, 844)):
         d.compartment(x, 165, w, 669)
-    d.compartment(61, 861, 2986, 178)
+    d.compartment(61, 849, 2986, 191)
     for label, x in (("OSCILLATORS", 513), ("MIXER", 1194), ("FILTER", 1832),
                      ("LOUDNESS VCA", 2618)):
         d.legend(label, x, 151, 31, fill=GREEN)
@@ -578,9 +578,9 @@ def upper(d, rows, standalone, conditional=False):
         d.legend(label, 1017, y, 27)
         d.arrow(f"M1066 {y} H1092")
     d.legend("LEVEL", 1060, 190, 18, fill=GREEN)
-    for i, y in enumerate((255,462,669), 1):
-        d.legend(f"OSC {i}", 131, y, 26)
-        d.arrow(f"M900 {y} H970")
+    for i, (osc_y, mixer_y) in enumerate(((255,234),(462,365),(669,496)), 1):
+        d.legend(f"OSC {i}", 131, osc_y, 26)
+        d.arrow(f"M918 {osc_y} H944 V{mixer_y} H974")
     for y in (383, 590):
         d.path(f"M73 {y} H195 M407 {y} H434 M602 {y} H631 M843 {y} H922",
                stroke="#8c8c6a", stroke_opacity=".67", stroke_width=2)
@@ -594,8 +594,8 @@ def upper(d, rows, standalone, conditional=False):
     d.arrow("M1602 962 H1655 V936 H1684", True)
     d.arrow("M1655 962 V992 H1684", True)
     d.legend("VCA RETURN TO EXT", 1998, 1007, 19, fill=GREEN)
-    d.arrow("M2277 452 H2221 V849 H2197 V871", True)
-    d.arrow("M2090 978 H1904 V844 H1451 V819", True)
+    d.arrow("M2277 452 H2221 V818 H2277 V939 H2245", True)
+    d.arrow("M2090 978 H1904 V841 H1451 V819", True)
     d.path("M1171 786 V809 H1447", stroke="#929975", stroke_width=1.5)
     for id in UPPER:
         if id not in DORMANT and (conditional or id not in CONDITIONAL):
