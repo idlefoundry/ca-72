@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="1159" viewBox="0 0 3108 2610" font-family="Liberation Sans, Arial, sans-serif"><title>Ulm Bench · proof-overlays.svg</title><desc>CA-72 flat proof at 1380 logical pixels wide.</desc><rect width="3108" height="2610" fill="#E1DDD3"/>
+<text x="40" y="56.875" text-anchor="start" font-size="36" font-weight="700" fill="#242420">Preset drawer</text>
+<text x="40" y="93.25" text-anchor="start" font-size="28" font-weight="400" fill="#45423C">The open drawer owns the lower content area, with search, tags, navigation and edit actions.</text>
+<g transform="translate(0 -809)">
+<rect x="14" y="925" width="3080" height="116" rx="0" fill="#C9C3B7" stroke="none" stroke-width="2"/>
+<path d="M14 925 L3094 925" fill="none" stroke="#948E82" stroke-width="2"/>
+<rect x="2769" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2812" y="985.5" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Arp</text>
+<rect x="2869" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2912" y="985.5" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Exp</text>
+<rect x="2451" y="949" width="104" height="62" rx="6" fill="#53514A" stroke="#53514A" stroke-width="2"/>
+<text x="2503" y="988.25" text-anchor="middle" font-size="23" font-weight="700" fill="#F7F3E8">Global</text>
+<rect x="2569" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2612" y="985.5" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Keys</text>
+<rect x="2669" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2712" y="987.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">LFO</text>
+<rect x="49" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="92" y="987.75" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Macro</text>
+<rect x="262" y="951" width="1682" height="58" rx="4" fill="#2B2924" stroke="none" stroke-width="2"/>
+<text x="1103" y="990.375" text-anchor="middle" font-size="30" font-weight="400" fill="#FFBF68">INIT PATCH   •   FACTORY</text>
+<rect x="2065" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2108" y="985.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">›</text>
+<rect x="2351" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2394" y="988.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Panel</text>
+<rect x="1965" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2008" y="985.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">‹</text>
+<rect x="2167" y="949" width="170" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2252" y="987.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Save</text>
+<rect x="2969" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="3012" y="987.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">⚙</text>
+<rect x="149" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="192" y="987.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">★</text>
+<rect x="14" y="1041" width="3080" height="734" rx="0" fill="#C9C3B7" stroke="none" stroke-width="2"/>
+<rect x="761" y="1094.5" width="190" height="31" rx="6" fill="#53514A" stroke="#53514A" stroke-width="2"/>
+<text x="856" y="1118.38" text-anchor="middle" font-size="23" font-weight="700" fill="#F7F3E8">All</text>
+<rect x="2883" y="1207.5" width="164" height="61" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2965" y="1246.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Close</text>
+<rect x="2702" y="1109.5" width="164" height="61" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2784" y="1148.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Delete</text>
+<rect x="953" y="1094.5" width="190" height="31" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="1048" y="1115.5" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Factory</text>
+<rect x="1385" y="1094.5" width="190" height="31" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="1480" y="1118.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Favourites</text>
+<rect x="2897" y="1049.5" width="136" height="45" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2965" y="1080.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Init</text>
+<rect x="2702" y="1207.5" width="164" height="61" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2784" y="1246.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">MIDI learn</text>
+<rect x="1157" y="1094.5" width="190" height="31" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="1252" y="1118.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Mine</text>
+<rect x="2340" y="1109.5" width="164" height="61" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2422" y="1147.75" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Rename</text>
+<rect x="2521" y="1207.5" width="164" height="61" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2603" y="1245.75" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Restore</text>
+<rect x="2883" y="1109.5" width="164" height="61" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2965" y="1147.75" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Revert</text>
+<rect x="2340" y="1207.5" width="164" height="61" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2422" y="1245.88" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Save as</text>
+<rect x="69" y="1092.5" width="675" height="46" rx="4" fill="#2B2924" stroke="none" stroke-width="2"/>
+<text x="406.5" y="1122.12" text-anchor="middle" font-size="26" font-weight="400" fill="#FFBF68">Find a preset</text>
+<rect x="2521" y="1109.5" width="164" height="61" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2603" y="1145.5" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Tags</text>
+<rect x="2356" y="1682" width="186" height="53" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2449" y="1714.5" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Update</text>
+<rect x="69" y="1200" width="2175" height="76" rx="3" fill="#F1EDE2" stroke="#948E82" stroke-width="2"/>
+<text x="114" y="1248.62" text-anchor="middle" font-size="31" font-weight="400" fill="#242420">☆</text>
+<text x="187" y="1248.75" text-anchor="start" font-size="30" font-weight="400" fill="#242420">Init Patch</text>
+<text x="1560" y="1244.25" text-anchor="start" font-size="26" font-weight="400" fill="#45423C">Factory</text>
+<rect x="69" y="1294" width="2175" height="76" rx="3" fill="#F7F3E8" stroke="#948E82" stroke-width="2"/>
+<text x="114" y="1342.62" text-anchor="middle" font-size="31" font-weight="400" fill="#242420">★</text>
+<text x="187" y="1339.75" text-anchor="start" font-size="30" font-weight="400" fill="#242420">Soft pulse</text>
+<text x="1560" y="1340.88" text-anchor="start" font-size="26" font-weight="400" fill="#45423C">Bass</text>
+<rect x="69" y="1388" width="2175" height="76" rx="3" fill="#F1EDE2" stroke="#948E82" stroke-width="2"/>
+<text x="114" y="1436.62" text-anchor="middle" font-size="31" font-weight="400" fill="#242420">☆</text>
+<text x="187" y="1436.75" text-anchor="start" font-size="30" font-weight="400" fill="#242420">Hollow reed</text>
+<text x="1560" y="1435.25" text-anchor="start" font-size="26" font-weight="400" fill="#45423C">Lead</text>
+<rect x="69" y="1482" width="2175" height="76" rx="3" fill="#F1EDE2" stroke="#948E82" stroke-width="2"/>
+<text x="114" y="1530.62" text-anchor="middle" font-size="31" font-weight="400" fill="#242420">☆</text>
+<text x="187" y="1527.75" text-anchor="start" font-size="30" font-weight="400" fill="#242420">Slow opening</text>
+<text x="1560" y="1529.25" text-anchor="start" font-size="26" font-weight="400" fill="#45423C">Pad</text>
+<text x="2470" y="1397.62" text-anchor="middle" font-size="32" font-weight="700" fill="#242420">Rename preset</text>
+<rect x="2320" y="1430" width="725" height="75" rx="4" fill="#2B2924" stroke="none" stroke-width="2"/>
+<text x="2682.5" y="1475" text-anchor="middle" font-size="29" font-weight="400" fill="#FFBF68">Soft pulse</text>
+<rect x="2320" y="1533" width="165" height="60" rx="6" fill="#53514A" stroke="#53514A" stroke-width="2"/>
+<text x="2402.5" y="1571.88" text-anchor="middle" font-size="25" font-weight="700" fill="#F7F3E8">Confirm</text>
+<rect x="2503" y="1533" width="165" height="60" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2585.5" y="1571.88" text-anchor="middle" font-size="25" font-weight="400" fill="#242420">Cancel</text>
+</g>
+<text x="40" y="1019.12" text-anchor="start" font-size="36" font-weight="700" fill="#242420">Routing, value entry and Settings</text>
+<text x="40" y="1059.25" text-anchor="start" font-size="28" font-weight="400" fill="#45423C">Routing follows the active source and target. Menus and readouts keep dark text or amber on glass.</text>
+<rect x="14" y="1080" width="3080" height="661" rx="0" fill="#C9C3B7" stroke="none" stroke-width="2"/>
+<rect x="50" y="1120" width="1700" height="560" rx="4" fill="#F1EDE2" stroke="#948E82" stroke-width="2"/>
+<text x="200" y="1189.88" text-anchor="middle" font-size="29" font-weight="700" fill="#242420">Macro 1</text>
+<text x="842" y="1190.38" text-anchor="middle" font-size="29" font-weight="700" fill="#242420">Cutoff</text>
+<circle cx="200" cy="1290" r="30" fill="#2B2924" stroke="none" stroke-width="3"/>
+<circle cx="200" cy="1290" r="12" fill="#F7F3E8" stroke="none" stroke-width="3"/>
+<circle cx="842" cy="1290" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<circle cx="842" cy="1290" r="60" fill="none" stroke="#45423C" stroke-width="3"/>
+<path d="M200 1290 C350 1596 612 1504 782 1290" fill="none" stroke="#45423C" stroke-width="7" stroke-dasharray="12 6"/>
+<text x="503" y="1530.62" text-anchor="middle" font-size="26" font-weight="400" fill="#45423C">Assigned</text>
+<text x="1260" y="1190.38" text-anchor="middle" font-size="29" font-weight="700" fill="#242420">Cutoff value</text>
+<rect x="1090" y="1253" width="340" height="74" rx="4" fill="#2B2924" stroke="none" stroke-width="2"/>
+<text x="1260" y="1300.62" text-anchor="middle" font-size="31" font-weight="400" fill="#FFBF68">820 Hz</text>
+<text x="1260" y="1366.38" text-anchor="middle" font-size="25" font-weight="400" fill="#45423C">Accept with Enter</text>
+<rect x="1090" y="1400" width="400" height="58" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="1290" y="1435.62" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Change depth</text>
+<rect x="1090" y="1468" width="400" height="58" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="1290" y="1503.62" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Remove routing</text>
+<rect x="1090" y="1536" width="400" height="58" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="1290" y="1573.88" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">MIDI Learn</text>
+<rect x="1790" y="1120" width="1260" height="560" rx="4" fill="#F1EDE2" stroke="#948E82" stroke-width="2"/>
+<text x="1835" y="1186.75" text-anchor="start" font-size="34" font-weight="700" fill="#242420">Settings</text>
+<rect x="1835" y="1220" width="500" height="58" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2085" y="1258.62" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Look  ·  Ulm Bench</text>
+<rect x="1835" y="1287" width="500" height="58" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2085" y="1323" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Lettering  ·  Standard</text>
+<rect x="1835" y="1354" width="500" height="58" rx="6" fill="#53514A" stroke="#53514A" stroke-width="2"/>
+<text x="2085" y="1392.62" text-anchor="middle" font-size="27" font-weight="700" fill="#F7F3E8">Window size  ›</text>
+<rect x="1835" y="1421" width="500" height="58" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2085" y="1459.62" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Wheel source  ›</text>
+<rect x="1835" y="1488" width="500" height="58" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2085" y="1524" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">MPE options  ›</text>
+<rect x="1835" y="1555" width="500" height="58" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2085" y="1593.62" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Audio / MIDI  ›</text>
+<rect x="2360" y="1352" width="458" height="272" rx="5" fill="#C9C3B7" stroke="#53514A" stroke-width="2"/>
+<rect x="2380" y="1370" width="418" height="52" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2589" y="1404.62" text-anchor="middle" font-size="25" font-weight="400" fill="#242420">75%</text>
+<rect x="2380" y="1429" width="418" height="52" rx="6" fill="#53514A" stroke="#53514A" stroke-width="2"/>
+<text x="2589" y="1463.62" text-anchor="middle" font-size="25" font-weight="700" fill="#F7F3E8">100%</text>
+<rect x="2380" y="1488" width="418" height="52" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2589" y="1522.62" text-anchor="middle" font-size="25" font-weight="400" fill="#242420">125%</text>
+<rect x="2380" y="1547" width="418" height="52" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2589" y="1581.62" text-anchor="middle" font-size="25" font-weight="400" fill="#242420">150%</text>
+<text x="40" y="1839.25" text-anchor="start" font-size="36" font-weight="700" fill="#242420">Standalone overlays</text>
+<text x="40" y="1879.25" text-anchor="start" font-size="28" font-weight="400" fill="#45423C">Effect selection and Audio/MIDI are representative open states. Lists and status content follow source state.</text>
+<rect x="14" y="1900" width="3080" height="660" rx="0" fill="#C9C3B7" stroke="none" stroke-width="2"/>
+<rect x="50" y="1940" width="1380" height="555" rx="4" fill="#F1EDE2" stroke="#948E82" stroke-width="2"/>
+<text x="88" y="2006.25" text-anchor="start" font-size="34" font-weight="700" fill="#242420">Choose an effect</text>
+<rect x="88" y="2040" width="1284" height="67" rx="4" fill="#2B2924" stroke="none" stroke-width="2"/>
+<text x="730" y="2082.75" text-anchor="middle" font-size="26" font-weight="400" fill="#FFBF68">Search effect name or maker</text>
+<rect x="88" y="2130" width="212" height="60" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="194" y="2168.88" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Recent</text>
+<rect x="328" y="2130" width="212" height="60" rx="6" fill="#53514A" stroke="#53514A" stroke-width="2"/>
+<text x="434" y="2168.88" text-anchor="middle" font-size="26" font-weight="700" fill="#F7F3E8">Name</text>
+<rect x="568" y="2130" width="212" height="60" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="674" y="2169.25" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Maker</text>
+<rect x="808" y="2130" width="212" height="60" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="914" y="2166.25" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Type</text>
+<rect x="88" y="2219" width="1284" height="64" rx="6" fill="#53514A" stroke="#53514A" stroke-width="2"/>
+<text x="730" y="2257.62" text-anchor="middle" font-size="26" font-weight="700" fill="#F7F3E8">Tape delay</text>
+<rect x="88" y="2293" width="1284" height="64" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="730" y="2333.88" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Room</text>
+<rect x="88" y="2367" width="1284" height="64" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="730" y="2408.25" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Saturation</text>
+<rect x="1500" y="1940" width="1540" height="555" rx="4" fill="#F1EDE2" stroke="#948E82" stroke-width="2"/>
+<text x="1540" y="2006" text-anchor="start" font-size="34" font-weight="700" fill="#242420">Audio / MIDI</text>
+<text x="1540" y="2086.62" text-anchor="start" font-size="27" font-weight="400" fill="#242420">Output</text>
+<rect x="2110" y="2050" width="860" height="60" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2540" y="2087" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">System default</text>
+<text x="1540" y="2164" text-anchor="start" font-size="27" font-weight="400" fill="#242420">Sample rate</text>
+<rect x="2110" y="2127" width="860" height="60" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2540" y="2166.62" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">48 kHz</text>
+<text x="1540" y="2243.62" text-anchor="start" font-size="27" font-weight="400" fill="#242420">Buffer size</text>
+<rect x="2110" y="2204" width="860" height="60" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2540" y="2241" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">256 samples</text>
+<text x="1540" y="2318" text-anchor="start" font-size="27" font-weight="400" fill="#242420">MIDI inputs</text>
+<rect x="2110" y="2281" width="860" height="60" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2540" y="2320.12" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Auto</text>
+<rect x="2535" y="2410" width="200" height="60" rx="6" fill="#53514A" stroke="#53514A" stroke-width="2"/>
+<text x="2635" y="2446.62" text-anchor="middle" font-size="26" font-weight="700" fill="#F7F3E8">Apply</text>
+<rect x="2760" y="2410" width="200" height="60" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2860" y="2449.25" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Cancel</text>
+</svg>

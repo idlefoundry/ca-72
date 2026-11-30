@@ -1,0 +1,649 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="1494" viewBox="0 0 3108 3365" font-family="Liberation Sans, Arial, sans-serif"><title>Ulm Bench · proof-face.svg</title><desc>CA-72 flat proof at 1380 logical pixels wide.</desc><rect width="3108" height="3365" fill="#E1DDD3"/>
+<text x="40" y="52.125" text-anchor="start" font-size="36" font-weight="700" fill="#242420">Plugin · expanded</text>
+<text x="40" y="92.25" text-anchor="start" font-size="28" font-weight="400" fill="#45423C">Ochre carries audio left to right. The warm-grey zone groups modulation and performance.</text>
+<g transform="translate(0 120)">
+<rect x="0" y="0" width="3108" height="925" rx="0" fill="#53514A" stroke="none" stroke-width="2"/>
+<rect x="14" y="0" width="3080" height="925" rx="0" fill="#F1EDE2" stroke="none" stroke-width="2"/>
+<rect x="14" y="669" width="3080" height="256" rx="0" fill="#C9C3B7" stroke="none" stroke-width="2"/>
+<text x="50" y="79.5" text-anchor="start" font-size="60" font-weight="700" fill="#242420">Ulm Bench</text>
+<text x="425" y="68" text-anchor="start" font-size="29" font-weight="400" fill="#45423C">CA-72</text>
+<path d="M51 155 L3058 155" fill="none" stroke="#98601A" stroke-width="6"/>
+<text x="53" y="131.75" text-anchor="start" font-size="34" font-weight="700" fill="#242420">Sources</text>
+<text x="805" y="132.25" text-anchor="start" font-size="34" font-weight="700" fill="#242420">Mixer</text>
+<text x="1467" y="132.25" text-anchor="start" font-size="34" font-weight="700" fill="#242420">Filter</text>
+<text x="2129" y="128.25" text-anchor="start" font-size="34" font-weight="700" fill="#242420">Amp</text>
+<text x="2629" y="128.375" text-anchor="start" font-size="34" font-weight="700" fill="#242420">Output</text>
+<path d="M775 176 L775 906" fill="none" stroke="#948E82" stroke-width="2"/>
+<path d="M757 145 L775 155 L757 165" fill="none" stroke="#98601A" stroke-width="5"/>
+<path d="M1440 176 L1440 906" fill="none" stroke="#948E82" stroke-width="2"/>
+<path d="M1422 145 L1440 155 L1422 165" fill="none" stroke="#98601A" stroke-width="5"/>
+<path d="M2100 176 L2100 906" fill="none" stroke="#948E82" stroke-width="2"/>
+<path d="M2082 145 L2100 155 L2082 165" fill="none" stroke="#98601A" stroke-width="5"/>
+<path d="M2600 176 L2600 906" fill="none" stroke="#948E82" stroke-width="2"/>
+<path d="M2582 145 L2600 155 L2582 165" fill="none" stroke="#98601A" stroke-width="5"/>
+<path d="M3040 145 L3058 155 L3040 165" fill="none" stroke="#98601A" stroke-width="5"/>
+<path d="M14 669 L3094 669" fill="none" stroke="#948E82" stroke-width="2"/>
+<text x="95" y="262.375" text-anchor="middle" font-size="30" font-weight="700" fill="#242420">Osc 1</text>
+<text x="95" y="418.375" text-anchor="middle" font-size="30" font-weight="700" fill="#242420">Osc 2</text>
+<text x="95" y="574.375" text-anchor="middle" font-size="30" font-weight="700" fill="#242420">Osc 3</text>
+<text x="438" y="192.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Pitch</text>
+<path d="M54 329 L151 329" fill="none" stroke="#948E82" stroke-width="2"/>
+<path d="M54 485 L151 485" fill="none" stroke="#948E82" stroke-width="2"/>
+<text x="51" y="710.75" text-anchor="start" font-size="30" font-weight="700" fill="#242420">Oscillator modulation</text>
+<text x="805" y="710.75" text-anchor="start" font-size="30" font-weight="700" fill="#242420">Performance</text>
+<text x="1467" y="710.75" text-anchor="start" font-size="30" font-weight="700" fill="#242420">Filter contour</text>
+<text x="2129" y="710.75" text-anchor="start" font-size="30" font-weight="700" fill="#242420">Loudness contour</text>
+<text x="2629" y="707.375" text-anchor="start" font-size="30" font-weight="700" fill="#242420">System</text>
+<path d="M1470 661 L1470 628" fill="none" stroke="#45423C" stroke-width="2" stroke-dasharray="6 6"/>
+<path d="M2116 661 L2116 628" fill="none" stroke="#45423C" stroke-width="2" stroke-dasharray="6 6"/>
+<path d="M2190 483 L2250 483" fill="none" stroke="#45423C" stroke-width="4"/>
+<path d="M2250 483 L2290 391" fill="none" stroke="#45423C" stroke-width="4"/>
+<path d="M2290 391 L2376 437" fill="none" stroke="#45423C" stroke-width="4"/>
+<path d="M2376 437 L2482 437" fill="none" stroke="#45423C" stroke-width="4"/>
+<path d="M2482 437 L2537 483" fill="none" stroke="#45423C" stroke-width="4"/>
+<text x="2360" y="540" text-anchor="middle" font-size="31" font-weight="400" fill="#45423C">Loudness envelope</text>
+<path d="M2360 556 L2360 664" fill="none" stroke="#45423C" stroke-width="3" stroke-dasharray="7 9"/>
+<text x="2808" y="360.25" text-anchor="middle" font-size="30" font-weight="400" fill="#45423C">→ Host</text>
+<path d="M1410 628 L2720 628" fill="none" stroke="#948E82" stroke-width="2" stroke-dasharray="9 8"/>
+<path d="M2720 628 L2720 377" fill="none" stroke="#948E82" stroke-width="2" stroke-dasharray="9 8"/>
+<path d="M1429 618 L1410 628 L1429 638" fill="none" stroke="#948E82" stroke-width="4"/>
+<text x="2380" y="614.25" text-anchor="middle" font-size="26" font-weight="400" fill="#45423C">Feedback return to external mix</text>
+<rect x="1290" y="784" width="114" height="52" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="1347" y="817.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">A-440</text>
+<circle cx="1978" cy="246" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1990.69 222.97 L2001.5 205.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1978" y="186.25" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Contour</text>
+<circle cx="1550" cy="246" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1562.69 222.97 L1573.5 205.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1550" y="186.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Cutoff</text>
+<circle cx="1764" cy="246" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1776.69 222.97 L1787.5 205.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1764" y="184" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Emphasis</text>
+<rect x="1049" y="543" width="110" height="52" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="1104" y="576.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">On</text>
+<circle cx="1104" cy="468" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1116.69 444.97 L1127.5 427.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1104" y="408.125" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Ext In</text>
+<circle cx="1320" cy="468" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1332.69 444.97 L1343.5 427.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1320" y="408.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Feedback</text>
+<circle cx="1550" cy="810" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1562.69 786.97 L1573.5 769.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1550" y="750.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Attack</text>
+<circle cx="1764" cy="810" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1776.69 786.97 L1787.5 769.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1764" y="747.5" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Decay</text>
+<rect x="1926" y="427" width="104" height="44" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="1978" y="457.25" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">OFF</text>
+<text x="1978" y="407.25" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Filter mod</text>
+<circle cx="1550" cy="449" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1562.69 425.97 L1573.5 408.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1550" y="389.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Filter mode</text>
+<text x="1550" y="525.25" text-anchor="middle" font-size="24" font-weight="400" fill="#45423C">LP</text>
+<circle cx="1764" cy="449" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1776.69 425.97 L1787.5 408.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1764" y="389.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Poles</text>
+<text x="1764" y="525.25" text-anchor="middle" font-size="24" font-weight="400" fill="#45423C">4</text>
+<circle cx="1978" cy="810" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1990.69 786.97 L2001.5 769.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1978" y="750.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Sustain</text>
+<circle cx="1187" cy="810" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1199.69 786.97 L1210.5 769.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1187" y="750.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Glide</text>
+<rect x="1619" y="572" width="104" height="42" rx="6" fill="#53514A" stroke="#53514A" stroke-width="2"/>
+<text x="1671" y="601.25" text-anchor="middle" font-size="24" font-weight="700" fill="#F7F3E8">ON</text>
+<text x="1671" y="549.625" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Key track 1</text>
+<rect x="1833" y="572" width="104" height="42" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="1885" y="601.25" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">OFF</text>
+<text x="1885" y="549.625" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Key track 2</text>
+<circle cx="2196" cy="810" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M2208.69 786.97 L2219.5 769.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="2196" y="750.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Attack</text>
+<circle cx="2350" cy="810" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M2362.69 786.97 L2373.5 769.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="2350" y="747.5" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Decay</text>
+<circle cx="2504" cy="810" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M2516.69 786.97 L2527.5 769.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="2504" y="750.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Sustain</text>
+<rect x="2901" y="225" width="106" height="42" rx="6" fill="#53514A" stroke="#53514A" stroke-width="2"/>
+<text x="2954" y="254.25" text-anchor="middle" font-size="24" font-weight="700" fill="#F7F3E8">ON</text>
+<text x="2954" y="205.25" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Main out</text>
+<circle cx="867" cy="810" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M879.69 786.97 L890.5 769.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="867" y="750.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Mod mix</text>
+<rect x="833" y="543" width="110" height="52" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="888" y="576.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">On</text>
+<rect x="974" y="589" width="34" height="52" rx="4" fill="#53514A" stroke="none" stroke-width="2"/>
+<path d="M982 599 L1000 599" fill="none" stroke="#F7F3E8" stroke-width="4"/>
+<text x="991" y="664.875" text-anchor="middle" font-size="25" font-weight="400" fill="#242420">White / Pink</text>
+<circle cx="888" cy="468" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M900.69 444.97 L911.5 427.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="888" y="408.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Noise</text>
+<rect x="833" y="326" width="110" height="52" rx="6" fill="#53514A" stroke="#53514A" stroke-width="2"/>
+<text x="888" y="359.875" text-anchor="middle" font-size="23" font-weight="700" fill="#F7F3E8">On</text>
+<circle cx="235" cy="252" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M247.69 228.97 L258.5 211.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="235" y="189.5" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Range</text>
+<text x="235" y="328.25" text-anchor="middle" font-size="24" font-weight="400" fill="#45423C">8′</text>
+<rect x="112" y="761" width="66" height="34" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="145" y="786.625" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">Off</text>
+<text x="145" y="744.625" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Osc 1 shape</text>
+<circle cx="888" cy="246" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M900.69 222.97 L911.5 205.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="888" y="186.25" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Osc 1</text>
+<circle cx="641" cy="252" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M653.69 228.97 L664.5 211.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="641" y="192.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Waveform</text>
+<text x="641" y="328.25" text-anchor="middle" font-size="24" font-weight="400" fill="#45423C">Saw</text>
+<circle cx="438" cy="408" r="55" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M452.85 381.05 L465.5 360.7" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<rect x="1049" y="326" width="110" height="52" rx="6" fill="#53514A" stroke="#53514A" stroke-width="2"/>
+<text x="1104" y="359.875" text-anchor="middle" font-size="23" font-weight="700" fill="#F7F3E8">On</text>
+<circle cx="235" cy="408" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M247.69 384.97 L258.5 367.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="235" y="484.25" text-anchor="middle" font-size="24" font-weight="400" fill="#45423C">8′</text>
+<rect x="298" y="761" width="66" height="34" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="331" y="786.625" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">Off</text>
+<text x="331" y="744.625" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Osc 2 shape</text>
+<rect x="298" y="853" width="66" height="34" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="331" y="878.625" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">Off</text>
+<text x="331" y="839.25" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Osc 2 timed</text>
+<circle cx="1104" cy="246" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1116.69 222.97 L1127.5 205.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1104" y="186.25" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Osc 2</text>
+<circle cx="641" cy="408" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M653.69 384.97 L664.5 367.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="641" y="484.25" text-anchor="middle" font-size="24" font-weight="400" fill="#45423C">Saw</text>
+<rect x="673" y="791" width="34" height="52" rx="4" fill="#53514A" stroke="none" stroke-width="2"/>
+<path d="M681 801 L699 801" fill="none" stroke="#F7F3E8" stroke-width="4"/>
+<text x="690" y="746.375" text-anchor="middle" font-size="25" font-weight="400" fill="#242420">Osc 3 ctrl</text>
+<circle cx="438" cy="564" r="55" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M452.85 537.05 L465.5 516.7" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<rect x="1265" y="326" width="110" height="52" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="1320" y="359.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">On</text>
+<circle cx="235" cy="564" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M247.69 540.97 L258.5 523.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="235" y="640.25" text-anchor="middle" font-size="24" font-weight="400" fill="#45423C">8′</text>
+<rect x="484" y="761" width="66" height="34" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="517" y="786.625" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">Off</text>
+<text x="517" y="744.625" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Osc 3 shape</text>
+<rect x="484" y="853" width="66" height="34" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="517" y="878.625" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">Off</text>
+<text x="517" y="839.25" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Osc 3 timed</text>
+<circle cx="1320" cy="246" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1332.69 222.97 L1343.5 205.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1320" y="186.25" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Osc 3</text>
+<circle cx="641" cy="564" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M653.69 540.97 L664.5 523.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="641" y="640.25" text-anchor="middle" font-size="24" font-weight="400" fill="#45423C">Saw</text>
+<rect x="90" y="844" width="110" height="52" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="145" y="878.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Osc mod</text>
+<circle cx="1320" cy="577" r="19" fill="#2B2924" stroke="none" stroke-width="3"/>
+<circle cx="1320" cy="577" r="11" fill="#948E82" stroke="none" stroke-width="3"/>
+<text x="1320" y="623.25" text-anchor="middle" font-size="26" font-weight="400" fill="#45423C">Overload</text>
+<circle cx="2954" cy="451" r="25" fill="#53514A" stroke="none" stroke-width="3"/>
+<circle cx="2954" cy="451" r="13.75" fill="#2B2924" stroke="none" stroke-width="3"/>
+<text x="2954" y="507.625" text-anchor="middle" font-size="24" font-weight="400" fill="#45423C">Phones</text>
+<rect x="2943" y="790" width="34" height="52" rx="4" fill="#53514A" stroke="none" stroke-width="2"/>
+<path d="M2951 800 L2969 800" fill="none" stroke="#F7F3E8" stroke-width="4"/>
+<text x="2960" y="740.5" text-anchor="middle" font-size="25" font-weight="400" fill="#242420">Power</text>
+<circle cx="3034" cy="817" r="19" fill="#2B2924" stroke="none" stroke-width="3"/>
+<circle cx="3034" cy="817" r="11" fill="#FFBF68" stroke="none" stroke-width="3"/>
+<rect x="2659" y="798" width="42" height="36" rx="10" fill="#2B2924" stroke="none" stroke-width="2"/>
+<circle cx="2680" cy="809" r="10" fill="#F7F3E8" stroke="none" stroke-width="3"/>
+<text x="2658" y="775.125" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">ULTRA</text>
+<text x="2624" y="824.25" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">HI</text>
+<text x="2656" y="872.25" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">LO</text>
+<text x="2680" y="737.625" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Quality</text>
+<rect x="2767" y="773" width="106" height="86" rx="4" fill="#2B2924" stroke="none" stroke-width="2"/>
+<text x="2820" y="826.375" text-anchor="middle" font-size="30" font-weight="400" fill="#FFBF68">HI</text>
+<text x="2820" y="890.25" text-anchor="middle" font-size="24" font-weight="400" fill="#45423C">Quality window</text>
+<circle cx="1027" cy="810" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1039.69 786.97 L1050.5 769.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1027" y="750.125" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Tune</text>
+<circle cx="2736" cy="246" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M2748.69 222.97 L2759.5 205.58" fill="none" stroke="#98601A" stroke-width="5"/>
+<circle cx="2736" cy="246" r="54" fill="none" stroke="#98601A" stroke-width="3"/>
+<text x="2736" y="186.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Volume</text>
+<rect x="14" y="925" width="3080" height="116" rx="0" fill="#C9C3B7" stroke="none" stroke-width="2"/>
+<path d="M14 925 L3094 925" fill="none" stroke="#948E82" stroke-width="2"/>
+<rect x="2769" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2812" y="985.5" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Arp</text>
+<rect x="2869" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2912" y="985.5" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Exp</text>
+<rect x="2451" y="949" width="104" height="62" rx="6" fill="#53514A" stroke="#53514A" stroke-width="2"/>
+<text x="2503" y="988.25" text-anchor="middle" font-size="23" font-weight="700" fill="#F7F3E8">Global</text>
+<rect x="2569" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2612" y="985.5" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Keys</text>
+<rect x="2669" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2712" y="987.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">LFO</text>
+<rect x="49" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="92" y="987.75" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Macro</text>
+<rect x="262" y="951" width="1682" height="58" rx="4" fill="#2B2924" stroke="none" stroke-width="2"/>
+<text x="1103" y="990.375" text-anchor="middle" font-size="30" font-weight="400" fill="#FFBF68">INIT PATCH   •   FACTORY</text>
+<rect x="2065" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2108" y="985.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">›</text>
+<rect x="2351" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2394" y="988.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Panel</text>
+<rect x="1965" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2008" y="985.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">‹</text>
+<rect x="2167" y="949" width="170" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2252" y="987.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Save</text>
+<rect x="2969" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="3012" y="987.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">⚙</text>
+<rect x="149" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="192" y="987.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">★</text>
+<rect x="0" y="1041" width="3108" height="734" rx="0" fill="#53514A" stroke="none" stroke-width="2"/>
+<rect x="14" y="1041" width="3080" height="734" rx="0" fill="#C9C3B7" stroke="none" stroke-width="2"/>
+<path d="M370 1041 L370 1775" fill="none" stroke="#948E82" stroke-width="2"/>
+<rect x="214" y="1342" width="84" height="40" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="256" y="1367.5" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Decay</text>
+<rect x="214" y="1262" width="84" height="40" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="256" y="1290.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Glide</text>
+<rect x="201" y="1485" width="90" height="226" rx="10" fill="#2B2924" stroke="none" stroke-width="2"/>
+<rect x="213" y="1531" width="66" height="134" rx="8" fill="#53514A" stroke="none" stroke-width="2"/>
+<path d="M223 1554 L269 1554" fill="none" stroke="#948E82" stroke-width="4"/>
+<path d="M223 1576 L269 1576" fill="none" stroke="#948E82" stroke-width="4"/>
+<path d="M223 1598 L269 1598" fill="none" stroke="#948E82" stroke-width="4"/>
+<path d="M223 1620 L269 1620" fill="none" stroke="#948E82" stroke-width="4"/>
+<path d="M223 1642 L269 1642" fill="none" stroke="#948E82" stroke-width="4"/>
+<text x="246" y="1474.62" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">Mod</text>
+<rect x="235" y="1100" width="42" height="36" rx="10" fill="#2B2924" stroke="none" stroke-width="2"/>
+<circle cx="256" cy="1111" r="10" fill="#F7F3E8" stroke="none" stroke-width="3"/>
+<text x="256" y="1093.12" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">Last</text>
+<text x="218" y="1160.12" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">Low</text>
+<text x="294" y="1158.25" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">High</text>
+<text x="256" y="1059.62" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Note priority</text>
+<rect x="59" y="1485" width="90" height="226" rx="10" fill="#2B2924" stroke="none" stroke-width="2"/>
+<rect x="71" y="1531" width="66" height="134" rx="8" fill="#53514A" stroke="none" stroke-width="2"/>
+<path d="M81 1554 L127 1554" fill="none" stroke="#948E82" stroke-width="4"/>
+<path d="M81 1576 L127 1576" fill="none" stroke="#948E82" stroke-width="4"/>
+<path d="M81 1598 L127 1598" fill="none" stroke="#948E82" stroke-width="4"/>
+<path d="M81 1620 L127 1620" fill="none" stroke="#948E82" stroke-width="4"/>
+<path d="M81 1642 L127 1642" fill="none" stroke="#948E82" stroke-width="4"/>
+<text x="104" y="1474.62" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">Pitch</text>
+<rect x="204" y="1182" width="104" height="40" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="256" y="1208" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Retrig</text>
+<text x="228" y="1415.25" text-anchor="middle" font-size="24" font-weight="400" fill="#45423C">Velocity</text>
+<circle cx="88" cy="1418" r="25" fill="#53514A" stroke="none" stroke-width="3"/>
+<circle cx="88" cy="1418" r="13.75" fill="#2B2924" stroke="none" stroke-width="3"/>
+<circle cx="142.5" cy="1439" r="6.5" fill="#2B2924" stroke="none" stroke-width="3"/>
+<circle cx="142.5" cy="1439" r="5.5" fill="#948E82" stroke="none" stroke-width="3"/>
+<circle cx="331.5" cy="1439" r="6.5" fill="#2B2924" stroke="none" stroke-width="3"/>
+<circle cx="331.5" cy="1439" r="5.5" fill="#948E82" stroke="none" stroke-width="3"/>
+<circle cx="163.5" cy="1439" r="6.5" fill="#2B2924" stroke="none" stroke-width="3"/>
+<circle cx="163.5" cy="1439" r="5.5" fill="#948E82" stroke="none" stroke-width="3"/>
+<circle cx="184.5" cy="1439" r="6.5" fill="#2B2924" stroke="none" stroke-width="3"/>
+<circle cx="184.5" cy="1439" r="5.5" fill="#948E82" stroke="none" stroke-width="3"/>
+<circle cx="205.5" cy="1439" r="6.5" fill="#2B2924" stroke="none" stroke-width="3"/>
+<circle cx="205.5" cy="1439" r="5.5" fill="#948E82" stroke="none" stroke-width="3"/>
+<circle cx="226.5" cy="1439" r="6.5" fill="#2B2924" stroke="none" stroke-width="3"/>
+<circle cx="226.5" cy="1439" r="5.5" fill="#FFBF68" stroke="none" stroke-width="3"/>
+<circle cx="247.5" cy="1439" r="6.5" fill="#2B2924" stroke="none" stroke-width="3"/>
+<circle cx="247.5" cy="1439" r="5.5" fill="#948E82" stroke="none" stroke-width="3"/>
+<circle cx="268.5" cy="1439" r="6.5" fill="#2B2924" stroke="none" stroke-width="3"/>
+<circle cx="268.5" cy="1439" r="5.5" fill="#948E82" stroke="none" stroke-width="3"/>
+<circle cx="289.5" cy="1439" r="6.5" fill="#2B2924" stroke="none" stroke-width="3"/>
+<circle cx="289.5" cy="1439" r="5.5" fill="#948E82" stroke="none" stroke-width="3"/>
+<circle cx="310.5" cy="1439" r="6.5" fill="#2B2924" stroke="none" stroke-width="3"/>
+<circle cx="310.5" cy="1439" r="5.5" fill="#948E82" stroke="none" stroke-width="3"/>
+<circle cx="2019" cy="1377" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M2031.69 1353.97 L2042.5 1336.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="2019" y="1317.12" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Detune</text>
+<circle cx="2641" cy="1377" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M2653.69 1353.97 L2664.5 1336.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="2641" y="1317.62" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Drive</text>
+<circle cx="589" cy="1601" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M601.69 1577.97 L612.5 1560.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="589" y="1538.5" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Entropy</text>
+<rect x="2753" y="1111" width="156" height="84" rx="4" fill="#2B2924" stroke="none" stroke-width="2"/>
+<text x="2831" y="1161.25" text-anchor="middle" font-size="24" font-weight="400" fill="#FFBF68">0.0</text>
+<text x="2566" y="1101.75" text-anchor="start" font-size="30" font-weight="700" fill="#242420">Auto gain</text>
+<rect x="2569" y="1126" width="144" height="54" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2641" y="1160.88" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">On</text>
+<rect x="2131" y="1335" width="156" height="84" rx="4" fill="#2B2924" stroke="none" stroke-width="2"/>
+<text x="2209" y="1385.25" text-anchor="middle" font-size="24" font-weight="400" fill="#FFBF68">0.00</text>
+<rect x="2753" y="1335" width="156" height="84" rx="4" fill="#2B2924" stroke="none" stroke-width="2"/>
+<text x="2831" y="1385.25" text-anchor="middle" font-size="24" font-weight="400" fill="#FFBF68">0.0</text>
+<rect x="701" y="1559" width="156" height="84" rx="4" fill="#2B2924" stroke="none" stroke-width="2"/>
+<text x="779" y="1609.25" text-anchor="middle" font-size="24" font-weight="400" fill="#FFBF68">0.10</text>
+<rect x="1701" y="1335" width="156" height="84" rx="4" fill="#2B2924" stroke="none" stroke-width="2"/>
+<text x="1779" y="1385.25" text-anchor="middle" font-size="24" font-weight="400" fill="#FFBF68">0.20</text>
+<rect x="2753" y="1559" width="156" height="84" rx="4" fill="#2B2924" stroke="none" stroke-width="2"/>
+<text x="2831" y="1609.25" text-anchor="middle" font-size="24" font-weight="400" fill="#FFBF68">−6.0</text>
+<rect x="1934" y="1126" width="144" height="54" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2006" y="1160.88" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Center</text>
+<text x="1775" y="1104.75" text-anchor="start" font-size="30" font-weight="700" fill="#242420">Placement</text>
+<rect x="1778" y="1126" width="144" height="54" rx="6" fill="#53514A" stroke="#53514A" stroke-width="2"/>
+<text x="1850" y="1160.75" text-anchor="middle" font-size="23" font-weight="700" fill="#F7F3E8">Even</text>
+<rect x="1424" y="1126" width="144" height="54" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="1496" y="1161.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Double</text>
+<text x="1265" y="1104.38" text-anchor="start" font-size="30" font-weight="700" fill="#242420">Stereo</text>
+<rect x="1268" y="1126" width="144" height="54" rx="6" fill="#53514A" stroke="#53514A" stroke-width="2"/>
+<text x="1340" y="1160.88" text-anchor="middle" font-size="23" font-weight="700" fill="#F7F3E8">Scatter</text>
+<rect x="1059" y="1539" width="1228" height="124" rx="4" fill="#2B2924" stroke="none" stroke-width="2"/>
+<path d="M1099 1601 L2247 1601" fill="none" stroke="#948E82" stroke-width="2"/>
+<circle cx="1253" cy="1624" r="7" fill="#FFBF68" stroke="none" stroke-width="3"/>
+<circle cx="1313" cy="1578" r="7" fill="#FFBF68" stroke="none" stroke-width="3"/>
+<circle cx="1513" cy="1624" r="7" fill="#FFBF68" stroke="none" stroke-width="3"/>
+<circle cx="1615" cy="1578" r="7" fill="#FFBF68" stroke="none" stroke-width="3"/>
+<circle cx="1727" cy="1624" r="7" fill="#FFBF68" stroke="none" stroke-width="3"/>
+<circle cx="1861" cy="1578" r="7" fill="#FFBF68" stroke="none" stroke-width="3"/>
+<circle cx="2042" cy="1624" r="7" fill="#FFBF68" stroke="none" stroke-width="3"/>
+<circle cx="2113" cy="1578" r="7" fill="#FFBF68" stroke="none" stroke-width="3"/>
+<text x="1673" y="1698.62" text-anchor="middle" font-size="27" font-weight="400" fill="#45423C">Voice field</text>
+<text x="442" y="1104.75" text-anchor="start" font-size="30" font-weight="700" fill="#242420">Voice mode</text>
+<rect x="445" y="1126" width="144" height="54" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="517" y="1160.75" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Mono</text>
+<rect x="601" y="1126" width="144" height="54" rx="6" fill="#53514A" stroke="#53514A" stroke-width="2"/>
+<text x="673" y="1159" text-anchor="middle" font-size="23" font-weight="700" fill="#F7F3E8">Poly</text>
+<rect x="757" y="1126" width="144" height="54" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="829" y="1161.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Unison</text>
+<rect x="701" y="1335" width="156" height="84" rx="4" fill="#2B2924" stroke="none" stroke-width="2"/>
+<text x="779" y="1385.25" text-anchor="middle" font-size="24" font-weight="400" fill="#FFBF68">8</text>
+<rect x="1271" y="1335" width="156" height="84" rx="4" fill="#2B2924" stroke="none" stroke-width="2"/>
+<text x="1349" y="1385.25" text-anchor="middle" font-size="24" font-weight="400" fill="#FFBF68">0.40</text>
+<circle cx="1589" cy="1377" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1601.69 1353.97 L1612.5 1336.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1589" y="1317.12" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Inner</text>
+<circle cx="2641" cy="1601" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M2653.69 1577.97 L2664.5 1560.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="2641" y="1541.62" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Level</text>
+<circle cx="1159" cy="1377" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1171.69 1353.97 L1182.5 1336.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1159" y="1317.62" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Width</text>
+<circle cx="589" cy="1377" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M601.69 1353.97 L612.5 1336.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="589" y="1317.62" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Voices</text>
+<path d="M3092 1770 L3103 1759" fill="none" stroke="#53514A" stroke-width="3"/>
+<path d="M3084 1770 L3103 1751" fill="none" stroke="#53514A" stroke-width="3"/>
+<path d="M3076 1770 L3103 1743" fill="none" stroke="#53514A" stroke-width="3"/>
+</g>
+<text x="40" y="1969.25" text-anchor="start" font-size="36" font-weight="700" fill="#242420">Standalone · compact</text>
+<text x="40" y="2009.25" text-anchor="start" font-size="28" font-weight="400" fill="#45423C">The rail stays operational. The small FX and Exp dots indicate activity while their pages are closed.</text>
+<g transform="translate(0 2037)">
+<rect x="0" y="0" width="3108" height="925" rx="0" fill="#53514A" stroke="none" stroke-width="2"/>
+<rect x="14" y="0" width="3080" height="925" rx="0" fill="#F1EDE2" stroke="none" stroke-width="2"/>
+<rect x="14" y="669" width="3080" height="256" rx="0" fill="#C9C3B7" stroke="none" stroke-width="2"/>
+<text x="50" y="79.5" text-anchor="start" font-size="60" font-weight="700" fill="#242420">Ulm Bench</text>
+<text x="425" y="68" text-anchor="start" font-size="29" font-weight="400" fill="#45423C">CA-72</text>
+<rect x="2656" y="23" width="88" height="68" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2700" y="64.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">MIDI</text>
+<rect x="2796" y="23" width="88" height="68" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2840" y="65.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Panic</text>
+<rect x="2249.5" y="16" width="261" height="82" rx="4" fill="#2B2924" stroke="none" stroke-width="2"/>
+<text x="2380" y="65.25" text-anchor="middle" font-size="24" font-weight="400" fill="#FFBF68">120 BPM</text>
+<rect x="2526" y="23" width="88" height="68" rx="6" fill="#53514A" stroke="#53514A" stroke-width="2"/>
+<text x="2570" y="64.875" text-anchor="middle" font-size="23" font-weight="700" fill="#F7F3E8">⌨</text>
+<path d="M51 155 L3058 155" fill="none" stroke="#98601A" stroke-width="6"/>
+<text x="53" y="131.75" text-anchor="start" font-size="34" font-weight="700" fill="#242420">Sources</text>
+<text x="805" y="132.25" text-anchor="start" font-size="34" font-weight="700" fill="#242420">Mixer</text>
+<text x="1467" y="132.25" text-anchor="start" font-size="34" font-weight="700" fill="#242420">Filter</text>
+<text x="2129" y="128.25" text-anchor="start" font-size="34" font-weight="700" fill="#242420">Amp</text>
+<text x="2629" y="128.375" text-anchor="start" font-size="34" font-weight="700" fill="#242420">Output</text>
+<path d="M775 176 L775 906" fill="none" stroke="#948E82" stroke-width="2"/>
+<path d="M757 145 L775 155 L757 165" fill="none" stroke="#98601A" stroke-width="5"/>
+<path d="M1440 176 L1440 906" fill="none" stroke="#948E82" stroke-width="2"/>
+<path d="M1422 145 L1440 155 L1422 165" fill="none" stroke="#98601A" stroke-width="5"/>
+<path d="M2100 176 L2100 906" fill="none" stroke="#948E82" stroke-width="2"/>
+<path d="M2082 145 L2100 155 L2082 165" fill="none" stroke="#98601A" stroke-width="5"/>
+<path d="M2600 176 L2600 906" fill="none" stroke="#948E82" stroke-width="2"/>
+<path d="M2582 145 L2600 155 L2582 165" fill="none" stroke="#98601A" stroke-width="5"/>
+<path d="M3040 145 L3058 155 L3040 165" fill="none" stroke="#98601A" stroke-width="5"/>
+<path d="M14 669 L3094 669" fill="none" stroke="#948E82" stroke-width="2"/>
+<text x="95" y="262.375" text-anchor="middle" font-size="30" font-weight="700" fill="#242420">Osc 1</text>
+<text x="95" y="418.375" text-anchor="middle" font-size="30" font-weight="700" fill="#242420">Osc 2</text>
+<text x="95" y="574.375" text-anchor="middle" font-size="30" font-weight="700" fill="#242420">Osc 3</text>
+<text x="438" y="192.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Pitch</text>
+<path d="M54 329 L151 329" fill="none" stroke="#948E82" stroke-width="2"/>
+<path d="M54 485 L151 485" fill="none" stroke="#948E82" stroke-width="2"/>
+<text x="51" y="710.75" text-anchor="start" font-size="30" font-weight="700" fill="#242420">Oscillator modulation</text>
+<text x="805" y="710.75" text-anchor="start" font-size="30" font-weight="700" fill="#242420">Performance</text>
+<text x="1467" y="710.75" text-anchor="start" font-size="30" font-weight="700" fill="#242420">Filter contour</text>
+<text x="2129" y="710.75" text-anchor="start" font-size="30" font-weight="700" fill="#242420">Loudness contour</text>
+<text x="2629" y="707.375" text-anchor="start" font-size="30" font-weight="700" fill="#242420">System</text>
+<path d="M1470 661 L1470 628" fill="none" stroke="#45423C" stroke-width="2" stroke-dasharray="6 6"/>
+<path d="M2116 661 L2116 628" fill="none" stroke="#45423C" stroke-width="2" stroke-dasharray="6 6"/>
+<path d="M2190 483 L2250 483" fill="none" stroke="#45423C" stroke-width="4"/>
+<path d="M2250 483 L2290 391" fill="none" stroke="#45423C" stroke-width="4"/>
+<path d="M2290 391 L2376 437" fill="none" stroke="#45423C" stroke-width="4"/>
+<path d="M2376 437 L2482 437" fill="none" stroke="#45423C" stroke-width="4"/>
+<path d="M2482 437 L2537 483" fill="none" stroke="#45423C" stroke-width="4"/>
+<text x="2360" y="540" text-anchor="middle" font-size="31" font-weight="400" fill="#45423C">Loudness envelope</text>
+<path d="M2360 556 L2360 664" fill="none" stroke="#45423C" stroke-width="3" stroke-dasharray="7 9"/>
+<text x="2808" y="360.75" text-anchor="middle" font-size="30" font-weight="400" fill="#45423C">FX → Device</text>
+<path d="M1410 628 L2720 628" fill="none" stroke="#948E82" stroke-width="2" stroke-dasharray="9 8"/>
+<path d="M2720 628 L2720 377" fill="none" stroke="#948E82" stroke-width="2" stroke-dasharray="9 8"/>
+<path d="M1429 618 L1410 628 L1429 638" fill="none" stroke="#948E82" stroke-width="4"/>
+<text x="2380" y="614.25" text-anchor="middle" font-size="26" font-weight="400" fill="#45423C">Feedback return to external mix</text>
+<rect x="1290" y="784" width="114" height="52" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="1347" y="817.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">A-440</text>
+<circle cx="1978" cy="246" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1990.69 222.97 L2001.5 205.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1978" y="186.25" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Contour</text>
+<circle cx="1550" cy="246" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1562.69 222.97 L1573.5 205.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1550" y="186.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Cutoff</text>
+<circle cx="1764" cy="246" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1776.69 222.97 L1787.5 205.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1764" y="184" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Emphasis</text>
+<rect x="1049" y="543" width="110" height="52" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="1104" y="576.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">On</text>
+<circle cx="1104" cy="468" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1116.69 444.97 L1127.5 427.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1104" y="408.125" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Ext In</text>
+<circle cx="1320" cy="468" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1332.69 444.97 L1343.5 427.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1320" y="408.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Feedback</text>
+<circle cx="1550" cy="810" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1562.69 786.97 L1573.5 769.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1550" y="750.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Attack</text>
+<circle cx="1764" cy="810" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1776.69 786.97 L1787.5 769.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1764" y="747.5" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Decay</text>
+<rect x="1926" y="427" width="104" height="44" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="1978" y="457.25" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">OFF</text>
+<text x="1978" y="407.25" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Filter mod</text>
+<circle cx="1550" cy="449" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1562.69 425.97 L1573.5 408.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1550" y="389.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Filter mode</text>
+<text x="1550" y="525.25" text-anchor="middle" font-size="24" font-weight="400" fill="#45423C">LP</text>
+<circle cx="1764" cy="449" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1776.69 425.97 L1787.5 408.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1764" y="389.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Poles</text>
+<text x="1764" y="525.25" text-anchor="middle" font-size="24" font-weight="400" fill="#45423C">4</text>
+<circle cx="1978" cy="810" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1990.69 786.97 L2001.5 769.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1978" y="750.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Sustain</text>
+<circle cx="1187" cy="810" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1199.69 786.97 L1210.5 769.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1187" y="750.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Glide</text>
+<rect x="1619" y="572" width="104" height="42" rx="6" fill="#53514A" stroke="#53514A" stroke-width="2"/>
+<text x="1671" y="601.25" text-anchor="middle" font-size="24" font-weight="700" fill="#F7F3E8">ON</text>
+<text x="1671" y="549.625" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Key track 1</text>
+<rect x="1833" y="572" width="104" height="42" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="1885" y="601.25" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">OFF</text>
+<text x="1885" y="549.625" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Key track 2</text>
+<circle cx="2196" cy="810" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M2208.69 786.97 L2219.5 769.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="2196" y="750.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Attack</text>
+<circle cx="2350" cy="810" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M2362.69 786.97 L2373.5 769.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="2350" y="747.5" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Decay</text>
+<circle cx="2504" cy="810" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M2516.69 786.97 L2527.5 769.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="2504" y="750.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Sustain</text>
+<rect x="2901" y="225" width="106" height="42" rx="6" fill="#53514A" stroke="#53514A" stroke-width="2"/>
+<text x="2954" y="254.25" text-anchor="middle" font-size="24" font-weight="700" fill="#F7F3E8">ON</text>
+<text x="2954" y="205.25" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Main out</text>
+<circle cx="867" cy="810" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M879.69 786.97 L890.5 769.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="867" y="750.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Mod mix</text>
+<rect x="833" y="543" width="110" height="52" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="888" y="576.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">On</text>
+<rect x="974" y="589" width="34" height="52" rx="4" fill="#53514A" stroke="none" stroke-width="2"/>
+<path d="M982 599 L1000 599" fill="none" stroke="#F7F3E8" stroke-width="4"/>
+<text x="991" y="664.875" text-anchor="middle" font-size="25" font-weight="400" fill="#242420">White / Pink</text>
+<circle cx="888" cy="468" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M900.69 444.97 L911.5 427.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="888" y="408.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Noise</text>
+<rect x="833" y="326" width="110" height="52" rx="6" fill="#53514A" stroke="#53514A" stroke-width="2"/>
+<text x="888" y="359.875" text-anchor="middle" font-size="23" font-weight="700" fill="#F7F3E8">On</text>
+<circle cx="235" cy="252" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M247.69 228.97 L258.5 211.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="235" y="189.5" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Range</text>
+<text x="235" y="328.25" text-anchor="middle" font-size="24" font-weight="400" fill="#45423C">8′</text>
+<rect x="112" y="761" width="66" height="34" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="145" y="786.625" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">Off</text>
+<text x="145" y="744.625" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Osc 1 shape</text>
+<circle cx="888" cy="246" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M900.69 222.97 L911.5 205.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="888" y="186.25" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Osc 1</text>
+<circle cx="641" cy="252" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M653.69 228.97 L664.5 211.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="641" y="192.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Waveform</text>
+<text x="641" y="328.25" text-anchor="middle" font-size="24" font-weight="400" fill="#45423C">Saw</text>
+<circle cx="438" cy="408" r="55" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M452.85 381.05 L465.5 360.7" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<rect x="1049" y="326" width="110" height="52" rx="6" fill="#53514A" stroke="#53514A" stroke-width="2"/>
+<text x="1104" y="359.875" text-anchor="middle" font-size="23" font-weight="700" fill="#F7F3E8">On</text>
+<circle cx="235" cy="408" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M247.69 384.97 L258.5 367.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="235" y="484.25" text-anchor="middle" font-size="24" font-weight="400" fill="#45423C">8′</text>
+<rect x="298" y="761" width="66" height="34" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="331" y="786.625" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">Off</text>
+<text x="331" y="744.625" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Osc 2 shape</text>
+<rect x="298" y="853" width="66" height="34" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="331" y="878.625" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">Off</text>
+<text x="331" y="839.25" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Osc 2 timed</text>
+<circle cx="1104" cy="246" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1116.69 222.97 L1127.5 205.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1104" y="186.25" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Osc 2</text>
+<circle cx="641" cy="408" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M653.69 384.97 L664.5 367.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="641" y="484.25" text-anchor="middle" font-size="24" font-weight="400" fill="#45423C">Saw</text>
+<rect x="673" y="791" width="34" height="52" rx="4" fill="#53514A" stroke="none" stroke-width="2"/>
+<path d="M681 801 L699 801" fill="none" stroke="#F7F3E8" stroke-width="4"/>
+<text x="690" y="746.375" text-anchor="middle" font-size="25" font-weight="400" fill="#242420">Osc 3 ctrl</text>
+<circle cx="438" cy="564" r="55" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M452.85 537.05 L465.5 516.7" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<rect x="1265" y="326" width="110" height="52" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="1320" y="359.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">On</text>
+<circle cx="235" cy="564" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M247.69 540.97 L258.5 523.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="235" y="640.25" text-anchor="middle" font-size="24" font-weight="400" fill="#45423C">8′</text>
+<rect x="484" y="761" width="66" height="34" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="517" y="786.625" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">Off</text>
+<text x="517" y="744.625" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Osc 3 shape</text>
+<rect x="484" y="853" width="66" height="34" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="517" y="878.625" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">Off</text>
+<text x="517" y="839.25" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Osc 3 timed</text>
+<circle cx="1320" cy="246" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1332.69 222.97 L1343.5 205.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1320" y="186.25" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Osc 3</text>
+<circle cx="641" cy="564" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M653.69 540.97 L664.5 523.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="641" y="640.25" text-anchor="middle" font-size="24" font-weight="400" fill="#45423C">Saw</text>
+<rect x="90" y="844" width="110" height="52" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="145" y="878.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Osc mod</text>
+<circle cx="1320" cy="577" r="19" fill="#2B2924" stroke="none" stroke-width="3"/>
+<circle cx="1320" cy="577" r="11" fill="#948E82" stroke="none" stroke-width="3"/>
+<text x="1320" y="623.25" text-anchor="middle" font-size="26" font-weight="400" fill="#45423C">Overload</text>
+<circle cx="2954" cy="451" r="25" fill="#53514A" stroke="none" stroke-width="3"/>
+<circle cx="2954" cy="451" r="13.75" fill="#2B2924" stroke="none" stroke-width="3"/>
+<text x="2954" y="507.625" text-anchor="middle" font-size="24" font-weight="400" fill="#45423C">Phones</text>
+<rect x="2943" y="790" width="34" height="52" rx="4" fill="#53514A" stroke="none" stroke-width="2"/>
+<path d="M2951 800 L2969 800" fill="none" stroke="#F7F3E8" stroke-width="4"/>
+<text x="2960" y="740.5" text-anchor="middle" font-size="25" font-weight="400" fill="#242420">Power</text>
+<circle cx="3034" cy="817" r="19" fill="#2B2924" stroke="none" stroke-width="3"/>
+<circle cx="3034" cy="817" r="11" fill="#FFBF68" stroke="none" stroke-width="3"/>
+<rect x="2659" y="798" width="42" height="36" rx="10" fill="#2B2924" stroke="none" stroke-width="2"/>
+<circle cx="2680" cy="809" r="10" fill="#F7F3E8" stroke="none" stroke-width="3"/>
+<text x="2658" y="775.125" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">ULTRA</text>
+<text x="2624" y="824.25" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">HI</text>
+<text x="2656" y="872.25" text-anchor="middle" font-size="24" font-weight="400" fill="#242420">LO</text>
+<text x="2680" y="737.625" text-anchor="middle" font-size="26" font-weight="400" fill="#242420">Quality</text>
+<rect x="2767" y="773" width="106" height="86" rx="4" fill="#2B2924" stroke="none" stroke-width="2"/>
+<text x="2820" y="826.375" text-anchor="middle" font-size="30" font-weight="400" fill="#FFBF68">HI</text>
+<text x="2820" y="890.25" text-anchor="middle" font-size="24" font-weight="400" fill="#45423C">Quality window</text>
+<circle cx="1027" cy="810" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M1039.69 786.97 L1050.5 769.58" fill="none" stroke="#F7F3E8" stroke-width="5"/>
+<text x="1027" y="750.125" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Tune</text>
+<circle cx="2736" cy="246" r="47" fill="#53514A" stroke="none" stroke-width="3"/>
+<path d="M2748.69 222.97 L2759.5 205.58" fill="none" stroke="#98601A" stroke-width="5"/>
+<circle cx="2736" cy="246" r="54" fill="none" stroke="#98601A" stroke-width="3"/>
+<text x="2736" y="186.625" text-anchor="middle" font-size="27" font-weight="400" fill="#242420">Volume</text>
+<text x="2180" y="64.25" text-anchor="middle" font-size="26" font-weight="400" fill="#45423C">Tempo</text>
+<rect x="14" y="925" width="3080" height="116" rx="0" fill="#C9C3B7" stroke="none" stroke-width="2"/>
+<path d="M14 925 L3094 925" fill="none" stroke="#948E82" stroke-width="2"/>
+<rect x="2669" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2712" y="985.5" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Arp</text>
+<rect x="2869" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2912" y="985.5" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Exp</text>
+<circle cx="2947" cy="957" r="3.5" fill="#45423C" stroke="none" stroke-width="3"/>
+<rect x="2769" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2812" y="987.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">FX</text>
+<circle cx="2847" cy="957" r="3.5" fill="#45423C" stroke="none" stroke-width="3"/>
+<rect x="2351" y="949" width="104" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2403" y="988.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Global</text>
+<rect x="2469" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2512" y="985.5" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Keys</text>
+<rect x="2569" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2612" y="987.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">LFO</text>
+<rect x="49" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="92" y="987.75" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Macro</text>
+<rect x="262" y="951" width="1582" height="58" rx="4" fill="#2B2924" stroke="none" stroke-width="2"/>
+<text x="1053" y="990.375" text-anchor="middle" font-size="30" font-weight="400" fill="#FFBF68">INIT PATCH   •   FACTORY</text>
+<rect x="1965" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2008" y="985.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">›</text>
+<rect x="2251" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2294" y="988.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Panel</text>
+<rect x="1865" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="1908" y="985.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">‹</text>
+<rect x="2067" y="949" width="170" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2152" y="987.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Save</text>
+<rect x="2969" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="3012" y="987.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">⚙</text>
+<rect x="149" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="192" y="987.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">★</text>
+<path d="M3092 1036 L3103 1025" fill="none" stroke="#53514A" stroke-width="3"/>
+<path d="M3084 1036 L3103 1017" fill="none" stroke="#53514A" stroke-width="3"/>
+<path d="M3076 1036 L3103 1009" fill="none" stroke="#53514A" stroke-width="3"/>
+</g>
+<text x="40" y="3142.12" text-anchor="start" font-size="36" font-weight="700" fill="#242420">Plugin · compact rail</text>
+<text x="40" y="3182.25" text-anchor="start" font-size="28" font-weight="400" fill="#45423C">The plugin rail carries the wider preset display and the compact resize grip.</text>
+<g transform="translate(0 2285)">
+<rect x="14" y="925" width="3080" height="116" rx="0" fill="#C9C3B7" stroke="none" stroke-width="2"/>
+<path d="M14 925 L3094 925" fill="none" stroke="#948E82" stroke-width="2"/>
+<rect x="2769" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2812" y="985.5" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Arp</text>
+<circle cx="2847" cy="957" r="3.5" fill="#45423C" stroke="none" stroke-width="3"/>
+<rect x="2869" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2912" y="985.5" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Exp</text>
+<rect x="2451" y="949" width="104" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2503" y="988.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Global</text>
+<rect x="2569" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2612" y="985.5" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Keys</text>
+<rect x="2669" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2712" y="987.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">LFO</text>
+<rect x="49" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="92" y="987.75" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Macro</text>
+<rect x="262" y="951" width="1682" height="58" rx="4" fill="#2B2924" stroke="none" stroke-width="2"/>
+<text x="1103" y="990.375" text-anchor="middle" font-size="30" font-weight="400" fill="#FFBF68">INIT PATCH   •   FACTORY</text>
+<rect x="2065" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2108" y="985.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">›</text>
+<rect x="2351" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2394" y="988.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Panel</text>
+<rect x="1965" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2008" y="985.25" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">‹</text>
+<rect x="2167" y="949" width="170" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="2252" y="987.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">Save</text>
+<rect x="2969" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="3012" y="987.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">⚙</text>
+<rect x="149" y="949" width="86" height="62" rx="6" fill="#F1EDE2" stroke="#53514A" stroke-width="2"/>
+<text x="192" y="987.875" text-anchor="middle" font-size="23" font-weight="400" fill="#242420">★</text>
+<path d="M3092 1036 L3103 1025" fill="none" stroke="#53514A" stroke-width="3"/>
+<path d="M3084 1036 L3103 1017" fill="none" stroke="#53514A" stroke-width="3"/>
+<path d="M3076 1036 L3103 1009" fill="none" stroke="#53514A" stroke-width="3"/>
+</g>
+</svg>
