@@ -397,7 +397,7 @@ def hardware(d,c, label=None, *, live=False, pressed=False, state="", caption=Tr
         angle = (SIX[0] if state=="lo" else SIX[3] if kind=="selector" else -47) if live else None
         knob(d,x,y,rr,selector=kind=="selector",angle=angle)
         if caption:
-            d.text(label,x,y+rr+(20 if ident=="osc2_frequency" else 31),23,max_width=112 if ident=="contour_amount" else 175)
+            d.text(label,x,y+rr+31,23,max_width=112 if ident=="contour_amount" else 175)
     elif kind=="switch":
         rocker(d,scaled_body(c,114,115),color=RED if any(s in ident for s in ("mod","keyboard","osc3_control")) else BLUE,pressed=pressed)
         if caption:
@@ -482,21 +482,21 @@ def upper(d, *, parts=True, live=False, mod=False, quality="", standalone=False)
         (2012,591,522,"AMPLIFIER","red"),
         (2564,143,504,"OUTPUT","blue"),
     ):
-        d.band(x,y,width,52,caption,color,29)
+        d.band(x,y,width,42 if caption=="AMPLIFIER" else 52,caption,color,24 if caption in {"OSCILLATORS","AMPLIFIER"} else 29)
     d.path("M1122 220V812 M1810 220V844 M2551 222V846 M466 219V347 M466 454V632",
            stroke="#735e53",width=2.4,attrs='opacity=".4"')
     # The top crossings and the return are the only fixed circuit lines.
     d.arrow("M1107 169H1130",BLUE)
     d.arrow("M1795 169H1816",RED)
     d.arrow("M2525 168H2544V598H2534",BLUE)
-    d.arrow("M2533 630H2590V425H2730",RED)
+    d.arrow("M2533 624H2590V425H2730",RED)
     d.text("VOICE SUM",2736,425,18,RED,anchor="left")
     d.path("M2971 426H2940",stroke=RED,width=3)
     d.arrow("M2690 807V860H1510V426H1544",BLUE)
     # The return belongs to the voice, ahead of the sum/main gain.
     d.text("VOICE FEEDBACK TO EXT INPUT",2166,885,24,BLUE)
-    d.text("LOUDNESS CONTOUR",2284,847,20,RED)
-    d.text("FILTER CONTOUR",2285,579,19,BLUE)
+    d.text("LOUDNESS CONTOUR",2284,835,20,RED)
+    d.text("FILTER CONTOUR",2290,169,22,WHITE)
     d.text("WHITE",1765,530,15,BLUE)
     d.text("PINK",1765,706,15,RED)
     d.text("LO",2992,461,17,BLUE)
@@ -504,7 +504,7 @@ def upper(d, *, parts=True, live=False, mod=False, quality="", standalone=False)
     d.text("ULTRA",3022,314,17,RED)
     d.text("OSC 1",820,273,26,BLUE)
     d.text("OSC 2",820,402,25,BLUE)
-    d.text("OSC 3",820,628,24,BLUE)
+    d.text("OSC 3",820,614,24,BLUE)
     for c in SURFACES["upper"]:
         ident=c["id"]
         label=UPPER_LABELS.get(ident,name(c))
@@ -530,25 +530,26 @@ def upper(d, *, parts=True, live=False, mod=False, quality="", standalone=False)
             if ident=="osc3_control" and mod:
                 d.add('<g opacity=".5">')
             hardware(d,c,label,live=live and c["kind"]!="lamp",
-                     caption=bool(label) and ident not in {"osc2_range","osc3_range","osc3_control","noise_type","filter_attack","filter_decay","filter_sustain","osc1_waveform","osc2_waveform","osc3_waveform"},
+                     caption=bool(label) and ident not in {"osc2_range","osc3_range","osc2_frequency","osc3_frequency","osc3_control","noise_type","filter_attack","filter_decay","filter_sustain","osc1_waveform","osc2_waveform","osc3_waveform"},
                      state="continuous" if mod and ident.endswith("_waveform") else "lo" if mod and ident.endswith("_range") else "")
             if ident=="osc3_control" and mod:
                 d.add("</g>")
         elif c["kind"] in {"knob","selector"}:
             mark_dial(d,*c["pos"],c)
             x,y=c["pos"]
-            if ident not in {"osc2_range","osc3_range","filter_attack","filter_decay","filter_sustain","osc1_waveform","osc2_waveform","osc3_waveform"}:
-                d.text(label,x,y+(65 if "frequency" in ident else 54)+(20 if ident=="osc2_frequency" else 31),23,max_width=112 if ident=="contour_amount" else 175)
+            if ident not in {"osc2_range","osc3_range","osc2_frequency","osc3_frequency","filter_attack","filter_decay","filter_sustain","osc1_waveform","osc2_waveform","osc3_waveform"}:
+                d.text(label,x,y+85,23,max_width=112 if ident=="contour_amount" else 175)
         elif c["kind"] in {"lamp","switch","toggle","jack"} and label and ident not in {"osc3_control","noise_type"}:
             # Fixed plate ink. Button-cap ink is painted by its own part.
             x,y=c["pos"]
             d.text(label,x,c["hit"][3]+(22 if c["kind"]=="jack" else 16 if c["kind"]=="lamp" else 44 if c["kind"]=="toggle" else 18),
                    21,max_width=168)
     for x,label in ((2080,"ATTACK"),(2281,"DECAY"),(2483,"SUSTAIN")):
-        d.text(label,x,548,20)
-    d.text("WAVEFORM",1021,169,22,WHITE)
+        d.text(label,x,566,20)
+    d.text("FREQ",852,169,22,WHITE)
+    d.text("WAVEFORM",1010,169,22,WHITE)
     d.text("OSC / NOISE / EXT",1612,169,21,WHITE)
-    d.text("OSC 3 CONTROL",352,735,20,INK)
+    d.text("OSC 3 CONTROL",332,735,20,INK,max_width=188)
 
 
 
@@ -657,7 +658,7 @@ def left_hand(d, macro=False, live=False):
                  label={"pitch_wheel":"PITCH","mod_wheel":"MODULATION"}.get(ident))
     for label, yy in (("PRIORITY",1098),("RETRIGGER",1188),("GLIDE",1268),("DECAY",1348),
                       ("VELOCITY",1411)):
-        d.text(label,163,yy,19,max_width=103)
+        d.text(label,158 if label=="RETRIGGER" else 163,yy,19,max_width=90 if label=="RETRIGGER" else 103)
     d.text("ON",258,1301,15,RED)
     d.text("ON",258,1381,15,RED)
 
