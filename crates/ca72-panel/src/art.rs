@@ -1286,14 +1286,20 @@ pub fn screws(arrangement: &Arrangement) -> Vec<(f64, f64, f64)> {
         .collect()
 }
 
-/// The jacks with no parameter (the controller's GLIDE and DECAY, the panel's PHONES): centre,
-/// radius and whether a nut is round it, in the drawing.
+/// Named passive sockets shown next to the left hand's active rockers.
+pub fn passive_left_jacks() -> impl Iterator<Item = (&'static str, (f64, f64, f64))> {
+    let (x, y) = crate::strip::LEFT_HAND;
+    ["glide_jack", "decay_jack"]
+        .into_iter()
+        .zip(LH_ROWS.map(move |row| (x + LH_JACK, y + row, 22.0)))
+}
+
+/// The jacks with no host parameter: centre, radius and whether a nut is round it.
 pub fn jacks(arrangement: &Arrangement) -> Vec<(f64, f64, f64, bool)> {
-    let (lx, ly) = crate::strip::LEFT_HAND;
-    LH_ROWS
-        .iter()
-        .chain([&LH_VELOCITY])
-        .map(|y| (lx + LH_JACK, ly + y, 22.0, true))
+    let (x, y) = crate::strip::velocity::jack_at();
+    passive_left_jacks()
+        .map(|(_, (x, y, r))| (x, y, r, true))
+        .chain([(x, y, 22.0, true)])
         .chain(
             arrangement
                 .phones
@@ -1582,14 +1588,14 @@ fn column(s: &mut Svg, ink: Ink) {
     if ink == Ink::All {
         let mountings = column_screws();
         // The GLIDE and DECAY jacks have no parameter: drawn, dimmed.
-        for y in LH_ROWS {
+        for (_, (x, y, r)) in passive_left_jacks() {
             put!(
                 s,
                 "<g transform='translate({} {})' opacity='0.5'>",
-                N(LH_JACK),
-                N(y)
+                N(x - lx),
+                N(y - ly)
             );
-            jack(s, 22.0, true);
+            jack(s, r, true);
             s.0.push_str("</g>");
         }
         // VELOCITY's is the velocity source's (decisions.md R-VELOCITY): drawn whole.

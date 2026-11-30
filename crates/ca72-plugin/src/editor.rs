@@ -162,6 +162,15 @@ fn height_in(width: u32, expanded: bool, panel: art::Panel) -> u32 {
     }
 }
 
+#[doc(hidden)]
+pub const FIRST_USE_ULTRA_DISMISS: &str = "notices.ultra_first_use_dismiss";
+
+/// The visible editor viewport in drawing coordinates. A modal pointer action such as the
+/// first-use ULTRA notice owns this viewport, including the area outside the notice itself.
+pub fn editor_window_bounds(top: f64, expanded: bool) -> [f64; 4] {
+    [0.0, top, art::W, if expanded { art::H } else { DRAWER_TOP }]
+}
+
 /// The panel's size of the look chosen on this computer, as an editor last opened or changed
 /// to it: the window's height before an editor opens (its look is read as it opens, and the
 /// window asked to follow it if it differs). The official panel's (0) until then.
@@ -3602,7 +3611,7 @@ impl Editing {
             self.composed = None;
             return;
         }
-        if !self.expanded() && y >= DRAWER_TOP {
+        if !self.expanded() && y >= editor_window_bounds(self.renderer.top(), false)[3] {
             return;
         }
         // A lit page key is inert before the usual press cancels typing or ends a gesture.
@@ -5262,10 +5271,9 @@ impl Editing {
         // note or a menu.
         self.poll_midi_learn();
         let map = &self.params.midi_map;
-        let bottom = if self.expanded() { art::H } else { DRAWER_TOP };
         self.learning.fit_menu(
             self.renderer.fonts(),
-            [0.0, self.renderer.top(), art::W, bottom],
+            editor_window_bounds(self.renderer.top(), self.expanded()),
         );
         let (note, ring, strip_ring, menu) = self.learning.scene(map, self.renderer.text_size());
         let note = note.or_else(|| self.ultra_note.then(|| self.ultra_note()));
@@ -11032,6 +11040,59 @@ mod tests {
         e.settings.shutter = true;
         frames(&mut e, t1 + Duration::from_secs(1), 1, QualityMode::Lo);
         assert!(!e.scene.opening.hidden && e.scene.opening.hamster == 1.0);
+    }
+
+    #[test]
+    fn ultra_notice_consumes_pointer_and_persists_read() {
+        let directory = tempfile::tempdir().unwrap();
+        for expanded in [true, false] {
+            let (mut e, host, params) = editing_at_hi();
+            let state = directory
+                .path()
+                .join(if expanded { "expanded" } else { "compact" });
+            e.settings_file = Some(state.clone());
+            params.editor_expanded.store(expanded, Ordering::Relaxed);
+            e.ultra_note = true;
+            let point = at(
+                &e,
+                if expanded {
+                    (80.0, art::H - 30.0)
+                } else {
+                    centre("cutoff")
+                },
+            );
+            go(&mut e, point);
+            host.take();
+            press(&mut e);
+            assert!(!e.ultra_note && e.settings.ultra_note_read);
+            assert!(Settings::read(&state).ultra_note_read);
+            assert!(
+                host.take().is_empty(),
+                "the underlying editor must not see the press"
+            );
+            release(&mut e);
+        }
+
+        if let Some(out) = std::env::var_os("CA72_ULTRA_NOTICE_EVIDENCE") {
+            let out = std::path::PathBuf::from(out);
+            std::fs::create_dir_all(&out).unwrap();
+            let (mut e, _, _) = editing_at_hi();
+            if let Some(pack) = std::env::var_os("CA72_3D_PACK") {
+                let look = Look::open(std::path::Path::new(&pack))
+                    .unwrap_or_else(|report| panic!("{report}"));
+                e.renderer = Renderer::with_pack(look, Lettering::Standard, 1.0, 1.0);
+            }
+            let [l, t, r, b] = editor_window_bounds(e.renderer.top(), true);
+            let view = [l, t, r - l, b - t];
+            for (splits, label) in [(true, "split"), (false, "whole")] {
+                let note = e.ultra_note_for(splits);
+                let layer = ca72_panel::learn::note(e.renderer.fonts(), &note);
+                let (x, y) = layer.origin;
+                let body = format!("<g transform='translate({x} {y})'>{}</g>", layer.body);
+                let svg = art::document(view, view[2] as u32, view[3] as u32, &body);
+                std::fs::write(out.join(format!("ultra-notice-{label}.svg")), svg).unwrap();
+            }
+        }
     }
 
     /// ULTRA's note shows once a computer: read in another editor since this one opened (a
