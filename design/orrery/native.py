@@ -2,7 +2,7 @@
 """Render the Brass Orrery concept in the shared Pneumatic Works studio."""
 import csv
 import json
-from math import cos, pi, sin
+from math import cos, pi, radians, sin
 from pathlib import Path
 import sys
 import xml.etree.ElementTree as ET
@@ -42,6 +42,16 @@ def painted_face(material, texture):
     graph.links.new(ink.outputs["Alpha"], mix.inputs[0])
     graph.links.new(ink.outputs["Color"], mix.inputs[2])
     graph.links.new(mix.outputs[0], base)
+    # Ink on the bezel or glass stays opaque across the metal/glass boundary.
+    for name in ("Metallic", "Transmission Weight"):
+        shading = shader.inputs[name]
+        if shading.default_value:
+            cutout = graph.nodes.new("ShaderNodeMath")
+            cutout.operation = "MULTIPLY_ADD"
+            cutout.inputs[1].default_value = -shading.default_value
+            cutout.inputs[2].default_value = shading.default_value
+            graph.links.new(ink.outputs["Alpha"], cutout.inputs[0])
+            graph.links.new(cutout.outputs[0], shading)
     return mat
 
 
@@ -86,6 +96,9 @@ def build_face(out):
     rig.finish("Orrery socket steel.dim", "#514f49", .55, .55)
     rig.blued = rig.finish("orrery.steel.blackened", "#161b22", .52, .73)
     painted = painted_face(steel, texture)
+    printed_brass = painted_face(rig.brass, texture)
+    printed_glass = painted_face(rig.glass, texture)
+    printed_velvet = painted_face(velvet, texture)
     rig.block("continuous steel casting", 777, 443.75, 1554, 887.5, .020, -.010, painted, .0024)
     for x in (7.5, 1546.5):
         rig.block("turned side trim", x, 443.75, 15, 887.5, .007, -.0012, steel, .0013)
@@ -100,9 +113,9 @@ def build_face(out):
     # Keep the original vector centres. The perimeter is terraced into the casting,
     # allowing the glass bevel to catch light without placing glass over any controls.
     for name, x, y, inner, outer, z, material in [
-        ("aperture outer brass", 845.5, 259.5, 185, 190, .0018, rig.brass),
-        ("aperture velvet collar", 845.5, 259.5, 175, 185, .0011, velvet),
-        ("aperture bevelled glass", 845.5, 259.5, 171.5, 175.5, .0016, rig.glass),
+        ("aperture outer brass", 845.5, 259.5, 185, 190, .0018, printed_brass),
+        ("aperture velvet collar", 845.5, 259.5, 175, 185, .0011, printed_velvet),
+        ("aperture bevelled glass", 845.5, 259.5, 171.5, 175.5, .0016, printed_glass),
         ("aperture glass backing", 845.5, 259.5, 171.5, 175.5, .00065, rig.brass),
     ]:
         ring(name, x, y, inner, outer, z, material)
@@ -116,8 +129,8 @@ def build_face(out):
         ], .28, rig.brass)
     curve = [((428.5,93), (281,71), (112.5,108), (99,210)),
              ((99,210), (82.5,320.5), (243.5,396), (394.5,387.5))]
-    for material, name, offset, width in [(velvet, "orbit velvet inlay", 0, 4.5),
-                                           (rig.brass, "orbit brass inlay", -.9, .48)]:
+    for material, name, offset, width in [(printed_velvet, "orbit velvet inlay", 0, 4.5),
+                                           (printed_brass, "orbit brass inlay", -.9, .48)]:
         points = []
         for a,b,c,d in curve:
             for i in range(65):
@@ -131,8 +144,8 @@ def build_face(out):
         obj.scale.z = .13
         obj.location.z = .00042
 
-    badge = painted_face(rig.brass, texture)
-    rig.block("foundry nameplate", 292.75, 32.5, 130.5, 41, .0021, .001, badge, .0011)
+    rig.block("foundry nameplate", 292.75, 32.5, 130.5, 41, .0021, .001,
+              printed_brass, .0011)
     for x in (234, 351.5):
         rig.mark("badge rivet", x, 32.5, .00255)
 
@@ -140,7 +153,7 @@ def build_face(out):
 def upright(name, x, y, w, h):
     rig.block(name+".seat", x,y,w,h,.002,.00085,rig.brass,.0012)
     rig.block(name+".slot", x,y,w-4,h-5,.0014,.00185,rig.gasket,.0011)
-    stem = rig.block(name+".stem", x,y,w*.26,h*.70,.003,.0025,rig.blued,.0006)
+    stem = rig.block(name+".stem", x,y,w*.26,h*.30,.003,.0025,rig.blued,.0006)
     radius = min(w*.28, 9)
     cap = rig.turned(name, x,y, [(0,.004),(radius,.004),(radius,.0057),
                      (radius-1,.0063),(0,.0063)], rig.cap_brass)
@@ -354,8 +367,17 @@ def main(out):
                       (("_timed",), "oscillators-low-range")]:
         visible = set().union(*(objs for id, objs in conditionals.items() if id.endswith(ids)))
         rig.hide(visible, False)
+        if name == "oscillators-low-range":
+            angle = radians(-83.75)
+            for hand, x, y, radius in rig.range_hands:
+                hand.location = rig.world(x+radius*sin(angle), y-radius*cos(angle), hand.location.z)
+                hand.rotation_euler.z = -angle
         pair(name, samples=24)
         rig.hide(visible, True)
+    for hand, x, y, radius in rig.range_hands:
+        angle = radians(-16.75)
+        hand.location = rig.world(x+radius*sin(angle), y-radius*cos(angle), hand.location.z)
+        hand.rotation_euler.z = -angle
 
     for name, entry in {
         "01-aperture": (652,70,1038,451),
@@ -366,6 +388,12 @@ def main(out):
         "06-keybed": (300,555,565,874),
     }.items():
         rig.render(f"native-crops/{name}.png", entry, samples=44)
+    quality = caps["quality"]
+    rest = quality.location.y
+    for state, travel in [("hi",0),("lo",-15),("ultra",15)]:
+        quality.location.y = rest + travel * rig.SCALE
+        rig.render(f"native-crops/quality-lever-{state}.png", (1275,345,1367,438), samples=42)
+    quality.location.y = rest
     for pressed in (False, True):
         if pressed:
             keys[41].rotation_euler.x = .068

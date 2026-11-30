@@ -55,7 +55,7 @@ def main(out):
         ("resize_grip","Three-notch resize grip"),
     ]
     scale = 3840/3108
-    cell_w,cell_h = 470,330
+    cell_w,cell_h = 470,430
     columns = 3
     sheet = Image.new("RGB",(cell_w*columns,cell_h*((len(studies)+columns-1)//columns)),
                       "#151e27")
@@ -92,6 +92,15 @@ def main(out):
             strip.paste(photo,(x,0))
             draw.text((x+a/2,b+23),label,anchor="mm",font=font,fill="#f2e4ca")
         strip.save(out/f"native-crops/{family}-travel-study.png")
+    frames = [open_png("native-crops", f"quality-lever-{mode}") for mode in ("lo","hi","ultra")]
+    a,b = frames[0].size
+    lever = Image.new("RGB",(3*a+52,b+46),"#151e27")
+    draw = ImageDraw.Draw(lever)
+    for i,(photo,label) in enumerate(zip(frames,("LO","HI","ULTRA"),strict=True)):
+        x = i*(a+26)
+        lever.paste(photo,(x,0))
+        draw.text((x+a/2,b+23),label,anchor="mm",font=font,fill="#f2e4ca")
+    lever.save(out/"native-crops/quality-lever-study.png")
     print(f"{len(studies)} labelled same-rig crops, native key and rocker travel preserved")
 
 

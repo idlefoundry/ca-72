@@ -100,7 +100,7 @@ text = "ON"
 at = [1510, 867, 18]
 [[legend]]
 text = "OVERLOAD"
-at = [1625, 872, 17]
+at = [1621, 857, 17]
 [[legend]]
 text = "CUTOFF"
 at = [1515, 267, 19]
