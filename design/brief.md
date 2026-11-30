@@ -4,7 +4,7 @@
 > **Plugin:** idlefoundry/ca-72. **Mode:** themed. **Theme:** Clear Shell '99. A smoked-violet late-1990s voice workstation. A cold, pale
 > audio diagram on the recessed inner deck reads through a bright translucent lid. Moulded
 > ribs frame the controls, and coloured modulation plugs mark the two ends of a live route.
-> Original theme.. **Scope:** all surfaces except none. **Target:** preview.
+> Original theme. **Scope:** all surfaces except none. **Target:** preview.
 > **Branch:** `ui3d/ca-72/themed-clear-shell-99` from `origin/main` (worktree).
 > **Done when:** the skill's §1 list is all true, including an independent critic PASS (§12)
 > on the concept and on the full build. Before you call it finished, check your work against
@@ -37,7 +37,7 @@ NOISE ─┤      FILTER CONTOUR  LOUDNESS CONTOUR
 EXT   ─┘
 ```
 
-Preserve the stock horizontal scale and support the closed lower bay as well as the source minimum width. Dedicated preview includes the voice deck, rail, wheels, Global, Keys, LFO, Macro, Expression, Arp, FX and pins, preset browser and edit modes, all routing and parameter overlays, Settings and submenus, MIDI mappings, notices, resize, and standalone transport and Audio & MIDI. The shared snapshots supply a comparison set. Source hit precedence decides overlapping states such as keys, layered modal controls and transient menus. A visible modulation cable requires an actual assignment in the preview scenario. Dormant Phones and the reserved velocity jack get separate fixture drawings.
+Preserve the stock horizontal scale and support the closed lower bay as well as the source minimum width. Dedicated preview includes the voice deck, rail, wheels, Global, Keys, LFO, Macro, Expression, Arp, FX and pins, preset browser and edit modes, all routing and parameter overlays, Settings and submenus, MIDI mappings, notices, resize, and standalone transport and Audio & MIDI. The shared snapshots supply a comparison set. Source hit precedence decides overlapping states such as keys, layered modal controls and transient menus. A visible modulation cable requires an actual assignment in the preview scenario. Dormant PHONES gets a separate fixture drawing. The velocity jack gets a live assignment study.
 
 ## Mood references
 
