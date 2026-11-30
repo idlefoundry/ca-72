@@ -2,6 +2,8 @@
 """Render the Pneumatic Works concept and two physical travel specimens in Cycles."""
 
 from math import cos, radians, sin
+import csv
+import json
 from pathlib import Path
 import re
 import sys
@@ -139,7 +141,7 @@ def elbow(name, points, radius, z, material):
     return tube(name, [(p.x, p.y, z) for p in rounded], radius, material)
 
 
-def type_on_face(name, words, x, y, size, z=0.00026, align="CENTER", ink=None, bold=True):
+def type_on_face(name, words, x, y, size, z=0.00026, align="CENTER", ink=None, bold=True, *, center=False, limit=None):
     if not words:
         return
     curve = bpy.data.curves.new(name, "FONT")
@@ -152,6 +154,18 @@ def type_on_face(name, words, x, y, size, z=0.00026, align="CENTER", ink=None, b
     bpy.context.collection.objects.link(obj)
     obj.location = world(x, y, z)
     obj.data.materials.append(ink or ivory)
+    if center:
+        bpy.context.view_layer.update()
+        bbox = obj.bound_box
+        left, right = min(v[0] for v in bbox), max(v[0] for v in bbox)
+        low, high = min(v[1] for v in bbox), max(v[1] for v in bbox)
+        factor = min(1.0, limit * SCALE / (right-left)) if limit else 1.0
+        obj.scale = (factor, factor, 1)
+        if align == "CENTER":
+            obj.location.x -= (left+right)*factor/2
+        obj.location.y -= (low+high)*factor/2
+        if name.endswith(".caption"):
+            caption_sizes.append((name, words, round((high-low)*factor/SCALE * WIDTH/DRAW_WIDTH,3)))
     return obj
 
 
@@ -174,14 +188,16 @@ def knob(name, x, y, radius, selector=False):
                       (cap * SCALE, .0082), (0, .0082)], iron, segments=72)
     obj.location = world(x, y)
     turned(name + ".cap", x, y, [(0, .00825), (cap, .00825), (cap, .0089),
-           (cap - .8, .00915), (0, .00915)], brass if not selector else blued)
+           (cap - .8, .00915), (0, .00915)], cap_brass if not selector else blued)
     angle = radians({"mod_mix":-33, "cutoff":27, "feedback":-42, "volume":51,
                      "osc1_volume":42, "osc2_volume":-29, "osc3_volume":-52,
                      "osc2_frequency":15, "osc3_frequency":-21,
                      "osc2_waveform":50.25, "osc3_waveform":-50.25}.get(name, -16.75 if selector else 0))
     hand = block(name + ".index", x + (cap-5)*sin(angle), y - (cap-5)*cos(angle),
-                 2, 6, .00048, .00935, ivory if selector else black_ink, .00015)
+                 2, 6, .00048, .00935, ivory, .00015)
     hand.rotation_euler.z = -angle
+    if name in {"osc2_range", "osc3_range"}:
+        range_hands.append((hand, x, y, cap-5))
 
 
 def rocker(name, x, y, w, h, vertical=False, pressed=False):
@@ -196,7 +212,7 @@ def rocker(name, x, y, w, h, vertical=False, pressed=False):
 
 def gauge():
     x, y = positions["overload"]
-    block("manometer.seat", x, y, 78, 27, .004, .0019, brass, .0018)
+    block("overload", x, y, 78, 27, .004, .0019, brass, .0018)
     block("manometer.dark_scale", x, y, 70, 20, .002, .00395, gasket, .0011)
     points = [(x - 28, y - 3), (x - 28, y + 5), (x + 28, y + 5), (x + 28, y - 3)]
     elbow("manometer.glass_tube", points, 1.65, .0062, glass)
@@ -209,7 +225,7 @@ def gauge():
 
 
 def window(name, x, y, w, h):
-    block(name + ".rim", x, y, w + 4, h + 4, .0028, .00135, brass, .0008)
+    block(name, x, y, w + 4, h + 4, .0028, .00135, brass, .0008)
     block(name + ".liner", x, y, w, h, .0017, .00255, gasket, .00065)
     block(name + ".glass", x, y, w - 3, h - 3, .0008, .0038, dark_glass, .00032)
 
@@ -232,7 +248,7 @@ def key_mesh(child):
              for z in (-.003, 0.0) for x, y in points]
     faces = [tuple(range(n)), tuple(range(n, 2*n))]
     faces.extend((i, (i+1) % n, (i+1) % n + n, i+n) for i in range(n))
-    obj = mesh_object(f"key.{note}", local, faces, material)
+    obj = mesh_object(f"key/{note-40}", local, faces, material)
     obj.location = world(cx, hinge, top_z)
     bevel = obj.modifiers.new("Rounded rim", "BEVEL")
     bevel.width = .00048
@@ -267,9 +283,9 @@ def draw_console():
         ("oscillator 3", [(272,104),(272,114),(419,114)], 2.5),
         ("noise", [(356,104),(419,104)], 2.5),
         ("host auxiliary", [(520,101),(670,101),(670,125)], 2.5),
-        ("feedback", [(1245,125),(1245,81),(670,81),(670,101)], 2.7),
-        ("A-440", [(1225,283),(1232,283),(1232,125)], 2.15),
-        ("main audio", [(423,125),(1521,125)], 5.0),
+        ("feedback", [(1260,125),(1260,81),(670,81),(670,101)], 3.1),
+        ("A-440", [(1225,294),(1249,294),(1249,125)], 2.6),
+        ("main audio", [(423,125),(1521,125)], 6.6),
     ]
     for name, points, radius in paths:
         elbow("pipe." + name, points, radius, .004, pipe_iron)
@@ -285,7 +301,9 @@ def draw_console():
                 turned("hex bolt", x + dx, y + dy,
                        [(0,.0085),(1.45,.0085),(1.45,.0095),(0,.0095)], blued, 6)
     for x in (452, 703, 1037, 1208, 1513):
-        tube("direction of audio", [(x-3,128,.0067),(x+3,125,.0067),(x-3,122,.0067)], .5, brass)
+        tube("direction of audio", [(x-3,128,.0071),(x+3,125,.0071),(x-3,122,.0071)], .5, brass)
+    tube("A-440 inlet direction", [(1247,146,.0051),(1249,140,.0051),(1251,146,.0051)], .55, brass)
+    tube("feedback return direction", [(1093,78,.0054),(1086,81,.0054),(1093,84,.0054)], .55, brass)
     for x in (415, 714, 1050, 1252):
         tube("engraved stage boundary", [(x,146,.0002),(x,447,.0002)], .35, pipe_iron)
 
@@ -301,6 +319,8 @@ def draw_console():
         first = set(bpy.data.objects)
         if kind in {"knob", "selector"}:
             radius = hit_w/2 - 4
+            if name in {"filter_mode","filter_poles"}:
+                radius *= .75
             gland(name + ".seat", x, y, radius + 1.3)
             first = set(bpy.data.objects)
             knob(name, x, y, radius, kind == "selector")
@@ -323,11 +343,14 @@ def draw_console():
             gland(name, x, y, 13)
         if kind in {"knob", "selector", "button", "switch", "toggle"}:
             moving.extend(set(bpy.data.objects) - first)
+        if name in {"osc2_timed", "osc3_timed"}:
+            # Seats and caps vanish outside the oscillator RANGE's LO detent.
+            timed_parts.extend(o for o in (bpy.data.objects.get(name), bpy.data.objects.get(name+".seat")) if o)
 
     for legend in PACK["text"]:
         x, y = legend["at"]
-        size = legend["size"] / 2
-        type_on_face("engraved legend", legend["text"], x/2, (y+130)/2+size*.25, size)
+        size = legend["size"] * .72
+        type_on_face("face.caption", legend["text"], x/2, (y+130)/2, size, center=True)
     upper = PROOF.find(f"{SVG}g[@id='upper-controls']")
     for control in upper:
         name = control.get("id")
@@ -341,39 +364,68 @@ def draw_console():
                 cap = switches[name]
                 rotation = cap.rotation_euler.copy()
                 cap.rotation_euler = (0, 0, 0)
-                ink = type_on_face(name + ".engraving", words, x, y + 2.8, 8.0, .00444, ink=black_ink)
+                ink = type_on_face(name + ".caption", words, x, y, 9.6, .00445,
+                                   ink=black_ink, center=True, limit=25 if name.endswith("_timed") else 48)
                 bpy.context.view_layer.update()
                 ink.parent = cap
                 ink.matrix_parent_inverse = cap.matrix_world.inverted()
                 cap.rotation_euler = rotation
                 moving.append(ink)
+                if name in {"osc2_timed", "osc3_timed"}:
+                    timed_parts.append(ink)
                 continue
     return moving
 
 
+def rail_console(hosted):
+    preexisting = set(bpy.data.objects)
+    caps = {}
+    if hosted:
+        fixtures = json.loads((OUT / "source-layout/lower.json").read_text())["controls"]
+        screen = next(f for f in fixtures if f.get("param") == "preset_name")
+        window("hosted/preset", screen["x"]/2, (925+screen["y"])/2, screen["w"]/2, screen["h"]/2)
+        buttons = [(f["param"], f["x"]/2, f["w"]/2) for f in fixtures if f["kind"] == "rail_key"]
+        names = {"keyboard":"keys","mpe":"exp"}
+    else:
+        window("rail/name", 526.5, 490, 791, 25)
+        buttons = [(e["id"].split(".")[-1], e["pos"][0]/2, (e["hit"][2]-e["hit"][0])/2)
+                   for e in SCENE_MAP if e["surface"] == "rail" and e["id"] != "rail.name"]
+        names = {}
+    prefix = "hosted/" if hosted else "rail/"
+    for source, x, width in buttons:
+        ident = names.get(source, source)
+        words = {"star":"FAV","prev":"<","next":">","settings":"SET"}.get(ident, ident.upper())
+        name = prefix + ident
+        cap = block(name, x, 490, width, 29, .0030, .0015, brass, .0008)
+        caps[ident] = cap
+        caption = type_on_face(name + ".caption", words, x, 490, 12.4, .00312,
+                               ink=black_ink, center=True, limit=width-8)
+        bpy.context.view_layer.update()
+        caption.parent = cap
+        caption.matrix_parent_inverse = cap.matrix_world.inverted()
+    return set(bpy.data.objects)-preexisting, caps
+
+
 def lower_console():
-    rail = next(c for c in SCENE_MAP if c["id"] == "rail.name")
-    # The rail inventory uses the plug-in rail. Use the native standalone dimensions
-    # from the concept SVG, including the FX button and its narrower preset glass.
-    window("preset", 526.5, 490, 791, 25)
-    labels = PROOF.find(f"{SVG}g[@aria-label='Standalone preset rail']")
-    for rect, text in zip(list(labels)[::2], list(labels)[1::2]):
-        x = float(text.get("x"))
-        w = float(rect.get("width"))
-        block("rail.button", x, 490, w, 29, .0030, .0015, brass, .0008)
-        word = {"★":"FAV","◀":"<","▶":">"}.get(text.text, text.text)
-        type_on_face("rail.legend", word, x, 494, 10.8, .0031, ink=black_ink)
+    preexisting = set(bpy.data.objects)
     tempo = positions["standalone.tempo"]
-    window("tempo", *tempo, 124.5, 35)
+    window("standalone/tempo", *tempo, 124.5, 35)
     for value in ("typing", "midi", "panic"):
         x, y = positions[f"standalone.{value}"]
-        block(value, x, y, 43, 31, .003, .0015, brass)
-        type_on_face(value + ".legend", value.upper(), x, y+4, 10, .00315, ink=black_ink)
-    window("keyboard.range", *positions["keyboard_range"], 174, 16.5)
+        name = "standalone/" + value
+        cap = block(name, x, y, 43, 31, .003, .0015, brass)
+        caption = type_on_face(name + ".caption", value.upper(), x, y, 12.4, .00315,
+                               ink=black_ink, center=True, limit=35)
+        bpy.context.view_layer.update()
+        caption.parent = cap
+        caption.matrix_parent_inverse = cap.matrix_world.inverted()
+        standalone_caps[value] = cap
+    corner = set(bpy.data.objects)-preexisting
+    window("keyboard_range", *positions["keyboard_range"], 174, 16.5)
     for name, sign in [("octave_down", "-"), ("octave_up", "+")]:
         x, y = positions[name]
         block(name, x, y, 27, 19, .0030, .0015, brass, .00075)
-        type_on_face(name + ".legend", sign, x, y+4, 12, .0032, ink=black_ink)
+        type_on_face(name + ".caption", sign, x, y, 12.4, .0032, ink=black_ink, center=True)
 
     block("key bed", 862, 712, 1325, 315, .004, -.0008, gasket, .001)
     for child in PROOF.iter():
@@ -392,13 +444,14 @@ def lower_console():
         x, y = positions[name]
         rocker(name, x, y, 48, 22)
         type_on_face(name + ".legend", {"note_priority": "PRIORITY"}.get(name, name.split("_")[0].upper()), x, y+26, 9.2)
-    gland("velocity jack", *positions["velocity_jack"], 11)
-    for x, y in (positions[f"velocity_lamp.{i}"] for i in range(1,11)):
-        block("velocity lens", x, y, 5, 5, .0025, .0012, amber_glass, .0004)
+    gland("velocity_jack", *positions["velocity_jack"], 11)
+    for i in range(1,11):
+        x, y = positions[f"velocity_lamp.{i}"]
+        block(f"velocity_lamp/{i}", x, y, 5, 5, .0025, .0012, amber_glass, .0004)
     for n in range(3):
         x = 1529 + n*5
-        tube("resize notch",[(x,880,.0005),(x+7,873,.0005)],.7,brass)
-    assert rail["kind"] == "display"
+        tube("resize_grip" if n == 0 else "resize notch", [(x,880,.0005),(x+7,873,.0005)], .7, brass)
+    return corner
 
 
 def render(path, region=None, samples=32):
@@ -426,12 +479,32 @@ fonts = {bold: bpy.data.fonts.load(str(FONT_DIR / f"URWGothic-{name}.otf"))
          for bold, name in [(False, "Book"), (True, "Demi")]}
 iron = finish("pw.iron.sandcast", "#211f1c", .82, .16,
               grain=((1250,1460,1180), "#181715", "#302c27"), bump=.00012)
-pipe_iron = finish("pw.iron.pipe", "#60584e", .55, .52,
-                   grain=((1900,1750,2200), "#514946", "#746c5d"), bump=.00008)
+pipe_iron = finish("pw.iron.pipe", "#292622", .61, .11,
+                   grain=((1300,1500,1400), "#201e1c", "#38332d"), bump=.00011)
 walnut = finish("pw.walnut.oiled", "#3c2319", .55,
                 grain=((28,580,490), "#23130d", "#5b331e"), bump=.00015)
-brass = finish("pw.brass.satin", "#9a7043", .38, .91,
-               grain=((135,2050,1700), "#705034", "#a98754"), bump=.000036)
+brass = finish("pw.brass.satin", "#c48543", .38, 1.0)
+brass.node_tree.nodes.get("Principled BSDF").inputs["Anisotropic"].default_value = .30
+cap_brass = brass.copy()
+cap_brass.name = "pw.brass.satin.turned"
+nodes = cap_brass.node_tree
+coord = nodes.nodes.new("ShaderNodeTexCoord")
+radius = nodes.nodes.new("ShaderNodeVectorMath")
+radius.operation = "LENGTH"
+nodes.links.new(coord.outputs["Object"], radius.inputs[0])
+bands = nodes.nodes.new("ShaderNodeMath")
+bands.operation = "MULTIPLY"
+bands.inputs[1].default_value = 13500
+nodes.links.new(radius.outputs["Value"], bands.inputs[0])
+sine = nodes.nodes.new("ShaderNodeMath")
+sine.operation = "SINE"
+nodes.links.new(bands.outputs[0], sine.inputs[0])
+roughness = nodes.nodes.new("ShaderNodeMath")
+roughness.operation = "MULTIPLY_ADD"
+roughness.inputs[1].default_value = .025
+roughness.inputs[2].default_value = .37
+nodes.links.new(sine.outputs[0], roughness.inputs[0])
+nodes.links.new(roughness.outputs[0], nodes.nodes.get("Principled BSDF").inputs["Roughness"])
 blued = finish("pw.iron.burnished", "#252727", .46, .46)
 gasket = finish("pw.glass.liner", "#171915", .55)
 ivory = finish("pw.engraving.ivory", "#f2e4ca", .65)
@@ -441,34 +514,112 @@ glass = finish("pw.glass.clear", "#f0e9df", .095, transmission=.96)
 dark_glass = finish("pw.glass.smoked", "#242921", .21, transmission=.72)
 amber_glass = finish("pw.lamp.amber.unlit", "#844b20", .23, transmission=.63)
 positions = {entry["id"]: convert_position(entry) for entry in SCENE_MAP}
-switches, keys = {}, {}
+switches, keys, standalone_caps = {}, {}, {}
+range_hands, timed_parts, caption_sizes = [], [], []
 moving_controls = draw_console()
-lower_console()
-for obj in moving_controls:
-    obj.hide_render = True
-for obj in keys.values():
-    obj.hide_render = True
-for obj in switches.values():
-    obj.hide_render = True
+corner = lower_console()
+standalone_rail, rail_caps = rail_console(False)
+hosted_rail, _ = rail_console(True)
+
+
+def hide(objects, value):
+    for obj in objects:
+        obj.hide_render = value
+
+
+hide(hosted_rail, True)
+hide([*moving_controls, *keys.values(), *switches.values(), *timed_parts], True)
 render("cycles-face.png", samples=22)
-for obj in [*moving_controls, *keys.values(), *switches.values()]:
-    obj.hide_render = False
+hide([*moving_controls, *keys.values(), *switches.values()], False)
+hide(timed_parts, True)
 render("cycles-hero.png", samples=44)
 
-# Same camera, crop, lighting and materials. The differences are physical travel.
-part_region = (510, 173, 608, 232)
-key_region = (325, 552, 575, 873)
+# Raster proof of the real cap lettering against the centred modeled caps.
+base_visibility = {obj: obj.hide_render for obj in bpy.data.objects}
+caps = {obj for obj in standalone_rail | corner if obj.name.endswith(".caption")}
+for obj in base_visibility:
+    obj.hide_render = obj not in caps
+scene.render.film_transparent = True
+scene.render.image_settings.color_mode = "RGBA"
+render("caption-ink-mask.png", samples=8)
+scene.render.film_transparent = False
+scene.render.image_settings.color_mode = "RGB"
+for obj, hidden in base_visibility.items():
+    obj.hide_render = hidden
+hide(standalone_rail | corner, True)
+hide(hosted_rail, False)
+render("cycles-hosted.png", samples=44)
+hide(hosted_rail, True)
+hide(standalone_rail | corner, False)
+
+# One cap sample at a known state, with unchanged 4K scale and lighting.
+part_region = (510, 153, 608, 221)
 render("switch-released.png", part_region)
-render("keys-released.png", key_region)
 switches["osc1_on"].rotation_euler.y *= -1
-keys[46].rotation_euler.x = .050
-keys[47].rotation_euler.x = .032
 render("switch-pressed.png", part_region)
+switches["osc1_on"].rotation_euler.y *= -1
+corner_region = (1205, 10, 1507, 60)
+standalone_caps["panic"].location.z -= .0017
+standalone_caps["panic"].rotation_euler.x = -.07
+render("standalone-held.png", corner_region)
+standalone_caps["panic"].location.z += .0017
+standalone_caps["panic"].rotation_euler.x = 0
+held_rail = rail_caps["keys"]
+held_rail.location.z -= .0017
+held_rail.rotation_euler.x = -.069
+render("rail-held.png", (1205, 470, 1435, 512))
+held_rail.location.z += .0017
+held_rail.rotation_euler.x = 0
+
+range_before = [(hand.location.copy(), hand.rotation_euler.copy()) for hand, *_ in range_hands]
+for hand, x, y, r in range_hands:
+    angle = radians(-83.75)
+    hand.location = world(x + r*sin(angle), y - r*cos(angle), hand.location.z)
+    hand.rotation_euler.z = -angle
+hide(timed_parts, False)
+render("oscillator-lo.png", (16, 219, 403, 385))
+for (hand, *_), (location, rotation) in zip(range_hands, range_before):
+    hand.location, hand.rotation_euler = location, rotation
+hide(timed_parts, True)
+
+key_region = (325, 552, 575, 873)
+render("keys-released.png", key_region)
+keys[46].rotation_euler.x = .068
+keys[47].rotation_euler.x = .034
 render("keys-pressed.png", key_region)
 
-switches["osc1_on"].rotation_euler.y *= -1
+# A raking view shows the two physical heights. Only the camera moves.
+camera = scene.camera
+camera_location = camera.location.copy()
+camera_rotation = camera.rotation_euler.copy()
+camera_scale = camera.data.ortho_scale
+scene.render.resolution_x, scene.render.resolution_y = 860, 545
+look = Vector(world(431, 716, .002))
+camera.location = look + Vector((.072, -.32, .38))
+camera.rotation_euler = (look - camera.location).to_track_quat("-Z", "Y").to_euler()
+camera.data.ortho_scale = .14
+render("keys-rake-pressed.png", samples=36)
 for note in (46, 47):
     keys[note].rotation_euler.x = 0
+render("keys-rake-released.png", samples=36)
+scene.render.resolution_x, scene.render.resolution_y = WIDTH, HEIGHT
+camera.location, camera.rotation_euler = camera_location, camera_rotation
+camera.data.ortho_scale = camera_scale
+
+surfaces = {"upper", "keys", "rail", "standalone", "wheels", "window"}
+with (OUT / "checks/scene-elements.tsv").open("w") as file:
+    report = csv.writer(file, delimiter="\t", lineterminator="\n")
+    report.writerow(("surface", "control", "element", "present"))
+    for item in SCENE_MAP:
+        if item["surface"] in surfaces:
+            found = item["element"] in bpy.data.objects
+            report.writerow((item["surface"], item["id"], item["element"], found))
+            assert found, item
+with (OUT / "checks/caption-mesh.tsv").open("w") as file:
+    report = csv.writer(file, delimiter="\t", lineterminator="\n")
+    report.writerow(("element", "words", "ink_height_4k"))
+    report.writerows(caption_sizes)
+
 scene.render.use_border = False
 scene.render.use_crop_to_border = False
 scene.render.filepath = "//cycles-hero.png"

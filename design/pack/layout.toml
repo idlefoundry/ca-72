@@ -45,12 +45,12 @@ at = [222.0, 554.0]
 
 [[control]]
 param = "osc2_frequency"
-at = [410.0, 406.0]
+at = [410, 354]
 big = true
 
 [[control]]
 param = "osc3_frequency"
-at = [410.0, 554.0]
+at = [410, 562]
 big = true
 
 [[control]]
@@ -94,11 +94,11 @@ at = [726.0, 590.0]
 
 [[control]]
 param = "osc1_volume"
-at = [1022.0, 268.0]
+at = [1026, 230]
 
 [[control]]
 param = "osc1_on"
-at = [1144.0, 268.0]
+at = [1158, 230]
 size = [108, 50]
 colour = "blue"
 on = "right"
@@ -116,33 +116,33 @@ on = "right"
 
 [[control]]
 param = "osc2_volume"
-at = [1022.0, 412.0]
+at = [1002, 390]
 
 [[control]]
 param = "osc2_on"
-at = [1144.0, 412.0]
+at = [1144, 390]
 size = [108, 50]
 colour = "blue"
 on = "right"
 
 [[control]]
 param = "noise_volume"
-at = [1022.0, 700.0]
+at = [1002, 704]
 
 [[control]]
 param = "noise_on"
-at = [1144.0, 700.0]
+at = [1158, 704]
 size = [108, 50]
 colour = "blue"
 on = "right"
 
 [[control]]
 param = "osc3_volume"
-at = [1022.0, 556.0]
+at = [1026, 550]
 
 [[control]]
 param = "osc3_on"
-at = [1144.0, 556.0]
+at = [1158, 550]
 size = [108, 50]
 colour = "blue"
 on = "right"
@@ -156,7 +156,7 @@ on = "bottom"
 
 [[control]]
 param = "filter_mode"
-at = [1550.0, 422.0]
+at = [1550, 432]
 
 [[control]]
 param = "filter_mod"
@@ -167,21 +167,21 @@ on = "right"
 
 [[control]]
 param = "keyboard_control_1"
-at = [1650.0, 720.0]
+at = [1650, 734]
 size = [108, 48]
 colour = "red"
 on = "right"
 
 [[control]]
 param = "keyboard_control_2"
-at = [1858.0, 720.0]
+at = [1858, 734]
 size = [108, 48]
 colour = "red"
 on = "right"
 
 [[control]]
 param = "filter_poles"
-at = [1754.0, 422.0]
+at = [1754, 432]
 
 [[control]]
 param = "cutoff"
@@ -197,23 +197,23 @@ at = [1958.0, 264.0]
 
 [[control]]
 param = "filter_attack"
-at = [1550.0, 620.0]
+at = [1548, 602]
 
 [[control]]
 param = "filter_decay"
-at = [1754.0, 620.0]
+at = [1754, 602]
 
 [[control]]
 param = "filter_sustain"
-at = [1958.0, 620.0]
+at = [1960, 602]
 
 [[control]]
 param = "loudness_attack"
-at = [2210.0, 304.0]
+at = [2172, 306]
 
 [[control]]
 param = "loudness_decay"
-at = [2386.0, 304.0]
+at = [2368, 306]
 
 [[control]]
 param = "loudness_sustain"
@@ -232,7 +232,7 @@ on = "right"
 
 [[control]]
 param = "a440"
-at = [2386.0, 436.0]
+at = [2386, 458]
 size = [112, 50]
 colour = "blue"
 on = "right"
@@ -329,7 +329,7 @@ size = 18
 
 [[text]]
 text = "FREQUENCY"
-at = [410, 290]
+at = [410, 232]
 size = 17
 
 [[text]]
@@ -354,32 +354,32 @@ size = 23
 
 [[text]]
 text = "VOLUME"
-at = [1022, 164]
+at = [1128, 165]
 size = 18
 
 [[text]]
 text = "ON"
-at = [1144, 164]
+at = [1186, 146]
 size = 18
 
 [[text]]
 text = "OSC 1"
-at = [886, 268]
+at = [878, 230]
 size = 17
 
 [[text]]
 text = "OSC 2"
-at = [886, 412]
+at = [870, 390]
 size = 17
 
 [[text]]
 text = "OSC 3"
-at = [886, 556]
+at = [878, 550]
 size = 17
 
 [[text]]
 text = "NOISE"
-at = [894, 700]
+at = [864, 710]
 size = 17
 
 [[text]]
@@ -424,67 +424,67 @@ size = 18
 
 [[text]]
 text = "MODE"
-at = [1550, 490]
+at = [1548, 486]
 size = 18
 
 [[text]]
 text = "POLES"
-at = [1754, 490]
+at = [1754, 486]
 size = 18
 
 [[text]]
 text = "FILTER MOD"
-at = [1958, 480]
+at = [1958, 366]
 size = 18
 
 [[text]]
 text = "FILTER CONTOUR"
-at = [1786, 504]
+at = [1957, 481]
 size = 22
 
 [[text]]
 text = "ATTACK"
-at = [1550, 530]
+at = [1548, 512]
 size = 17
 
 [[text]]
 text = "DECAY"
-at = [1754, 532]
+at = [1754, 510]
 size = 17
 
 [[text]]
 text = "SUSTAIN"
-at = [1958, 532]
+at = [1960, 512]
 size = 17
 
 [[text]]
 text = "KEY CONTROL 1"
-at = [1650, 772]
+at = [1650, 770]
 size = 18
 
 [[text]]
 text = "KEY CONTROL 2"
-at = [1858, 772]
+at = [1858, 770]
 size = 18
 
 [[text]]
 text = "AMPLIFIER"
-at = [2206, 168]
+at = [2181, 159]
 size = 24
 
 [[text]]
 text = "LOUDNESS CONTOUR"
-at = [2290, 196]
+at = [2304, 188]
 size = 18
 
 [[text]]
 text = "ATTACK"
-at = [2210, 218]
+at = [2172, 212]
 size = 17
 
 [[text]]
 text = "DECAY"
-at = [2386, 218]
+at = [2368, 212]
 size = 17
 
 [[text]]
@@ -494,7 +494,7 @@ size = 19
 
 [[text]]
 text = "A-440"
-at = [2386, 480]
+at = [2386, 506]
 size = 19
 
 [[text]]
@@ -559,7 +559,7 @@ size = 16
 
 [[text]]
 text = "MODULATION MIX"
-at = [443, 670]
+at = [442, 712]
 size = 17
 
 [[text]]

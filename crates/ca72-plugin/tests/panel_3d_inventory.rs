@@ -215,3 +215,31 @@ fn panel_3d_manifest_covers_the_live_editor() {
         );
     }
 }
+
+#[test]
+fn standalone_action_omission_and_extended_underside_are_rejected() {
+    use ca72_plugin::standalone_dialog::Action;
+    let expected = inventory::read(&Arrangement::official());
+    let encoded = toml::to_string(&expected).expect("serialize inventory");
+    let id = format!("standalone_settings.{}", Action::Refresh.id());
+    let mut missing: Manifest = toml::from_str(&encoded).expect("manifest");
+    missing.controls.retain(|c| c.id != id);
+    let error = check(&expected, &missing).expect_err("omitted refresh must fail");
+    assert!(
+        error.contains("1 missing") && error.contains(&id),
+        "{error}"
+    );
+
+    let mut enlarged: Manifest = toml::from_str(&encoded).expect("manifest");
+    let action = enlarged
+        .controls
+        .iter_mut()
+        .find(|c| c.id == id)
+        .expect("refresh");
+    action.hit[3] += 2.0;
+    let error = check(&expected, &enlarged).expect_err("underside hit must fail");
+    assert!(
+        error.contains("1 unmapped") && error.contains(&id),
+        "{error}"
+    );
+}

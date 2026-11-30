@@ -11,8 +11,8 @@ param = ["a440"]
 surface = "upper"
 element = "a440"
 states = ["released", "pressed", "a440: Off", "a440: On"]
-pos = [2386.0, 566.0]
-hit = [2326.0, 537.0, 2446.0, 595.0]
+pos = [2386.0, 588.0]
+hit = [2326.0, 559.0, 2446.0, 617.0]
 
 [[controls]]
 id = "arp.down"
@@ -341,8 +341,8 @@ param = ["filter_attack"]
 surface = "upper"
 element = "filter_attack"
 states = ["filter_attack: minimum", "filter_attack: interpolated", "filter_attack: maximum"]
-pos = [1550.0, 750.0]
-hit = [1488.0, 688.0, 1612.0, 812.0]
+pos = [1548.0, 732.0]
+hit = [1486.0, 670.0, 1610.0, 794.0]
 
 [[controls]]
 id = "filter_decay"
@@ -352,8 +352,8 @@ param = ["filter_decay"]
 surface = "upper"
 element = "filter_decay"
 states = ["filter_decay: minimum", "filter_decay: interpolated", "filter_decay: maximum"]
-pos = [1754.0, 750.0]
-hit = [1692.0, 688.0, 1816.0, 812.0]
+pos = [1754.0, 732.0]
+hit = [1692.0, 670.0, 1816.0, 794.0]
 
 [[controls]]
 id = "filter_mod"
@@ -374,8 +374,8 @@ param = ["filter_shape"]
 surface = "upper"
 element = "filter_mode"
 states = ["filter_shape: LO", "filter_shape: BAND", "filter_shape: STEEP HIGH", "filter_shape: NOTCH"]
-pos = [1550.0, 552.0]
-hit = [1490.0, 492.0, 1610.0, 612.0]
+pos = [1550.0, 562.0]
+hit = [1490.0, 502.0, 1610.0, 622.0]
 
 [[controls]]
 id = "filter_poles"
@@ -385,8 +385,8 @@ param = ["filter_poles"]
 surface = "upper"
 element = "filter_poles"
 states = ["filter_poles: 1", "filter_poles: 2", "filter_poles: 3", "filter_poles: 4"]
-pos = [1754.0, 552.0]
-hit = [1694.0, 492.0, 1814.0, 612.0]
+pos = [1754.0, 562.0]
+hit = [1694.0, 502.0, 1814.0, 622.0]
 
 [[controls]]
 id = "filter_sustain"
@@ -396,8 +396,8 @@ param = ["filter_sustain"]
 surface = "upper"
 element = "filter_sustain"
 states = ["filter_sustain: minimum", "filter_sustain: interpolated", "filter_sustain: maximum"]
-pos = [1958.0, 750.0]
-hit = [1896.0, 688.0, 2020.0, 812.0]
+pos = [1960.0, 732.0]
+hit = [1898.0, 670.0, 2022.0, 794.0]
 
 [[controls]]
 id = "fx.lock"
@@ -1958,8 +1958,8 @@ param = ["keyboard_control_1"]
 surface = "upper"
 element = "keyboard_control_1"
 states = ["released", "pressed", "keyboard_control_1: Off", "keyboard_control_1: On"]
-pos = [1650.0, 850.0]
-hit = [1592.0, 822.0, 1708.0, 878.0]
+pos = [1650.0, 864.0]
+hit = [1592.0, 836.0, 1708.0, 892.0]
 
 [[controls]]
 id = "keyboard_control_2"
@@ -1969,8 +1969,8 @@ param = ["keyboard_control_2"]
 surface = "upper"
 element = "keyboard_control_2"
 states = ["released", "pressed", "keyboard_control_2: Off", "keyboard_control_2: On"]
-pos = [1858.0, 850.0]
-hit = [1800.0, 822.0, 1916.0, 878.0]
+pos = [1858.0, 864.0]
+hit = [1800.0, 836.0, 1916.0, 892.0]
 
 [[controls]]
 id = "keyboard_range"
@@ -2618,8 +2618,8 @@ param = ["loudness_attack"]
 surface = "upper"
 element = "loudness_attack"
 states = ["loudness_attack: minimum", "loudness_attack: interpolated", "loudness_attack: maximum"]
-pos = [2210.0, 434.0]
-hit = [2148.0, 372.0, 2272.0, 496.0]
+pos = [2172.0, 436.0]
+hit = [2110.0, 374.0, 2234.0, 498.0]
 
 [[controls]]
 id = "loudness_decay"
@@ -2629,8 +2629,8 @@ param = ["loudness_decay"]
 surface = "upper"
 element = "loudness_decay"
 states = ["loudness_decay: minimum", "loudness_decay: interpolated", "loudness_decay: maximum"]
-pos = [2386.0, 434.0]
-hit = [2324.0, 372.0, 2448.0, 496.0]
+pos = [2368.0, 436.0]
+hit = [2306.0, 374.0, 2430.0, 498.0]
 
 [[controls]]
 id = "loudness_sustain"
@@ -3146,8 +3146,8 @@ param = ["noise_on"]
 surface = "upper"
 element = "noise_on"
 states = ["released", "pressed", "noise_on: Off", "noise_on: On"]
-pos = [1144.0, 830.0]
-hit = [1086.0, 801.0, 1202.0, 859.0]
+pos = [1158.0, 834.0]
+hit = [1100.0, 805.0, 1216.0, 863.0]
 
 [[controls]]
 id = "noise_type"
@@ -3168,8 +3168,8 @@ param = ["noise_volume"]
 surface = "upper"
 element = "noise_volume"
 states = ["noise_volume: minimum", "noise_volume: interpolated", "noise_volume: maximum"]
-pos = [1022.0, 830.0]
-hit = [960.0, 768.0, 1084.0, 892.0]
+pos = [1002.0, 834.0]
+hit = [940.0, 772.0, 1064.0, 896.0]
 
 [[controls]]
 id = "note_priority"
@@ -3300,8 +3300,8 @@ param = ["osc1_on"]
 surface = "upper"
 element = "osc1_on"
 states = ["released", "pressed", "osc1_on: Off", "osc1_on: On"]
-pos = [1144.0, 398.0]
-hit = [1086.0, 369.0, 1202.0, 427.0]
+pos = [1158.0, 360.0]
+hit = [1100.0, 331.0, 1216.0, 389.0]
 
 [[controls]]
 id = "osc1_range"
@@ -3344,8 +3344,8 @@ param = ["osc1_volume"]
 surface = "upper"
 element = "osc1_volume"
 states = ["osc1_volume: minimum", "osc1_volume: interpolated", "osc1_volume: maximum"]
-pos = [1022.0, 398.0]
-hit = [960.0, 336.0, 1084.0, 460.0]
+pos = [1026.0, 360.0]
+hit = [964.0, 298.0, 1088.0, 422.0]
 
 [[controls]]
 id = "osc1_waveform"
@@ -3366,8 +3366,8 @@ param = ["osc2_frequency", "osc2_division"]
 surface = "upper"
 element = "osc2_frequency"
 states = ["osc2_frequency: minimum", "osc2_frequency: interpolated", "osc2_frequency: maximum", "osc2_division: 4 bars", "osc2_division: 2 bars", "osc2_division: 1 bar", "osc2_division: 1/2 dotted", "osc2_division: 1/1 triplet", "osc2_division: 1/2", "osc2_division: 1/4 dotted", "osc2_division: 1/2 triplet", "osc2_division: 1/4", "osc2_division: 1/8 dotted", "osc2_division: 1/4 triplet", "osc2_division: 1/8", "osc2_division: 1/16 dotted", "osc2_division: 1/8 triplet", "osc2_division: 1/16", "osc2_division: 1/32 dotted", "osc2_division: 1/16 triplet", "osc2_division: 1/32"]
-pos = [410.0, 536.0]
-hit = [337.0, 463.0, 483.0, 609.0]
+pos = [410.0, 484.0]
+hit = [337.0, 411.0, 483.0, 557.0]
 
 [[controls]]
 id = "osc2_on"
@@ -3377,8 +3377,8 @@ param = ["osc2_on"]
 surface = "upper"
 element = "osc2_on"
 states = ["released", "pressed", "osc2_on: Off", "osc2_on: On"]
-pos = [1144.0, 542.0]
-hit = [1086.0, 513.0, 1202.0, 571.0]
+pos = [1144.0, 520.0]
+hit = [1086.0, 491.0, 1202.0, 549.0]
 
 [[controls]]
 id = "osc2_range"
@@ -3432,8 +3432,8 @@ param = ["osc2_volume"]
 surface = "upper"
 element = "osc2_volume"
 states = ["osc2_volume: minimum", "osc2_volume: interpolated", "osc2_volume: maximum"]
-pos = [1022.0, 542.0]
-hit = [960.0, 480.0, 1084.0, 604.0]
+pos = [1002.0, 520.0]
+hit = [940.0, 458.0, 1064.0, 582.0]
 
 [[controls]]
 id = "osc2_waveform"
@@ -3465,8 +3465,8 @@ param = ["osc3_frequency", "osc3_division"]
 surface = "upper"
 element = "osc3_frequency"
 states = ["osc3_frequency: minimum", "osc3_frequency: interpolated", "osc3_frequency: maximum", "osc3_division: 4 bars", "osc3_division: 2 bars", "osc3_division: 1 bar", "osc3_division: 1/2 dotted", "osc3_division: 1/1 triplet", "osc3_division: 1/2", "osc3_division: 1/4 dotted", "osc3_division: 1/2 triplet", "osc3_division: 1/4", "osc3_division: 1/8 dotted", "osc3_division: 1/4 triplet", "osc3_division: 1/8", "osc3_division: 1/16 dotted", "osc3_division: 1/8 triplet", "osc3_division: 1/16", "osc3_division: 1/32 dotted", "osc3_division: 1/16 triplet", "osc3_division: 1/32"]
-pos = [410.0, 684.0]
-hit = [337.0, 611.0, 483.0, 757.0]
+pos = [410.0, 692.0]
+hit = [337.0, 619.0, 483.0, 765.0]
 
 [[controls]]
 id = "osc3_on"
@@ -3476,8 +3476,8 @@ param = ["osc3_on"]
 surface = "upper"
 element = "osc3_on"
 states = ["released", "pressed", "osc3_on: Off", "osc3_on: On"]
-pos = [1144.0, 686.0]
-hit = [1086.0, 657.0, 1202.0, 715.0]
+pos = [1158.0, 680.0]
+hit = [1100.0, 651.0, 1216.0, 709.0]
 
 [[controls]]
 id = "osc3_range"
@@ -3531,8 +3531,8 @@ param = ["osc3_volume"]
 surface = "upper"
 element = "osc3_volume"
 states = ["osc3_volume: minimum", "osc3_volume: interpolated", "osc3_volume: maximum"]
-pos = [1022.0, 686.0]
-hit = [960.0, 624.0, 1084.0, 748.0]
+pos = [1026.0, 680.0]
+hit = [964.0, 618.0, 1088.0, 742.0]
 
 [[controls]]
 id = "osc3_waveform"
@@ -4537,168 +4537,201 @@ hit = [2663.0, 28.0, 2757.0, 102.0]
 
 [[controls]]
 id = "standalone_settings.apply_done"
-label = "APPLY DONE"
-kind = "row"
+label = "DONE"
+kind = "button"
 param = []
 surface = "standalone_settings"
 element = "standalone_settings/apply_done"
-states = ["normal", "hover", "selected", "disabled"]
-pos = [2710.0, 1253.0]
-hit = [2491.0, 1220.0, 2929.0, 1286.0]
+states = ["done", "apply", "applying", "disabled", "focused", "pressed"]
+pos = [2532.5, 1547.5]
+hit = [2375.0, 1510.0, 2690.0, 1585.0]
 
 [[controls]]
 id = "standalone_settings.audio_backend"
 label = "AUDIO BACKEND"
-kind = "row"
+kind = "display"
 param = []
 surface = "standalone_settings"
 element = "standalone_settings/audio_backend"
-states = ["normal", "hover", "selected", "disabled"]
-pos = [310.0, 1165.0]
-hit = [91.0, 1132.0, 529.0, 1198.0]
+states = ["blank", "live"]
+pos = [1550.0, 297.0]
+hit = [415.0, 277.0, 2685.0, 317.0]
 
 [[controls]]
 id = "standalone_settings.buffer_size"
-label = "BUFFER SIZE"
-kind = "row"
+label = "BUFFER REQUEST"
+kind = "field"
 param = []
 surface = "standalone_settings"
 element = "standalone_settings/buffer_size"
-states = ["normal", "hover", "selected", "disabled"]
-pos = [310.0, 1253.0]
-hit = [91.0, 1220.0, 529.0, 1286.0]
+states = ["rest", "focused", "open", "selected"]
+pos = [1550.0, 885.0]
+hit = [360.0, 840.0, 2740.0, 930.0]
 
 [[controls]]
 id = "standalone_settings.cancel"
 label = "CANCEL"
-kind = "row"
+kind = "button"
 param = []
 surface = "standalone_settings"
 element = "standalone_settings/cancel"
-states = ["normal", "hover", "selected", "disabled"]
-pos = [310.0, 1341.0]
-hit = [91.0, 1308.0, 529.0, 1374.0]
+states = ["released", "focused", "pressed"]
+pos = [2182.5, 1547.5]
+hit = [2030.0, 1510.0, 2335.0, 1585.0]
 
 [[controls]]
 id = "standalone_settings.error"
-label = "ERROR"
-kind = "row"
+label = "ISSUE"
+kind = "display"
 param = []
 surface = "standalone_settings"
 element = "standalone_settings/error"
-states = ["normal", "hover", "selected", "disabled"]
-pos = [790.0, 1341.0]
-hit = [571.0, 1308.0, 1009.0, 1374.0]
+states = ["blank", "live"]
+pos = [1550.0, 1306.0]
+hit = [415.0, 1286.0, 2685.0, 1326.0]
 
 [[controls]]
 id = "standalone_settings.external_input"
 label = "EXTERNAL INPUT"
-kind = "row"
+kind = "field"
 param = []
 surface = "standalone_settings"
 element = "standalone_settings/external_input"
-states = ["normal", "hover", "selected", "disabled"]
-pos = [1750.0, 1165.0]
-hit = [1531.0, 1132.0, 1969.0, 1198.0]
+states = ["rest", "focused", "open", "selected"]
+pos = [1550.0, 615.0]
+hit = [360.0, 570.0, 2740.0, 660.0]
 
 [[controls]]
 id = "standalone_settings.input_channels"
 label = "INPUT CHANNELS"
-kind = "row"
+kind = "field"
 param = []
 surface = "standalone_settings"
 element = "standalone_settings/input_channels"
-states = ["normal", "hover", "selected", "disabled"]
-pos = [2230.0, 1165.0]
-hit = [2011.0, 1132.0, 2449.0, 1198.0]
+states = ["rest", "focused", "open", "selected"]
+pos = [1550.0, 705.0]
+hit = [360.0, 660.0, 2740.0, 750.0]
 
 [[controls]]
 id = "standalone_settings.menu_choice"
-label = "MENU CHOICE"
+label = "CHOICE"
 kind = "row"
 param = []
 surface = "standalone_settings"
 element = "standalone_settings/menu_choice"
 states = ["normal", "hover", "selected", "disabled"]
-pos = [2230.0, 1253.0]
-hit = [2011.0, 1220.0, 2449.0, 1286.0]
+pos = [1800.0, 815.0]
+hit = [895.0, 783.0, 2705.0, 847.0]
+
+[[controls]]
+id = "standalone_settings.menu_next"
+label = "NEXT PAGE"
+kind = "button"
+param = []
+surface = "standalone_settings"
+element = "standalone_settings/menu_next"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2252.5, 1459.0]
+hit = [1800.0, 1423.0, 2705.0, 1495.0]
+
+[[controls]]
+id = "standalone_settings.menu_previous"
+label = "PREVIOUS PAGE"
+kind = "button"
+param = []
+surface = "standalone_settings"
+element = "standalone_settings/menu_previous"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [1347.5, 1459.0]
+hit = [895.0, 1423.0, 1800.0, 1495.0]
 
 [[controls]]
 id = "standalone_settings.midi_channel"
 label = "MIDI CHANNEL"
-kind = "row"
+kind = "field"
 param = []
 surface = "standalone_settings"
 element = "standalone_settings/midi_channel"
-states = ["normal", "hover", "selected", "disabled"]
-pos = [1270.0, 1253.0]
-hit = [1051.0, 1220.0, 1489.0, 1286.0]
+states = ["rest", "focused", "open", "selected"]
+pos = [1550.0, 1065.0]
+hit = [360.0, 1020.0, 2740.0, 1110.0]
 
 [[controls]]
 id = "standalone_settings.midi_inputs"
 label = "MIDI INPUTS"
-kind = "row"
+kind = "field"
 param = []
 surface = "standalone_settings"
 element = "standalone_settings/midi_inputs"
-states = ["normal", "hover", "selected", "disabled"]
-pos = [790.0, 1253.0]
-hit = [571.0, 1220.0, 1009.0, 1286.0]
+states = ["rest", "focused", "open", "selected"]
+pos = [1550.0, 975.0]
+hit = [360.0, 930.0, 2740.0, 1020.0]
 
 [[controls]]
 id = "standalone_settings.output_channels"
 label = "OUTPUT CHANNELS"
-kind = "row"
+kind = "field"
 param = []
 surface = "standalone_settings"
 element = "standalone_settings/output_channels"
-states = ["normal", "hover", "selected", "disabled"]
-pos = [1270.0, 1165.0]
-hit = [1051.0, 1132.0, 1489.0, 1198.0]
+states = ["rest", "focused", "open", "selected"]
+pos = [1550.0, 525.0]
+hit = [360.0, 480.0, 2740.0, 570.0]
 
 [[controls]]
 id = "standalone_settings.output_device"
 label = "OUTPUT DEVICE"
-kind = "row"
+kind = "field"
 param = []
 surface = "standalone_settings"
 element = "standalone_settings/output_device"
-states = ["normal", "hover", "selected", "disabled"]
-pos = [790.0, 1165.0]
-hit = [571.0, 1132.0, 1009.0, 1198.0]
+states = ["rest", "focused", "open", "selected"]
+pos = [1550.0, 435.0]
+hit = [360.0, 390.0, 2740.0, 480.0]
+
+[[controls]]
+id = "standalone_settings.refresh"
+label = "REFRESH"
+kind = "button"
+param = []
+surface = "standalone_settings"
+element = "standalone_settings/refresh"
+states = ["released", "focused", "pressed"]
+pos = [547.5, 1547.5]
+hit = [405.0, 1510.0, 690.0, 1585.0]
 
 [[controls]]
 id = "standalone_settings.sample_rate"
 label = "SAMPLE RATE"
-kind = "row"
+kind = "field"
 param = []
 surface = "standalone_settings"
 element = "standalone_settings/sample_rate"
-states = ["normal", "hover", "selected", "disabled"]
-pos = [2710.0, 1165.0]
-hit = [2491.0, 1132.0, 2929.0, 1198.0]
+states = ["rest", "focused", "open", "selected"]
+pos = [1550.0, 795.0]
+hit = [360.0, 750.0, 2740.0, 840.0]
+
+[[controls]]
+id = "standalone_settings.status"
+label = "STATUS"
+kind = "display"
+param = []
+surface = "standalone_settings"
+element = "standalone_settings/status"
+states = ["blank", "live"]
+pos = [1550.0, 1239.0]
+hit = [415.0, 1219.0, 2685.0, 1259.0]
 
 [[controls]]
 id = "standalone_settings.tempo"
 label = "TEMPO"
-kind = "row"
+kind = "field"
 param = []
 surface = "standalone_settings"
 element = "standalone_settings/tempo"
-states = ["normal", "hover", "selected", "disabled"]
-pos = [1750.0, 1253.0]
-hit = [1531.0, 1220.0, 1969.0, 1286.0]
-
-[[controls]]
-id = "standalone_settings.tempo_source"
-label = "TEMPO SOURCE"
-kind = "row"
-param = []
-surface = "standalone_settings"
-element = "standalone_settings/tempo_source"
-states = ["normal", "hover", "selected", "disabled"]
-pos = [1270.0, 1341.0]
-hit = [1051.0, 1308.0, 1489.0, 1374.0]
+states = ["rest", "focused", "open", "selected"]
+pos = [1550.0, 1155.0]
+hit = [360.0, 1110.0, 2740.0, 1200.0]
 
 [[controls]]
 id = "timbre_filter"
