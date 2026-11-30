@@ -336,14 +336,14 @@ def pilot_material(drive):
     return lens
 
 
-def pilot(parts, mats, name, x, y, radius, drive, mounted=0, live=True):
+def pilot(parts, mats, name, x, y, radius, drive, mounted=0, live=True, spill=True):
     disk(name + ".dark socket", x, y, radius, .0028, mounted + .0027, mats["socket"])
     if not live:
         return
     factor = radius * SCALE * .82 / .0044
     parts.place("lamp", name, (x, y), (factor, factor, 1), lens=mats[drive],
                 height=mounted + .0019)
-    if drive:
+    if drive and spill:
         data = bpy.data.lights.new(name + ".spill", "POINT")
         data.energy = .008 * drive
         data.color = (1, .48, .055)
@@ -365,7 +365,9 @@ def controls(parts, mats, font, rows, stock_art, live):
         left, top, right, bottom = c["hit"]
         width, height = right - left, bottom - top
         if identifier.startswith("pilot.stage"):
-            pilot(parts, mats, name, x, y, 19, 3.8, mounted=.0036, live=live)
+            # The black sockets shield the conduit. Light reads in the dome
+            # without projecting a tiny emitter onto the polished stamping.
+            pilot(parts, mats, name, x, y, 19, 3.8, mounted=.0036, live=live, spill=False)
             continue
         if kind == "meter":
             meter(c, mats, live)
