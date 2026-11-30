@@ -194,7 +194,7 @@ def case(p):
 def upper_static(p):
     for l, r, label in ((45, 344, "PERFORMANCE"), (368, 1078, "OSCILLATORS"),
                         (1100, 1589, "MIXER"), (1611, 2395, "FILTER"),
-                        (2417, 2909, "AMPLIFIER / OUTPUT"), (2927, 3066, "POWER")):
+                        (2417, 2909, "AMPLIFIER / OUTPUT"), (2927, 3066, "SYSTEM")):
         p.rect((l, 158, r, 909), "none", "#747582", 2, 23)
         p.caption(label, (l+r)/2, 189, 27, GOLD, r-l-12)
     for y in (323, 545, 767):
@@ -220,7 +220,7 @@ def upper_static(p):
            extra='marker-end="url(#arrow)"')
     p.path("M2462 369V436H2405V811H2485 M2485 826H2464V889H1598V438H1569", GOLD, 2.6,
            extra='stroke-dasharray="10 8" marker-end="url(#arrow)"')
-    p.caption("FILTER CONTOUR", 2115, 543, 25, GOLD)
+    p.caption("FILTER CONTOUR", 2075, 543, 25, GOLD)
     p.caption("LOUDNESS CONTOUR", 2638, 552, 25, GOLD)
     p.caption("FEEDBACK RETURN", 2102, 865, 21, GOLD)
     p.caption("VOICE SUM", 2543, 315, 20, GOLD)
