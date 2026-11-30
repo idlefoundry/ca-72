@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render the Streamline Broadcast concept and physical state specimens in Cycles."""
 
-from math import atan, cos, radians, sin
+from math import atan, cos, pi, radians, sin
 import json
 from pathlib import Path
 import sys
@@ -111,36 +111,78 @@ def rib(name, coordinates, width, *, material=None, z=None):
                        for x, y in coordinates], width / 2, material or nickel)
 
 
+def moulding(name, x, y, width, height, radius, profile, material):
+    """Closed rounded-rectangle rings with a curved shoulder in Z."""
+    rings = []
+    steps = 20
+    for inset, z in profile:
+        h = height / 2 - inset
+        w = width / 2 - inset
+        r = radius - inset
+        corners = [(w-r, h-r), (-w+r, h-r), (-w+r, -h+r), (w-r, -h+r)]
+        ring = []
+        for quarter, (cx, cy) in enumerate(corners):
+            for j in range(steps + 1):
+                angle = (quarter + j/steps) * pi / 2
+                ring.append(world(x+cx+r*cos(angle), y+cy+r*sin(angle), z))
+        rings.append(ring)
+    side = len(rings[0])
+    vertices = [point for ring in rings for point in ring]
+    last = side * (len(rings)-1)
+    faces = [tuple(reversed(range(side))), tuple(range(last,last+side))]
+    for k in range(0,last,side):
+        for i in range(side):
+            j = (i+1) % side
+            faces.append((k+i,k+j,k+j+side,k+i+side))
+    obj = mesh_object(name, vertices, faces, material)
+    for face in obj.data.polygons[2:]:
+        face.use_smooth = True
+    return obj
+
+
 def draw_stationary():
-    block("burgundy rear shell", 1554, 887.5, 3108, 1775, .026, -.015, shell, .007)
-    for label, y, h in [("upper", 462.5, 925), ("bay", 1348, 848)]:
-        block(label + " nickel moulding", 1554, y, 3082, h - 13, .007, -.00375, nickel, .002)
-        block(label + " phenolic casting", 1554, y, 3072, h - 21, .007, -.0035, face, .002)
-    block("preset cross rail", 1554, 980, 3070, 108, .005, -.002, rail, .0017)
-    block("left hand well", 184, 1404, 340, 704, .004, -.0018, rail, .0018)
-    block("performance group", 416, 813, 780, 201, .001, -.00052, rail, .00042)
-    block("power and quality group", 2811, 686, 512, 408, .001, -.00051, rail, .00042)
-    for x in (62, 3046):
-        for y in (43, 900, 1739):
-            turned("nickel screw", x, y, [(0,0),(8,0),(8,.0011),(6,.0016),(0,.0016)], nickel, 36)
-            rib("screw slot", [(x-5,y+3),(x+5,y-3)], 1.8, material=dark, z=.00162)
-    for i, y in enumerate((225, 410, 595), 1):
-        rib(f"oscillator inlet {i}", [(34,y),(134,y)], 8)
-        start = (1318 - 8*i, y)
-        merge = list(cubic(start, (1394+19*i,y), (1374+21*i,123), (1500,123)))
-        rib(f"oscillator branch {i}", [(1277,y), *merge], 8)
-        block(f"oscillator lane marker {i}", 82, y, 87, 43, .0011, .0002, rail, .00048)
-    rib("main mixer-filter-amplifier-output rib", [(1494,123),(3033,123)], 18, z=-.0012)
-    rib("main signal highlight moulding", [(1520,120),(3013,120)], 3, z=.00042)
-    rib("auxiliary input branch", [(1256,695), *cubic((1310,695), (1550,695), (1411,208), (1484,124), 52)],
-        4, material=muted_nickel, z=-.00015)
-    for x in (1538, 2160, 2530, 3015):
-        rib("direction stamp", [(x-5,119),(x+2,123),(x-5,127)], 2.3, material=dark, z=.00086)
-    for x0, x1, y in ((1535,2124,644), (2179,2546,351)):
-        rib("envelope rule", [(x0,y),(x1,y)], 2.0, material=muted_nickel, z=-.00003)
+    moulding("Burgundy Bakelite rolled shoulders",1554,887.5,3108,1775,110,
+             [(0,-.023),(0,-.017),(4,-.011),(13,-.006),(23,-.0023),
+              (33,-.0012),(43,-.0008)], shell)
+    moulding("Upper phenolic face",1554,473,3019,887,51,
+             [(0,-.004),(0,-.00055),(3,0)], face)
+    moulding("Lower phenolic face",1554,1394,3019,671,49,
+             [(0,-.004),(0,-.00055),(3,0)], face)
+    # A single continuous sill and a narrow independent bead. Separate heights
+    # keep the bright interfaces free of coplanar line artifacts.
+    rib("upper continuous nickel sill",[(58,916),(3050,916)],7, z=.00015)
+    rib("lower continuous nickel sill",[(82,1737),(3026,1737)],6, z=.00015)
+    block("preset cross rail",1554,979,3020,100,.005,-.0012,rail,.0019)
+    moulding("Left hand well",190,1394,302,673,32,
+             [(0,-.0012),(0,.00005),(3,.00021)],rail)
+    moulding("Quality recess",2716,692,265,275,23,
+             [(0,-.0012),(0,.000015),(2,.00019)],rail)
+    for x in (98,3010):
+        for y in (60,890,1728):
+            turned("nickel screw",x,y,[(0,.0013),(8,.0013),(8,.0021),(6,.0026),(0,.0026)],nickel,36)
+            rib("screw slot",[(x-5,y+3),(x+5,y-3)],1.8,material=dark,z=.00262)
+    for i, y in enumerate((225,410,595),1):
+        rib(f"oscillator inlet {i}",[(51,y),(134,y)],8,z=.0002)
+        start = (1318 - 8*i,y)
+        merge = list(cubic(start,(1394+19*i,y),(1374+21*i,123),(1500,123)))
+        rib(f"oscillator branch {i}",[(1277,y),*merge],9,z=.0002)
+        block(f"oscillator lane marker {i}",82,y,87,43,.0011,.00061,rail,.00048)
+    for index, name in enumerate(("noise_on","ext_on"),1):
+        x,y = BY_ID[name]["pos"]
+        start = (x+60,y)
+        curve = cubic(start,(1460+12*index,y),(1448+17*index,123),(1504,123),55)
+        rib(f"{name} into mixer sum",curve,7,material=muted_nickel,z=.00022)
+    # Broad, low nickel molding. The flat upper face catches the same studio as
+    # the feeder ribs while leaving the source dial marks below it.
+    moulding("Main mixer-filter-amplifier-output rib",2263,123,1532,23,11,
+             [(0,0),(0,.0009),(1,.00175),(3,.00240)], nickel)
+    for x in (1538,2160,2530,2998):
+        rib("direction stamp",[(x-6,118),(x+3,123),(x-6,128)],2.5,material=dark,z=.00237)
+    for x0,x1,y in ((1535,2124,644),(2179,2546,351)):
+        rib("envelope rule",[(x0,y),(x1,y)],2.0,material=muted_nickel,z=.00013)
     for i in range(3):
-        x = 3058 + i*12
-        rib("expanded grip notch", [(x,1770),(x+18,1752)], 3, z=.00005)
+        x = 3050 + i*12
+        rib("expanded grip notch",[(x,1748),(x+15,1733)],3,z=.00134)
 
 
 def window(name, x, y, w, h):
@@ -195,7 +237,7 @@ def control_layers(name, x, y, w, h, kind):
     if kind == "jack":
         r = min(w, h)*.35
         turned(name + ".bezel", x, y, [(r*.45,0),(r,0),(r,.0012),(r*.83,.0021),
-               (r*.45,.0021)], nickel, 48, closed=True)
+               (r*.45,.0021)], muted_nickel if name=="phones" else nickel, 48, closed=True)
         return (turned(name, x, y, [(0,-.00015),(r*.47,-.00015),(r*.47,.00032),(0,.00032)], rail),)
     if kind == "lamp":
         if name == "quality_indicator":
@@ -272,7 +314,7 @@ def case_parts():
             fixtures[entry["id"]] = control(entry)
             assembly[entry["id"]] = set(bpy.data.objects)-before
     keys = {}
-    block("key bed", 1726, 1427, 2660, 635, .004, .0001, rail, .0016)
+    block("key bed", 1726, 1422, 2660, 622, .004, .0001, rail, .0016)
     for group in KEYS:
         if group.get("id","").startswith("key."):
             keys[group.get("id")] = key_mesh(group)
@@ -299,6 +341,21 @@ def render(path, region=None, samples=24):
 def show(items, visible):
     for item in items:
         item.hide_render = not visible
+
+
+def conditional_bank(assembly, fixtures):
+    ids = [name for name in assembly if name.startswith("osc") and
+           name.endswith(("_timed","_shape_mod"))]
+    assert len(ids) == 5
+    props = set().union(*(assembly[name] for name in ids))
+    rotors = [fixtures[f"osc{n}_range"][0] for n in (2,3)]
+    show(props,True)
+    for dial in rotors:
+        dial.rotation_euler.z = radians(33.5)
+    render("conditional-bank.png",(28,111,875,720),samples=30)
+    for dial in rotors:
+        dial.rotation_euler.z = 0
+    show(props,False)
 
 
 scene, device = reset_scene(32)
@@ -332,15 +389,21 @@ lens = finish("Amber lens, off", l["lens"], l["roughness"], transmission=.35)
 
 draw_stationary()
 moving, fixtures, switches, keys, assembly = case_parts()
+if "--conditional-bank-only" in sys.argv:
+    conditional_bank(assembly,fixtures)
+    sys.exit(0)
+
 phone_parts = assembly["phones"]
 conditional_ids = [e["id"] for e in SCENE_MAP
                    if e["surface"]=="upper" and (e["id"].endswith("_timed") or e["id"].endswith("_shape_mod"))]
 conditional_parts = set().union(*(assembly[name] for name in conditional_ids))
 show([*moving,*keys.values()],False)
-show(phone_parts|conditional_parts,False)
+show(phone_parts,True)
+show(conditional_parts,False)
 render("cycles-face.png", samples=20)
 show([*moving,*keys.values()],True)
-show(phone_parts|conditional_parts,False)
+show(phone_parts,True)
+show(conditional_parts,False)
 switches["quality"].rotation_euler.x = 0
 render("cycles-hero.png", samples=36)
 
@@ -370,9 +433,11 @@ switches["osc1_on"].rotation_euler.y *= -1
 momentary = switches["osc1_shape_mod"]
 show(assembly["osc1_shape_mod"],True)
 render("button-released.png", (719,275,827,342))
-momentary.location.z -= .0015
+momentary.location.z -= .0020
+momentary.rotation_euler.x = radians(13)
 render("button-pressed.png", (719,275,827,342))
-momentary.location.z += .0015
+momentary.location.z += .0020
+momentary.rotation_euler.x = 0
 show(assembly["osc1_shape_mod"],False)
 conditional_sample = assembly["osc2_timed"]|assembly["osc2_shape_mod"]
 show(conditional_sample,True)
@@ -380,15 +445,20 @@ fixtures["osc2_range"][0].rotation_euler.z = radians(33.5)
 render("conditional-oscillator.png",(48,295,842,535))
 fixtures["osc2_range"][0].rotation_euler.z = 0
 show(conditional_sample,False)
+conditional_bank(assembly,fixtures)
 
 # A rail sample and the standalone panic key travel in Z without changing the rig.
-for name, region in [("rail.keys",(2445,928,2580,1027)),("standalone.panic",(734,17,842,111))]:
+for name in ("rail.keys","standalone.panic"):
+    x,y = BY_ID[name]["pos"]
+    region = (x-67,y-48,x+67,y+48)
     specimen = fixtures[name][0]
     kind = "navigation" if name.startswith("rail") else "panic"
     render(f"{kind}-released.png",region)
-    specimen.location.z -= .00145
+    specimen.location.z -= .0018
+    specimen.rotation_euler.x = radians(12)
     render(f"{kind}-pressed.png",region)
-    specimen.location.z += .00145
+    specimen.location.z += .0018
+    specimen.rotation_euler.x = 0
 for step, value in enumerate((-125,0,125)):
     pot = fixtures["cutoff"][0]
     pot.rotation_euler.z = radians(-value)
@@ -422,7 +492,7 @@ rotor.rotation_euler.z = 0
 
 show(phone_parts, True)
 render("dormant-phones.png", (2838,361,2998,518))
-show(phone_parts, False)
+show(phone_parts, True)
 
 scene.render.resolution_x = 1380
 scene.render.resolution_y = 788

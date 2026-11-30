@@ -5,15 +5,15 @@ controls = 8
 [fixtures]
 power = [2918, 620]
 lamp = [3028, 620]
-overload = [1265, 693]
-ultra = [2690, 425]
+overload = [1215, 556]
+ultra = [2690, 489]
 phones = [2918, 305, 34]
-plate = [2578, -106]
-screws = [[63, -88, 7], [3045, -88, 7]]
+plate = [1632, -113]
+screws = [[99, -78, 7], [3009, -78, 7]]
 
 [[control]]
 param = "tune"
-at = [155, 680]
+at = [155, 663]
 
 [[control]]
 param = "osc_mod"
@@ -24,11 +24,11 @@ at = [725, 680]
 
 [[control]]
 param = "glide"
-at = [340, 666]
+at = [340, 650]
 
 [[control]]
 param = "mod_mix"
-at = [530, 674]
+at = [530, 665]
 
 [[control]]
 param = "osc1_range"
@@ -111,7 +111,7 @@ param = "ext_on"
 size = [108, 50]
 colour = "blue"
 on = "right"
-at = [1211, 551]
+at = [1332, 560]
 
 [[control]]
 param = "osc2_volume"
@@ -133,7 +133,7 @@ param = "noise_on"
 size = [108, 50]
 colour = "blue"
 on = "right"
-at = [893, 557]
+at = [1332, 497]
 
 [[control]]
 param = "osc3_volume"
@@ -238,7 +238,7 @@ at = [2360, 95]
 
 [[control]]
 param = "feedback"
-at = [1380, 663]
+at = [1380, 672]
 
 [[control]]
 param = "quality"
@@ -253,12 +253,12 @@ size = 37
 
 [[text]]
 text = "MIXER"
-at = [1150, -47]
+at = [1125, -47]
 size = 37
 
 [[text]]
 text = "FILTER"
-at = [1830, -47]
+at = [1870, -47]
 size = 37
 
 [[text]]
@@ -298,13 +298,13 @@ size = 29
 
 [[text]]
 text = "PERFORMANCE"
-at = [705, 583]
+at = [740, 590]
 size = 25
 
 [[text]]
 text = "QUALITY"
-at = [2690, 716]
-size = 27
+at = [2690, 555]
+size = 26
 
 [[text]]
 text = "POWER"
@@ -338,7 +338,7 @@ size = 26
 
 [[text]]
 text = "OVERLOAD"
-at = [1266, 730]
+at = [1215, 513]
 size = 22
 
 [[text]]
@@ -353,7 +353,7 @@ size = 24
 
 [[text]]
 text = "FEEDBACK"
-at = [1380, 765]
+at = [1380, 768]
 size = 24
 
 [[text]]
@@ -493,20 +493,21 @@ size = 23
 
 [[text]]
 text = "TUNE"
-at = [155, 774]
+at = [155, 756]
 size = 23
 
 [[text]]
 text = "GLIDE"
-at = [340, 774]
+at = [340, 756]
 size = 23
 
 [[text]]
 text = "MOD MIX"
-at = [531, 576]
+at = [586, 566]
 size = 23
 
+
 [[text]]
-text = "AUX INPUTS"
-at = [1306, 510]
-size = 22
+text = "PHONES"
+at = [2918, 359]
+size = 25

@@ -179,6 +179,40 @@ fn panel_3d_manifest_covers_the_live_editor() {
         );
     }
 
+    if let Some(path) = std::env::var_os("CA72_ULTRA_EVIDENCE") {
+        use ca72_panel::{Renderer, Skin, learn};
+        use ca72_plugin::editor::{first_use_ultra_hit, first_use_ultra_note};
+        let renderer = Renderer::with_skin(Skin::Worn, 1380.0 / ca72_panel::art::W, 1.0);
+        let fonts = renderer.fonts();
+        let notes: Vec<_> = [false, true]
+            .map(|splits| {
+                let note = first_use_ultra_note(
+                    fonts,
+                    renderer.text_size(),
+                    arrangement.ultra_at(),
+                    splits,
+                );
+                let layer = learn::note(fonts, &note);
+                serde_json::json!({
+                    "origin": layer.origin,
+                    "extent": note.extent(fonts),
+                    "text_size": note.size,
+                    "lines": note.lines.iter().map(|(s, _)| s).collect::<Vec<_>>(),
+                })
+            })
+            .into();
+        let evidence = serde_json::json!({
+            "expanded_hit": first_use_ultra_hit(arrangement.panel, true),
+            "compact_hit": first_use_ultra_hit(arrangement.panel, false),
+            "notes": notes,
+        });
+        std::fs::write(
+            path,
+            serde_json::to_string_pretty(&evidence).expect("ULTRA evidence JSON"),
+        )
+        .expect("write ULTRA note evidence");
+    }
+
     let expected = inventory::read(&arrangement);
     assert!(check(&expected, &expected).is_ok());
     let mut fixtures = BTreeMap::new();

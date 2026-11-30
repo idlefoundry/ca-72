@@ -193,14 +193,30 @@ def status_lamp(image, identifier, value, under=None):
 def upper_ink(standalone):
     layer = Image.new("RGBA", (W,H))
     native = recolour_native(OUT / "native-art/panel-dials.png")
-    layer.alpha_composite(native.resize((W,px(RAIL_Y)),Image.Resampling.LANCZOS))
+    dials = native.resize((W,px(RAIL_Y)),Image.Resampling.LANCZOS)
+    layer.alpha_composite(dials)
     label_group = "standalone upper" if standalone else "plug-in upper"
     for entry in PACK["text"]:
         x,y = entry["at"]
-        if standalone and entry["text"] == "OSCILLATORS":
-            x = 954
         caption(layer, (x,y+130), entry["text"], entry["size"], audit=label_group)
-    caption(layer, (2935,35), "CA-72", 29, audit=label_group)
+    for words, bounds in CAPTIONS[label_group]:
+        if words not in {"OVERLOAD","MOD MIX"}:
+            continue
+        l,t,r,b = bounds
+        margin = (b-t+1)//2
+        nearby = dials.getchannel("A").crop((l-margin,t-margin,r+margin,b+margin))
+        assert nearby.getextrema()[1] < 32, f"{words} must clear the source dial ink"
+    if standalone:
+        min_gap = min(
+            max(a[0]-b[2],b[0]-a[2],a[1]-b[3],b[1]-a[3],0) / (a[3]-a[1])
+            for words,a in CAPTIONS[label_group]
+            if words in {"OSCILLATORS","MIXER","FILTER","AMPLIFIER","OUTPUT"}
+            for b in (pixel_box(entry["hit"]) for entry in SURFACES["standalone"])
+        )
+        assert min_gap >= .5, "Standalone controls must clear the stage titles"
+        with (OUT/"checks/standalone-title-fit.txt").open("w") as report:
+            print(f"Nearest stage title to standalone glass or control: {min_gap:.3f} cap heights",file=report)
+    caption(layer, (2935,36), "CA-72", 29, audit=label_group)
     line(layer,((2360,157),(2360,140)),NICKEL,1.8)
     line(layer,((2356,145),(2360,139),(2364,145)),NICKEL,1.8)
     return layer
@@ -229,16 +245,18 @@ def compose_hero():
     cap_text(print_layer, [e for e in SURFACES["rail"] if e["kind"]=="button"], "standalone rail")
     cap_text(print_layer, [BY_ID[k] for k in ("standalone.typing","standalone.midi","standalone.panic")], "transport")
     cap_text(print_layer, [BY_ID[k] for k in ("octave_up","octave_down")], "octave")
-    for id in ("osc1_on","osc2_on","osc3_on","noise_on","ext_on"):
-        caption(print_layer,xy(id),"ON",21,audit="mixer caps")
-    for id in ("glide_on","decay_on","retrigger","note_priority"):
-        x,y = xy(id)
-        y = BY_ID[id]["hit"][3]+14
-        caption(print_layer,(x,y),{"note_priority":"PRIORITY","retrigger":"RETRIGGER"}.get(id,id.split("_")[0].upper()),20,
-                audit="left hand")
+    for id, words in (("osc1_on","ON"),("osc2_on","ON"),("osc3_on","ON"),
+                      ("noise_on","NOISE"),("ext_on","EXT IN")):
+        caption(print_layer,xy(id),words,21,audit="mixer caps")
+    for identifier,label in (("note_priority","PRIORITY"),("retrigger","RETRIGGER"),
+                             ("glide_on","GLIDE"),("decay_on","DECAY")):
+        x,y = xy(identifier)
+        left = BY_ID[identifier]["hit"][0]
+        caption(print_layer,(110,y),label,22,width=136,audit="left hand")
+        line(print_layer,((178,y),(left-9,y)),RULE,1.5)
     for id,word in (("pitch_wheel","PITCH"),("mod_wheel","MOD")):
         x,y = xy(id)
-        caption(print_layer,(x,1730),word,20,audit="left hand")
+        caption(print_layer,(x,1475),word,20,audit="left hand")
     print_layer.save(OUT / "static-print.png")
     raw = Image.alpha_composite(raw, print_layer)
 
@@ -254,11 +272,14 @@ def compose_hero():
         status_lamp(layer,f"velocity_lamp.{i}",.52,raw)
     layer.save(OUT / "dynamic-ink.png")
     result = Image.alpha_composite(raw,layer)
-    result.convert("RGB").save(OUT / "hero.png")
+    keys_light = BY_ID["rail.keys"]
+    selected_rail(result,keys_light,"KEYS").convert("RGB").save(OUT / "hero.png")
     direct = Image.open(OUT/"cycles-default.png").convert("RGBA")
     assert direct.size == (1380,788)
     for overlay in (print_layer,layer):
         direct.alpha_composite(overlay.resize(direct.size,Image.Resampling.LANCZOS))
+    active_keys = selected_rail(Image.new("RGBA",(W,H)),keys_light,"KEYS")
+    direct.alpha_composite(active_keys.resize(direct.size,Image.Resampling.LANCZOS))
     direct.convert("RGB").save(OUT/"hero-default.png")
 
     bare = Image.open(OUT / "cycles-face.png").convert("RGBA")
@@ -425,12 +446,12 @@ def titles_for_lfo():
 
 def review_crops(image):
     for name, rect in [
-        ("mixer-rib-junction",(1250,99,1547,712)),
-        ("oscillator-dials",(136,116,883,706)),
-        ("filter-and-cream-legends",(1535,143,2120,905)),
-        ("quality-and-power",(2543,487,3079,874)),
-        ("preset-glass",(705,944,1405,1016)),
-        ("phenolic-and-nickel-shoulder",(10,10,356,181)),
+        ("mixer-rib-junction",(1150,95,1670,756)),
+        ("transport-and-stage-titles",(235,20,1990,154)),
+        ("quality-power-and-phones",(2543,383,3079,874)),
+        ("wheel-control-labels",(20,1045,360,1450)),
+        ("phenolic-and-nickel-shoulder",(0,0,445,255)),
+        ("continuous-nickel-sill",(33,837,1070,939)),
     ]:
         image.crop(pixel_box(rect)).save(OUT / "crops" / f"{name}.png")
 
@@ -446,12 +467,13 @@ hosted = Image.open(OUT/"cycles-plugin.png").convert("RGBA")
 hosted_print = upper_ink(False)
 # Component groups that are identical between host variants keep the measured print.
 shared = Image.open(OUT/"static-print.png").convert("RGBA")
-for rect in ((0,1060,3108,1775),(860,150,1304,721)):
+for rect in ((0,1060,3108,1775),(860,150,1440,722)):
     a,b,c,d = pixel_box(rect)
     hosted_print.paste(shared.crop((a,b,c,d)),(a,b))
 hosted.alpha_composite(hosted_print)
 hosted_live = Image.open(OUT/"dynamic-ink.png").convert("RGBA")
-ImageDraw.Draw(hosted_live).rectangle(pixel_box((260,20,582,111)), fill=(0,0,0,0))
+tempo_hit = BY_ID["standalone.tempo"]["hit"]
+ImageDraw.Draw(hosted_live).rectangle(pixel_box(tempo_hit), fill=(0,0,0,0))
 ImageDraw.Draw(hosted_live).rectangle(pixel_box((249,947,1963,1014)), fill=(0,0,0,0))
 hosted.alpha_composite(hosted_live)
 fixtures = json.loads((OUT/"source-layout/lower.json").read_text())["controls"]
@@ -466,12 +488,19 @@ for fixture in fixtures:
         y += RAIL_Y
         rect = (x-w/2,y-h/2,x+w/2,y+h/2)
         ink_asset(hosted,"display-preset.png",rect,"host preset",height=34)
-save(hosted,"plugin")
-compact = hosted.crop((0,0,W,px(BAY_Y)))
-for n in range(3):
-    x = 3071 + 7*n
-    line(compact, ((x,BAY_Y-4),(x+15,BAY_Y-19)),NICKEL,2)
-save(compact,"compact")
+host_keys = next(item for item in fixtures if item.get("param")=="keyboard")
+hx,hy = host_keys["x"],RAIL_Y+host_keys["y"]
+host_hit = [hx-host_keys["w"]/2-4,hy-37,hx+host_keys["w"]/2+4,hy+37]
+save(selected_rail(hosted,{"pos":[hx,hy],"hit":host_hit},"KEYS"),"plugin")
+def compact_frame(image):
+    compact = image.crop((0,0,W,px(BAY_Y)))
+    for n in range(3):
+        x = 3057 + 7*n
+        line(compact, ((x,BAY_Y-9),(x+15,BAY_Y-24)),NICKEL,2)
+    return compact
+
+
+save(compact_frame(hosted),"compact")
 review_crops(image)
 
 global_values = {f"global.{k}":v for k,v in
@@ -685,8 +714,9 @@ def fx_browser(image):
     t,b = BAY_Y+170,BAY_Y+710
     box(result,(l,t,r,b),RAIL,NICKEL,10)
     glass(result,(l+20,t+20,r-20,b-20))
-    for x,word in ((l+45,"EFFECTS"),(l+810,"NAME   MAKER   TYPE   RECENT")):
-        dot_text(result,(x,t+51),word)
+    dot_text(result,(l+45,t+51),"EFFECTS")
+    for offset,label in ((670,"NAME"),(848,"MAKER"),(1042,"TYPE"),(1224,"RECENT")):
+        dot_text(result,(l+offset,t+51),label,3.75)
     dot_text(result,(l+45,t+91),"FIND: DELAY")
     for i,(name,maker,category) in enumerate((
         ("TAPE DELAY","EXAMPLE","DELAY"),("STEREO ECHO","EXAMPLE","DELAY"),
@@ -772,6 +802,42 @@ for variant in ("done","apply","chooser","refresh-focus","tempo-pages"):
     name = "standalone-settings" if variant == "done" else f"standalone-settings-{variant}"
     save(standalone_settings(image,variant),name)
 
+def ultra_notice(image, note):
+    result = image.copy()
+    x,y = xy("quality_indicator")
+    bounds = pixel_box((x-45,y-40,x+45,y+40))
+    raw = Image.open(OUT/"cycles-hero.png").convert("RGBA")
+    result.alpha_composite(raw.crop(bounds),bounds[:2])
+    ink_asset(result,"quality-ultra.png",(x-39,y-34,x+39,y+34),"first-use ULTRA",inset=1)
+    toggle = Image.open(OUT/"toggle-ultra.png").convert("RGBA")
+    result.alpha_composite(toggle,(px(2630),px(673)))
+    caption(result,(2690,685),"QUALITY",26)
+    left,top = note["origin"]
+    width,height = note["extent"]
+    size = note["text_size"]
+    if note["lines"]:
+        box(result,(left-width/2,top,left+width/2,top+height),RAIL,NICKEL,12)
+    for i,words in enumerate(note["lines"]):
+        color = AMBER if i in {0,len(note["lines"])-1} else INK
+        caption(result,(left,top+size*(.90+1.5*i)),words,round(size),color,bold=False,
+                width=width-size*.80)
+    return result
+
+
+ultra_evidence = json.loads((OUT/"source-layout/ultra-first-use.json").read_text())
+ultra_id = "notices.ultra_first_use_dismiss"
+assert ultra_evidence["expanded_hit"] == BY_ID[ultra_id]["hit"]
+assert ultra_evidence["compact_hit"][-1] == BAY_Y
+whole,split = ultra_evidence["notes"]
+whole_notice = ultra_notice(image,whole)
+save(whole_notice,"ultra-first-use")
+split_notice = ultra_notice(image,split)
+save(compact_frame(split_notice),"ultra-first-use-compact")
+# Closing the note leaves the same ULTRA selection and coil. The publisher's
+# preview supplies the two independent layers from the same scenario.
+dismissed = ultra_notice(image,{**whole,"lines":[],"extent":[0,0]})
+save(dismissed,"ultra-first-use-dismissed")
+
 # Each of the canonical source surfaces appears as its own plate or in an identified composition.
 coverage = {
     "upper":"keys; compact", "wheels":"wheels", "keys":"keys", "global":"global",
@@ -780,7 +846,7 @@ coverage = {
     "presets":"presets", "preset_list":"preset-list; presets", "preset_edit":"preset-edit",
     "midi_list":"midi-list", "settings":"settings; settings-study", "settings_submenu":"settings-submenu",
     "parameter_menu":"parameter-menu; parameter-menu-open", "lfo_menu":"lfo-menu; lfo-menu-open", "modulation_overlay":"modulation-overlay; modulation-routed",
-    "notices":"notices", "standalone_settings":"standalone-settings; standalone-settings-apply; standalone-settings-chooser; standalone-settings-refresh-focus; standalone-settings-tempo-pages", "fx_browser":"fx-browser; fx-browser-open",
+    "notices":"notices; ultra-first-use; ultra-first-use-compact; ultra-first-use-dismissed", "standalone_settings":"standalone-settings; standalone-settings-apply; standalone-settings-chooser; standalone-settings-refresh-focus; standalone-settings-tempo-pages", "fx_browser":"fx-browser; fx-browser-open",
 }
 assert set(coverage) == set(SURFACES), set(SURFACES) ^ set(coverage)
 with (OUT / "checks/plate-coverage.tsv").open("w") as report:
@@ -803,6 +869,10 @@ for part in ("switch", "button", "keys", "panic", "navigation"):
     caption(pair,((a.width/2)/SCALE,21/SCALE),"RELEASED",18)
     caption(pair,((a.width+20+a.width/2)/SCALE,21/SCALE),"PRESSED",18)
     pair.save(OUT/f"travel-{part}.png")
+    if part in {"button","panic"}:
+        ratio = 1380/3840
+        pair.resize(tuple(round(v*ratio) for v in pair.size),Image.Resampling.LANCZOS).save(
+            OUT/f"travel-{part}-default.png")
 
 # Use the stock live QUALITY states at one consistent physical aperture scale.
 quality = Image.new("RGBA",(725,246),PHENOLIC)
@@ -832,6 +902,17 @@ for identifier,label in (("osc2_timed","TIMED"),("osc2_shape_mod","MOD")):
     x,y=xy(identifier)
     caption(conditional,(x-left/SCALE,y-top/SCALE),label,15)
 conditional.convert("RGB").save(OUT/"conditional-controls.png")
+
+bank = Image.open(OUT/"conditional-bank.png").convert("RGBA")
+bank.alpha_composite(recolour_native(OUT/"native-art/conditional-bank-ink.png")
+                     .resize(bank.size,Image.Resampling.LANCZOS))
+for identifier in ("osc1_shape_mod","osc2_timed","osc2_shape_mod","osc3_timed","osc3_shape_mod"):
+    x,y = xy(identifier)
+    label = "TIMED" if identifier.endswith("_timed") else "MOD"
+    caption(bank,(x-28,y-111),label,15)
+bank.convert("RGB").save(OUT/"conditional-bank-labelled.png")
+bank.resize(tuple(round(v*1380/3840) for v in bank.size),Image.Resampling.LANCZOS).convert("RGB").save(
+    OUT/"conditional-bank-default.png")
 
 state_strip("knob-{}.png",("0","1","2"),"rotary-states.png")
 state_strip("toggle-{}.png",("ultra","hi","lo"),"toggle-states.png")
@@ -863,6 +944,6 @@ with (OUT/"checks/caption-clearance.tsv").open("w") as report:
             assert gap >= .5, (group,name,other,gap)
 
 expected = (len(MANIFEST),len({p for c in MANIFEST for p in c["param"]}),sum(not c["param"] for c in MANIFEST))
-assert expected == (452,155,313)
+assert expected == (453,155,314)
 print(f"{expected} actual inventory; {len(coverage)} source surfaces; {len(CENTERING)} centred live ink samples.")
 print("Non-parameter types:", dict(sorted(Counter(c["kind"] for c in MANIFEST if not c["param"]).items())))

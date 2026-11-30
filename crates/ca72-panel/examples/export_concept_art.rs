@@ -102,10 +102,14 @@ fn dial_ink(out: &std::path::Path, look: Look) {
         5760,
         &art::panel_print(&layout, &arrangement),
     );
-    let continuous = art::waveform_print(&layout, &arrangement, 1, true);
-    arrangement
-        .controls
-        .retain(|c| matches!(c.param, "osc2_range" | "osc2_frequency"));
+    let waves: [String; 3] =
+        std::array::from_fn(|n| art::waveform_print(&layout, &arrangement, n, true));
+    arrangement.controls.retain(|c| {
+        matches!(
+            c.param,
+            "osc1_range" | "osc2_range" | "osc3_range" | "osc2_frequency" | "osc3_frequency"
+        )
+    });
     for c in &mut arrangement.controls {
         if let Kind::Knob { big, .. } = c.kind {
             c.kind = Kind::Knob {
@@ -114,7 +118,18 @@ fn dial_ink(out: &std::path::Path, look: Look) {
             };
         }
     }
-    let ink = art::panel_print(&layout, &arrangement) + &continuous;
+    let ink = art::panel_print(&layout, &arrangement) + &waves.concat();
+    save_ink(
+        &out.join("conditional-bank-ink.png"),
+        &fonts,
+        [28.0, 111.0, 847.0, 609.0],
+        1570,
+        &ink,
+    );
+    arrangement
+        .controls
+        .retain(|c| matches!(c.param, "osc2_range" | "osc2_frequency"));
+    let ink = art::panel_print(&layout, &arrangement) + &waves[1];
     save_ink(
         &out.join("conditional-dials.png"),
         &fonts,

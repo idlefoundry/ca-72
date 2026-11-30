@@ -1,8 +1,8 @@
-# Streamline Broadcast · native concept
+# Streamline Broadcast · native concept round two
 
 Mode B, CA-72 preview, all source surfaces. The original [brief](../brief.md),
 [material recipes](../materials.toml), and [draft evidence](../verification.md) record
-the design inputs. The [native layout](../pack/layout.toml) and
+the design inputs. The [round-two changes](changes-round-2.md), [native layout](../pack/layout.toml) and
 [live manifest](../controls.toml) supersede the draft coordinates for this review.
 This stage is ready for an independent concept verdict once the committed evidence
 is frozen. The instrument's full runtime preview is the following stage.
@@ -47,8 +47,8 @@ round-two source change. Regenerate each manifest against its own theme pack. Th
 REFRESH-only negative check should report one missing ID. Preserve one logical ID for
 APPLY/DONE and draw the fresh focus and paging states at the actual source bounds.
 
-The complete proof reports **452 placements**, including 155 hosted IDs across 139
-parameter-bound placements and 313 non-parameter placements on 25 surfaces. Missing,
+First-use ULTRA owns one click-anywhere dismissal across the active window. The source test and native notice proof reuse the editor’s note builder. The complete proof reports **453 placements**, including 155 hosted IDs across 139
+parameter-bound placements and 314 non-parameter placements on 25 surfaces. Missing,
 duplicate, extra and unmapped are zero. `bypass`, legacy `filter_mode` and `lock` are the
 documented exceptions. Other typed overlay inventories describe repeated runtime
 templates. Their concept state tables supplement attached popup examples and remain
@@ -58,7 +58,7 @@ inputs to the full interaction and hit proof.
 
 Run from the exact commit in a separate checkout with a private target and output
 directory. Keep the shared rig and OptiX lock. The source replay checks stock hit sizes,
-every upper control and selector legend centre, the standalone corner, and both
+every upper control and selector legend centre, the standalone corner, and three
 negative mutations. Render only under an Omarchy lease.
 
 ```bash
@@ -67,6 +67,11 @@ out="$HOME/plugin-ui-renders/ca-72/streamline-broadcast/replay"
 mkdir -p "$out/checks" "$out/tmp"
 export CARGO_TARGET_DIR="$out/cargo-target" TMPDIR="$out/tmp"
 bash design/concept/replay-source.sh "$out"
+nice cargo test --locked -j2 -p ca72-plugin --lib \
+  ultra_first_use_dismiss_consumes_press_on_both_window_sizes
+CA72_DIALOG_EVIDENCE="$out/source-layout/dialog" nice cargo test --locked -j2 \
+  -p ca72-plugin --features standalone-production --lib standalone_settings::tests \
+  -- --test-threads=1
 nice cargo test --locked -j2 -p ca72-panel --lib
 nice cargo clippy --locked -j2 -p ca72-plugin --features standalone-production \
   --test panel_3d_inventory -- -D warnings
@@ -86,7 +91,7 @@ nice python -B design/concept/plates.py "$out"
 nice python -B design/concept/audit.py "$out"
 ```
 
-The folder `~/plugin-ui-renders/ca-72/streamline-broadcast/concept-1` contains the
+The folder `~/plugin-ui-renders/ca-72/streamline-broadcast/concept-2` contains the
 builder's files, including `concept-commit.txt`, `concept.sha256` and the file index.
 Run `sha256sum -c concept.sha256` from that folder to check the exact set.
 
@@ -98,7 +103,7 @@ Run `sha256sum -c concept.sha256` from that folder to check the exact set.
 | Blank plate, print and live state | `static-face.png`, `static-print.png`, `dynamic-ink.png` |
 | Pages, drawers and overlays | `plates/`, corresponding `default/`, and `checks/plate-coverage.tsv` |
 | Six 1:1 crops | `crops/` |
-| Travel and fixture state exemplars | `travel-switch.png`, `travel-button.png`, `travel-keys.png`, `travel-panic.png`, `travel-navigation.png`, `rotary-states.png`, `selector-states.png`, `toggle-states.png`, `lamp-states.png`, `quality-states.png`, `conditional-controls.png`, `dormant-phones.png` |
+| Travel and fixture state exemplars | `travel-switch.png`, `travel-button.png`, `travel-keys.png`, `travel-panic.png`, `travel-navigation.png`, `rotary-states.png`, `selector-states.png`, `toggle-states.png`, `lamp-states.png`, `quality-states.png`, `conditional-controls.png`, `conditional-bank-labelled.png`, `conditional-bank-default.png`, `dormant-phones.png` |
 | Source glyphs and runtime layout | `native-art/`, `source-layout/`, `default-pack.png` |
 | Source and geometry checks | `checks/source-replay.log`, `checks/completeness-*.log`, `checks/live-inventory.log`, `checks/upper-pixels.tsv`, `checks/scene-elements.tsv`, `checks/lighting.tsv` |
 | Glyph and travel checks | `checks/caption-clearance.tsv`, `checks/dot-centering.tsv`, `checks/travel.tsv` |
@@ -112,7 +117,7 @@ Run `sha256sum -c concept.sha256` from that folder to check the exact set.
 | 3 Atlas borders | Runtime atlases and shadow calibration follow concept approval. |
 | 4 Shadow and print | Geometry and caption crops checked against the compiled pack. Final atlas shadows will need the same check. |
 | 5 One rig | Both native rail variants and all physical pages share one scene, camera and light rig. The lighting log samples across stage boundaries. |
-| 6 Dynamic layers | Blank face has blank glass and unlit lenses. Caption ink and live amber states are separate. PHONES has an isolated dormant study. |
+| 6 Dynamic layers | Blank face has blank glass and unlit lenses. Caption ink and live amber states are separate. PHONES is fitted but dormant in the full and static scenes, with a separate part crop. |
 | 7 Rotary and select | Continuous rotary and four filter detents are physical studies. Runtime drag and interpolation follow concept approval. |
 | 8 Lamps | Four brightness exemplars use the compact linear-light overlay. LO/HI/ULTRA reuse the source QUALITY art. |
 | 9 States | Physical switch, button, two key types, Panic and navigation show travel. Active page caps, conditional keys, settings and chooser examples have separate plates. Full atlas state matrix follows approval. |
@@ -124,22 +129,32 @@ Run `sha256sum -c concept.sha256` from that folder to check the exact set.
 | 15 Hosted app | Preview concept. Live host integration belongs to an editor target. |
 | 16 Performance | Interactive 4K behaviour follows approval. |
 | 17 DSP flow | Three oscillator ribs converge at the mixer, including its auxiliary noise and external inputs. The common rib crosses FILTER, AMPLIFIER and MAIN OUTPUT. A-440 enters at the amplifier. Feedback returns via the preamp control. Standalone FX follow the synth output. Modulation is visible only in its live routing proof. |
-| 18 Completeness | Compiled manifest replay plus both negative checks. The render audit validates physical scene names, bounds and native registration. Full compositor hit and interaction replay follows approval. |
+| 18 Completeness | Compiled manifest replay plus all three negative checks. The render audit validates physical scene names, bounds and native registration. Full compositor hit and interaction replay follows approval. |
 
 The independent concept pass, exported production atlases, live interaction, performance,
 host builds and final release review are outside this frozen concept. Use the replay
 and check logs to distinguish this stage's verified items from the remaining full build.
 
+## §4 verification
+
+| Check | Round-two result |
+|---|---|
+| §4.1 Source inventory | The source replay walks `Params::param_map()`, loads the panel arrangement, and reads the editor inventories. The Audio & MIDI rows and paging hit regions follow the production dialog. The ULTRA notice follows the editor's click-consuming branch. |
+| §4.2 Manifest | The live dump matches `design/controls.toml` byte for byte. There are 453 distinct placement IDs across 25 surfaces. |
+| §4.3 Source check | The filled manifest passes with zero missing, duplicate, extra or unmapped IDs. The empty, REFRESH-only omission and ULTRA-only omission cases each fail with their expected IDs or count. |
+| §4.3 Scene check | The concept audit finds 313 named Blender elements and accounts for 140 compositor placements. Exported per-state atlases and their manifest are full-build checks. |
+| §4.3 Render check | Stock upper sizes and hit centres pass source replay. The audit checks 44 moving centres, the five conditional centres, PHONES, the shared output rib and stock-width registration. Per-control overlap and compositor hit testing are full-build checks. |
+| §4.3 Interaction check | Source tests exercise REFRESH by mouse and keyboard, both paging directions, and ULTRA dismissal over POWER in both window sizes. The live all-control interaction replay follows concept approval. |
+
 ## Builder verification
 
-- The half-cap-height check passed for the measured caption groups. The closest explicit
-  captions were **LEVEL** and **OSCILLATORS** on the standalone upper face at 0.667 cap
-  heights. Standalone and hosted rail captions had a minimum spacing of 2.20 cap heights.
-  All 22 measured live-ink samples centre within 0.5 native pixel.
-- The 33 paired proofs cover all 25 manifest surfaces. The scene audit resolves 313 physical
-  names in Blender and identifies 139 compositor entries. The upper pixel check observes
-  all 44 normal moving controls where drawn. The remaining upper entries have either
-  fixture or conditional-state proofs. The direct 1380 px render registers within one
+- The half-cap-height check passed for the measured caption groups. The source title geometry, stage captions and visible controls were also checked where the standalone transport meets the mixer and filter.
+  The measured live-ink samples centre within 0.5 native pixel.
+- The 36 paired proofs cover all 25 manifest surfaces. The scene audit resolves 313 physical
+  names in Blender and identifies 140 compositor entries. The upper pixel check observes
+  all 44 normal moving controls where drawn. The bank study shows both TIMED dials
+  and all three MOD selectors. The conditional centre check compares each location
+  with the hidden base state. The direct 1380 px render registers within one
   pixel of the scaled 4K frame at every tested centre.
 - Panel library tests passed 129 with nine ignored. The feature-enabled standalone dialog
   suite passed seven in a serial replay. Earlier runs recorded intermittent fake-host

@@ -2510,24 +2510,12 @@ impl Editing {
 
     /// [`Editing::ultra_note`] for a computer that splits an ULTRA voice (`splits`) or not.
     fn ultra_note_for(&self, splits: bool) -> Note {
-        let size = self.renderer.text_size();
-        let lines = ultra_note_lines(splits)
-            .iter()
-            .map(|&(t, tone)| (t.to_owned(), tone))
-            .collect();
-        let mut note = Note {
-            x: 0.0,
-            y: 0.0,
-            size,
-            lines,
-        };
-        let (w, h) = note.extent(self.renderer.fonts());
-        // (Its box's right edge a little left of the lamp's column, its top at the lamp's: where
-        // the layout has QUALITY's opening.)
-        let (ux, uy) = self.renderer.arrangement().ultra;
-        note.x = art::COL + ux - 83.0 - w / 2.0;
-        note.y = art::TOP + uy - 52.0 + h + size * 0.4;
-        note
+        first_use_ultra_note(
+            self.renderer.fonts(),
+            self.renderer.text_size(),
+            self.renderer.arrangement().ultra_at(),
+            splits,
+        )
     }
 
     /// A change of DRIVE or AUTO GAIN made here done (nothing held, no wheel's gesture open):
@@ -7253,6 +7241,44 @@ pub(crate) mod window {
     }
 }
 
+/// The first-use note owns a single click-anywhere dismissal while it is open.
+#[doc(hidden)]
+pub const FIRST_USE_ULTRA_DISMISS: &str = "notices.ultra_first_use_dismiss";
+
+/// Expanded or compact modal capture area, in editor drawing units.
+#[doc(hidden)]
+pub fn first_use_ultra_hit(panel: art::Panel, expanded: bool) -> [f64; 4] {
+    [
+        0.0,
+        panel.top(),
+        art::W,
+        if expanded { art::H } else { DRAWER_TOP },
+    ]
+}
+
+/// The source note and its placement, also used by the concept proof exporter.
+#[doc(hidden)]
+pub fn first_use_ultra_note(
+    fonts: &ca72_panel::fonts::Fonts,
+    size: f64,
+    (x, y): (f64, f64),
+    splits: bool,
+) -> Note {
+    let mut note = Note {
+        x: 0.0,
+        y: 0.0,
+        size,
+        lines: ultra_note_lines(splits)
+            .into_iter()
+            .map(|(text, tone)| (text.to_owned(), tone))
+            .collect(),
+    };
+    let (w, h) = note.extent(fonts);
+    note.x = x - 83.0 - w / 2.0;
+    note.y = y - 52.0 + h + size * 0.4;
+    note
+}
+
 /// ULTRA's note's lines (decisions.md R-ULTRA-HIFI): its numerical limit and, on a computer
 /// that splits a voice over six threads (`splits`), what can be played live.
 fn ultra_note_lines(splits: bool) -> Vec<(&'static str, Tone)> {
@@ -10978,6 +11004,21 @@ mod tests {
         let above = at(&e, (art::COL + 3023.0, art::TOP + 92.0));
         right_click(&mut e, above);
         assert!(e.learning.menu().is_none());
+    }
+
+    #[test]
+    fn ultra_first_use_dismiss_consumes_press_on_both_window_sizes() {
+        for expanded in [false, true] {
+            let (mut e, host, _) = editing_at_hi();
+            e.params.editor_expanded.store(expanded, Ordering::Relaxed);
+            e.ultra_note = true;
+            let at_power = at(&e, e.renderer.arrangement().power_at());
+            go(&mut e, at_power);
+            press(&mut e);
+            assert!(!e.ultra_note);
+            assert!(e.settings.ultra_note_read);
+            assert!(host.take().is_empty(), "dismissal must not operate POWER");
+        }
     }
 
     /// QUALITY's opening (decisions.md R48) follows QUALITY by the time between frames

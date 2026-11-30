@@ -1,12 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3108 925" width="3108" height="925">
-  <title>Streamline Broadcast phenolic shell and converging signal ribs</title>
-  <rect width="3108" height="925" rx="42" fill="#572634"/>
-  <rect x="15" y="15" width="3078" height="895" rx="32" fill="#40202a" stroke="#b8ada6" stroke-width="3"/>
+  <title>Streamline Broadcast rolled phenolic shoulder and five sources meeting the mixer sum</title>
+  <rect width="3108" height="925" rx="108" fill="#572634"/>
+  <rect x="45" y="29" width="3018" height="887" rx="51" fill="#40202a"/>
   <g fill="none" stroke="#b8ada6" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M1278 225 H1320 C1403 225 1393 123 1500 123
-             M1278 410 H1310 C1440 410 1410 123 1500 123
-             M1278 595 H1300 C1480 595 1435 123 1500 123" stroke-width="8"/>
-    <path d="M1500 123H3035" stroke-width="18"/>
-    <path d="M1258 691 H1320 C1460 691 1415 565 1453 528" stroke="#896b70" stroke-width="4"/>
+    <path d="M58 916H3050" stroke-width="7"/>
+    <path d="M1277 225 H1310 C1413 225 1395 123 1500 123
+             M1277 410 H1302 C1432 410 1416 123 1500 123
+             M1277 595 H1294 C1451 595 1437 123 1500 123" stroke-width="9"/>
+    <path d="M1392 627 C1472 627 1465 123 1504 123
+             M1392 690 C1484 690 1482 123 1504 123" stroke="#92858a" stroke-width="7"/>
+    <path d="M1500 123H3018" stroke-width="23"/>
   </g>
 </svg>

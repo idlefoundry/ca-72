@@ -19,6 +19,11 @@ must_exist = (
     "checks/completeness-filled.log", "checks/live-inventory.log",
     "checks/caption-clearance.tsv", "checks/dot-centering.tsv", "checks/audit.log",
     "checks/scene-elements.tsv", "checks/standalone-footer-source.log",
+    "checks/completeness-without-ultra-dismiss.log", "checks/fixture-and-rib.tsv",
+    "checks/conditional-centres.tsv", "checks/ultra-dismiss-action.log",
+    "conditional-bank-labelled.png", "conditional-bank-default.png",
+    "source-layout/ultra-first-use.json", "plates/ultra-first-use.png",
+    "default/ultra-first-use-compact.png",
 )
 for relative in must_exist:
     assert (OUT/relative).stat().st_size, relative

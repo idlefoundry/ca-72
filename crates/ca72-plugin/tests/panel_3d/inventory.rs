@@ -778,6 +778,16 @@ fn overlays(inv: &mut Inventory, arrangement: &Arrangement) {
             "settings_status",
         ],
     );
+    let [left, top, right, bottom] =
+        ca72_plugin::editor::first_use_ultra_hit(arrangement.panel, true);
+    inv.add(
+        "notices",
+        ca72_plugin::editor::FIRST_USE_ULTRA_DISMISS,
+        "dismiss",
+        rect((left, top, right - left, bottom - top)),
+        &["hidden", "first_use_whole_core", "first_use_split_voice", "dismissed"],
+    )
+    .label = "CLICK TO CLOSE".into();
 }
 
 fn standalone_settings(inv: &mut Inventory) {

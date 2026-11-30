@@ -1,5 +1,11 @@
 # Surface inventory
 
+The native round-two census has **453 placements** across the same 25 surfaces.
+The [round-two proof index](concept/changes-round-2.md) and
+[replay guide](concept/replay.md) report the current concept. The table below
+preserves the overnight snapshot counts and what that first drawing pass covered.
+
+
 The checked-in base is `a561a27e135c699823a4360534b3fca5af26348a`. Counts come from the
 synced Flight Director ’65 snapshot and represent its inventory rows. Repeated rows in
 lists and menus are templates, with their runtime instances sized and hit-tested by the
@@ -62,3 +68,14 @@ live display, MIDI and modulation states remain separate compositor layers.
 - Voice field dots, macro/LFO displays, modulation cables, controller marks, typing cursor,
   overload level, the QUALITY shutter/jewel/hamster, and held keys are runtime layers.
   Use the source states and draw boundaries when the preview manifests are implemented.
+
+
+## Native first-use ULTRA notice
+
+The editor's once-per-computer note appears after the ULTRA coil reaches its
+open state. One modal pointer target, `notices.ultra_first_use_dismiss`, owns a
+press over the active window, including over another control. Compact capture
+stops at the rail. The click stores `NoteRead` and consumes the press. The
+whole-core and split-voice copy come from the source note builder, with standalone
+full and compact render proofs and a dismissed-state proof. The 18 standalone
+Audio & MIDI actions, regions and read-only lines remain a separate census.

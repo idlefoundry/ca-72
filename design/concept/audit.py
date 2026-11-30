@@ -32,7 +32,7 @@ def scene_and_pixels():
         for row in csv.DictReader(report,delimiter="\t"):
             assert row["id"] not in scene,row["id"]
             scene[row["id"]] = row
-    assert len(scene)==len(CONTROLS)==452
+    assert len(scene)==len(CONTROLS)
     assert all(scene[e["id"]]["element"]==e["element"] for e in CONTROLS)
     hero = Image.open(OUT/"cycles-hero.png").convert("L")
     bare = Image.open(OUT/"cycles-face.png").convert("L")
@@ -50,7 +50,7 @@ def scene_and_pixels():
             x,y = extent(hero,entry["pos"])
             delta = difference(sample(hero,x,y,7),sample(bare,x,y,7))
             if key=="phones":
-                role="dormant study"
+                role="visible dormant fixture"
             elif key.endswith(("_timed","_shape_mod")):
                 role="conditional study"
             elif entry["kind"]=="lamp":
@@ -81,6 +81,50 @@ def scene_and_pixels():
             assert abs(b-a)<=7,(l,r,y,a,b)
 
 
+def dormant_phone_and_rib():
+    phone = next(e for e in CONTROLS if e["id"]=="phones")
+    x,y = phone["pos"]
+    files = ("cycles-face.png","hero.png","hero-default.png",
+             "plates/plugin.png","plates/keys.png","plates/compact.png",
+             "default/plugin.png","default/keys.png","default/compact.png")
+    with (OUT/"checks/fixture-and-rib.tsv").open("w") as report:
+        print("proof\tfeature\tmetric",file=report)
+        for name in files:
+            with Image.open(OUT/name) as proof:
+                lum = proof.convert("L")
+            scale = lum.width/3108
+            cx,cy = (round(v*scale) for v in (x,y))
+            sample_size=round(33*scale)
+            sigma = ImageStat.Stat(sample(lum,cx,cy,sample_size)).stddev[0]
+            assert sigma>8,(name,"no visible jack",sigma)
+            print(name,"PHONES luma sigma",round(sigma,2),sep="\t",file=report)
+        with Image.open(OUT/"cycles-face.png") as proof:
+            lum=proof.convert("L")
+        for at in (1870,2360,2830):
+            px,py=extent(lum,(at,123))
+            band=[lum.getpixel((px,y)) for y in range(py-20,py+21)]
+            thickness=sum(value>100 for value in band)
+            assert thickness>=17,("output rib too thin",at,band)
+            print("cycles-face.png",f"common nickel rib at x={at}, 4K pixels",thickness,
+                  sep="\t",file=report)
+
+
+def conditional_centres():
+    bank = Image.open(OUT/"conditional-bank.png").convert("L")
+    hero = Image.open(OUT/"cycles-hero.png").convert("L")
+    left, top = extent(hero,(28,111))
+    with (OUT/"checks/conditional-centres.tsv").open("w") as report:
+        print("id\t4K x\t4K y\tdelta from hidden",file=report)
+        for entry in CONTROLS:
+            key = entry["id"]
+            if entry["surface"]!="upper" or not key.endswith(("_timed","_shape_mod")):
+                continue
+            x,y = extent(hero,entry["pos"])
+            delta = difference(sample(hero,x,y,6),sample(bank,x-left,y-top,6))
+            assert delta>5,(key,delta)
+            print(key,x,y,round(delta,2),sep="\t",file=report)
+
+
 def surfaces_and_travel():
     native = {p.stem:p for p in (OUT/"plates").glob("*.png")}
     default = {p.stem:p for p in (OUT/"default").glob("*.png")}
@@ -104,9 +148,19 @@ def surfaces_and_travel():
             count = sum(delta.histogram()[3:])
             assert count>25
             print(part,count,round(ImageStat.Stat(delta).mean[0],3),sep="\t",file=report)
+            if part in {"button","panic"}:
+                ratio=1380/3840
+                size=tuple(round(v*ratio) for v in before.size)
+                scaled = ImageChops.difference(*(im.resize(size,Image.Resampling.LANCZOS)
+                                                 for im in (before,after)))
+                changed=sum(scaled.histogram()[3:])
+                assert changed>15
+                print(part+" at 1380 scale",changed,round(ImageStat.Stat(scaled).mean[0],3),sep="\t",file=report)
     print(f"{len(native)} native/default plate pairs cover all 25 source surfaces.")
     print("Switch, button, natural/sharp keys, PANIC and navigation differ under identical framing.")
 
 
 scene_and_pixels()
+dormant_phone_and_rib()
+conditional_centres()
 surfaces_and_travel()

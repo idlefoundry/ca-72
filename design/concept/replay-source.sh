@@ -17,32 +17,46 @@ export CA72_3D_PACK="$PWD/design/pack"
 } > "$out/checks/source-replay-metrics.log"
 
 gate=(nice cargo test --locked -j2 -p ca72-plugin --test panel_3d_inventory -- --nocapture)
-printf 'controls = []\n' > "$out/checks/empty-controls.toml"
-python - "$out/checks/without-refresh.toml" <<'PY'
+printf 'controls = []\n' > "$out/checks/empty.toml"
+counts=$(python - "$out/checks" <<'PY'
 from pathlib import Path
 import sys
 import tomllib
 
-data = Path("design/controls.toml").read_text().split("[[controls]]")
-slices = [entry for entry in data if '\nid = "standalone_settings.refresh"\n' not in entry]
-assert len(data) == len(slices) + 1
-mutant = "[[controls]]".join(slices)
-assert len(tomllib.loads(mutant)["controls"]) == 451
-Path(sys.argv[1]).write_text(mutant)
+folder = Path(sys.argv[1])
+source = Path("design/controls.toml").read_text()
+data = source.split("[[controls]]")
+original = len(tomllib.loads(source)["controls"])
+for name, id in (
+    ("refresh", "standalone_settings.refresh"),
+    ("ultra-dismiss", "notices.ultra_first_use_dismiss"),
+):
+    slices = [entry for entry in data if f'\nid = "{id}"\n' not in entry]
+    assert len(data) == len(slices) + 1
+    mutant = "[[controls]]".join(slices)
+    assert len(tomllib.loads(mutant)["controls"]) == original - 1
+    (folder / f"without-{name}.toml").write_text(mutant)
+print(original)
 PY
+)
 
-empty_status=0
-CA72_3D_MANIFEST="$out/checks/empty-controls.toml" "${gate[@]}" \
-  > "$out/checks/completeness-empty.log" 2>&1 || empty_status=$?
-test "$empty_status" -eq 101
-rg '452 missing' "$out/checks/completeness-empty.log"
-
-refresh_status=0
-CA72_3D_MANIFEST="$out/checks/without-refresh.toml" "${gate[@]}" \
-  > "$out/checks/completeness-without-refresh.log" 2>&1 || refresh_status=$?
-test "$refresh_status" -eq 101
-rg '1 missing, 0 duplicate, 0 extra, 0 unmapped' "$out/checks/completeness-without-refresh.log"
+negative_gate() {
+  local sample=$1 status=0
+  CA72_3D_MANIFEST="$out/checks/$sample.toml" "${gate[@]}" \
+    > "$out/checks/completeness-$sample.log" 2>&1 || status=$?
+  test "$status" -eq 101
+}
+negative_gate empty
+rg "$counts missing" "$out/checks/completeness-empty.log"
+for sample in refresh ultra-dismiss; do
+  negative_gate "without-$sample"
+  rg '1 missing, 0 duplicate, 0 extra, 0 unmapped' "$out/checks/completeness-without-$sample.log"
+done
 rg 'missing: \["standalone_settings\.refresh"\]' "$out/checks/completeness-without-refresh.log"
+rg 'missing: \["notices\.ultra_first_use_dismiss"\]' "$out/checks/completeness-without-ultra-dismiss.log"
+
+mkdir -p "$out/source-layout"
+export CA72_ULTRA_EVIDENCE="$out/source-layout/ultra-first-use.json"
 
 CA72_3D_DUMP=1 "${gate[@]}" > "$out/checks/live-inventory.log" 2>&1
 sed -n '/^BEGIN CA72 MANIFEST$/,/^END CA72 MANIFEST$/p' "$out/checks/live-inventory.log" \
@@ -50,7 +64,7 @@ sed -n '/^BEGIN CA72 MANIFEST$/,/^END CA72 MANIFEST$/p' "$out/checks/live-invent
 cmp design/controls.toml "$out/checks/replayed-controls.toml"
 
 "${gate[@]}" > "$out/checks/completeness-filled.log" 2>&1
-rg '452 controls, 155 mapped parameters' "$out/checks/completeness-filled.log"
+rg "$counts controls, 155 mapped parameters" "$out/checks/completeness-filled.log"
 nice cargo run --locked -j2 -p ca72-panel --example check_pack -- \
   design/pack "$out/default-pack.png" --scale 0.444015444015444 \
   > "$out/checks/check-pack.log" 2>&1
