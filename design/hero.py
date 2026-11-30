@@ -318,8 +318,8 @@ def pilot_material(drive):
     tree.links.new(flatten.outputs[0], radius.inputs[0])
     filament = tree.nodes.new("ShaderNodeValToRGB")
     filament.color_ramp.elements[0].color = studio_rig.hex_to_lin("#ffefab")
-    filament.color_ramp.elements.new(.16).color = studio_rig.hex_to_lin("#ffc53b")
-    filament.color_ramp.elements.new(.36).color = studio_rig.hex_to_lin("#c97012")
+    filament.color_ramp.elements.new(.16).color = studio_rig.hex_to_lin("#ffb81a")
+    filament.color_ramp.elements.new(.36).color = studio_rig.hex_to_lin("#ce6c08")
     filament.color_ramp.elements.new(.50).color = studio_rig.hex_to_lin("#481709")
     filament.color_ramp.elements[-1].color = (0, 0, 0, 1)
     tree.links.new(radius.outputs["Value"], filament.inputs[0])
@@ -330,7 +330,7 @@ def pilot_material(drive):
     paths = tree.nodes.new("ShaderNodeLightPath")
     intensity = tree.nodes.new("ShaderNodeMath")
     intensity.operation = "MULTIPLY"
-    intensity.inputs[1].default_value = drive
+    intensity.inputs[1].default_value = .72 * drive
     tree.links.new(paths.outputs["Is Camera Ray"], intensity.inputs[0])
     tree.links.new(intensity.outputs[0], bsdf.inputs["Emission Strength"])
     return lens
@@ -348,7 +348,9 @@ def pilot(parts, mats, name, x, y, radius, drive, mounted=0, live=True):
         data.energy = .008 * drive
         data.color = (1, .48, .055)
         data.shadow_soft_size = .0045
-        data.specular_factor = .24
+        # The small source lights the socket and enamel. The surrounding
+        # polished metal takes its highlights from the broad studio rig.
+        data.specular_factor = 0
         obj = bpy.data.objects.new(data.name, data)
         bpy.context.scene.collection.objects.link(obj)
         obj.location = point(x, y, mounted + .0085)
