@@ -22,6 +22,7 @@ from replay import DESIGN, ROOT, load
 W = 3108
 FULL = 1775
 COMPACT = 1041
+QUALITY_CROP = (2550,690,2734,876)
 INK = "#f2e4ca"
 BRASS = "#ae904d"
 SURFACES = defaultdict(list)
@@ -316,7 +317,9 @@ def hardware(drawing, row, *, assets, pressed=False, lit=False, live=None, legen
     elif kind in ("display", "field"):
         glass(drawing, (l,t,r,b))
         if live:
-            fit_asset(drawing, assets / live, (l+6,t+4,r-6,b-4), 34)
+            inset_x = min(6,w/8)
+            inset_y = min(4,h/8)
+            fit_asset(drawing,assets/live,(l+inset_x,t+inset_y,r-inset_x,b-inset_y),34)
         elif kind == "field" and legend:
             drawing.text(title, x, y, 20, limit=w-12)
     elif kind == "lamp":
@@ -459,7 +462,24 @@ def lower(drawing, surface, assets):
                 x,y = fixture["x"],fixture["y"]+925
                 drawing.add(circle(x,y,5,"#4f575b","#131a21"),
                             path(f"M{x-3} {y+1}l6 -2",stroke="#282b2d",width=1.5))
+    dots = {
+        "exp.input":"mpe-input", "exp.last":"mpe-last", "exp.modulates":"cutoff",
+        "fx.slot1.name":"delay", "fx.slot2.name":"filter",
+        "fx.slot3.name":"empty", "fx.slot4.name":"empty",
+    }
     for row in SURFACES[surface]:
+        key = row["id"]
+        sample = dots.get(key)
+        if surface == "lfo" and key.endswith(".modulates"):
+            sample = "cutoff" if key == "lfo1.modulates" else "no-routes"
+        if surface == "macro" and key.endswith(".name"):
+            sample = f"macro-{key[5]}"
+        if sample:
+            hardware(drawing,row,assets=assets,live=f"display-{sample}.png")
+            if surface == "exp":
+                x,y = row["pos"]
+                drawing.text(row["label"],x,row["hit"][1]-13,17)
+            continue
         if surface in ("arp", "exp", "global") and row["kind"] == "display":
             l,t,r,b = row["hit"]
             sample = ("digits-36.png" if "voices" in row["id"] else "digits-0.png")
@@ -559,6 +579,11 @@ def generate(args):
                          timed=timed and ident.endswith("_frequency"))
             x,y = MANIFEST["quality_indicator"]["pos"]
             if quality:
+                if quality != "hi":
+                    l,t,r,b = QUALITY_CROP
+                    picture = out/"native-crops"/f"quality-lever-{quality}.png"
+                    if picture.is_file():
+                        drawing.add(image(uri("image/png",picture.read_bytes()),l,t,r-l,b-t))
                 fit_asset(drawing, assets/f"quality-{quality}.png", (x-41,y-41,x+41,y+41))
         elif quality == "hi":
             drawing.add(*raw)
