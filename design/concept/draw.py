@@ -545,14 +545,14 @@ def lower_control(p,cid,preview=True):
                 bx,by=polar(rad+16,a)
                 p.path(f"M{x+ax} {y+ay}L{x+bx} {y+by}",GOLD,1.7)
     elif kind=="toggle":
-        toggle(p,x,y,0,sideways=c["surface"]=="wheels")
+        toggle(p,x,y,0,sideways=True)
         if c["surface"] == "wheels":
             p.caption("PRIORITY",113,y,23)
             for text,dx,dy in (("LOW",-44,37),("LAST",0,-39),("HIGH",44,37)):
                 p.caption(text,x+dx,y+dy,17)
         else:
-            p.caption(label,x,y-56,20,room=105)
-            for text,dx,dy in (("FREE",-42,-30),("RETRIG",0,35),("ENV",42,-30)):
+            p.caption(label,x,y-68,20,room=105)
+            for text,dx,dy in (("FREE",-70,0),("RETRIG",0,-40),("ENV",66,0)):
                 p.caption(text,x+dx,y+dy,15,room=57)
     elif kind=="wheel":
         p.rect((x-35,t+6,x+35,b-5),"#142030","#a4a7ab",1.6,24)
@@ -705,7 +705,7 @@ def preset_drawer(p,state):
 
 
 def dialog(p, view):
-    _, g = geometry_contract()
+    source, g = geometry_contract()
     x,y,w,h = (g[k] for k in ("X","Y","WIDTH","HEIGHT"))
     p.rect((1,1,3107,p.height-1),"#171c25c8",radius=60)
     p.rect((x,y,x+w,y+h),"#252b35","#9a9788",3,20)
@@ -753,13 +753,23 @@ def dialog(p, view):
     height=visible*64+72
     top=max(g["Y"]+190,min(g["ROW_Y"]+(row+1)*g["ROW_H"],g["BUTTON_Y"]-height-15))
     p.rect((left,top,left+width,top+height),"#242d3a","#a5a18c",3,8)
-    for i in range(visible):
+    tempo_range = re.search(r"TEMPO_LIST: .* = \((\d+), (\d+), (\d+)\)", source)
+    lo, hi, step = map(int, tempo_range.groups())
+    tempos = list(range(lo, hi+1, step))
+    if row==0:
+        options = ["System default (Studio interface)"] + [f"Studio interface {i:02d}" for i in range(1, visible)]
+        focus = chosen = 0
+    else:
+        focus = visible-1
+        first = len(tempos)-visible if view=="page-end" else max(0,tempos.index(120)-focus)
+        options = [f"{bpm} BPM" for bpm in tempos[first:first+visible]]
+        chosen = focus if view=="tempo" else None
+    for i, val in enumerate(options):
         yy=top+i*64
-        selected=i==(9 if view=="page-end" else 4)
-        if selected:
+        if i==focus:
             p.rect((left+4,yy+2,left+width-4,yy+62),"#43404a",radius=4)
-        val=(f"Studio interface {i+1:02d}" if row==0 else
-             f"{(255 if view=='page-end' else 70)+5*i} BPM")
+        if i==chosen:
+            p.path(f"M{left+28} {yy+31}l11 11l22 -25",GOLD,4)
         p.caption(val,left+85,yy+32,32,anchor="start",font="book",layer="menu")
     split=left+width/2
     cap=top+visible*64+36
