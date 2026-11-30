@@ -1,0 +1,364 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="462" viewBox="0 0 3108 1041" font-family="URW Gothic, sans-serif">
+<title>Pocket Instrument · compact standalone with FX</title>
+<rect x="0" y="0" width="3108" height="1041" rx="0" fill="#C7CBCB" stroke="none" />
+<rect x="0" y="925" width="3108" height="116" rx="0" fill="#A4ABAC" stroke="none" />
+<text x="2520" y="62" text-anchor="start" font-size="49" fill="#21272A">CA-72</text>
+<text x="2520" y="88" text-anchor="start" font-size="19" fill="#21272A">POCKET INSTRUMENT</text>
+<circle cx="64" cy="65" r="12" fill="#A4ABAC" />
+<path d="M58 65 h12" fill="none" stroke="#333A3E" stroke-width="3" stroke-dasharray="none" />
+<circle cx="64" cy="902" r="12" fill="#A4ABAC" />
+<path d="M58 902 h12" fill="none" stroke="#333A3E" stroke-width="3" stroke-dasharray="none" />
+<circle cx="3044" cy="65" r="12" fill="#A4ABAC" />
+<path d="M3038 65 h12" fill="none" stroke="#333A3E" stroke-width="3" stroke-dasharray="none" />
+<circle cx="3044" cy="902" r="12" fill="#A4ABAC" />
+<path d="M3038 902 h12" fill="none" stroke="#333A3E" stroke-width="3" stroke-dasharray="none" />
+<rect x="32" y="140" width="704" height="750" rx="9" fill="none" stroke="#737B7C" />
+<text x="54" y="181" text-anchor="start" font-size="38" fill="#21272A">01 SOURCE</text>
+<rect x="748" y="140" width="572" height="750" rx="9" fill="none" stroke="#737B7C" />
+<text x="770" y="181" text-anchor="start" font-size="38" fill="#21272A">02 MIX</text>
+<rect x="1332" y="140" width="604" height="750" rx="9" fill="none" stroke="#737B7C" />
+<text x="1354" y="181" text-anchor="start" font-size="38" fill="#21272A">03 FILTER</text>
+<rect x="1948" y="140" width="488" height="750" rx="9" fill="none" stroke="#737B7C" />
+<text x="1970" y="181" text-anchor="start" font-size="38" fill="#21272A">04 AMP</text>
+<rect x="2448" y="140" width="628" height="750" rx="9" fill="none" stroke="#737B7C" />
+<text x="2470" y="181" text-anchor="start" font-size="38" fill="#21272A">05 OUTPUT</text>
+<path d="M54 192 H3035" fill="none" stroke="#C74B18" stroke-width="5" stroke-dasharray="none" />
+<path d="M730 182 l12 10 -12 10" fill="none" stroke="#C74B18" stroke-width="5" stroke-dasharray="none" />
+<path d="M1314 182 l12 10 -12 10" fill="none" stroke="#C74B18" stroke-width="5" stroke-dasharray="none" />
+<path d="M1930 182 l12 10 -12 10" fill="none" stroke="#C74B18" stroke-width="5" stroke-dasharray="none" />
+<path d="M2430 182 l12 10 -12 10" fill="none" stroke="#C74B18" stroke-width="5" stroke-dasharray="none" />
+<path d="M3023 182 l12 10 -12 10" fill="none" stroke="#C74B18" stroke-width="5" stroke-dasharray="none" />
+<text x="340" y="218" text-anchor="middle" font-size="22" fill="#21272A">OSC 1</text>
+<path d="M686 275 H775" fill="none" stroke="#737B7C" stroke-width="2" stroke-dasharray="5 5" />
+<text x="340" y="376" text-anchor="middle" font-size="22" fill="#21272A">OSC 2</text>
+<path d="M686 462 H775" fill="none" stroke="#737B7C" stroke-width="2" stroke-dasharray="5 5" />
+<text x="340" y="563" text-anchor="middle" font-size="22" fill="#21272A">OSC 3</text>
+<path d="M686 649 H775" fill="none" stroke="#737B7C" stroke-width="2" stroke-dasharray="5 5" />
+<text x="194" y="808" text-anchor="middle" font-size="15" fill="#21272A">NOISE</text>
+<text x="1567" y="116" text-anchor="start" font-size="15" fill="#21272A">OSC 3 / NOISE SOURCE</text>
+<text x="1634" y="382" text-anchor="middle" font-size="15" fill="#21272A">INPUT DRIVE · GLOBAL</text>
+<text x="1634" y="706" text-anchor="middle" font-size="24" fill="#21272A">FILTER CONTOUR</text>
+<text x="2190" y="296" text-anchor="middle" font-size="24" fill="#21272A">LOUDNESS CONTOUR</text>
+<text x="2190" y="879" text-anchor="middle" font-size="15" fill="#21272A">REFERENCE TONE JOINS HERE</text>
+<text x="2755" y="442" text-anchor="middle" font-size="23" fill="#21272A">VOICE PLACEMENT → MAIN GAIN</text>
+<text x="2755" y="613" text-anchor="middle" font-size="19" fill="#21272A">STANDALONE · FX AFTER SYNTH OUTPUT</text>
+<text x="2755" y="649" text-anchor="middle" font-size="19" fill="#21272A">HOST INSTRUMENT · DIRECT OUTPUT</text>
+<text x="1208" y="567" text-anchor="middle" font-size="15" fill="#21272A">AMP → EXT IN</text>
+<text x="1208" y="593" text-anchor="middle" font-size="15" fill="#21272A">PER-VOICE RETURN</text>
+<path d="M2345 760 V900 H1304 V809 H1288" fill="none" stroke="#737B7C" stroke-width="2" stroke-dasharray="9 7" />
+<path d="M1297 801 l-9 8 9 8" fill="none" stroke="#737B7C" stroke-width="2" stroke-dasharray="none" />
+<g data-control="a440"><title>A-440</title>
+<rect x="2134" y="786" width="112" height="46" rx="8" fill="#333A3E" stroke="none" />
+<text x="2190" y="854" text-anchor="middle" font-size="19" fill="#21272A">A-440</text>
+</g>
+<g data-control="contour_amount"><title>AMOUNT OF CONTOUR</title>
+<circle cx="1830" cy="275" r="52.08" fill="#333A3E" />
+<path d="M1830 227.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1830" y="353" text-anchor="middle" font-size="19" fill="#21272A">CONTOUR</text>
+</g>
+<g data-control="cutoff"><title>CUTOFF FREQUENCY</title>
+<circle cx="1438" cy="275" r="52.08" fill="#333A3E" />
+<path d="M1438 227.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1438" y="353" text-anchor="middle" font-size="19" fill="#21272A">CUTOFF</text>
+</g>
+<g data-control="emphasis"><title>EMPHASIS</title>
+<circle cx="1634" cy="275" r="52.08" fill="#333A3E" />
+<path d="M1634 227.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1634" y="353" text-anchor="middle" font-size="19" fill="#21272A">EMPHASIS</text>
+</g>
+<g data-control="ext_on"><title>EXTERNAL INPUT ON</title>
+<rect x="1172" y="786" width="108" height="46" rx="8" fill="#333A3E" stroke="none" />
+<text x="1226" y="854" text-anchor="middle" font-size="19" fill="#21272A">EXT IN</text>
+</g>
+<g data-control="ext_volume"><title>EXTERNAL INPUT VOLUME</title>
+<circle cx="1088" cy="809" r="52.08" fill="#333A3E" />
+<path d="M1088 761.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1088" y="887" text-anchor="middle" font-size="19" fill="#21272A">EXT LEVEL</text>
+</g>
+<g data-control="feedback"><title>FEEDBACK (the phones' VOLUME: the output into EXTERNAL INPUT)</title>
+<circle cx="1220" cy="462" r="52.08" fill="#333A3E" />
+<path d="M1220 414.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1220" y="540" text-anchor="middle" font-size="19" fill="#21272A">FEEDBACK</text>
+</g>
+<g data-control="filter_attack"><title>FILTER CONTOUR ATTACK TIME</title>
+<circle cx="1438" cy="809" r="52.08" fill="#333A3E" />
+<path d="M1438 761.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1438" y="887" text-anchor="middle" font-size="19" fill="#21272A">ATTACK</text>
+</g>
+<g data-control="filter_decay"><title>FILTER CONTOUR DECAY TIME</title>
+<circle cx="1634" cy="809" r="52.08" fill="#333A3E" />
+<path d="M1634 761.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1634" y="887" text-anchor="middle" font-size="19" fill="#21272A">DECAY</text>
+</g>
+<g data-control="filter_mod"><title>FILTER MODULATION</title>
+<rect x="1776" y="439" width="108" height="46" rx="8" fill="#333A3E" stroke="none" />
+<text x="1830" y="507" text-anchor="middle" font-size="19" fill="#21272A">FILTER MOD</text>
+</g>
+<g data-control="filter_mode"><title>FILTER MODE (LO, BAND, STEEP HIGH or NOTCH)</title>
+<circle cx="1438" cy="462" r="50.4" fill="#333A3E" />
+<path d="M1438 416.6 v19.152" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1438" y="538" text-anchor="middle" font-size="19" fill="#21272A">MODE</text>
+</g>
+<g data-control="filter_poles"><title>FILTER POLES (1 to 4)</title>
+<circle cx="1634" cy="462" r="50.4" fill="#333A3E" />
+<path d="M1634 416.6 v19.152" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1634" y="538" text-anchor="middle" font-size="19" fill="#21272A">POLES</text>
+</g>
+<g data-control="filter_sustain"><title>FILTER CONTOUR SUSTAIN LEVEL</title>
+<circle cx="1830" cy="809" r="52.08" fill="#333A3E" />
+<path d="M1830 761.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1830" y="887" text-anchor="middle" font-size="19" fill="#21272A">SUSTAIN</text>
+</g>
+<g data-control="glide"><title>GLIDE</title>
+<circle cx="1240" cy="70" r="52.08" fill="#333A3E" />
+<path d="M1240 22.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+</g>
+<text x="1317" y="76" text-anchor="start" font-size="19" fill="#21272A">GLIDE</text>
+<g data-control="keyboard_control_1"><title>KEYBOARD CONTROL 1</title>
+<rect x="1580" y="594" width="108" height="44" rx="8" fill="#333A3E" stroke="none" />
+<text x="1634" y="660" text-anchor="middle" font-size="19" fill="#21272A">KEY CTRL 1</text>
+</g>
+<g data-control="keyboard_control_2"><title>KEYBOARD CONTROL 2</title>
+<rect x="1776" y="594" width="108" height="44" rx="8" fill="#333A3E" stroke="none" />
+<text x="1830" y="660" text-anchor="middle" font-size="19" fill="#21272A">KEY CTRL 2</text>
+</g>
+<g data-control="loudness_attack"><title>LOUDNESS CONTOUR ATTACK TIME</title>
+<circle cx="2070" cy="399" r="52.08" fill="#333A3E" />
+<path d="M2070 351.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2070" y="477" text-anchor="middle" font-size="19" fill="#21272A">ATTACK</text>
+</g>
+<g data-control="loudness_decay"><title>LOUDNESS CONTOUR DECAY TIME</title>
+<circle cx="2310" cy="399" r="52.08" fill="#333A3E" />
+<path d="M2310 351.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2310" y="477" text-anchor="middle" font-size="19" fill="#21272A">DECAY</text>
+</g>
+<g data-control="loudness_sustain"><title>LOUDNESS CONTOUR SUSTAIN LEVEL</title>
+<circle cx="2190" cy="612" r="52.08" fill="#333A3E" />
+<path d="M2190 564.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2190" y="690" text-anchor="middle" font-size="19" fill="#21272A">SUSTAIN</text>
+</g>
+<g data-control="main_output"><title>MAIN OUTPUT</title>
+<rect x="2810" y="277" width="110" height="44" rx="8" fill="#333A3E" stroke="none" />
+<text x="2865" y="343" text-anchor="middle" font-size="19" fill="#21272A">MAIN OUTPUT</text>
+</g>
+<g data-control="mod_mix"><title>MODULATION MIX</title>
+<circle cx="1490" cy="70" r="52.08" fill="#333A3E" />
+<path d="M1490 22.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+</g>
+<text x="1567" y="76" text-anchor="start" font-size="19" fill="#21272A">MOD MIX</text>
+<g data-control="noise_on"><title>NOISE ON</title>
+<rect x="898" y="786" width="108" height="46" rx="8" fill="#333A3E" stroke="none" />
+<text x="952" y="854" text-anchor="middle" font-size="19" fill="#21272A">NOISE</text>
+</g>
+<g data-control="noise_type"><title>NOISE (WHITE or PINK)</title>
+<rect x="121" y="788" width="44" height="110" rx="8" fill="#333A3E" stroke="none" />
+</g>
+<text x="184" y="849" text-anchor="start" font-size="19" fill="#21272A">WHITE / PINK</text>
+<g data-control="noise_volume"><title>NOISE VOLUME</title>
+<circle cx="820" cy="809" r="52.08" fill="#333A3E" />
+<path d="M820 761.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="820" y="887" text-anchor="middle" font-size="19" fill="#21272A">NOISE LEVEL</text>
+</g>
+<g data-control="osc1_on"><title>OSCILLATOR-1 ON</title>
+<rect x="996" y="252" width="108" height="46" rx="8" fill="#333A3E" stroke="none" />
+<text x="1050" y="320" text-anchor="middle" font-size="19" fill="#21272A">OSC 1</text>
+</g>
+<g data-control="osc1_range"><title>OSCILLATOR-1 RANGE</title>
+<circle cx="143" cy="275" r="50.4" fill="#333A3E" />
+<path d="M143 229.6 v19.152" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="143" y="351" text-anchor="middle" font-size="19" fill="#21272A">RANGE</text>
+</g>
+<g data-control="osc1_shape_mod"><title>OSCILLATOR-1 MOD</title>
+<rect x="538" y="360" width="97" height="24" rx="8" fill="#333A3E" stroke="none" />
+<text x="570" y="378" text-anchor="middle" font-size="19" fill="#F1F2EE">MOD</text>
+</g>
+<g data-control="osc1_volume"><title>OSCILLATOR-1 VOLUME</title>
+<circle cx="850" cy="275" r="52.08" fill="#333A3E" />
+<path d="M850 227.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="850" y="353" text-anchor="middle" font-size="19" fill="#21272A">OSC 1 LEVEL</text>
+</g>
+<g data-control="osc1_waveform"><title>OSCILLATOR-1 WAVEFORM</title>
+<circle cx="570" cy="275" r="50.4" fill="#333A3E" />
+<path d="M570 229.6 v19.152" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="570" y="351" text-anchor="middle" font-size="19" fill="#21272A">WAVEFORM</text>
+</g>
+<g data-control="osc2_frequency"><title>OSCILLATOR-2 FREQUENCY</title>
+<circle cx="355" cy="462" r="61.32" fill="#333A3E" />
+<path d="M355 405.68 v23.3016" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="355" y="551" text-anchor="middle" font-size="19" fill="#21272A">FREQUENCY</text>
+</g>
+<g data-control="osc2_on"><title>OSCILLATOR-2 ON</title>
+<rect x="996" y="439" width="108" height="46" rx="8" fill="#333A3E" stroke="none" />
+<text x="1050" y="507" text-anchor="middle" font-size="19" fill="#21272A">OSC 2</text>
+</g>
+<g data-control="osc2_range"><title>OSCILLATOR-2 RANGE</title>
+<circle cx="143" cy="462" r="50.4" fill="#333A3E" />
+<path d="M143 416.6 v19.152" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="143" y="538" text-anchor="middle" font-size="19" fill="#21272A">RANGE</text>
+</g>
+<g data-control="osc2_shape_mod"><title>OSCILLATOR-2 MOD</title>
+<rect x="538" y="547" width="97" height="24" rx="8" fill="#333A3E" stroke="none" />
+<text x="570" y="565" text-anchor="middle" font-size="19" fill="#F1F2EE">MOD</text>
+</g>
+<g data-control="osc2_timed"><title>OSCILLATOR-2 TIMED</title>
+<rect x="111" y="547" width="97" height="24" rx="8" fill="#333A3E" stroke="none" />
+<text x="143" y="565" text-anchor="middle" font-size="19" fill="#F1F2EE">TIMED</text>
+</g>
+<g data-control="osc2_volume"><title>OSCILLATOR-2 VOLUME</title>
+<circle cx="850" cy="462" r="52.08" fill="#333A3E" />
+<path d="M850 414.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="850" y="540" text-anchor="middle" font-size="19" fill="#21272A">OSC 2 LEVEL</text>
+</g>
+<g data-control="osc2_waveform"><title>OSCILLATOR-2 WAVEFORM</title>
+<circle cx="570" cy="462" r="50.4" fill="#333A3E" />
+<path d="M570 416.6 v19.152" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="570" y="538" text-anchor="middle" font-size="19" fill="#21272A">WAVEFORM</text>
+</g>
+<g data-control="osc3_control"><title>OSC. 3 CONTROL</title>
+<rect x="327.5" y="789.5" width="55" height="107" rx="8" fill="#333A3E" stroke="none" />
+</g>
+<text x="401.5" y="849" text-anchor="start" font-size="19" fill="#21272A">OSC 3 CONTROL</text>
+<g data-control="osc3_frequency"><title>OSCILLATOR-3 FREQUENCY</title>
+<circle cx="355" cy="649" r="61.32" fill="#333A3E" />
+<path d="M355 592.68 v23.3016" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="355" y="738" text-anchor="middle" font-size="19" fill="#21272A">FREQUENCY</text>
+</g>
+<g data-control="osc3_on"><title>OSCILLATOR-3 ON</title>
+<rect x="996" y="626" width="108" height="46" rx="8" fill="#333A3E" stroke="none" />
+<text x="1050" y="694" text-anchor="middle" font-size="19" fill="#21272A">OSC 3</text>
+</g>
+<g data-control="osc3_range"><title>OSCILLATOR-3 RANGE</title>
+<circle cx="143" cy="649" r="50.4" fill="#333A3E" />
+<path d="M143 603.6 v19.152" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="143" y="725" text-anchor="middle" font-size="19" fill="#21272A">RANGE</text>
+</g>
+<g data-control="osc3_shape_mod"><title>OSCILLATOR-3 MOD</title>
+<rect x="538" y="734" width="97" height="24" rx="8" fill="#333A3E" stroke="none" />
+<text x="570" y="752" text-anchor="middle" font-size="19" fill="#F1F2EE">MOD</text>
+</g>
+<g data-control="osc3_timed"><title>OSCILLATOR-3 TIMED</title>
+<rect x="111" y="734" width="97" height="24" rx="8" fill="#333A3E" stroke="none" />
+<text x="143" y="752" text-anchor="middle" font-size="19" fill="#F1F2EE">TIMED</text>
+</g>
+<g data-control="osc3_volume"><title>OSCILLATOR-3 VOLUME</title>
+<circle cx="850" cy="649" r="52.08" fill="#333A3E" />
+<path d="M850 601.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="850" y="727" text-anchor="middle" font-size="19" fill="#21272A">OSC 3 LEVEL</text>
+</g>
+<g data-control="osc3_waveform"><title>OSCILLATOR-3 WAVEFORM</title>
+<circle cx="570" cy="649" r="50.4" fill="#333A3E" />
+<path d="M570 603.6 v19.152" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="570" y="725" text-anchor="middle" font-size="19" fill="#21272A">WAVEFORM</text>
+</g>
+<g data-control="osc_mod"><title>OSCILLATOR MODULATION</title>
+<rect x="1751" y="47" width="108" height="46" rx="8" fill="#333A3E" stroke="none" />
+</g>
+<text x="1878" y="76" text-anchor="start" font-size="19" fill="#21272A">OSC MOD</text>
+<g data-control="overload"><title>OVERLOAD</title>
+<circle cx="1220" cy="649" r="25.2" fill="#333A3E" />
+<text x="1220" y="695" text-anchor="middle" font-size="19" fill="#21272A">OVERLOAD</text>
+</g>
+<g data-control="phones"><title>PHONES</title>
+<circle cx="2865" cy="502" r="26.88" fill="#333A3E" />
+<text x="2865" y="550" text-anchor="middle" font-size="19" fill="#21272A">PHONES</text>
+</g>
+<g data-control="power"><title>Power</title>
+<rect x="2873" y="707" width="44" height="116" rx="8" fill="#333A3E" stroke="none" />
+<text x="2895" y="845" text-anchor="middle" font-size="19" fill="#21272A">POWER</text>
+</g>
+<g data-control="power_lamp"><title>POWER LAMP</title>
+<circle cx="2995" cy="765" r="33.6" fill="#333A3E" />
+</g>
+<g data-control="quality"><title>QUALITY (ULTRA, HI or LO)</title>
+<rect x="2546" y="707" width="78" height="116" rx="8" fill="#333A3E" stroke="none" />
+<text x="2600" y="845" text-anchor="middle" font-size="19" fill="#21272A">QUALITY</text>
+</g>
+<g data-control="quality_indicator"><title>QUALITY INDICATOR</title>
+<circle cx="2750" cy="765" r="40.32" fill="#333A3E" />
+</g>
+<g data-control="rail.arp"><title>ARP</title>
+<rect x="2669" y="949" width="86" height="62" rx="8" fill="#333A3E" stroke="none" />
+<text x="2712" y="986" text-anchor="middle" font-size="19" fill="#F1F2EE">ARP</text>
+</g>
+<g data-control="rail.exp"><title>EXP</title>
+<rect x="2869" y="949" width="86" height="62" rx="8" fill="#333A3E" stroke="none" />
+<text x="2912" y="986" text-anchor="middle" font-size="19" fill="#F1F2EE">EXP</text>
+</g>
+<g data-control="rail.fx"><title>FX</title>
+<rect x="2769" y="949" width="86" height="62" rx="8" fill="#333A3E" stroke="none" />
+<text x="2812" y="986" text-anchor="middle" font-size="19" fill="#F1F2EE">FX</text>
+</g>
+<g data-control="rail.global"><title>GLOBAL</title>
+<rect x="2351" y="949" width="104" height="62" rx="8" fill="#333A3E" stroke="none" />
+<text x="2403" y="986" text-anchor="middle" font-size="19" fill="#F1F2EE">GLOBAL</text>
+</g>
+<g data-control="rail.keys"><title>KEYS</title>
+<rect x="2469" y="949" width="86" height="62" rx="8" fill="#333A3E" stroke="none" />
+<text x="2512" y="986" text-anchor="middle" font-size="19" fill="#F1F2EE">KEYS</text>
+</g>
+<g data-control="rail.lfo"><title>LFO</title>
+<rect x="2569" y="949" width="86" height="62" rx="8" fill="#333A3E" stroke="none" />
+<text x="2612" y="986" text-anchor="middle" font-size="19" fill="#F1F2EE">LFO</text>
+</g>
+<g data-control="rail.macro"><title>MACRO</title>
+<rect x="49" y="949" width="86" height="62" rx="8" fill="#333A3E" stroke="none" />
+<text x="92" y="986" text-anchor="middle" font-size="19" fill="#F1F2EE">MACRO</text>
+</g>
+<g data-control="rail.name"><title>NAME</title>
+<rect x="266" y="949" width="1574" height="62" rx="8" fill="#191E21" stroke="none" />
+<text x="1053" y="986" text-anchor="middle" font-size="19" fill="#F1F2EE">PRESET NAME</text>
+</g>
+<g data-control="rail.next"><title>NEXT</title>
+<rect x="1965" y="949" width="86" height="62" rx="8" fill="#333A3E" stroke="none" />
+<text x="2008" y="986" text-anchor="middle" font-size="19" fill="#F1F2EE">NEXT</text>
+</g>
+<g data-control="rail.panel"><title>PANEL</title>
+<rect x="2251" y="949" width="86" height="62" rx="8" fill="#333A3E" stroke="none" />
+<text x="2294" y="986" text-anchor="middle" font-size="19" fill="#F1F2EE">PANEL</text>
+</g>
+<g data-control="rail.prev"><title>PREV</title>
+<rect x="1865" y="949" width="86" height="62" rx="8" fill="#333A3E" stroke="none" />
+<text x="1908" y="986" text-anchor="middle" font-size="19" fill="#F1F2EE">PREV</text>
+</g>
+<g data-control="rail.save"><title>SAVE</title>
+<rect x="2067" y="949" width="170" height="62" rx="8" fill="#333A3E" stroke="none" />
+<text x="2152" y="986" text-anchor="middle" font-size="19" fill="#F1F2EE">SAVE</text>
+</g>
+<g data-control="rail.settings"><title>SETTINGS</title>
+<rect x="2969" y="949" width="86" height="62" rx="8" fill="#333A3E" stroke="none" />
+<text x="3012" y="986" text-anchor="middle" font-size="19" fill="#F1F2EE">SETTINGS</text>
+</g>
+<g data-control="rail.star"><title>STAR</title>
+<rect x="149" y="949" width="86" height="62" rx="8" fill="#333A3E" stroke="none" />
+<text x="192" y="986" text-anchor="middle" font-size="19" fill="#F1F2EE">STAR</text>
+</g>
+<g data-control="standalone.midi"><title>MIDI</title>
+<rect x="644" y="34" width="86" height="62" rx="8" fill="#333A3E" stroke="none" />
+<text x="687" y="71" text-anchor="middle" font-size="19" fill="#F1F2EE">MIDI</text>
+</g>
+<g data-control="standalone.panic"><title>PANIC</title>
+<rect x="744" y="34" width="86" height="62" rx="8" fill="#333A3E" stroke="none" />
+<text x="787" y="71" text-anchor="middle" font-size="19" fill="#F1F2EE">PANIC</text>
+</g>
+<g data-control="standalone.tempo"><title>TEMPO</title>
+<rect x="273" y="30" width="253" height="70" rx="8" fill="#191E21" stroke="none" />
+<text x="399.5" y="71" text-anchor="middle" font-size="19" fill="#F1F2EE">120 BPM</text>
+</g>
+<g data-control="standalone.typing"><title>TYPING</title>
+<rect x="544" y="34" width="86" height="62" rx="8" fill="#333A3E" stroke="none" />
+<text x="587" y="71" text-anchor="middle" font-size="19" fill="#F1F2EE">TYPING</text>
+</g>
+<g data-control="tune"><title>TUNE</title>
+<circle cx="990" cy="70" r="52.08" fill="#333A3E" />
+<path d="M990 22.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+</g>
+<text x="1067" y="76" text-anchor="start" font-size="19" fill="#21272A">TUNE</text>
+<g data-control="volume"><title>MAIN OUTPUT VOLUME</title>
+<circle cx="2590" cy="299" r="52.08" fill="#333A3E" />
+<path d="M2590 251.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2590" y="377" text-anchor="middle" font-size="19" fill="#21272A">MAIN VOLUME</text>
+</g>
+<g data-control="resize_grip"><title>RESIZE GRIP</title>
+<path d="M3072 1032 l27 -27 m-17 27 l17 -17 m-7 17 l7 -7" fill="none" stroke="#737B7C" stroke-width="2" stroke-dasharray="none" />
+</g>
+</svg>

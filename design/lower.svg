@@ -1,0 +1,1030 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="2094" viewBox="0 0 3108 4716" font-family="URW Gothic, sans-serif">
+<title>Pocket Instrument · lower-page drawings</title>
+<g transform="translate(0 -1041)"><title>GLOBAL / WHEELS</title>
+<rect x="0" y="1041" width="3108" height="786" rx="0" fill="#C7CBCB" stroke="none" />
+<path d="M370 1041 V1775" fill="none" stroke="#737B7C" stroke-width="2" stroke-dasharray="none" />
+<text x="36" y="1810" text-anchor="start" font-size="26" fill="#21272A">GLOBAL / WHEELS</text>
+<g data-control="decay_on"><title>DECAY</title>
+<rect x="215" y="1331" width="82" height="34" rx="8" fill="#333A3E" stroke="none" />
+<text x="256" y="1387" text-anchor="middle" font-size="19" fill="#21272A">DECAY</text>
+</g>
+<g data-control="double"><title>DETUNE (DOUBLE)</title>
+<circle cx="2019" cy="1377" r="52.08" fill="#333A3E" />
+<path d="M2019 1329.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2019" y="1455" text-anchor="middle" font-size="19" fill="#21272A">DETUNE (DOUBLE)</text>
+</g>
+<g data-control="drive"><title>DRIVE</title>
+<circle cx="2641" cy="1377" r="52.08" fill="#333A3E" />
+<path d="M2641 1329.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2641" y="1455" text-anchor="middle" font-size="19" fill="#21272A">DRIVE</text>
+</g>
+<g data-control="entropy"><title>ENTROPY</title>
+<circle cx="589" cy="1601" r="52.08" fill="#333A3E" />
+<path d="M589 1553.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="589" y="1679" text-anchor="middle" font-size="19" fill="#21272A">ENTROPY</text>
+</g>
+<g data-control="glide_on"><title>GLIDE</title>
+<rect x="215" y="1251" width="82" height="34" rx="8" fill="#333A3E" stroke="none" />
+<text x="256" y="1307" text-anchor="middle" font-size="19" fill="#21272A">GLIDE</text>
+</g>
+<g data-control="global.auto"><title>AUTO</title>
+<rect x="2757" y="1117" width="148" height="72" rx="8" fill="#191E21" stroke="none" />
+<text x="2831" y="1159" text-anchor="middle" font-size="19" fill="#F1F2EE">AUTO</text>
+</g>
+<g data-control="global.auto_gain.on"><title>ON</title>
+<rect x="2570" y="1129" width="142" height="48" rx="8" fill="#333A3E" stroke="none" />
+<text x="2641" y="1159" text-anchor="middle" font-size="19" fill="#F1F2EE">ON</text>
+</g>
+<g data-control="global.detune"><title>DETUNE</title>
+<rect x="2135" y="1341" width="148" height="72" rx="8" fill="#191E21" stroke="none" />
+<text x="2209" y="1383" text-anchor="middle" font-size="19" fill="#F1F2EE">DETUNE</text>
+</g>
+<g data-control="global.drive"><title>DRIVE</title>
+<rect x="2757" y="1341" width="148" height="72" rx="8" fill="#191E21" stroke="none" />
+<text x="2831" y="1383" text-anchor="middle" font-size="19" fill="#F1F2EE">DRIVE</text>
+</g>
+<g data-control="global.entropy"><title>ENTROPY</title>
+<rect x="705" y="1565" width="148" height="72" rx="8" fill="#191E21" stroke="none" />
+<text x="779" y="1607" text-anchor="middle" font-size="19" fill="#F1F2EE">ENTROPY</text>
+</g>
+<g data-control="global.inner"><title>INNER</title>
+<rect x="1705" y="1341" width="148" height="72" rx="8" fill="#191E21" stroke="none" />
+<text x="1779" y="1383" text-anchor="middle" font-size="19" fill="#F1F2EE">INNER</text>
+</g>
+<g data-control="global.level"><title>LEVEL</title>
+<rect x="2757" y="1565" width="148" height="72" rx="8" fill="#191E21" stroke="none" />
+<text x="2831" y="1607" text-anchor="middle" font-size="19" fill="#F1F2EE">LEVEL</text>
+</g>
+<g data-control="global.placement.center"><title>CENTER</title>
+<rect x="1935" y="1129" width="142" height="48" rx="8" fill="#333A3E" stroke="none" />
+<text x="2006" y="1159" text-anchor="middle" font-size="19" fill="#F1F2EE">CENTER</text>
+</g>
+<g data-control="global.placement.even"><title>EVEN</title>
+<rect x="1779" y="1129" width="142" height="48" rx="8" fill="#333A3E" stroke="none" />
+<text x="1850" y="1159" text-anchor="middle" font-size="19" fill="#F1F2EE">EVEN</text>
+</g>
+<g data-control="global.stereo_mode.double"><title>DOUBLE</title>
+<rect x="1425" y="1129" width="142" height="48" rx="8" fill="#333A3E" stroke="none" />
+<text x="1496" y="1159" text-anchor="middle" font-size="19" fill="#F1F2EE">DOUBLE</text>
+</g>
+<g data-control="global.stereo_mode.scatter"><title>SCATTER</title>
+<rect x="1269" y="1129" width="142" height="48" rx="8" fill="#333A3E" stroke="none" />
+<text x="1340" y="1159" text-anchor="middle" font-size="19" fill="#F1F2EE">SCATTER</text>
+</g>
+<g data-control="global.voice_field"><title>VOICE FIELD</title>
+<rect x="1063" y="1545" width="1220" height="112" rx="8" fill="#191E21" stroke="none" />
+<text x="1673" y="1607" text-anchor="middle" font-size="19" fill="#F1F2EE">VOICE FIELD</text>
+</g>
+<g data-control="global.voice_mode.mono"><title>MONO</title>
+<rect x="446" y="1129" width="142" height="48" rx="8" fill="#333A3E" stroke="none" />
+<text x="517" y="1159" text-anchor="middle" font-size="19" fill="#F1F2EE">MONO</text>
+</g>
+<g data-control="global.voice_mode.poly"><title>POLY</title>
+<rect x="602" y="1129" width="142" height="48" rx="8" fill="#333A3E" stroke="none" />
+<text x="673" y="1159" text-anchor="middle" font-size="19" fill="#F1F2EE">POLY</text>
+</g>
+<g data-control="global.voice_mode.unison"><title>UNISON</title>
+<rect x="758" y="1129" width="142" height="48" rx="8" fill="#333A3E" stroke="none" />
+<text x="829" y="1159" text-anchor="middle" font-size="19" fill="#F1F2EE">UNISON</text>
+</g>
+<g data-control="global.voices"><title>VOICES</title>
+<rect x="705" y="1341" width="148" height="72" rx="8" fill="#191E21" stroke="none" />
+<text x="779" y="1383" text-anchor="middle" font-size="19" fill="#F1F2EE">VOICES</text>
+</g>
+<g data-control="global.width"><title>WIDTH</title>
+<rect x="1275" y="1341" width="148" height="72" rx="8" fill="#191E21" stroke="none" />
+<text x="1349" y="1383" text-anchor="middle" font-size="19" fill="#F1F2EE">WIDTH</text>
+</g>
+<g data-control="inner"><title>INNER</title>
+<circle cx="1589" cy="1377" r="52.08" fill="#333A3E" />
+<path d="M1589 1329.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1589" y="1455" text-anchor="middle" font-size="19" fill="#21272A">INNER</text>
+</g>
+<g data-control="level"><title>LEVEL</title>
+<circle cx="2641" cy="1601" r="52.08" fill="#333A3E" />
+<path d="M2641 1553.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2641" y="1679" text-anchor="middle" font-size="19" fill="#21272A">LEVEL</text>
+</g>
+<g data-control="mod_wheel"><title>MODULATION</title>
+<rect x="187" y="1465.75" width="118" height="264.5" rx="8" fill="#333A3E" stroke="none" />
+<text x="246" y="1752.25" text-anchor="middle" font-size="19" fill="#21272A">MOD</text>
+</g>
+<g data-control="note_priority"><title>NOTE PRIORITY (LOW, LAST or HIGH)</title>
+<rect x="200" y="1060" width="116" height="80" rx="8" fill="#333A3E" stroke="none" />
+<text x="256" y="1162" text-anchor="middle" font-size="19" fill="#21272A">PRIORITY</text>
+</g>
+<g data-control="pitch_wheel"><title>PITCH</title>
+<rect x="65" y="1465.75" width="118" height="264.5" rx="8" fill="#333A3E" stroke="none" />
+<text x="124" y="1752.25" text-anchor="middle" font-size="19" fill="#21272A">PITCH</text>
+</g>
+<g data-control="retrigger"><title>RETRIGGER</title>
+<rect x="215" y="1171" width="82" height="34" rx="8" fill="#333A3E" stroke="none" />
+<text x="256" y="1227" text-anchor="middle" font-size="19" fill="#21272A">RETRIGGER</text>
+</g>
+<g data-control="spread"><title>WIDTH</title>
+<circle cx="1159" cy="1377" r="52.08" fill="#333A3E" />
+<path d="M1159 1329.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1159" y="1455" text-anchor="middle" font-size="19" fill="#21272A">WIDTH</text>
+</g>
+<g data-control="velocity_jack"><title>VELOCITY JACK</title>
+<circle cx="88" cy="1428" r="26.88" fill="#333A3E" />
+</g>
+<g data-control="velocity_lamp.1"><title>1</title>
+<circle cx="142.5" cy="1439" r="5.04" fill="#333A3E" />
+</g>
+<g data-control="velocity_lamp.10"><title>10</title>
+<circle cx="331.5" cy="1439" r="5.04" fill="#333A3E" />
+</g>
+<g data-control="velocity_lamp.2"><title>2</title>
+<circle cx="163.5" cy="1439" r="5.04" fill="#333A3E" />
+</g>
+<g data-control="velocity_lamp.3"><title>3</title>
+<circle cx="184.5" cy="1439" r="5.04" fill="#333A3E" />
+</g>
+<g data-control="velocity_lamp.4"><title>4</title>
+<circle cx="205.5" cy="1439" r="5.04" fill="#333A3E" />
+</g>
+<g data-control="velocity_lamp.5"><title>5</title>
+<circle cx="226.5" cy="1439" r="5.04" fill="#333A3E" />
+</g>
+<g data-control="velocity_lamp.6"><title>6</title>
+<circle cx="247.5" cy="1439" r="5.04" fill="#333A3E" />
+</g>
+<g data-control="velocity_lamp.7"><title>7</title>
+<circle cx="268.5" cy="1439" r="5.04" fill="#333A3E" />
+</g>
+<g data-control="velocity_lamp.8"><title>8</title>
+<circle cx="289.5" cy="1439" r="5.04" fill="#333A3E" />
+</g>
+<g data-control="velocity_lamp.9"><title>9</title>
+<circle cx="310.5" cy="1439" r="5.04" fill="#333A3E" />
+</g>
+<g data-control="voices"><title>VOICES</title>
+<circle cx="589" cy="1377" r="52.08" fill="#333A3E" />
+<path d="M589 1329.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="589" y="1455" text-anchor="middle" font-size="19" fill="#21272A">VOICES</text>
+</g>
+<g data-control="resize_grip"><title>RESIZE GRIP</title>
+<path d="M3072 1766 l27 -27 m-17 27 l17 -17 m-7 17 l7 -7" fill="none" stroke="#737B7C" stroke-width="2" stroke-dasharray="none" />
+</g>
+</g>
+<g transform="translate(0 -255)"><title>KEYS / MACRO</title>
+<rect x="0" y="1041" width="3108" height="786" rx="0" fill="#C7CBCB" stroke="none" />
+<path d="M370 1041 V1775" fill="none" stroke="#737B7C" stroke-width="2" stroke-dasharray="none" />
+<text x="36" y="1810" text-anchor="start" font-size="26" fill="#21272A">KEYS / MACRO</text>
+<g data-control="key.1"><title>F2</title>
+<rect x="414" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.10"><title>D3</title>
+<rect x="918.615" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.12"><title>E3</title>
+<rect x="1019.54" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.13"><title>F3</title>
+<rect x="1120.46" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.15"><title>G3</title>
+<rect x="1221.38" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.17"><title>A3</title>
+<rect x="1322.31" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.19"><title>B3</title>
+<rect x="1423.23" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.20"><title>C4</title>
+<rect x="1524.15" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.22"><title>D4</title>
+<rect x="1625.08" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.24"><title>E4</title>
+<rect x="1726" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.25"><title>F4</title>
+<rect x="1826.92" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.27"><title>G4</title>
+<rect x="1927.85" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.29"><title>A4</title>
+<rect x="2028.77" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.3"><title>G2</title>
+<rect x="514.923" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.31"><title>B4</title>
+<rect x="2129.69" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.32"><title>C5</title>
+<rect x="2230.62" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.34"><title>D5</title>
+<rect x="2331.54" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.36"><title>E5</title>
+<rect x="2432.46" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.37"><title>F5</title>
+<rect x="2533.38" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.39"><title>G5</title>
+<rect x="2634.31" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.41"><title>A5</title>
+<rect x="2735.23" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.43"><title>B5</title>
+<rect x="2836.15" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.44"><title>C6</title>
+<rect x="2937.08" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.5"><title>A2</title>
+<rect x="615.846" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.7"><title>B2</title>
+<rect x="716.769" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="key.8"><title>C3</title>
+<rect x="817.692" y="1122" width="98.9231" height="606" rx="3" fill="#F1F2EE" stroke="#737B7C" />
+</g>
+<g data-control="keyboard_range"><title>KEYBOARD RANGE</title>
+<rect x="1073" y="1063.5" width="340" height="21" rx="8" fill="#191E21" stroke="none" />
+<text x="1243" y="1080" text-anchor="middle" font-size="19" fill="#F1F2EE">KEYBOARD RANGE</text>
+</g>
+<g data-control="macro1"><title>MACRO 1</title>
+<circle cx="102" cy="1183" r="52.08" fill="#333A3E" />
+<path d="M102 1135.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="102" y="1261" text-anchor="middle" font-size="19" fill="#21272A">MACRO 1</text>
+</g>
+<g data-control="macro1.jack"><title>JACK</title>
+<circle cx="102" cy="1263" r="22.26" fill="#333A3E" />
+<text x="102" y="1305.5" text-anchor="middle" font-size="19" fill="#21272A">JACK</text>
+</g>
+<g data-control="macro1.name"><title>NAME</title>
+<rect x="32" y="1083" width="140" height="16" rx="8" fill="#191E21" stroke="none" />
+<text x="102" y="1097" text-anchor="middle" font-size="19" fill="#F1F2EE">NAME</text>
+</g>
+<g data-control="macro2"><title>MACRO 2</title>
+<circle cx="274" cy="1183" r="52.08" fill="#333A3E" />
+<path d="M274 1135.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="274" y="1261" text-anchor="middle" font-size="19" fill="#21272A">MACRO 2</text>
+</g>
+<g data-control="macro2.jack"><title>JACK</title>
+<circle cx="274" cy="1263" r="22.26" fill="#333A3E" />
+<text x="274" y="1305.5" text-anchor="middle" font-size="19" fill="#21272A">JACK</text>
+</g>
+<g data-control="macro2.name"><title>NAME</title>
+<rect x="204" y="1083" width="140" height="16" rx="8" fill="#191E21" stroke="none" />
+<text x="274" y="1097" text-anchor="middle" font-size="19" fill="#F1F2EE">NAME</text>
+</g>
+<g data-control="macro3"><title>MACRO 3</title>
+<circle cx="102" cy="1413" r="52.08" fill="#333A3E" />
+<path d="M102 1365.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="102" y="1491" text-anchor="middle" font-size="19" fill="#21272A">MACRO 3</text>
+</g>
+<g data-control="macro3.jack"><title>JACK</title>
+<circle cx="102" cy="1493" r="22.26" fill="#333A3E" />
+<text x="102" y="1535.5" text-anchor="middle" font-size="19" fill="#21272A">JACK</text>
+</g>
+<g data-control="macro3.name"><title>NAME</title>
+<rect x="32" y="1313" width="140" height="16" rx="8" fill="#191E21" stroke="none" />
+<text x="102" y="1327" text-anchor="middle" font-size="19" fill="#F1F2EE">NAME</text>
+</g>
+<g data-control="macro4"><title>MACRO 4</title>
+<circle cx="274" cy="1413" r="52.08" fill="#333A3E" />
+<path d="M274 1365.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="274" y="1491" text-anchor="middle" font-size="19" fill="#21272A">MACRO 4</text>
+</g>
+<g data-control="macro4.jack"><title>JACK</title>
+<circle cx="274" cy="1493" r="22.26" fill="#333A3E" />
+<text x="274" y="1535.5" text-anchor="middle" font-size="19" fill="#21272A">JACK</text>
+</g>
+<g data-control="macro4.name"><title>NAME</title>
+<rect x="204" y="1313" width="140" height="16" rx="8" fill="#191E21" stroke="none" />
+<text x="274" y="1327" text-anchor="middle" font-size="19" fill="#F1F2EE">NAME</text>
+</g>
+<g data-control="macro5"><title>MACRO 5</title>
+<circle cx="102" cy="1643" r="52.08" fill="#333A3E" />
+<path d="M102 1595.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="102" y="1721" text-anchor="middle" font-size="19" fill="#21272A">MACRO 5</text>
+</g>
+<g data-control="macro5.jack"><title>JACK</title>
+<circle cx="102" cy="1723" r="22.26" fill="#333A3E" />
+<text x="102" y="1765.5" text-anchor="middle" font-size="19" fill="#21272A">JACK</text>
+</g>
+<g data-control="macro5.name"><title>NAME</title>
+<rect x="32" y="1543" width="140" height="16" rx="8" fill="#191E21" stroke="none" />
+<text x="102" y="1557" text-anchor="middle" font-size="19" fill="#F1F2EE">NAME</text>
+</g>
+<g data-control="macro6"><title>MACRO 6</title>
+<circle cx="274" cy="1643" r="52.08" fill="#333A3E" />
+<path d="M274 1595.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="274" y="1721" text-anchor="middle" font-size="19" fill="#21272A">MACRO 6</text>
+</g>
+<g data-control="macro6.jack"><title>JACK</title>
+<circle cx="274" cy="1723" r="22.26" fill="#333A3E" />
+<text x="274" y="1765.5" text-anchor="middle" font-size="19" fill="#21272A">JACK</text>
+</g>
+<g data-control="macro6.name"><title>NAME</title>
+<rect x="204" y="1543" width="140" height="16" rx="8" fill="#191E21" stroke="none" />
+<text x="274" y="1557" text-anchor="middle" font-size="19" fill="#F1F2EE">NAME</text>
+</g>
+<g data-control="octave_down"><title>OCTAVE DOWN</title>
+<rect x="1004.5" y="1061" width="46" height="26" rx="8" fill="#333A3E" stroke="none" />
+<text x="1027.5" y="1080" text-anchor="middle" font-size="19" fill="#F1F2EE">OCTAVE DOWN</text>
+</g>
+<g data-control="octave_up"><title>OCTAVE UP</title>
+<rect x="1435.5" y="1061" width="46" height="26" rx="8" fill="#333A3E" stroke="none" />
+<text x="1458.5" y="1080" text-anchor="middle" font-size="19" fill="#F1F2EE">OCTAVE UP</text>
+</g>
+<g data-control="key.11"><title>D#3</title>
+<rect x="1005.42" y="1122" width="50.4615" height="399.96" rx="3" fill="#21272A" stroke="#737B7C" />
+</g>
+<g data-control="key.14"><title>F#3</title>
+<rect x="1180.02" y="1122" width="50.4615" height="399.96" rx="3" fill="#21272A" stroke="#737B7C" />
+</g>
+<g data-control="key.16"><title>G#3</title>
+<rect x="1296.08" y="1122" width="50.4615" height="399.96" rx="3" fill="#21272A" stroke="#737B7C" />
+</g>
+<g data-control="key.18"><title>A#3</title>
+<rect x="1412.14" y="1122" width="50.4615" height="399.96" rx="3" fill="#21272A" stroke="#737B7C" />
+</g>
+<g data-control="key.2"><title>F#2</title>
+<rect x="473.554" y="1122" width="50.4615" height="399.96" rx="3" fill="#21272A" stroke="#737B7C" />
+</g>
+<g data-control="key.21"><title>C#4</title>
+<rect x="1586.74" y="1122" width="50.4615" height="399.96" rx="3" fill="#21272A" stroke="#737B7C" />
+</g>
+<g data-control="key.23"><title>D#4</title>
+<rect x="1711.88" y="1122" width="50.4615" height="399.96" rx="3" fill="#21272A" stroke="#737B7C" />
+</g>
+<g data-control="key.26"><title>F#4</title>
+<rect x="1886.48" y="1122" width="50.4615" height="399.96" rx="3" fill="#21272A" stroke="#737B7C" />
+</g>
+<g data-control="key.28"><title>G#4</title>
+<rect x="2002.54" y="1122" width="50.4615" height="399.96" rx="3" fill="#21272A" stroke="#737B7C" />
+</g>
+<g data-control="key.30"><title>A#4</title>
+<rect x="2118.6" y="1122" width="50.4615" height="399.96" rx="3" fill="#21272A" stroke="#737B7C" />
+</g>
+<g data-control="key.33"><title>C#5</title>
+<rect x="2293.2" y="1122" width="50.4615" height="399.96" rx="3" fill="#21272A" stroke="#737B7C" />
+</g>
+<g data-control="key.35"><title>D#5</title>
+<rect x="2418.34" y="1122" width="50.4615" height="399.96" rx="3" fill="#21272A" stroke="#737B7C" />
+</g>
+<g data-control="key.38"><title>F#5</title>
+<rect x="2592.94" y="1122" width="50.4615" height="399.96" rx="3" fill="#21272A" stroke="#737B7C" />
+</g>
+<g data-control="key.4"><title>G#2</title>
+<rect x="589.615" y="1122" width="50.4615" height="399.96" rx="3" fill="#21272A" stroke="#737B7C" />
+</g>
+<g data-control="key.40"><title>G#5</title>
+<rect x="2709" y="1122" width="50.4615" height="399.96" rx="3" fill="#21272A" stroke="#737B7C" />
+</g>
+<g data-control="key.42"><title>A#5</title>
+<rect x="2825.06" y="1122" width="50.4615" height="399.96" rx="3" fill="#21272A" stroke="#737B7C" />
+</g>
+<g data-control="key.6"><title>A#2</title>
+<rect x="705.677" y="1122" width="50.4615" height="399.96" rx="3" fill="#21272A" stroke="#737B7C" />
+</g>
+<g data-control="key.9"><title>C#3</title>
+<rect x="880.274" y="1122" width="50.4615" height="399.96" rx="3" fill="#21272A" stroke="#737B7C" />
+</g>
+<g data-control="resize_grip"><title>RESIZE GRIP</title>
+<path d="M3072 1766 l27 -27 m-17 27 l17 -17 m-7 17 l7 -7" fill="none" stroke="#737B7C" stroke-width="2" stroke-dasharray="none" />
+</g>
+</g>
+<g transform="translate(0 531)"><title>LFO</title>
+<rect x="0" y="1041" width="3108" height="786" rx="0" fill="#C7CBCB" stroke="none" />
+<path d="M370 1041 V1775" fill="none" stroke="#737B7C" stroke-width="2" stroke-dasharray="none" />
+<text x="36" y="1810" text-anchor="start" font-size="26" fill="#21272A">LFO</text>
+<g data-control="lfo1.modulates"><title>MODULATES</title>
+<rect x="692.75" y="1593" width="324" height="38" rx="8" fill="#191E21" stroke="none" />
+<text x="854.75" y="1618" text-anchor="middle" font-size="19" fill="#F1F2EE">MODULATES</text>
+</g>
+<g data-control="lfo1.scope"><title>SCOPE</title>
+<rect x="387.75" y="1066" width="432" height="164" rx="8" fill="#191E21" stroke="none" />
+<text x="603.75" y="1154" text-anchor="middle" font-size="19" fill="#F1F2EE">SCOPE</text>
+</g>
+<g data-control="lfo1_fade"><title>LFO 1 FADE</title>
+<circle cx="496.75" cy="1612" r="52.08" fill="#333A3E" />
+<path d="M496.75 1564.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="496.75" y="1690" text-anchor="middle" font-size="19" fill="#21272A">FADE</text>
+</g>
+<g data-control="lfo1_level"><title>LFO 1 LEVEL</title>
+<circle cx="642.75" cy="1612" r="20.16" fill="#333A3E" />
+<text x="642.75" y="1652" text-anchor="middle" font-size="19" fill="#21272A">LEVEL</text>
+</g>
+<g data-control="lfo1_mode"><title>LFO 1 MODE (FREE, RETRIG or ENV)</title>
+<rect x="896.333" y="1129" width="80.8333" height="46" rx="8" fill="#333A3E" stroke="none" />
+<text x="936.75" y="1197" text-anchor="middle" font-size="19" fill="#21272A">MODE</text>
+</g>
+<g data-control="lfo1_mono"><title>LFO 1 MONO</title>
+<rect x="852.75" y="1202" width="97" height="24" rx="8" fill="#333A3E" stroke="none" />
+<text x="884.75" y="1220" text-anchor="middle" font-size="19" fill="#F1F2EE">MONO</text>
+</g>
+<g data-control="lfo1_on"><title>LFO 1 ON</title>
+<rect x="572.75" y="1713" width="97" height="24" rx="8" fill="#333A3E" stroke="none" />
+<text x="604.75" y="1731" text-anchor="middle" font-size="19" fill="#F1F2EE">ON</text>
+</g>
+<g data-control="lfo1_phase"><title>LFO 1 PHASE</title>
+<circle cx="920.75" cy="1365" r="52.08" fill="#333A3E" />
+<path d="M920.75 1317.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="920.75" y="1443" text-anchor="middle" font-size="19" fill="#21272A">PHASE</text>
+</g>
+<g data-control="lfo1_polarity"><title>LFO 1 POLARITY (BI or UNI)</title>
+<rect x="804.75" y="1713" width="97" height="24" rx="8" fill="#333A3E" stroke="none" />
+<text x="836.75" y="1731" text-anchor="middle" font-size="19" fill="#F1F2EE">POLARITY</text>
+</g>
+<g data-control="lfo1_rate"><title>LFO 1 RATE</title>
+<circle cx="708.75" cy="1365" r="52.08" fill="#333A3E" />
+<path d="M708.75 1317.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="708.75" y="1443" text-anchor="middle" font-size="19" fill="#21272A">RATE</text>
+</g>
+<g data-control="lfo1_timed"><title>LFO 1 TIMED</title>
+<rect x="676.75" y="1471" width="97" height="24" rx="8" fill="#333A3E" stroke="none" />
+<text x="708.75" y="1489" text-anchor="middle" font-size="19" fill="#F1F2EE">TIMED</text>
+</g>
+<g data-control="lfo1_waveform"><title>LFO 1 WAVEFORM</title>
+<circle cx="496.75" cy="1365" r="50.4" fill="#333A3E" />
+<path d="M496.75 1319.6 v19.152" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="496.75" y="1441" text-anchor="middle" font-size="19" fill="#21272A">WAVEFORM</text>
+</g>
+<g data-control="lfo2.modulates"><title>MODULATES</title>
+<rect x="1370.25" y="1593" width="324" height="38" rx="8" fill="#191E21" stroke="none" />
+<text x="1532.25" y="1618" text-anchor="middle" font-size="19" fill="#F1F2EE">MODULATES</text>
+</g>
+<g data-control="lfo2.scope"><title>SCOPE</title>
+<rect x="1065.25" y="1066" width="432" height="164" rx="8" fill="#191E21" stroke="none" />
+<text x="1281.25" y="1154" text-anchor="middle" font-size="19" fill="#F1F2EE">SCOPE</text>
+</g>
+<g data-control="lfo2_fade"><title>LFO 2 FADE</title>
+<circle cx="1174.25" cy="1612" r="52.08" fill="#333A3E" />
+<path d="M1174.25 1564.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1174.25" y="1690" text-anchor="middle" font-size="19" fill="#21272A">FADE</text>
+</g>
+<g data-control="lfo2_level"><title>LFO 2 LEVEL</title>
+<circle cx="1320.25" cy="1612" r="20.16" fill="#333A3E" />
+<text x="1320.25" y="1652" text-anchor="middle" font-size="19" fill="#21272A">LEVEL</text>
+</g>
+<g data-control="lfo2_mode"><title>LFO 2 MODE (FREE, RETRIG or ENV)</title>
+<rect x="1573.83" y="1129" width="80.8333" height="46" rx="8" fill="#333A3E" stroke="none" />
+<text x="1614.25" y="1197" text-anchor="middle" font-size="19" fill="#21272A">MODE</text>
+</g>
+<g data-control="lfo2_mono"><title>LFO 2 MONO</title>
+<rect x="1530.25" y="1202" width="97" height="24" rx="8" fill="#333A3E" stroke="none" />
+<text x="1562.25" y="1220" text-anchor="middle" font-size="19" fill="#F1F2EE">MONO</text>
+</g>
+<g data-control="lfo2_on"><title>LFO 2 ON</title>
+<rect x="1250.25" y="1713" width="97" height="24" rx="8" fill="#333A3E" stroke="none" />
+<text x="1282.25" y="1731" text-anchor="middle" font-size="19" fill="#F1F2EE">ON</text>
+</g>
+<g data-control="lfo2_phase"><title>LFO 2 PHASE</title>
+<circle cx="1598.25" cy="1365" r="52.08" fill="#333A3E" />
+<path d="M1598.25 1317.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1598.25" y="1443" text-anchor="middle" font-size="19" fill="#21272A">PHASE</text>
+</g>
+<g data-control="lfo2_polarity"><title>LFO 2 POLARITY (BI or UNI)</title>
+<rect x="1482.25" y="1713" width="97" height="24" rx="8" fill="#333A3E" stroke="none" />
+<text x="1514.25" y="1731" text-anchor="middle" font-size="19" fill="#F1F2EE">POLARITY</text>
+</g>
+<g data-control="lfo2_rate"><title>LFO 2 RATE</title>
+<circle cx="1386.25" cy="1365" r="52.08" fill="#333A3E" />
+<path d="M1386.25 1317.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1386.25" y="1443" text-anchor="middle" font-size="19" fill="#21272A">RATE</text>
+</g>
+<g data-control="lfo2_timed"><title>LFO 2 TIMED</title>
+<rect x="1354.25" y="1471" width="97" height="24" rx="8" fill="#333A3E" stroke="none" />
+<text x="1386.25" y="1489" text-anchor="middle" font-size="19" fill="#F1F2EE">TIMED</text>
+</g>
+<g data-control="lfo2_waveform"><title>LFO 2 WAVEFORM</title>
+<circle cx="1174.25" cy="1365" r="50.4" fill="#333A3E" />
+<path d="M1174.25 1319.6 v19.152" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1174.25" y="1441" text-anchor="middle" font-size="19" fill="#21272A">WAVEFORM</text>
+</g>
+<g data-control="lfo3.modulates"><title>MODULATES</title>
+<rect x="2047.75" y="1593" width="324" height="38" rx="8" fill="#191E21" stroke="none" />
+<text x="2209.75" y="1618" text-anchor="middle" font-size="19" fill="#F1F2EE">MODULATES</text>
+</g>
+<g data-control="lfo3.scope"><title>SCOPE</title>
+<rect x="1742.75" y="1066" width="432" height="164" rx="8" fill="#191E21" stroke="none" />
+<text x="1958.75" y="1154" text-anchor="middle" font-size="19" fill="#F1F2EE">SCOPE</text>
+</g>
+<g data-control="lfo3_fade"><title>LFO 3 FADE</title>
+<circle cx="1851.75" cy="1612" r="52.08" fill="#333A3E" />
+<path d="M1851.75 1564.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1851.75" y="1690" text-anchor="middle" font-size="19" fill="#21272A">FADE</text>
+</g>
+<g data-control="lfo3_level"><title>LFO 3 LEVEL</title>
+<circle cx="1997.75" cy="1612" r="20.16" fill="#333A3E" />
+<text x="1997.75" y="1652" text-anchor="middle" font-size="19" fill="#21272A">LEVEL</text>
+</g>
+<g data-control="lfo3_mode"><title>LFO 3 MODE (FREE, RETRIG or ENV)</title>
+<rect x="2251.33" y="1129" width="80.8333" height="46" rx="8" fill="#333A3E" stroke="none" />
+<text x="2291.75" y="1197" text-anchor="middle" font-size="19" fill="#21272A">MODE</text>
+</g>
+<g data-control="lfo3_mono"><title>LFO 3 MONO</title>
+<rect x="2207.75" y="1202" width="97" height="24" rx="8" fill="#333A3E" stroke="none" />
+<text x="2239.75" y="1220" text-anchor="middle" font-size="19" fill="#F1F2EE">MONO</text>
+</g>
+<g data-control="lfo3_on"><title>LFO 3 ON</title>
+<rect x="1927.75" y="1713" width="97" height="24" rx="8" fill="#333A3E" stroke="none" />
+<text x="1959.75" y="1731" text-anchor="middle" font-size="19" fill="#F1F2EE">ON</text>
+</g>
+<g data-control="lfo3_phase"><title>LFO 3 PHASE</title>
+<circle cx="2275.75" cy="1365" r="52.08" fill="#333A3E" />
+<path d="M2275.75 1317.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2275.75" y="1443" text-anchor="middle" font-size="19" fill="#21272A">PHASE</text>
+</g>
+<g data-control="lfo3_polarity"><title>LFO 3 POLARITY (BI or UNI)</title>
+<rect x="2159.75" y="1713" width="97" height="24" rx="8" fill="#333A3E" stroke="none" />
+<text x="2191.75" y="1731" text-anchor="middle" font-size="19" fill="#F1F2EE">POLARITY</text>
+</g>
+<g data-control="lfo3_rate"><title>LFO 3 RATE</title>
+<circle cx="2063.75" cy="1365" r="52.08" fill="#333A3E" />
+<path d="M2063.75 1317.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2063.75" y="1443" text-anchor="middle" font-size="19" fill="#21272A">RATE</text>
+</g>
+<g data-control="lfo3_timed"><title>LFO 3 TIMED</title>
+<rect x="2031.75" y="1471" width="97" height="24" rx="8" fill="#333A3E" stroke="none" />
+<text x="2063.75" y="1489" text-anchor="middle" font-size="19" fill="#F1F2EE">TIMED</text>
+</g>
+<g data-control="lfo3_waveform"><title>LFO 3 WAVEFORM</title>
+<circle cx="1851.75" cy="1365" r="50.4" fill="#333A3E" />
+<path d="M1851.75 1319.6 v19.152" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1851.75" y="1441" text-anchor="middle" font-size="19" fill="#21272A">WAVEFORM</text>
+</g>
+<g data-control="lfo4.modulates"><title>MODULATES</title>
+<rect x="2725.25" y="1593" width="324" height="38" rx="8" fill="#191E21" stroke="none" />
+<text x="2887.25" y="1618" text-anchor="middle" font-size="19" fill="#F1F2EE">MODULATES</text>
+</g>
+<g data-control="lfo4.scope"><title>SCOPE</title>
+<rect x="2420.25" y="1066" width="432" height="164" rx="8" fill="#191E21" stroke="none" />
+<text x="2636.25" y="1154" text-anchor="middle" font-size="19" fill="#F1F2EE">SCOPE</text>
+</g>
+<g data-control="lfo4_fade"><title>LFO 4 FADE</title>
+<circle cx="2529.25" cy="1612" r="52.08" fill="#333A3E" />
+<path d="M2529.25 1564.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2529.25" y="1690" text-anchor="middle" font-size="19" fill="#21272A">FADE</text>
+</g>
+<g data-control="lfo4_level"><title>LFO 4 LEVEL</title>
+<circle cx="2675.25" cy="1612" r="20.16" fill="#333A3E" />
+<text x="2675.25" y="1652" text-anchor="middle" font-size="19" fill="#21272A">LEVEL</text>
+</g>
+<g data-control="lfo4_mode"><title>LFO 4 MODE (FREE, RETRIG or ENV)</title>
+<rect x="2928.83" y="1129" width="80.8333" height="46" rx="8" fill="#333A3E" stroke="none" />
+<text x="2969.25" y="1197" text-anchor="middle" font-size="19" fill="#21272A">MODE</text>
+</g>
+<g data-control="lfo4_mono"><title>LFO 4 MONO</title>
+<rect x="2885.25" y="1202" width="97" height="24" rx="8" fill="#333A3E" stroke="none" />
+<text x="2917.25" y="1220" text-anchor="middle" font-size="19" fill="#F1F2EE">MONO</text>
+</g>
+<g data-control="lfo4_on"><title>LFO 4 ON</title>
+<rect x="2605.25" y="1713" width="97" height="24" rx="8" fill="#333A3E" stroke="none" />
+<text x="2637.25" y="1731" text-anchor="middle" font-size="19" fill="#F1F2EE">ON</text>
+</g>
+<g data-control="lfo4_phase"><title>LFO 4 PHASE</title>
+<circle cx="2953.25" cy="1365" r="52.08" fill="#333A3E" />
+<path d="M2953.25 1317.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2953.25" y="1443" text-anchor="middle" font-size="19" fill="#21272A">PHASE</text>
+</g>
+<g data-control="lfo4_polarity"><title>LFO 4 POLARITY (BI or UNI)</title>
+<rect x="2837.25" y="1713" width="97" height="24" rx="8" fill="#333A3E" stroke="none" />
+<text x="2869.25" y="1731" text-anchor="middle" font-size="19" fill="#F1F2EE">POLARITY</text>
+</g>
+<g data-control="lfo4_rate"><title>LFO 4 RATE</title>
+<circle cx="2741.25" cy="1365" r="52.08" fill="#333A3E" />
+<path d="M2741.25 1317.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2741.25" y="1443" text-anchor="middle" font-size="19" fill="#21272A">RATE</text>
+</g>
+<g data-control="lfo4_timed"><title>LFO 4 TIMED</title>
+<rect x="2709.25" y="1471" width="97" height="24" rx="8" fill="#333A3E" stroke="none" />
+<text x="2741.25" y="1489" text-anchor="middle" font-size="19" fill="#F1F2EE">TIMED</text>
+</g>
+<g data-control="lfo4_waveform"><title>LFO 4 WAVEFORM</title>
+<circle cx="2529.25" cy="1365" r="50.4" fill="#333A3E" />
+<path d="M2529.25 1319.6 v19.152" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2529.25" y="1441" text-anchor="middle" font-size="19" fill="#21272A">WAVEFORM</text>
+</g>
+<text x="185" y="1400" text-anchor="middle" font-size="21" fill="#21272A">WHEELS / MACRO</text>
+<text x="936.75" y="1088" text-anchor="middle" font-size="23" fill="#21272A">LFO 1</text>
+<text x="1614.25" y="1088" text-anchor="middle" font-size="23" fill="#21272A">LFO 2</text>
+<text x="2291.75" y="1088" text-anchor="middle" font-size="23" fill="#21272A">LFO 3</text>
+<text x="2969.25" y="1088" text-anchor="middle" font-size="23" fill="#21272A">LFO 4</text>
+<g data-control="resize_grip"><title>RESIZE GRIP</title>
+<path d="M3072 1766 l27 -27 m-17 27 l17 -17 m-7 17 l7 -7" fill="none" stroke="#737B7C" stroke-width="2" stroke-dasharray="none" />
+</g>
+</g>
+<g transform="translate(0 1317)"><title>EXP</title>
+<rect x="0" y="1041" width="3108" height="786" rx="0" fill="#C7CBCB" stroke="none" />
+<path d="M370 1041 V1775" fill="none" stroke="#737B7C" stroke-width="2" stroke-dasharray="none" />
+<text x="36" y="1810" text-anchor="start" font-size="26" fill="#21272A">EXP</text>
+<g data-control="exp.input"><title>INPUT</title>
+<rect x="420" y="1176" width="232" height="38" rx="8" fill="#191E21" stroke="none" />
+<text x="536" y="1201" text-anchor="middle" font-size="19" fill="#F1F2EE">INPUT</text>
+</g>
+<g data-control="exp.last"><title>LAST</title>
+<rect x="420" y="1540" width="232" height="38" rx="8" fill="#191E21" stroke="none" />
+<text x="536" y="1565" text-anchor="middle" font-size="19" fill="#F1F2EE">LAST</text>
+</g>
+<g data-control="exp.modulates"><title>MODULATES</title>
+<rect x="1458" y="1540" width="324" height="38" rx="8" fill="#191E21" stroke="none" />
+<text x="1620" y="1565" text-anchor="middle" font-size="19" fill="#F1F2EE">MODULATES</text>
+</g>
+<g data-control="exp.response"><title>RESPONSE</title>
+<rect x="844" y="1485" width="432" height="148" rx="8" fill="#191E21" stroke="none" />
+<text x="1060" y="1565" text-anchor="middle" font-size="19" fill="#F1F2EE">RESPONSE</text>
+</g>
+<g data-control="pressure_filter"><title>PRESSURE CUTOFF</title>
+<circle cx="1406" cy="1195" r="52.08" fill="#333A3E" />
+<path d="M1406 1147.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1406" y="1273" text-anchor="middle" font-size="19" fill="#21272A">PRESSURE CUTOFF</text>
+</g>
+<g data-control="pressure_filter.readout"><title>READOUT</title>
+<rect x="1522" y="1159" width="190" height="72" rx="8" fill="#191E21" stroke="none" />
+<text x="1617" y="1201" text-anchor="middle" font-size="19" fill="#F1F2EE">888</text>
+</g>
+<g data-control="pressure_mod"><title>PRESSURE MODULATION</title>
+<circle cx="956" cy="1195" r="52.08" fill="#333A3E" />
+<path d="M956 1147.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="956" y="1273" text-anchor="middle" font-size="19" fill="#21272A">PRESSURE MODULATION</text>
+</g>
+<g data-control="pressure_mod.readout"><title>READOUT</title>
+<rect x="1072" y="1159" width="190" height="72" rx="8" fill="#191E21" stroke="none" />
+<text x="1167" y="1201" text-anchor="middle" font-size="19" fill="#F1F2EE">888</text>
+</g>
+<g data-control="timbre_filter"><title>TIMBRE CUTOFF</title>
+<circle cx="2596" cy="1195" r="52.08" fill="#333A3E" />
+<path d="M2596 1147.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2596" y="1273" text-anchor="middle" font-size="19" fill="#21272A">TIMBRE CUTOFF</text>
+</g>
+<g data-control="timbre_filter.readout"><title>READOUT</title>
+<rect x="2712" y="1159" width="190" height="72" rx="8" fill="#191E21" stroke="none" />
+<text x="2807" y="1201" text-anchor="middle" font-size="19" fill="#F1F2EE">888</text>
+</g>
+<g data-control="timbre_mod"><title>TIMBRE MODULATION</title>
+<circle cx="2146" cy="1195" r="52.08" fill="#333A3E" />
+<path d="M2146 1147.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2146" y="1273" text-anchor="middle" font-size="19" fill="#21272A">TIMBRE MODULATION</text>
+</g>
+<g data-control="timbre_mod.readout"><title>READOUT</title>
+<rect x="2262" y="1159" width="190" height="72" rx="8" fill="#191E21" stroke="none" />
+<text x="2357" y="1201" text-anchor="middle" font-size="19" fill="#F1F2EE">888</text>
+</g>
+<g data-control="velocity_curve"><title>VELOCITY CURVE</title>
+<circle cx="2146" cy="1559" r="52.08" fill="#333A3E" />
+<path d="M2146 1511.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2146" y="1637" text-anchor="middle" font-size="19" fill="#21272A">VELOCITY CURVE</text>
+</g>
+<g data-control="velocity_curve.readout"><title>READOUT</title>
+<rect x="2262" y="1523" width="190" height="72" rx="8" fill="#191E21" stroke="none" />
+<text x="2357" y="1565" text-anchor="middle" font-size="19" fill="#F1F2EE">888</text>
+</g>
+<g data-control="velocity_floor"><title>VELOCITY FLOOR</title>
+<circle cx="2596" cy="1559" r="52.08" fill="#333A3E" />
+<path d="M2596 1511.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2596" y="1637" text-anchor="middle" font-size="19" fill="#21272A">VELOCITY FLOOR</text>
+</g>
+<g data-control="velocity_floor.readout"><title>READOUT</title>
+<rect x="2712" y="1523" width="190" height="72" rx="8" fill="#191E21" stroke="none" />
+<text x="2807" y="1565" text-anchor="middle" font-size="19" fill="#F1F2EE">888</text>
+</g>
+<text x="185" y="1400" text-anchor="middle" font-size="21" fill="#21272A">WHEELS / MACRO</text>
+<g data-control="resize_grip"><title>RESIZE GRIP</title>
+<path d="M3072 1766 l27 -27 m-17 27 l17 -17 m-7 17 l7 -7" fill="none" stroke="#737B7C" stroke-width="2" stroke-dasharray="none" />
+</g>
+</g>
+<g transform="translate(0 2103)"><title>ARP / OVER RIGHT PAGE</title>
+<rect x="0" y="1041" width="3108" height="786" rx="0" fill="#C7CBCB" stroke="none" />
+<path d="M370 1041 V1775" fill="none" stroke="#737B7C" stroke-width="2" stroke-dasharray="none" />
+<text x="36" y="1810" text-anchor="start" font-size="26" fill="#21272A">ARP / OVER RIGHT PAGE</text>
+<g data-control="arp.down"><title>DOWN</title>
+<rect x="902" y="1159" width="132" height="48" rx="8" fill="#333A3E" stroke="none" />
+<text x="968" y="1189" text-anchor="middle" font-size="19" fill="#F1F2EE">DOWN</text>
+</g>
+<g data-control="arp.hold"><title>HOLD</title>
+<rect x="562" y="1159" width="132" height="48" rx="8" fill="#333A3E" stroke="none" />
+<text x="628" y="1189" text-anchor="middle" font-size="19" fill="#F1F2EE">HOLD</text>
+</g>
+<g data-control="arp.on"><title>ON</title>
+<rect x="416" y="1159" width="132" height="48" rx="8" fill="#333A3E" stroke="none" />
+<text x="482" y="1189" text-anchor="middle" font-size="19" fill="#F1F2EE">ON</text>
+</g>
+<g data-control="arp.order"><title>ORDER</title>
+<rect x="1340" y="1159" width="132" height="48" rx="8" fill="#333A3E" stroke="none" />
+<text x="1406" y="1189" text-anchor="middle" font-size="19" fill="#F1F2EE">ORDER</text>
+</g>
+<g data-control="arp.random"><title>RANDOM</title>
+<rect x="1194" y="1159" width="132" height="48" rx="8" fill="#333A3E" stroke="none" />
+<text x="1260" y="1189" text-anchor="middle" font-size="19" fill="#F1F2EE">RANDOM</text>
+</g>
+<g data-control="arp.up"><title>UP</title>
+<rect x="756" y="1159" width="132" height="48" rx="8" fill="#333A3E" stroke="none" />
+<text x="822" y="1189" text-anchor="middle" font-size="19" fill="#F1F2EE">UP</text>
+</g>
+<g data-control="arp.up_down"><title>UP/DOWN</title>
+<rect x="1048" y="1159" width="132" height="48" rx="8" fill="#333A3E" stroke="none" />
+<text x="1114" y="1189" text-anchor="middle" font-size="19" fill="#F1F2EE">UP/DOWN</text>
+</g>
+<g data-control="arp_gate"><title>GATE</title>
+<circle cx="2398" cy="1183" r="52.08" fill="#333A3E" />
+<path d="M2398 1135.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2398" y="1261" text-anchor="middle" font-size="19" fill="#21272A">GATE</text>
+</g>
+<g data-control="arp_gate.readout"><title>READOUT</title>
+<rect x="2514" y="1147" width="148" height="72" rx="8" fill="#191E21" stroke="none" />
+<text x="2588" y="1189" text-anchor="middle" font-size="19" fill="#F1F2EE">888</text>
+</g>
+<g data-control="arp_octaves"><title>OCTAVES</title>
+<circle cx="2015" cy="1183" r="52.08" fill="#333A3E" />
+<path d="M2015 1135.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2015" y="1261" text-anchor="middle" font-size="19" fill="#21272A">OCTAVES</text>
+</g>
+<g data-control="arp_octaves.readout"><title>READOUT</title>
+<rect x="2131" y="1147" width="148" height="72" rx="8" fill="#191E21" stroke="none" />
+<text x="2205" y="1189" text-anchor="middle" font-size="19" fill="#F1F2EE">888</text>
+</g>
+<g data-control="arp_rate"><title>RATE</title>
+<circle cx="1632" cy="1183" r="52.08" fill="#333A3E" />
+<path d="M1632 1135.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1632" y="1261" text-anchor="middle" font-size="19" fill="#21272A">RATE</text>
+</g>
+<g data-control="arp_rate.readout"><title>READOUT</title>
+<rect x="1748" y="1147" width="148" height="72" rx="8" fill="#191E21" stroke="none" />
+<text x="1822" y="1189" text-anchor="middle" font-size="19" fill="#F1F2EE">888</text>
+</g>
+<g data-control="arp_swing"><title>SWING</title>
+<circle cx="2781" cy="1183" r="52.08" fill="#333A3E" />
+<path d="M2781 1135.92 v19.7904" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2781" y="1261" text-anchor="middle" font-size="19" fill="#21272A">SWING</text>
+</g>
+<g data-control="arp_swing.readout"><title>READOUT</title>
+<rect x="2897" y="1147" width="148" height="72" rx="8" fill="#191E21" stroke="none" />
+<text x="2971" y="1189" text-anchor="middle" font-size="19" fill="#F1F2EE">888</text>
+</g>
+<path d="M372 1306 H3080" fill="none" stroke="#737B7C" stroke-width="2" stroke-dasharray="12 8" />
+<text x="185" y="1400" text-anchor="middle" font-size="21" fill="#21272A">WHEELS / MACRO</text>
+<g data-control="resize_grip"><title>RESIZE GRIP</title>
+<path d="M3072 1766 l27 -27 m-17 27 l17 -17 m-7 17 l7 -7" fill="none" stroke="#737B7C" stroke-width="2" stroke-dasharray="none" />
+</g>
+</g>
+<g transform="translate(0 2889)"><title>06 FX / STANDALONE / OVER RIGHT PAGE</title>
+<rect x="0" y="1041" width="3108" height="786" rx="0" fill="#C7CBCB" stroke="none" />
+<path d="M370 1041 V1775" fill="none" stroke="#737B7C" stroke-width="2" stroke-dasharray="none" />
+<text x="36" y="1810" text-anchor="start" font-size="26" fill="#21272A">06 FX / STANDALONE / OVER RIGHT PAGE</text>
+<g data-control="fx.lock"><title>LOCK</title>
+<rect x="2909" y="1097" width="142" height="48" rx="8" fill="#333A3E" stroke="none" />
+<text x="2980" y="1127" text-anchor="middle" font-size="19" fill="#F1F2EE">LOCK</text>
+</g>
+<g data-control="fx.slot1.name"><title>NAME</title>
+<rect x="403.875" y="1102" width="392" height="38" rx="8" fill="#191E21" stroke="none" />
+<text x="599.875" y="1127" text-anchor="middle" font-size="19" fill="#F1F2EE">NAME</text>
+</g>
+<g data-control="fx.slot1.on"><title>ON</title>
+<rect x="823.875" y="1097" width="142" height="48" rx="8" fill="#333A3E" stroke="none" />
+<text x="894.875" y="1127" text-anchor="middle" font-size="19" fill="#F1F2EE">ON</text>
+</g>
+<g data-control="fx.slot1.pin1"><title>PIN1</title>
+<circle cx="471.125" cy="1329" r="55.44" fill="#333A3E" />
+<path d="M471.125 1278.56 v21.0672" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="471.125" y="1411" text-anchor="middle" font-size="19" fill="#21272A">PIN1</text>
+</g>
+<g data-control="fx.slot1.pin1.menu"><title>MENU</title>
+<rect x="512.375" y="1223" width="26" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="525.375" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">▾</text>
+</g>
+<g data-control="fx.slot1.pin1.value"><title>VALUE</title>
+<rect x="403.875" y="1223" width="100.5" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="454.125" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">VALUE</text>
+</g>
+<g data-control="fx.slot1.pin2"><title>PIN2</title>
+<circle cx="613.625" cy="1329" r="55.44" fill="#333A3E" />
+<path d="M613.625 1278.56 v21.0672" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="613.625" y="1411" text-anchor="middle" font-size="19" fill="#21272A">PIN2</text>
+</g>
+<g data-control="fx.slot1.pin2.menu"><title>MENU</title>
+<rect x="654.875" y="1223" width="26" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="667.875" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">▾</text>
+</g>
+<g data-control="fx.slot1.pin2.value"><title>VALUE</title>
+<rect x="546.375" y="1223" width="100.5" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="596.625" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">VALUE</text>
+</g>
+<g data-control="fx.slot1.pin3"><title>PIN3</title>
+<circle cx="756.125" cy="1329" r="55.44" fill="#333A3E" />
+<path d="M756.125 1278.56 v21.0672" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="756.125" y="1411" text-anchor="middle" font-size="19" fill="#21272A">PIN3</text>
+</g>
+<g data-control="fx.slot1.pin3.menu"><title>MENU</title>
+<rect x="797.375" y="1223" width="26" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="810.375" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">▾</text>
+</g>
+<g data-control="fx.slot1.pin3.value"><title>VALUE</title>
+<rect x="688.875" y="1223" width="100.5" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="739.125" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">VALUE</text>
+</g>
+<g data-control="fx.slot1.pin4"><title>PIN4</title>
+<circle cx="898.625" cy="1329" r="55.44" fill="#333A3E" />
+<path d="M898.625 1278.56 v21.0672" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="898.625" y="1411" text-anchor="middle" font-size="19" fill="#21272A">PIN4</text>
+</g>
+<g data-control="fx.slot1.pin4.menu"><title>MENU</title>
+<rect x="939.875" y="1223" width="26" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="952.875" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">▾</text>
+</g>
+<g data-control="fx.slot1.pin4.value"><title>VALUE</title>
+<rect x="831.375" y="1223" width="100.5" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="881.625" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">VALUE</text>
+</g>
+<g data-control="fx.slot2.name"><title>NAME</title>
+<rect x="1029.62" y="1102" width="392" height="38" rx="8" fill="#191E21" stroke="none" />
+<text x="1225.62" y="1127" text-anchor="middle" font-size="19" fill="#F1F2EE">NAME</text>
+</g>
+<g data-control="fx.slot2.on"><title>ON</title>
+<rect x="1449.62" y="1097" width="142" height="48" rx="8" fill="#333A3E" stroke="none" />
+<text x="1520.62" y="1127" text-anchor="middle" font-size="19" fill="#F1F2EE">ON</text>
+</g>
+<g data-control="fx.slot2.pin1"><title>PIN1</title>
+<circle cx="1096.88" cy="1329" r="55.44" fill="#333A3E" />
+<path d="M1096.88 1278.56 v21.0672" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1096.88" y="1411" text-anchor="middle" font-size="19" fill="#21272A">PIN1</text>
+</g>
+<g data-control="fx.slot2.pin1.menu"><title>MENU</title>
+<rect x="1138.12" y="1223" width="26" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="1151.12" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">▾</text>
+</g>
+<g data-control="fx.slot2.pin1.value"><title>VALUE</title>
+<rect x="1029.62" y="1223" width="100.5" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="1079.88" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">VALUE</text>
+</g>
+<g data-control="fx.slot2.pin2"><title>PIN2</title>
+<circle cx="1239.38" cy="1329" r="55.44" fill="#333A3E" />
+<path d="M1239.38 1278.56 v21.0672" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1239.38" y="1411" text-anchor="middle" font-size="19" fill="#21272A">PIN2</text>
+</g>
+<g data-control="fx.slot2.pin2.menu"><title>MENU</title>
+<rect x="1280.62" y="1223" width="26" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="1293.62" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">▾</text>
+</g>
+<g data-control="fx.slot2.pin2.value"><title>VALUE</title>
+<rect x="1172.12" y="1223" width="100.5" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="1222.38" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">VALUE</text>
+</g>
+<g data-control="fx.slot2.pin3"><title>PIN3</title>
+<circle cx="1381.88" cy="1329" r="55.44" fill="#333A3E" />
+<path d="M1381.88 1278.56 v21.0672" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1381.88" y="1411" text-anchor="middle" font-size="19" fill="#21272A">PIN3</text>
+</g>
+<g data-control="fx.slot2.pin3.menu"><title>MENU</title>
+<rect x="1423.12" y="1223" width="26" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="1436.12" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">▾</text>
+</g>
+<g data-control="fx.slot2.pin3.value"><title>VALUE</title>
+<rect x="1314.62" y="1223" width="100.5" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="1364.88" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">VALUE</text>
+</g>
+<g data-control="fx.slot2.pin4"><title>PIN4</title>
+<circle cx="1524.38" cy="1329" r="55.44" fill="#333A3E" />
+<path d="M1524.38 1278.56 v21.0672" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1524.38" y="1411" text-anchor="middle" font-size="19" fill="#21272A">PIN4</text>
+</g>
+<g data-control="fx.slot2.pin4.menu"><title>MENU</title>
+<rect x="1565.62" y="1223" width="26" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="1578.62" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">▾</text>
+</g>
+<g data-control="fx.slot2.pin4.value"><title>VALUE</title>
+<rect x="1457.12" y="1223" width="100.5" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="1507.38" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">VALUE</text>
+</g>
+<g data-control="fx.slot3.name"><title>NAME</title>
+<rect x="1655.38" y="1102" width="392" height="38" rx="8" fill="#191E21" stroke="none" />
+<text x="1851.38" y="1127" text-anchor="middle" font-size="19" fill="#F1F2EE">NAME</text>
+</g>
+<g data-control="fx.slot3.on"><title>ON</title>
+<rect x="2075.38" y="1097" width="142" height="48" rx="8" fill="#333A3E" stroke="none" />
+<text x="2146.38" y="1127" text-anchor="middle" font-size="19" fill="#F1F2EE">ON</text>
+</g>
+<g data-control="fx.slot3.pin1"><title>PIN1</title>
+<circle cx="1722.62" cy="1329" r="55.44" fill="#333A3E" />
+<path d="M1722.62 1278.56 v21.0672" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1722.62" y="1411" text-anchor="middle" font-size="19" fill="#21272A">PIN1</text>
+</g>
+<g data-control="fx.slot3.pin1.menu"><title>MENU</title>
+<rect x="1763.88" y="1223" width="26" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="1776.88" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">▾</text>
+</g>
+<g data-control="fx.slot3.pin1.value"><title>VALUE</title>
+<rect x="1655.38" y="1223" width="100.5" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="1705.62" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">VALUE</text>
+</g>
+<g data-control="fx.slot3.pin2"><title>PIN2</title>
+<circle cx="1865.12" cy="1329" r="55.44" fill="#333A3E" />
+<path d="M1865.12 1278.56 v21.0672" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="1865.12" y="1411" text-anchor="middle" font-size="19" fill="#21272A">PIN2</text>
+</g>
+<g data-control="fx.slot3.pin2.menu"><title>MENU</title>
+<rect x="1906.38" y="1223" width="26" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="1919.38" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">▾</text>
+</g>
+<g data-control="fx.slot3.pin2.value"><title>VALUE</title>
+<rect x="1797.88" y="1223" width="100.5" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="1848.12" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">VALUE</text>
+</g>
+<g data-control="fx.slot3.pin3"><title>PIN3</title>
+<circle cx="2007.62" cy="1329" r="55.44" fill="#333A3E" />
+<path d="M2007.62 1278.56 v21.0672" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2007.62" y="1411" text-anchor="middle" font-size="19" fill="#21272A">PIN3</text>
+</g>
+<g data-control="fx.slot3.pin3.menu"><title>MENU</title>
+<rect x="2048.88" y="1223" width="26" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="2061.88" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">▾</text>
+</g>
+<g data-control="fx.slot3.pin3.value"><title>VALUE</title>
+<rect x="1940.38" y="1223" width="100.5" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="1990.62" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">VALUE</text>
+</g>
+<g data-control="fx.slot3.pin4"><title>PIN4</title>
+<circle cx="2150.12" cy="1329" r="55.44" fill="#333A3E" />
+<path d="M2150.12 1278.56 v21.0672" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2150.12" y="1411" text-anchor="middle" font-size="19" fill="#21272A">PIN4</text>
+</g>
+<g data-control="fx.slot3.pin4.menu"><title>MENU</title>
+<rect x="2191.38" y="1223" width="26" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="2204.38" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">▾</text>
+</g>
+<g data-control="fx.slot3.pin4.value"><title>VALUE</title>
+<rect x="2082.88" y="1223" width="100.5" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="2133.12" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">VALUE</text>
+</g>
+<g data-control="fx.slot4.name"><title>NAME</title>
+<rect x="2281.12" y="1102" width="392" height="38" rx="8" fill="#191E21" stroke="none" />
+<text x="2477.12" y="1127" text-anchor="middle" font-size="19" fill="#F1F2EE">NAME</text>
+</g>
+<g data-control="fx.slot4.on"><title>ON</title>
+<rect x="2701.12" y="1097" width="142" height="48" rx="8" fill="#333A3E" stroke="none" />
+<text x="2772.12" y="1127" text-anchor="middle" font-size="19" fill="#F1F2EE">ON</text>
+</g>
+<g data-control="fx.slot4.pin1"><title>PIN1</title>
+<circle cx="2348.38" cy="1329" r="55.44" fill="#333A3E" />
+<path d="M2348.38 1278.56 v21.0672" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2348.38" y="1411" text-anchor="middle" font-size="19" fill="#21272A">PIN1</text>
+</g>
+<g data-control="fx.slot4.pin1.menu"><title>MENU</title>
+<rect x="2389.62" y="1223" width="26" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="2402.62" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">▾</text>
+</g>
+<g data-control="fx.slot4.pin1.value"><title>VALUE</title>
+<rect x="2281.12" y="1223" width="100.5" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="2331.38" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">VALUE</text>
+</g>
+<g data-control="fx.slot4.pin2"><title>PIN2</title>
+<circle cx="2490.88" cy="1329" r="55.44" fill="#333A3E" />
+<path d="M2490.88 1278.56 v21.0672" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2490.88" y="1411" text-anchor="middle" font-size="19" fill="#21272A">PIN2</text>
+</g>
+<g data-control="fx.slot4.pin2.menu"><title>MENU</title>
+<rect x="2532.12" y="1223" width="26" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="2545.12" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">▾</text>
+</g>
+<g data-control="fx.slot4.pin2.value"><title>VALUE</title>
+<rect x="2423.62" y="1223" width="100.5" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="2473.88" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">VALUE</text>
+</g>
+<g data-control="fx.slot4.pin3"><title>PIN3</title>
+<circle cx="2633.38" cy="1329" r="55.44" fill="#333A3E" />
+<path d="M2633.38 1278.56 v21.0672" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2633.38" y="1411" text-anchor="middle" font-size="19" fill="#21272A">PIN3</text>
+</g>
+<g data-control="fx.slot4.pin3.menu"><title>MENU</title>
+<rect x="2674.62" y="1223" width="26" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="2687.62" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">▾</text>
+</g>
+<g data-control="fx.slot4.pin3.value"><title>VALUE</title>
+<rect x="2566.12" y="1223" width="100.5" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="2616.38" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">VALUE</text>
+</g>
+<g data-control="fx.slot4.pin4"><title>PIN4</title>
+<circle cx="2775.88" cy="1329" r="55.44" fill="#333A3E" />
+<path d="M2775.88 1278.56 v21.0672" fill="none" stroke="#F1F2EE" stroke-width="4" stroke-dasharray="none" />
+<text x="2775.88" y="1411" text-anchor="middle" font-size="19" fill="#21272A">PIN4</text>
+</g>
+<g data-control="fx.slot4.pin4.menu"><title>MENU</title>
+<rect x="2817.12" y="1223" width="26" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="2830.12" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">▾</text>
+</g>
+<g data-control="fx.slot4.pin4.value"><title>VALUE</title>
+<rect x="2708.62" y="1223" width="100.5" height="28" rx="8" fill="#333A3E" stroke="none" />
+<text x="2758.88" y="1243" text-anchor="middle" font-size="19" fill="#F1F2EE">VALUE</text>
+</g>
+<path d="M372 1211 H3080" fill="none" stroke="#737B7C" stroke-width="2" stroke-dasharray="12 8" />
+<path d="M372 1411 H3080" fill="none" stroke="#737B7C" stroke-width="2" stroke-dasharray="12 8" />
+<text x="185" y="1400" text-anchor="middle" font-size="21" fill="#21272A">WHEELS / MACRO</text>
+<g data-control="resize_grip"><title>RESIZE GRIP</title>
+<path d="M3072 1766 l27 -27 m-17 27 l17 -17 m-7 17 l7 -7" fill="none" stroke="#737B7C" stroke-width="2" stroke-dasharray="none" />
+</g>
+</g>
+</svg>

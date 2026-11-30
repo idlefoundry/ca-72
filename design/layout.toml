@@ -1,0 +1,95 @@
+# Pocket Instrument concept coordinates, in live CA-72 drawing units.
+# x is rightward, y is downward. The face origin includes the header.
+width = 3108
+default_width = 1380
+upper_bottom = 925
+compact_bottom = 1041
+expanded_bottom = 1775
+trace_y = 192
+
+# Section ends leave 12 units between adjacent etched frames.
+[[stage]]
+label = "01 SOURCE"
+edges = [32, 736]
+[[stage]]
+label = "02 MIX"
+edges = [748, 1320]
+[[stage]]
+label = "03 FILTER"
+edges = [1332, 1936]
+[[stage]]
+label = "04 AMP"
+edges = [1948, 2436]
+[[stage]]
+label = "05 OUTPUT"
+edges = [2448, 3076]
+
+[upper]
+# x, y, plate caption. Multi-function knobs keep their source legends and
+# on-control captions are drawn using the motion and visibility of the cap.
+tune = [990, 70, "TUNE"]
+glide = [1240, 70, "GLIDE"]
+mod_mix = [1490, 70, "MOD MIX"]
+osc_mod = [1805, 70, "OSC MOD"]
+a440 = [2190, 809, "A-440"]
+
+osc1_range = [143, 275, "RANGE"]
+osc1_waveform = [570, 275, "WAVEFORM"]
+osc1_shape_mod = [570, 372, "MOD"]
+osc2_range = [143, 462, "RANGE"]
+osc2_frequency = [355, 462, "FREQUENCY"]
+osc2_waveform = [570, 462, "WAVEFORM"]
+osc2_timed = [143, 559, "TIMED"]
+osc2_shape_mod = [570, 559, "MOD"]
+osc3_range = [143, 649, "RANGE"]
+osc3_frequency = [355, 649, "FREQUENCY"]
+osc3_waveform = [570, 649, "WAVEFORM"]
+osc3_timed = [143, 746, "TIMED"]
+osc3_shape_mod = [570, 746, "MOD"]
+noise_type = [143, 843, "WHITE / PINK"]
+osc3_control = [355, 843, "OSC 3 CONTROL"]
+
+osc1_volume = [850, 275, "OSC 1 LEVEL"]
+osc1_on = [1050, 275, "OSC 1"]
+osc2_volume = [850, 462, "OSC 2 LEVEL"]
+osc2_on = [1050, 462, "OSC 2"]
+osc3_volume = [850, 649, "OSC 3 LEVEL"]
+osc3_on = [1050, 649, "OSC 3"]
+overload = [1220, 649, "OVERLOAD"]
+feedback = [1220, 462, "FEEDBACK"]
+noise_volume = [820, 809, "NOISE LEVEL"]
+noise_on = [952, 809, "NOISE"]
+ext_volume = [1088, 809, "EXT LEVEL"]
+ext_on = [1226, 809, "EXT IN"]
+
+cutoff = [1438, 275, "CUTOFF"]
+emphasis = [1634, 275, "EMPHASIS"]
+contour_amount = [1830, 275, "CONTOUR"]
+filter_mode = [1438, 462, "MODE"]
+filter_poles = [1634, 462, "POLES"]
+filter_mod = [1830, 462, "FILTER MOD"]
+keyboard_control_1 = [1634, 616, "KEY CTRL 1"]
+keyboard_control_2 = [1830, 616, "KEY CTRL 2"]
+filter_attack = [1438, 809, "ATTACK"]
+filter_decay = [1634, 809, "DECAY"]
+filter_sustain = [1830, 809, "SUSTAIN"]
+
+loudness_attack = [2070, 399, "ATTACK"]
+loudness_decay = [2310, 399, "DECAY"]
+loudness_sustain = [2190, 612, "SUSTAIN"]
+
+volume = [2590, 299, "MAIN VOLUME"]
+main_output = [2865, 299, "MAIN OUTPUT"]
+phones = [2865, 502, "PHONES"]
+quality = [2600, 765, "QUALITY"]
+quality_indicator = [2750, 765, ""]
+power = [2895, 765, "POWER"]
+power_lamp = [2995, 765, ""]
+
+[standalone]
+# Keep the existing mirror of the badge at x2578, y24. TEMPO and MIDI/PANIC
+# follow the live editor's order. The tempo target includes its surround.
+"standalone.tempo" = [399.5, 65, 261, 82]
+"standalone.typing" = [587, 65, 94, 74]
+"standalone.midi" = [687, 65, 94, 74]
+"standalone.panic" = [787, 65, 94, 74]
