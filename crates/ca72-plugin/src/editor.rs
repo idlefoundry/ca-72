@@ -65,6 +65,8 @@ use crate::update::Update;
 mod agent;
 mod entry;
 mod fx_pins;
+#[cfg(test)]
+mod kowloon_manifest_tests;
 mod lfo_page;
 mod macros;
 mod mapping;
