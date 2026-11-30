@@ -1,0 +1,186 @@
+//! Source gate for an editor-wide 3D concept. CA72_3D_MANIFEST checks a TOML file;
+//! CA72_3D_DUMP writes a seed manifest to stdout. CA72_3D_PACK can select a candidate skin pack.
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::PathBuf;
+
+use ca72_panel::controls::Place;
+use ca72_panel::{Arrangement, Layout, Lettering, Look, Target, fonts::Fonts, interact};
+use serde::{Deserialize, Serialize};
+
+#[path = "panel_3d/inventory.rs"]
+mod inventory;
+
+#[derive(Debug, Default, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+struct Manifest {
+    excluded: BTreeMap<String, String>,
+    controls: Vec<Control>,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+struct Control {
+    id: String,
+    label: String,
+    kind: String,
+    param: Vec<String>,
+    surface: String,
+    element: String,
+    states: Vec<String>,
+    pos: [f64; 2],
+    hit: [f64; 4],
+}
+
+fn check(expected: &Manifest, actual: &Manifest) -> Result<String, String> {
+    let index: BTreeMap<_, _> = expected
+        .controls
+        .iter()
+        .map(|c| (c.id.as_str(), c))
+        .collect();
+    let mut ids = BTreeSet::new();
+    let mut elements = BTreeSet::new();
+    let mut parameters = BTreeSet::new();
+    let mut duplicate = Vec::new();
+    let mut extra = Vec::new();
+    let mut unmapped = Vec::new();
+    for c in &actual.controls {
+        if !ids.insert(c.id.as_str()) {
+            duplicate.push(format!("id {}", c.id));
+        }
+        if !elements.insert(c.element.as_str()) {
+            duplicate.push(format!("element {}", c.element));
+        }
+        for param in &c.param {
+            if !parameters.insert(param.as_str()) {
+                duplicate.push(format!("parameter {param}"));
+            }
+        }
+        let Some(source) = index.get(c.id.as_str()) else {
+            extra.push(c.id.as_str());
+            continue;
+        };
+        let [x0, y0, x1, y1] = c.hit;
+        let [x, y] = c.pos;
+        let valid_geometry =
+            c.hit.iter().all(|n| n.is_finite()) && x0 < x && x < x1 && y0 < y && y < y1;
+        // Candidate upper placements come from Arrangement. Other settled geometry is
+        // generated in the source replay, and dynamic rows resolve against the current scene.
+        let matches_layout = !matches!(
+            c.surface.as_str(),
+            "upper" | "rail" | "standalone" | "standalone_settings"
+        ) || (c.hit == source.hit && c.pos == source.pos);
+        if c.element.trim().is_empty()
+            || c.label.trim().is_empty()
+            || c.param != source.param
+            || c.kind != source.kind
+            || c.surface != source.surface
+            || c.states != source.states
+            || !valid_geometry
+            || !matches_layout
+        {
+            unmapped.push(c.id.as_str());
+        }
+    }
+    let missing: Vec<_> = index.keys().filter(|id| !ids.contains(**id)).collect();
+    let bad_exclusions = actual.excluded != expected.excluded;
+    let counts = format!(
+        "{} controls, {} mapped parameters, {} non-parameter controls, {} missing, {} duplicate, {} extra, {} unmapped",
+        actual.controls.len(),
+        parameters.len(),
+        actual
+            .controls
+            .iter()
+            .filter(|c| c.param.is_empty())
+            .count(),
+        missing.len(),
+        duplicate.len(),
+        extra.len(),
+        unmapped.len()
+    );
+    if missing.is_empty()
+        && duplicate.is_empty()
+        && extra.is_empty()
+        && unmapped.is_empty()
+        && !bad_exclusions
+    {
+        Ok(counts)
+    } else {
+        Err(format!(
+            "{counts}\nmissing: {missing:?}\nduplicate: {duplicate:?}\nextra: {extra:?}\nunmapped: {unmapped:?}\nexclusions differ: {bad_exclusions}"
+        ))
+    }
+}
+
+#[test]
+fn panel_3d_manifest_covers_the_live_editor() {
+    let design = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../design");
+    let dump = std::env::var_os("CA72_3D_DUMP").is_some();
+    let checked_in = design.join("controls.toml");
+    let arrangement = std::env::var_os("CA72_3D_PACK")
+        .map(PathBuf::from)
+        .map_or_else(Arrangement::official, |path| {
+            Look::open(&path)
+                .unwrap_or_else(|report| panic!("{report}"))
+                .arrangement
+        });
+    let letters = Layout::measure_in(&Fonts::default(), Lettering::Standard, &arrangement);
+    let official = Arrangement::official();
+    for (i, control) in arrangement.controls.iter().enumerate() {
+        if control.place != Place::Panel {
+            continue;
+        }
+        let (x, y) = control.centre();
+        assert_eq!(
+            interact::hit(&letters, &arrangement, x, y),
+            Some(Target::Control(i)),
+            "{}",
+            control.param
+        );
+        let dimensions = |kind| {
+            let [l, t, r, b] = ca72_panel::arrangement::hit_bounds(kind);
+            (r - l, b - t)
+        };
+        let (w, h) = dimensions(&control.kind);
+        let (original_w, original_h) = dimensions(&official.controls[i].kind);
+        assert!(
+            w >= original_w && h >= original_h,
+            "smaller hit target: {}",
+            control.param
+        );
+    }
+    let (x, y) = arrangement.power_at();
+    assert_eq!(
+        interact::hit(&letters, &arrangement, x, y),
+        Some(Target::Power)
+    );
+
+    let expected = inventory::read(&arrangement);
+    assert!(check(&expected, &expected).is_ok());
+    if dump {
+        println!(
+            "\nBEGIN CA72 MANIFEST\n{}END CA72 MANIFEST",
+            toml::to_string(&expected).expect("write seed manifest")
+        );
+    }
+    let manifest = std::env::var_os("CA72_3D_MANIFEST")
+        .map(PathBuf::from)
+        .or_else(|| (!dump).then_some(checked_in));
+    if let Some(path) = manifest {
+        let manifest = std::fs::read_to_string(path).expect("read 3D manifest");
+        let actual = toml::from_str(&manifest).expect("read 3D manifest TOML");
+        let counts = check(&expected, &actual).unwrap_or_else(|diagnosis| panic!("{diagnosis}"));
+        println!("{counts}");
+        println!(
+            "excluded parameters: {:?}",
+            actual.excluded.keys().collect::<Vec<_>>()
+        );
+        println!(
+            "verified IDs: {}",
+            actual
+                .controls
+                .iter()
+                .map(|c| c.id.as_str())
+                .collect::<Vec<_>>()
+                .join(" ")
+        );
+    }
+}
