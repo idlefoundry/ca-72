@@ -8,32 +8,32 @@ face = 880
 wood = 130
 
 [fixtures]
-power = [2980, 788]
-lamp = [2860, 788]
+power = [2850, 782]
+lamp = [2470, 782]
 overload = [1305, 570]
-ultra = [2380, 788]
+ultra = [2090, 782]
 plate = [2735, -104]
 phones = [2934, 593, 34]
 screws = [[52, -26, 7], [3056, -26, 7]]
 
 [[control]]
 param = "tune"
-at = [164, 756]
+at = [180, 769]
 
 [[control]]
 param = "osc_mod"
-at = [788, 788]
+at = [1010, 782]
 size = [108, 50]
 colour = "red"
 on = "right"
 
 [[control]]
 param = "glide"
-at = [372, 756]
+at = [460, 769]
 
 [[control]]
 param = "mod_mix"
-at = [580, 756]
+at = [740, 769]
 
 [[control]]
 param = "osc1_range"
@@ -71,18 +71,18 @@ at = [566, 579]
 
 [[control]]
 param = "osc3_control"
-at = [111, 583]
+at = [111, 584]
 size = [55, 111]
 colour = "red"
 on = "top"
 
 [[control]]
 param = "osc2_timed"
-at = [232, 481]
+at = [724, 455]
 
 [[control]]
 param = "osc3_timed"
-at = [232, 665]
+at = [724, 639]
 
 [[control]]
 param = "osc1_shape_mod"
@@ -236,7 +236,7 @@ on = "right"
 
 [[control]]
 param = "a440"
-at = [1190, 788]
+at = [1280, 782]
 size = [112, 50]
 colour = "blue"
 on = "right"
@@ -247,7 +247,7 @@ at = [2358, 579]
 
 [[control]]
 param = "quality"
-at = [2180, 788]
+at = [1710, 782]
 size = [50, 80.83333333333333]
 across = false
 
@@ -289,7 +289,7 @@ size = 24
 
 [[text]]
 text = "TIMED"
-at = [232, 513.0]
+at = [724, 487]
 size = 24
 
 [[text]]
@@ -299,7 +299,7 @@ size = 24
 
 [[text]]
 text = "RANGE"
-at = [232, 496.0]
+at = [232, 506]
 size = 24
 
 [[text]]
@@ -309,17 +309,17 @@ size = 24
 
 [[text]]
 text = "WAVEFORM"
-at = [566, 496.0]
+at = [566, 506]
 size = 24
 
 [[text]]
 text = "OSC 3 CTRL"
-at = [111, 656.5]
+at = [111, 657.5]
 size = 24
 
 [[text]]
 text = "TIMED"
-at = [232, 697.0]
+at = [724, 671]
 size = 24
 
 [[text]]
@@ -329,7 +329,7 @@ size = 24
 
 [[text]]
 text = "NOISE TYPE"
-at = [405, 288.0]
+at = [405, 144]
 size = 24
 
 [[title]]
@@ -340,17 +340,17 @@ size = 36
 
 [[text]]
 text = "OSC 1 LEVEL"
-at = [940, 286.0]
+at = [940, 151]
 size = 24
 
 [[text]]
 text = "OSC 2 LEVEL"
-at = [1123, 286.0]
+at = [1123, 151]
 size = 24
 
 [[text]]
 text = "OSC 3 LEVEL"
-at = [1307, 286.0]
+at = [1307, 151]
 size = 24
 
 [[text]]
@@ -370,7 +370,7 @@ size = 24
 
 [[text]]
 text = "EXT. LEVEL"
-at = [1123, 539.0]
+at = [1123, 406]
 size = 24
 
 [[text]]
@@ -440,7 +440,7 @@ at = [1950, 614.0]
 size = 24
 
 [[title]]
-text = "04 AMP"
+text = "04 AMPLIFIER"
 span = [2125, 2589]
 baseline = 53
 size = 36
@@ -473,27 +473,27 @@ size = 24
 
 [[text]]
 text = "TUNE"
-at = [164, 833]
+at = [180, 846]
 size = 24
 
 [[text]]
 text = "GLIDE"
-at = [372, 833]
+at = [460, 846]
 size = 24
 
 [[text]]
 text = "MODULATION MIX"
-at = [580, 833]
+at = [740, 846]
 size = 24
 
 [[text]]
 text = "OSCILLATOR MODULATION"
-at = [788, 832.0]
+at = [1010, 826]
 size = 24
 
 [[text]]
 text = "A-440"
-at = [1190, 832.0]
+at = [1280, 826]
 size = 24
 
 [[text]]

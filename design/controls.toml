@@ -2027,7 +2027,7 @@ param = ["lfo1_mono"]
 surface = "lfo"
 element = "lfo1_mono"
 states = ["released", "pressed", "lfo1_mono: Off", "lfo1_mono: On"]
-pos = [884.75, 1299.0]
+pos = [901.25, 1299.0]
 hit = [848.75, 1281.0, 953.75, 1317.0]
 
 [[controls]]
@@ -2038,7 +2038,7 @@ param = ["lfo1_on"]
 surface = "lfo"
 element = "lfo1_on"
 states = ["released", "pressed", "lfo1_on: Off", "lfo1_on: On"]
-pos = [604.75, 1810.0]
+pos = [621.25, 1810.0]
 hit = [568.75, 1792.0, 673.75, 1828.0]
 
 [[controls]]
@@ -2060,7 +2060,7 @@ param = ["lfo1_polarity"]
 surface = "lfo"
 element = "lfo1_polarity"
 states = ["released", "pressed", "lfo1_polarity: Bipolar", "lfo1_polarity: Unipolar"]
-pos = [836.75, 1810.0]
+pos = [853.25, 1810.0]
 hit = [800.75, 1792.0, 905.75, 1828.0]
 
 [[controls]]
@@ -2082,7 +2082,7 @@ param = ["lfo1_timed"]
 surface = "lfo"
 element = "lfo1_timed"
 states = ["released", "pressed", "lfo1_timed: Off", "lfo1_timed: On"]
-pos = [708.75, 1568.0]
+pos = [725.25, 1568.0]
 hit = [672.75, 1550.0, 777.75, 1586.0]
 
 [[controls]]
@@ -2159,7 +2159,7 @@ param = ["lfo2_mono"]
 surface = "lfo"
 element = "lfo2_mono"
 states = ["released", "pressed", "lfo2_mono: Off", "lfo2_mono: On"]
-pos = [1562.25, 1299.0]
+pos = [1578.75, 1299.0]
 hit = [1526.25, 1281.0, 1631.25, 1317.0]
 
 [[controls]]
@@ -2170,7 +2170,7 @@ param = ["lfo2_on"]
 surface = "lfo"
 element = "lfo2_on"
 states = ["released", "pressed", "lfo2_on: Off", "lfo2_on: On"]
-pos = [1282.25, 1810.0]
+pos = [1298.75, 1810.0]
 hit = [1246.25, 1792.0, 1351.25, 1828.0]
 
 [[controls]]
@@ -2192,7 +2192,7 @@ param = ["lfo2_polarity"]
 surface = "lfo"
 element = "lfo2_polarity"
 states = ["released", "pressed", "lfo2_polarity: Bipolar", "lfo2_polarity: Unipolar"]
-pos = [1514.25, 1810.0]
+pos = [1530.75, 1810.0]
 hit = [1478.25, 1792.0, 1583.25, 1828.0]
 
 [[controls]]
@@ -2214,7 +2214,7 @@ param = ["lfo2_timed"]
 surface = "lfo"
 element = "lfo2_timed"
 states = ["released", "pressed", "lfo2_timed: Off", "lfo2_timed: On"]
-pos = [1386.25, 1568.0]
+pos = [1402.75, 1568.0]
 hit = [1350.25, 1550.0, 1455.25, 1586.0]
 
 [[controls]]
@@ -2291,7 +2291,7 @@ param = ["lfo3_mono"]
 surface = "lfo"
 element = "lfo3_mono"
 states = ["released", "pressed", "lfo3_mono: Off", "lfo3_mono: On"]
-pos = [2239.75, 1299.0]
+pos = [2256.25, 1299.0]
 hit = [2203.75, 1281.0, 2308.75, 1317.0]
 
 [[controls]]
@@ -2302,7 +2302,7 @@ param = ["lfo3_on"]
 surface = "lfo"
 element = "lfo3_on"
 states = ["released", "pressed", "lfo3_on: Off", "lfo3_on: On"]
-pos = [1959.75, 1810.0]
+pos = [1976.25, 1810.0]
 hit = [1923.75, 1792.0, 2028.75, 1828.0]
 
 [[controls]]
@@ -2324,7 +2324,7 @@ param = ["lfo3_polarity"]
 surface = "lfo"
 element = "lfo3_polarity"
 states = ["released", "pressed", "lfo3_polarity: Bipolar", "lfo3_polarity: Unipolar"]
-pos = [2191.75, 1810.0]
+pos = [2208.25, 1810.0]
 hit = [2155.75, 1792.0, 2260.75, 1828.0]
 
 [[controls]]
@@ -2346,7 +2346,7 @@ param = ["lfo3_timed"]
 surface = "lfo"
 element = "lfo3_timed"
 states = ["released", "pressed", "lfo3_timed: Off", "lfo3_timed: On"]
-pos = [2063.75, 1568.0]
+pos = [2080.25, 1568.0]
 hit = [2027.75, 1550.0, 2132.75, 1586.0]
 
 [[controls]]
@@ -2423,7 +2423,7 @@ param = ["lfo4_mono"]
 surface = "lfo"
 element = "lfo4_mono"
 states = ["released", "pressed", "lfo4_mono: Off", "lfo4_mono: On"]
-pos = [2917.25, 1299.0]
+pos = [2933.75, 1299.0]
 hit = [2881.25, 1281.0, 2986.25, 1317.0]
 
 [[controls]]
@@ -2434,7 +2434,7 @@ param = ["lfo4_on"]
 surface = "lfo"
 element = "lfo4_on"
 states = ["released", "pressed", "lfo4_on: Off", "lfo4_on: On"]
-pos = [2637.25, 1810.0]
+pos = [2653.75, 1810.0]
 hit = [2601.25, 1792.0, 2706.25, 1828.0]
 
 [[controls]]
@@ -2456,7 +2456,7 @@ param = ["lfo4_polarity"]
 surface = "lfo"
 element = "lfo4_polarity"
 states = ["released", "pressed", "lfo4_polarity: Bipolar", "lfo4_polarity: Unipolar"]
-pos = [2869.25, 1810.0]
+pos = [2885.75, 1810.0]
 hit = [2833.25, 1792.0, 2938.25, 1828.0]
 
 [[controls]]
@@ -2478,7 +2478,7 @@ param = ["lfo4_timed"]
 surface = "lfo"
 element = "lfo4_timed"
 states = ["released", "pressed", "lfo4_timed: Off", "lfo4_timed: On"]
-pos = [2741.25, 1568.0]
+pos = [2757.75, 1568.0]
 hit = [2705.25, 1550.0, 2810.25, 1586.0]
 
 [[controls]]
@@ -2588,8 +2588,8 @@ param = ["macro1"]
 surface = "macro"
 element = "macro1"
 states = ["macro1: minimum", "macro1: interpolated", "macro1: maximum"]
-pos = [102.0, 1268.0]
-hit = [40.0, 1206.0, 164.0, 1330.0]
+pos = [369, 1460]
+hit = [307.0, 1398.0, 431.0, 1522.0]
 
 [[controls]]
 id = "macro1.jack"
@@ -2599,8 +2599,8 @@ param = []
 surface = "macro"
 element = "macro1/jack"
 states = ["open", "dragging", "routed"]
-pos = [102.0, 1359.0]
-hit = [75.5, 1332.5, 128.5, 1385.5]
+pos = [369, 1645]
+hit = [342.5, 1618.5, 395.5, 1671.5]
 
 [[controls]]
 id = "macro1.name"
@@ -2610,8 +2610,8 @@ param = []
 surface = "macro"
 element = "macro1/name"
 states = ["blank", "live", "editing", "invalid"]
-pos = [102.0, 1176.0]
-hit = [28.0, 1162.0, 176.0, 1190.0]
+pos = [369, 1295]
+hit = [295.0, 1281.0, 443.0, 1309.0]
 
 [[controls]]
 id = "macro2"
@@ -2621,8 +2621,8 @@ param = ["macro2"]
 surface = "macro"
 element = "macro2"
 states = ["macro2: minimum", "macro2: interpolated", "macro2: maximum"]
-pos = [274.0, 1268.0]
-hit = [212.0, 1206.0, 336.0, 1330.0]
+pos = [843, 1460]
+hit = [781.0, 1398.0, 905.0, 1522.0]
 
 [[controls]]
 id = "macro2.jack"
@@ -2632,8 +2632,8 @@ param = []
 surface = "macro"
 element = "macro2/jack"
 states = ["open", "dragging", "routed"]
-pos = [274.0, 1359.0]
-hit = [247.5, 1332.5, 300.5, 1385.5]
+pos = [843, 1645]
+hit = [816.5, 1618.5, 869.5, 1671.5]
 
 [[controls]]
 id = "macro2.name"
@@ -2643,8 +2643,8 @@ param = []
 surface = "macro"
 element = "macro2/name"
 states = ["blank", "live", "editing", "invalid"]
-pos = [274.0, 1176.0]
-hit = [200.0, 1162.0, 348.0, 1190.0]
+pos = [843, 1295]
+hit = [769.0, 1281.0, 917.0, 1309.0]
 
 [[controls]]
 id = "macro3"
@@ -2654,8 +2654,8 @@ param = ["macro3"]
 surface = "macro"
 element = "macro3"
 states = ["macro3: minimum", "macro3: interpolated", "macro3: maximum"]
-pos = [102.0, 1498.0]
-hit = [40.0, 1436.0, 164.0, 1560.0]
+pos = [1317, 1460]
+hit = [1255.0, 1398.0, 1379.0, 1522.0]
 
 [[controls]]
 id = "macro3.jack"
@@ -2665,8 +2665,8 @@ param = []
 surface = "macro"
 element = "macro3/jack"
 states = ["open", "dragging", "routed"]
-pos = [102.0, 1589.0]
-hit = [75.5, 1562.5, 128.5, 1615.5]
+pos = [1317, 1645]
+hit = [1290.5, 1618.5, 1343.5, 1671.5]
 
 [[controls]]
 id = "macro3.name"
@@ -2676,8 +2676,8 @@ param = []
 surface = "macro"
 element = "macro3/name"
 states = ["blank", "live", "editing", "invalid"]
-pos = [102.0, 1406.0]
-hit = [28.0, 1392.0, 176.0, 1420.0]
+pos = [1317, 1295]
+hit = [1243.0, 1281.0, 1391.0, 1309.0]
 
 [[controls]]
 id = "macro4"
@@ -2687,8 +2687,8 @@ param = ["macro4"]
 surface = "macro"
 element = "macro4"
 states = ["macro4: minimum", "macro4: interpolated", "macro4: maximum"]
-pos = [274.0, 1498.0]
-hit = [212.0, 1436.0, 336.0, 1560.0]
+pos = [1791, 1460]
+hit = [1729.0, 1398.0, 1853.0, 1522.0]
 
 [[controls]]
 id = "macro4.jack"
@@ -2698,8 +2698,8 @@ param = []
 surface = "macro"
 element = "macro4/jack"
 states = ["open", "dragging", "routed"]
-pos = [274.0, 1589.0]
-hit = [247.5, 1562.5, 300.5, 1615.5]
+pos = [1791, 1645]
+hit = [1764.5, 1618.5, 1817.5, 1671.5]
 
 [[controls]]
 id = "macro4.name"
@@ -2709,8 +2709,8 @@ param = []
 surface = "macro"
 element = "macro4/name"
 states = ["blank", "live", "editing", "invalid"]
-pos = [274.0, 1406.0]
-hit = [200.0, 1392.0, 348.0, 1420.0]
+pos = [1791, 1295]
+hit = [1717.0, 1281.0, 1865.0, 1309.0]
 
 [[controls]]
 id = "macro5"
@@ -2720,8 +2720,8 @@ param = ["macro5"]
 surface = "macro"
 element = "macro5"
 states = ["macro5: minimum", "macro5: interpolated", "macro5: maximum"]
-pos = [102.0, 1728.0]
-hit = [40.0, 1666.0, 164.0, 1790.0]
+pos = [2265, 1460]
+hit = [2203.0, 1398.0, 2327.0, 1522.0]
 
 [[controls]]
 id = "macro5.jack"
@@ -2731,8 +2731,8 @@ param = []
 surface = "macro"
 element = "macro5/jack"
 states = ["open", "dragging", "routed"]
-pos = [102.0, 1819.0]
-hit = [75.5, 1792.5, 128.5, 1845.5]
+pos = [2265, 1645]
+hit = [2238.5, 1618.5, 2291.5, 1671.5]
 
 [[controls]]
 id = "macro5.name"
@@ -2742,8 +2742,8 @@ param = []
 surface = "macro"
 element = "macro5/name"
 states = ["blank", "live", "editing", "invalid"]
-pos = [102.0, 1636.0]
-hit = [28.0, 1622.0, 176.0, 1650.0]
+pos = [2265, 1295]
+hit = [2191.0, 1281.0, 2339.0, 1309.0]
 
 [[controls]]
 id = "macro6"
@@ -2753,8 +2753,8 @@ param = ["macro6"]
 surface = "macro"
 element = "macro6"
 states = ["macro6: minimum", "macro6: interpolated", "macro6: maximum"]
-pos = [274.0, 1728.0]
-hit = [212.0, 1666.0, 336.0, 1790.0]
+pos = [2739, 1460]
+hit = [2677.0, 1398.0, 2801.0, 1522.0]
 
 [[controls]]
 id = "macro6.jack"
@@ -2764,8 +2764,8 @@ param = []
 surface = "macro"
 element = "macro6/jack"
 states = ["open", "dragging", "routed"]
-pos = [274.0, 1819.0]
-hit = [247.5, 1792.5, 300.5, 1845.5]
+pos = [2739, 1645]
+hit = [2712.5, 1618.5, 2765.5, 1671.5]
 
 [[controls]]
 id = "macro6.name"
@@ -2775,8 +2775,8 @@ param = []
 surface = "macro"
 element = "macro6/name"
 states = ["blank", "live", "editing", "invalid"]
-pos = [274.0, 1636.0]
-hit = [200.0, 1622.0, 348.0, 1650.0]
+pos = [2739, 1295]
+hit = [2665.0, 1281.0, 2813.0, 1309.0]
 
 [[controls]]
 id = "midi_list.cancel"
@@ -4172,8 +4172,8 @@ param = ["a440"]
 surface = "upper"
 element = "a440"
 states = ["released", "pressed", "a440: Off", "a440: On"]
-pos = [1190, 918]
-hit = [1130.0, 889.0, 1250.0, 947.0]
+pos = [1280, 912]
+hit = [1220.0, 883.0, 1340.0, 941.0]
 
 [[controls]]
 id = "contour_amount"
@@ -4315,8 +4315,8 @@ param = ["glide"]
 surface = "upper"
 element = "glide"
 states = ["glide: minimum", "glide: interpolated", "glide: maximum"]
-pos = [372, 886]
-hit = [310.0, 824.0, 434.0, 948.0]
+pos = [460, 899]
+hit = [398.0, 837.0, 522.0, 961.0]
 
 [[controls]]
 id = "keyboard_control_1"
@@ -4392,8 +4392,8 @@ param = ["mod_mix"]
 surface = "upper"
 element = "mod_mix"
 states = ["mod_mix: minimum", "mod_mix: interpolated", "mod_mix: maximum"]
-pos = [580, 886]
-hit = [518.0, 824.0, 642.0, 948.0]
+pos = [740, 899]
+hit = [678.0, 837.0, 802.0, 961.0]
 
 [[controls]]
 id = "noise_on"
@@ -4535,8 +4535,8 @@ param = ["osc2_timed"]
 surface = "upper"
 element = "osc2_timed"
 states = ["released", "pressed", "osc2_timed: Off", "osc2_timed: On"]
-pos = [232, 611]
-hit = [196.0, 593.0, 301.0, 629.0]
+pos = [724, 585]
+hit = [688.0, 567.0, 793.0, 603.0]
 
 [[controls]]
 id = "osc2_volume"
@@ -4568,8 +4568,8 @@ param = ["osc3_control"]
 surface = "upper"
 element = "osc3_control"
 states = ["released", "pressed", "osc3_control: Off", "osc3_control: On"]
-pos = [111, 713]
-hit = [79.5, 653.5, 142.5, 772.5]
+pos = [111, 714]
+hit = [79.5, 654.5, 142.5, 773.5]
 
 [[controls]]
 id = "osc3_frequency"
@@ -4623,8 +4623,8 @@ param = ["osc3_timed"]
 surface = "upper"
 element = "osc3_timed"
 states = ["released", "pressed", "osc3_timed: Off", "osc3_timed: On"]
-pos = [232, 795]
-hit = [196.0, 777.0, 301.0, 813.0]
+pos = [724, 769]
+hit = [688.0, 751.0, 793.0, 787.0]
 
 [[controls]]
 id = "osc3_volume"
@@ -4656,8 +4656,8 @@ param = ["osc_mod"]
 surface = "upper"
 element = "osc_mod"
 states = ["released", "pressed", "osc_mod: Off", "osc_mod: On"]
-pos = [788, 918]
-hit = [730.0, 889.0, 846.0, 947.0]
+pos = [1010, 912]
+hit = [952.0, 883.0, 1068.0, 941.0]
 
 [[controls]]
 id = "overload"
@@ -4689,8 +4689,8 @@ param = ["power"]
 surface = "upper"
 element = "power"
 states = ["released", "pressed", "power: Off", "power: On"]
-pos = [2980, 918]
-hit = [2954.0, 854.0, 3006.0, 982.0]
+pos = [2850, 912]
+hit = [2824.0, 848.0, 2876.0, 976.0]
 
 [[controls]]
 id = "power_lamp"
@@ -4700,8 +4700,8 @@ param = []
 surface = "upper"
 element = "power_lamp"
 states = ["off", "dim", "mid", "bright"]
-pos = [2860, 918]
-hit = [2820.0, 878.0, 2900.0, 958.0]
+pos = [2470, 912]
+hit = [2430.0, 872.0, 2510.0, 952.0]
 
 [[controls]]
 id = "quality"
@@ -4711,8 +4711,8 @@ param = ["quality"]
 surface = "upper"
 element = "quality"
 states = ["quality: LO", "quality: HI", "quality: ULTRA"]
-pos = [2180, 918]
-hit = [2122.0, 854.0, 2209.0, 982.0]
+pos = [1710, 912]
+hit = [1652.0, 848.0, 1739.0, 976.0]
 
 [[controls]]
 id = "quality_indicator"
@@ -4722,8 +4722,8 @@ param = []
 surface = "upper"
 element = "quality_indicator"
 states = ["hidden", "LO hamster", "HI lamp", "ULTRA coil"]
-pos = [2380, 918]
-hit = [2322.0, 870.0, 2438.0, 966.0]
+pos = [2090, 912]
+hit = [2032.0, 864.0, 2148.0, 960.0]
 
 [[controls]]
 id = "tune"
@@ -4733,8 +4733,8 @@ param = ["tune"]
 surface = "upper"
 element = "tune"
 states = ["tune: minimum", "tune: interpolated", "tune: maximum"]
-pos = [164, 886]
-hit = [102.0, 824.0, 226.0, 948.0]
+pos = [180, 899]
+hit = [118.0, 837.0, 242.0, 961.0]
 
 [[controls]]
 id = "volume"

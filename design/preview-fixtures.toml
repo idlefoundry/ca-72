@@ -9,8 +9,8 @@ param = []
 surface = "upper"
 element = "meter/input"
 states = ["rest", "sweep", "peak"]
-pos = [1305, 593]
-hit = [1226.0, 537.0, 1384.0, 649.0]
+pos = [1305, 583]
+hit = [1226.0, 527.0, 1384.0, 639.0]
 
 [[controls]]
 id = "meter.output"

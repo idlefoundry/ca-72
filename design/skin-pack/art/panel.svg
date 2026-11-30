@@ -15,7 +15,7 @@
   <rect width="3108" height="1010" rx="28" fill="#e0d3aa"/>
   <rect x="24" y="24" width="3060" height="962" rx="14" fill="none" stroke="#8d846c" stroke-width="4"/>
   <path d="M56 108 H1050 L1130 84 H1978 L2058 108 H3052 L3016 121 H92 Z" fill="url(#chrome)"/>
-  <g id="bay-fields" fill="#133f46" stroke="#12646d" stroke-width="4">
+  <g id="bay-fields" fill="#133f46" stroke="#12646d" stroke-width="14">
     <rect x="56" y="148" width="765" height="676" rx="16"/>
     <rect x="839" y="148" width="570" height="676" rx="16"/>
     <rect x="1427" y="148" width="658" height="676" rx="16"/>
@@ -24,8 +24,8 @@
   </g>
   <rect id="setup-field" x="56" y="824" width="2996" height="178" rx="13" fill="#133f46"/>
   <g fill="#12646d">
-    <path d="M56 148 H821 V212 H56 Z M839 148 H1409 V212 H839 Z M1427 148 H2085 V212 H1427 Z M2103 148 H2611 V212 H2103 Z M2629 148 H3052 V212 H2629 Z"/>
-    <path d="M56 846 H3052 V852 H56 Z"/>
+    <path d="M56 148 H821 V203 H56 Z M839 148 H1409 V203 H839 Z M1427 148 H2085 V203 H1427 Z M2103 148 H2611 V203 H2103 Z M2629 148 H3052 V203 H2629 Z"/>
+    <path d="M56 830 H3052 V836 H56 Z"/>
   </g>
   <path d="M77 203 H2987 L3040 226 L2987 249 H77 L57 226 Z" fill="url(#chrome)" stroke="#686d68" stroke-width="2"/>
   <path d="M77 203 H2987 L3040 226 L2987 249 H77 L57 226 Z" fill="url(#rivets)"/>
@@ -33,10 +33,10 @@
     <path d="M812 215 L828 226 L812 237 M1400 215 L1416 226 L1400 237 M2076 215 L2092 226 L2076 237 M2602 215 L2618 226 L2602 237 M2982 215 L2998 226 L2982 237"/>
   </g>
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M2590 248 V804 H1123 V769 M1111 783 L1123 769 L1135 783" stroke="#75473c" stroke-width="6"/>
-    <path d="M1930 774 H1575 L1518 735" stroke="#12646d" stroke-width="4" stroke-dasharray="12 9"/>
+    <path d="M2555 764 V803 H1123 V769 M1111 783 L1123 769 L1135 783" stroke="#75473c" stroke-width="6"/>
+    <path d="M1522 766 L1570 784 H1950 V766" stroke="#12646d" stroke-width="4" stroke-dasharray="12 9"/>
   </g>
   <g fill="none" stroke="#a69b7c" stroke-width="2">
-    <path d="M99 431 H795 M99 639 H795 M863 502 H1385 M1449 449 H2063 M2128 449 H2585"/>
+    <path d="M79 437 H795 M79 626 H795 M863 502 H1385 M1449 449 H2063 M2128 449 H2585"/>
   </g>
 </svg>

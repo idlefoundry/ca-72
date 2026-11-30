@@ -11,6 +11,8 @@ from pathlib import Path
 import sys
 import tomllib
 
+from upper_layout import BAYS, FACE_LEGENDS, HEADER_CENTRE, HEADER_SIZE, legend, meter_marks
+
 DESIGN = Path(__file__).resolve().parent
 WIDTH = 3108
 HEIGHT = 1860
@@ -26,10 +28,10 @@ with (DESIGN / "preview-fixtures.toml").open("rb") as source:
 
 
 def caption(x, y, label, size=24, color=INK, anchor="middle"):
-    return (
-        f'<text x="{x}" y="{y}" font-size="{size}" fill="{color}" '
-        f'text-anchor="{anchor}" dominant-baseline="central">{escape(label)}</text>'
-    )
+    # URW Gothic Demi's cap ink bounds are -752..13 per 1000 em.
+    baseline = y + size * .3695
+    return (f'<text x="{x}" y="{baseline:g}" font-size="{size}" fill="{color}" '
+            f'text-anchor="{anchor}">{escape(label)}</text>')
 
 
 def rect(x, y, width, height, color, radius=8, stroke="none"):
@@ -44,24 +46,28 @@ def circle(x, y, r, color, stroke="none"):
 
 
 def meter(x, y, width, height):
-    half = width / 2
-    top = y - height / 2
+    left, top = x - width / 2, y - height / 2
+    pivot, ticks, headroom, tip = meter_marks(x, y, width, height)
+
+    def line(points, colour, weight):
+        pairs = " ".join(f"{u},{v}" for u, v in points)
+        return f'<polyline points="{pairs}" fill="none" stroke="{colour}" stroke-width="{weight}"/>'
+
     return (
-        rect(x - half, top, width, height, "#adadab", 14, INK)
-        + rect(x - half + 9, top + 9, width - 18, height - 18, CREAM)
-        + f'<path d="M{x-half*.72} {y+height*.04} Q{x} {y-height*.62} {x+half*.72} {y+height*.04}" '
-        f'fill="none" stroke="{INK}" stroke-width="3"/>'
-        + f'<path d="M{x+half*.42} {y-height*.1} Q{x+half*.60} {y-height*.05} {x+half*.72} {y+height*.04}" '
-        'fill="none" stroke="#9f3c30" stroke-width="5"/>'
-        + f'<path d="M{x} {y+height*.30} L{x-half*.25} {y-height*.20}" stroke="{INK}" stroke-width="4"/>'
-        + circle(x, y + height * .30, 5, INK)
+        rect(left, top, width, height, "#adadab", 14, INK)
+        + rect(left + 7, top + 7, width - 14, height - 14, "#e7d29b", 11, "#9b8662")
+        + "".join(line(tick, INK, 2) for tick in ticks)
+        + line(headroom, "#9f3c30", 4)
+        + line((pivot, tip), INK, 3)
+        + circle(*pivot, 4, INK)
     )
 
 
-def stock_image(path, x, y, w, h):
+def stock_image(path, x, y, w, h, circular=False):
     png = b64encode(path.read_bytes()).decode("ascii")
+    clip = ' clip-path="url(#quality-glass)"' if circular else ""
     return (f'<image x="{x}" y="{y}" width="{w}" height="{h}" '
-            f'href="data:image/png;base64,{png}"/>')
+            f'href="data:image/png;base64,{png}"{clip}/>')
 
 
 def control(c, dy=0, stock_art=None):
@@ -71,7 +77,10 @@ def control(c, dy=0, stock_art=None):
     y, t, b = y + dy, t + dy, b + dy
     width, height = r - l, b - t
     kind = c["kind"]
-    label = {"mod_mix": "MOD MIX", "osc_mod": "OSC MOD"}.get(c["id"], c["label"])
+    identifier = c["id"]
+    surface = c["surface"]
+    label = c["label"].upper()
+    upper = surface == "upper"
     if kind in {"knob", "selector"}:
         radius = min(width, height) * .38
         body = circle(x, y, radius, DARK, "#201e1b")
@@ -81,47 +90,97 @@ def control(c, dy=0, stock_art=None):
                 f'transform="rotate({index*30} {x} {y})"/>'
             )
         body += f'<path d="M{x} {y-radius+9} v{radius*.37}" stroke="{CREAM}" stroke-width="7" stroke-linecap="round"/>'
-        if c["id"] == "feedback":
-            body += caption(x + 86, y, label, anchor="start")
-        else:
-            caption_x, caption_y = (318, 670) if c["id"] == "osc3_range" else (
-                x, t - 19 if kind == "selector" else b + 12
-            )
-            body += caption(caption_x, caption_y, label, 28)
+        if not upper:
+            body += caption(x, b + 19, label.split(" ", 2)[2] if surface == "lfo" else label, 23)
     elif kind == "meter":
-        body = meter(x, y, width, height) + caption(x, b + 12, label, 21)
-    elif c["id"] == "quality_indicator" and stock_art is not None:
-        body = stock_image(stock_art / "quality-hi.png", l, t, width, height)
-        body += caption(x, b + 12, "QUALITY · HI", 24)
+        body = meter(x, y, width, height)
+    elif identifier == "quality_indicator":
+        body = circle(x, y, 47, INK, "#aead9e")
+        if stock_art is not None:
+            body += stock_image(stock_art / "quality-hi.png", x - 48, y - 48, 96, 96, circular=True)
     elif kind == "lamp":
         radius = min(width, height) * .44
-        body = circle(x, y, radius, INK, "#aead9e") + circle(x, y, radius * .62, "#80512c")
-        if not c["id"].startswith("pilot."):
-            body += caption(x, b + 12, label, 21)
+        body = circle(x, y, radius, INK, "#aead9e") + circle(x, y, radius * .62, "#59433a")
+        if stock_art is not None and (identifier.startswith("pilot.stage") or identifier == "power_lamp"):
+            body += circle(x, y, radius * .62, "url(#pilot-lit)")
+        if surface == "wheels":
+            body += caption(x, b + 12, label, 17)
     elif kind == "jack":
-        body = circle(x, y, width * .40, "#adadab", INK) + circle(x, y, width * .23, INK)
-        body += caption(x, b + 13, label, 21)
+        radius = min(width, height) * .40
+        body = circle(x, y, radius, "#adadab", INK) + circle(x, y, radius * .58, INK)
+        if identifier == "velocity_jack":
+            body += caption(x + 30, t - 16, "VELOCITY", 21)
+        elif not upper:
+            label = "OUT" if surface == "macro" else "LEVEL" if surface == "lfo" else label
+            body += caption(x, b + 16, label, 22)
     elif kind in {"black_key", "white_key"}:
-        body = rect(l, t, width, height, DARK if kind == "black_key" else CREAM, 4, "#807760")
+        body = rect(l, t, width, height, "#191917" if kind == "black_key" else CREAM, 4, "#807760")
     elif kind in {"display", "row"}:
         body = rect(l, t, width, height, "#192c30", 8, "#a5a79a")
-        samples = {
-            "rail.name": ("dot-matrix.png", 260, 50),
-            "pressure_mod.readout": ("seven-segment.png", 170, 62),
+        dot_matrix = {
+            "rail.name": ("dot-matrix", 600, 46), "keyboard_range": ("key-range", 151, 29),
+            "exp.input": ("input", 190, 37), "exp.last": ("last", 190, 37),
+            "exp.modulates": ("modulates", 270, 39),
         }
-        if stock_art is not None and c["id"] in samples:
-            name, sample_w, sample_h = samples[c["id"]]
+        if surface == "lfo" and identifier.endswith(".modulates"):
+            dot_matrix[identifier] = ("modulates", 270, 39)
+        segments = {
+            "arp_rate.readout": "sixteen", "arp_octaves.readout": "one",
+            "arp_gate.readout": "fifty", "arp_swing.readout": "zero",
+            "pressure_mod.readout": "half", "pressure_filter.readout": "zero",
+            "timbre_mod.readout": "half", "timbre_filter.readout": "zero",
+            "velocity_curve.readout": "one", "velocity_floor.readout": "zero",
+            "global.auto": "on", "global.detune": "zero", "global.drive": "zero",
+            "global.entropy": "zero", "global.inner": "zero", "global.level": "hundred",
+            "global.voices": "four", "global.width": "fifty", "standalone.tempo": "tempo",
+        }
+        if stock_art is not None and identifier in dot_matrix:
+            name, sample_w, sample_h = dot_matrix[identifier]
+            body += stock_image(stock_art / f"{name}.png", x - sample_w / 2, y - sample_h / 2, sample_w, sample_h)
+        elif stock_art is not None and identifier in segments:
+            sample_w = min(width - 10, (height - 8) * 198 / 84)
+            sample_h = sample_w * 84 / 198
+            name = f"seven-{segments[identifier]}.png"
             body += stock_image(stock_art / name, x - sample_w / 2, y - sample_h / 2, sample_w, sample_h)
+            if identifier in {"global.auto", "standalone.tempo"}:
+                body += caption(x, b + (13 if surface == "global" else 10), label, 18)
         else:
-            body += caption(x, y, "PRESET NAME" if c["id"] == "rail.name" else label, 23, "#ffbe67")
+            label = {"rail.name": "PRESET NAME", "keyboard_range": "KEY RANGE"}.get(identifier, label)
+            body += caption(x, y, label, min(23, (width - 12) / (len(label) * .61)), "#ffbe67")
+    elif kind == "wheel":
+        body = rect(l + 4, t + 4, width - 8, height - 8, DARK)
+        body += caption(x, b + 14, "MOD" if identifier == "mod_wheel" else label, 20)
+    elif kind == "grip":
+        body = rect(l + 4, t + 4, width - 8, height - 8, DARK)
+        for offset in (12, 22, 32):
+            body += f'<path d="M{r-offset} {b-8} l{offset-8} {-offset+8}" stroke="{CREAM}" stroke-width="3"/>'
+    elif identifier == "quality":
+        body = circle(x, y, 23, "#adadab", INK) + circle(x, y, 16, INK)
+        body += circle(x, y, 10, "#d6d0b7", "#666662")
+    elif upper and kind in {"switch", "toggle"}:
+        w, h = width * .75, height * .75
+        body = rect(x - w / 2, y - h / 2, w, h, "#adadab", 6, INK)
+        body += rect(x - w * .36, y - h * .38, w * .72, h * .76, DARK, 4)
     else:
-        pad = 4
+        shortcuts = {
+            "octave_down": "−", "octave_up": "+", "note_priority": "PRIORITY",
+            "standalone.typing": "TYPE", "rail.settings": "SET",
+        }
+        label = shortcuts.get(identifier, label)
+        if surface == "lfo" and identifier.startswith("lfo") and "_" in identifier:
+            label = label.split(" ", 2)[2].split(" (")[0]
+        if identifier.endswith(".menu") and surface == "fx_pins":
+            label = "⋯"
+        pad = 2 if width < 110 else 4
         body = rect(l + pad, t + pad, width - pad * 2, height - pad * 2, DARK)
-        if c["surface"] == "upper" and kind in {"switch", "toggle"}:
-            body += rect(x - width * .23, y - height * .34, width * .46, height * .52, "#7a6d58", 5)
-            body += caption(x, b + 12, label, 28)
-        else:
-            body += caption(x, y, label, 22, CREAM)
+        if identifier in {"note_priority", "retrigger", "glide_on", "decay_on"}:
+            body += caption(l - 13, y, label, 21, INK, "end")
+        elif not upper:
+            size = min(22, (width - 2 * pad - 10) / (len(label) * .64))
+            body += caption((l + r) / 2, y, label, size, CREAM)
+    if upper and not identifier.startswith("pilot.stage"):
+        lx, ly, label, size = legend(c)
+        body += caption(lx, ly, label, size, CREAM if kind == "button" else INK)
     return f'<g id="{escape(c["id"])}">{title}{body}</g>'
 
 
@@ -140,21 +199,22 @@ def draw(surface, stock_art=None):
           f'width="{WIDTH}" height="{height}" font-family="URW Gothic, Arial, Liberation Sans, sans-serif" font-weight="700">')
     print('<title>Atomic Utility ’58 • CA-72 placement draft</title>')
     # Stock art backs its fixed light print with teal. The concept uses dark ink on warm enamel.
-    art = art.replace('id="bay-fields" fill="#133f46"', 'id="bay-fields" fill="#eee3bd"')
+    art = art.replace('stroke-width="14"', 'stroke-width="4"')
+    inset = "".join(rect(left + 10, 249, right - left - 20, 566, "#eee3bd", 10)
+                    for left, right, _ in BAYS)
+    art = art.replace('  <rect id="setup-field"', inset + '\n  <rect id="setup-field"')
     art = art.replace('id="setup-field" x="56" y="824" width="2996" height="178" rx="13" fill="#133f46"',
                       'id="setup-field" x="56" y="824" width="2996" height="178" rx="13" fill="#e0d3aa"')
+    quality = next(c for c in CONTROLS if c["id"] == "quality_indicator")
+    print('<defs><clipPath id="quality-glass">' + circle(*quality["pos"], 47, "white")
+          + '</clipPath><radialGradient id="pilot-lit">'
+          '<stop offset="0" stop-color="#fff2bc"/><stop offset=".45" stop-color="#ffae42"/>'
+          '<stop offset="1" stop-color="#75331d"/></radialGradient></defs>')
     print(art[art.index(">") + 1:art.rindex("</svg>")])
-    print(caption(1554, 49, "ATOMIC UTILITY ’58", 69, TEAL))
-    print(caption(2828, 53, "CA-72", 42, TEAL))
-    for x, title in [(439, "01  SOURCES"), (1124, "02  MIXER"), (1756, "03  FILTER"),
-                     (2357, "04  AMPLIFIER"), (2840, "05  OUTPUT")]:
-        print(caption(x, 175, title, 39, CREAM))
-    for y, name in [(335, "OSC 1"), (514, "OSC 2"), (615, "OSC 3")]:
-        print(caption(89, y, name, 22, anchor="start"))
-    print(caption(1829, 472, "FILTER CONTOUR", 21, TEAL))
-    print(caption(2357, 472, "LOUDNESS CONTOUR", 21, TEAL))
-    print(caption(2215, 786, "PER-VOICE FEEDBACK RETURN", 26, "#75473c"))
-    print(caption(1470, 876, "SETUP", 28, TEAL))
+    for x, y, size, label, role in FACE_LEGENDS:
+        print(caption(x, y, label, size, {"teal": TEAL, "ink": INK, "red": "#75473c"}[role]))
+    for left, right, title in BAYS:
+        print(caption((left + right) / 2, HEADER_CENTRE, title, HEADER_SIZE, CREAM))
     for c in CONTROLS:
         if c["surface"] == "upper":
             print(control(c, stock_art=stock_art))
@@ -177,7 +237,7 @@ def draw(surface, stock_art=None):
         lower.sort(key=lambda c: c["kind"] == "black_key")
         for c in lower:
             print(control(c, dy, stock_art))
-        print(rect(3058, 1808, 42, 44, "#adadab", 5, INK))
+
     print("</svg>")
 
 

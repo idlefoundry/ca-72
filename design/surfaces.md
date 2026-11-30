@@ -1,6 +1,6 @@
 # Atomic Utility ’58 surface ledger
 
-All 25 manifest surfaces are in scope. The seven theme fixtures sit in a separate manifest and share the upper surface with the 53 canonical upper rows. “Placement” means the Windows package locates the inventory's targets and draws their 2D placeholders. Every surface still needs its production materials, state artwork and preview interaction checks. Menu rows, list rows, dynamic values and floating affordances are reusable templates. Their draft coordinates illustrate one placement. The preview must resolve their final positions on open, scroll and resize.
+All 25 manifest surfaces are in scope. The seven theme fixtures sit in a separate manifest and share the upper surface with the 53 canonical upper rows. Placement proofs show the inventory targets at 1380 px and 3840 px. Every surface still needs its production materials, state artwork and preview interaction checks. Menu rows, list rows, dynamic values and floating affordances are reusable templates. Their draft coordinates illustrate one placement. The preview must resolve their final positions on open, scroll and resize.
 
 | Surface | Rows | Placement and source anchor | Evidence still needed |
 | --- | ---: | --- | --- |
@@ -11,7 +11,7 @@ All 25 manifest surfaces are in scope. The seven theme fixtures sit in a separat
 | Keys | 47 | 44 keys plus octave down, octave up and range display. `keyboard.rs`. | White-key shoulder polygons, sharp precedence, every pressed key, octave changes and range text. |
 | LFO | 48 | Four banks, each with scope and modulation output. `strip/lfo.rs`, `editor/lfo_page.rs`. | All waveforms and conditional rate/division, scopes, mode, assignment and linked states. |
 | LFO menus | 8 | Wave mode and reverse for four banks. `editor/lfo_page.rs`. | Parent-relative placement, stack order and hover/selection. |
-| Macro | 18 | Six knobs, nameplates and output jacks. Jack positions move 11 units down in the draft for separate bounds. `strip/macros.rs`, `editor/macros.rs`. | Inline rename, routing and co-visible Macro/Keys, Macro/Global and other permitted combinations. |
+| Macro | 18 | Six knobs, nameplates and output jacks. Six evenly spaced columns put each jack beneath its knob and legend. `strip/macros.rs`, `editor/macros.rs`. | Inline rename, routing and co-visible Macro/Keys, Macro/Global and other permitted combinations. |
 | Expression | 16 | Curve, pressure, timbre, velocity and live/typed readouts. `strip/mpe.rs`. | Input/response/modulation displays, every entry state and populated MPE input. |
 | ARP | 15 | Seven buttons and four knob/readout pairs. `strip/arp.rs`. | All directions, discrete rates and octaves, hold, sync and running indication. |
 | Preset browser | 15 | Drawer-local control band in the manifest, translated in the draft view. `presets/drawer.rs`. | Open/close, temporary expansion from compact, filters and selection. |

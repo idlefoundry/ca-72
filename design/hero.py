@@ -6,25 +6,22 @@ import sys
 import tomllib
 
 import bpy
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 
 DESIGN = Path(__file__).resolve().parent
 ROOT = DESIGN.parent
 sys.path.insert(0, str(ROOT / "tools/panel-3d"))
 import studio_rig
 
-WIDTH, HEIGHT = 3108, 1010
+from upper_layout import (
+    BAYS, DIVIDERS, FACE_LEGENDS, HEADER_CENTRE, HEADER_SIZE, HEIGHT, KEY_CONTROL,
+    RETURN, RETURN_ARROW, WIDTH, legend, meter_marks,
+)
+
 SCALE = .00027
-BAYS = [
-    (56, 821, "01  SOURCES"),
-    (839, 1409, "02  MIXER"),
-    (1427, 2085, "03  FILTER"),
-    (2103, 2611, "04  AMPLIFIER"),
-    (2629, 3052, "05  OUTPUT"),
-]
 
 
-def material(name, colour, roughness, metal=0, emission=0, grain=0):
+def material(name, colour, roughness, metal=0, emission=0, grain=0, specular=.12):
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nodes = mat.node_tree.nodes
@@ -34,6 +31,7 @@ def material(name, colour, roughness, metal=0, emission=0, grain=0):
     bsdf.inputs["Roughness"].default_value = roughness
     bsdf.inputs["Metallic"].default_value = metal
     bsdf.inputs["Coat Weight"].default_value = 0
+    bsdf.inputs["Specular IOR Level"].default_value = specular
     bsdf.inputs["Emission Color"].default_value = tint
     bsdf.inputs["Emission Strength"].default_value = emission
     if grain:
@@ -108,11 +106,16 @@ def text(name, caption, x, y, size, z, mat, font):
     glyphs.font = font
     glyphs.align_x = "CENTER"
     glyphs.align_y = "CENTER"
-    glyphs.size = size * SCALE
+    glyphs.size = 1.18 * size * SCALE
     obj = bpy.data.objects.new(name, glyphs)
     obj.location = point(x, y, z)
     bpy.context.scene.collection.objects.link(obj)
     finish(obj, name, mat)
+    # FONT alignment uses line metrics. Centre the actual ink rectangle instead.
+    bpy.context.view_layer.update()
+    bounds = obj.bound_box
+    obj.location.x -= (min(p[0] for p in bounds) + max(p[0] for p in bounds)) / 2
+    obj.location.y -= (min(p[1] for p in bounds) + max(p[1] for p in bounds)) / 2
 
 
 class Parts:
@@ -143,20 +146,27 @@ class Parts:
             self.sources[part] = meshes
         return self.sources[part]
 
-    def place(self, part, name, centre, scale, angle=0, lens=None):
+    def place(self, part, name, centre, scale, angle=0, lens=None, pitch=0, hinge=0, height=.0004, neutral_toggle=False):
         local_transform = Matrix.Rotation(angle, 4, "Z") @ Matrix.Diagonal((*scale, 1.0))
-        anchor = point(*centre, .0004)
+        anchor = point(*centre, height)
         root = bpy.data.objects.new(name, None)
         bpy.context.scene.collection.objects.link(root)
-        root.location = anchor
-        self.expected_positions.append((root, anchor))
+        swing = Matrix.Rotation(pitch, 4, "X")
+        pivot = Vector((0, hinge, 0))
+        root.matrix_world = Matrix.Translation(Vector(anchor) + pivot - swing @ pivot) @ swing
+        self.expected_positions.append((root, root.matrix_world.translation.copy()))
         for index, (mesh, pose) in enumerate(self.geometry(part)):
             obj = bpy.data.objects.new(f"{name}.{index}", mesh)
             bpy.context.scene.collection.objects.link(obj)
             obj.parent = root
+            if neutral_toggle and any(mat == self.materials["Trim"] for mat in mesh.materials):
+                # The lever is the only imported toggle mesh with an inclined transform.
+                translation, rotation, size = pose.decompose()
+                if abs(rotation.to_euler().x) > .1:
+                    pose = Matrix.Translation(translation) @ Matrix.Diagonal((*size, 1))
             local = local_transform @ pose
             obj.matrix_basis = local
-            expected = tuple(a + b for a, b in zip(anchor, local.translation))
+            expected = root.matrix_world @ local.translation
             self.expected_positions.append((obj, expected))
             if lens:
                 for slot in obj.material_slots:
@@ -178,30 +188,58 @@ class Parts:
         print(f"Verified {len(self.expected_positions)} part root and mesh positions (1 µm tolerance)")
 
 
-def meter(control, mats, font):
+def rounded_box(name, x, y, w, h, r, z, depth, mat):
+    perimeter = []
+    for index, (u, v) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        for step in range(9):
+            angle = (index + step / 8) * math.pi / 2
+            perimeter.append((x + u * (w / 2 - r) + r * math.cos(angle),
+                              y + v * (h / 2 - r) + r * math.sin(angle)))
+    return trim(name, perimeter, z, depth, mat)
+
+
+def meter(control, mats, live):
     x, y = control["pos"]
     l, t, r, b = control["hit"]
     w, h = r - l, b - t
     name = control["element"]
-    box(name, x, y, w, h, .0042, .004, mats["Trim"], .001)
-    box(name + ".dial", x, y, w - 14, h - 14, .00445, .00045, mats["paper"], .0001)
-    pivot = (x, y + h * .37)
-    radius = min(w * .48, h * .87)
-    for i in range(11):
-        angle = math.radians(141 - 102 * i / 10)
-        u, v = math.cos(angle), -math.sin(angle)
-        length = 13 if i % 5 == 0 else 6
-        outer = (pivot[0] + u * radius, pivot[1] + v * radius)
-        inner = (outer[0] - length * u, outer[1] - length * v)
-        bar(name + ".graduation", inner, outer, 2, .00472,
-            mats["red"] if i >= 8 else mats["Well"])
-        if i % 5 == 0:
-            text(name + ".scale", str(i), outer[0] - 25 * u, outer[1] - 25 * v,
-                 11, .00455, mats["Well"], font)
-    text(name + ".unit", "LEVEL", x, y + h * .15, 11, .00455, mats["Well"], font)
-    bar(name + ".needle", pivot, (x - radius * .32, y - h * .40), 2.8,
-        .00495, mats["Well"])
-    disk(name + ".pivot", *pivot, 4, .0004, .0051, mats["Well"])
+    rounded_box(name, x, y, w, h, 14, .0038, .004, mats["Trim"])
+    rounded_box(name + ".gasket", x, y, w - 11, h - 11, 11, .004, .001, mats["Well"])
+    rounded_box(name + ".dial", x, y, w - 16, h - 16, 9, .0042, .0006, mats["paper"])
+    pivot, ticks, headroom, tip = meter_marks(x, y, w, h)
+    for inner, outer in ticks:
+        bar(name + ".graduation", inner, outer, 2, .00446, mats["Well"])
+    for a, b in zip(headroom, headroom[1:]):
+        bar(name + ".headroom", a, b, 4, .00446, mats["meter_red"])
+    if live:
+        bar(name + ".needle", pivot, tip, 3, .0049, mats["Well"])
+        disk(name + ".pivot", *pivot, 4, .0005, .0051, mats["Well"])
+
+
+def conduit(mats):
+    # A shallow crowned stamping gives the chrome several reflection angles.
+    rings = [(77, 23), (2987, 23), (3040, 0)]
+    profile = [(-1, .0011), (-.86, .0024), (-.62, .0036), (.62, .0036),
+               (.86, .0024), (1, .0011)]
+    vertices = [point(x, 226 + v * half_h, z) for x, half_h in rings for v, z in profile]
+    n = len(profile)
+    faces = [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)]
+    faces += [(n + i, n + i + 1, 2 * n + i + 1, 2 * n + i) for i in range(n - 1)]
+    mesh = bpy.data.meshes.new("Crowned conduit")
+    mesh.from_pydata(vertices, [], faces)
+    mesh.update()
+    obj = bpy.data.objects.new(mesh.name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    finish(obj, obj.name, mats["Trim"])
+    # The left return terminates in a pressed end cap.
+    trim("Conduit end cap", [(57, 226), (77, 203), (77, 249)],
+         .0019, .0018, mats["Trim"])
+    for x in range(119, 2970, 90):
+        for y in (210, 242):
+            disk("Conduit rivet", x, y, 3.5, .0011, .00385, mats["rivets"])
+    for x in (812, 1400, 2076, 2602, 2982):
+        bar("Signal chevron", (x, 215), (x + 16, 226), 5, .0039, mats["teal"])
+        bar("Signal chevron", (x + 16, 226), (x, 237), 5, .0039, mats["teal"])
 
 
 def face(mats, font):
@@ -211,44 +249,97 @@ def face(mats, font):
                                (2058, 108), (3052, 108), (3016, 121), (92, 121)],
          .0019, .0018, mats["Trim"])
     for left, right, name in BAYS:
-        box(name + ".enamel", (left + right) / 2, 486, right - left, 676,
-            .00010, .0002, mats["bay"])
-        box(name + ".header", (left + right) / 2, 180, right - left, 64,
-            .00015, .0002, mats["teal"])
-        text(name + ".print", name, (left + right) / 2, 175, 39, .00032, mats["Index"], font)
-    trim("Riveted audio conduit", [(77, 203), (2987, 203), (3040, 226),
-                                  (2987, 249), (77, 249), (57, 226)],
-         .0024, .0023, mats["Trim"])
-    for x in range(119, 2970, 90):
-        for y in (210, 242):
-            disk("Conduit rivet", x, y, 3.5, .0012, .0033, mats["Trim"])
-    for x in (812, 1400, 2076, 2602, 2982):
-        bar("Signal chevron", (x, 215), (x + 16, 226), 5, .0027, mats["teal"])
-        bar("Signal chevron", (x + 16, 226), (x, 237), 5, .0027, mats["teal"])
-    route = [(2590, 248), (2590, 804), (1123, 804), (1123, 769)]
-    for a, b in zip(route, route[1:]):
-        bar("Feedback return", a, b, 6, .00043, mats["route"])
-    for x in (1111, 1135):
-        bar("Feedback arrow", (x, 783), route[-1], 5, .00043, mats["route"])
-    for x in range(1575, 1920, 22):
-        bar("Key control dash", (x, 774), (x + 11, 774), 4, .00043, mats["teal"])
-    for x, y in [(1518, 735), (1537, 748), (1556, 761)]:
-        bar("Key control dash", (x, y), (x + 10, y + 7), 4, .00043, mats["teal"])
-    for x, y, size, caption, role in [
-        (1554, 49, 69, "ATOMIC UTILITY ’58", "teal"),
-        (2828, 53, 42, "CA-72", "teal"),
-        (1829, 472, 21, "FILTER CONTOUR", "teal"),
-        (2357, 472, 21, "LOUDNESS CONTOUR", "teal"),
-        (2215, 786, 26, "PER-VOICE FEEDBACK RETURN", "route"),
-        (1470, 876, 28, "SETUP", "teal"),
-        (123, 334, 22, "OSC 1", "Well"),
-        (123, 514, 22, "OSC 2", "Well"),
-        (123, 615, 22, "OSC 3", "Well"),
-    ]:
-        text(caption, caption, x, y, size, .0005, mats[role], font)
+        x = (left + right) / 2
+        rounded_box(name + ".enamel", x, 486, right - left, 676, 15,
+                    .00013, .0003, mats["teal"])
+        rounded_box(name + ".inset print field", x, 532, right - left - 20, 566, 10,
+                    .00019, .00012, mats["bay"])
+        text(name + ".print", name, x, HEADER_CENTRE, HEADER_SIZE, .00038, mats["Index"], font)
+    rounded_box("Setup enamel", WIDTH / 2, 918, 2996, 166, 12, .00014, .00022, mats["setup"])
+    bar("Setup rule", (56, 833), (3052, 833), 5, .00028, mats["teal"])
+    for a, b in DIVIDERS:
+        bar("Printed bay divider", a, b, 2, .00029, mats["divider"])
+    conduit(mats)
+    for a, b in (*zip(RETURN, RETURN[1:]), *RETURN_ARROW):
+        bar("Feedback return ink", a, b, 4.5, .00035, mats["route"])
+    for a, b in zip(KEY_CONTROL, KEY_CONTROL[1:]):
+        length = math.dist(a, b)
+        steps = math.ceil(length / 22)
+        for i in range(steps):
+            start = tuple(u + (v - u) * i / steps for u, v in zip(a, b))
+            end = tuple(u + (v - u) * (i + .56) / steps for u, v in zip(a, b))
+            bar("Key control dash", start, end, 3.5, .00034, mats["teal"])
+    inks = {"teal": mats["teal"], "ink": mats["Well"], "red": mats["route"]}
+    for x, y, size, caption, role in FACE_LEGENDS:
+        text(caption, caption, x, y, size, .00044, inks[role], font)
 
 
-def controls(parts, mats, font, rows, active_stages):
+def quality_window(name, x, y, artwork):
+    # Project stock pixels onto a circular glass insert, excluding the stock face outside it.
+    mat = material("Stock QUALITY assembly", "#fff3cf", .6, emission=1)
+    nodes = mat.node_tree.nodes
+    image = nodes.new("ShaderNodeTexImage")
+    image.image = bpy.data.images.load(str(artwork))
+    bsdf = nodes.get("Principled BSDF")
+    mat.node_tree.links.new(image.outputs["Color"], bsdf.inputs["Emission Color"])
+    bsdf.inputs["Base Color"].default_value = (0, 0, 0, 1)
+    bpy.ops.mesh.primitive_circle_add(vertices=128, radius=47 * SCALE, fill_type="NGON",
+                                      location=point(x, y, .0048))
+    obj = finish(bpy.context.object, name, mat)
+    uv = obj.data.uv_layers.new()
+    for loop in obj.data.loops:
+        u, v, _ = obj.data.vertices[loop.vertex_index].co
+        uv.data[loop.index].uv = (.5 + u / (96 * SCALE), .5 + v / (96 * SCALE))
+
+
+def pilot_material(drive):
+    lens = material(f"Tungsten glass at {drive:g}", "#50372b", .27, specular=.19)
+    if drive == 0:
+        return lens
+    tree = lens.node_tree
+    coords = tree.nodes.new("ShaderNodeTexCoord")
+    centred = tree.nodes.new("ShaderNodeVectorMath")
+    centred.operation = "SUBTRACT"
+    centred.inputs[1].default_value = (.47, .53, 0)
+    tree.links.new(coords.outputs["Generated"], centred.inputs[0])
+    flatten = tree.nodes.new("ShaderNodeVectorMath")
+    flatten.operation = "MULTIPLY"
+    flatten.inputs[1].default_value = (1, 1, 0)
+    tree.links.new(centred.outputs[0], flatten.inputs[0])
+    radius = tree.nodes.new("ShaderNodeVectorMath")
+    radius.operation = "LENGTH"
+    tree.links.new(flatten.outputs[0], radius.inputs[0])
+    filament = tree.nodes.new("ShaderNodeValToRGB")
+    filament.color_ramp.elements[0].color = studio_rig.hex_to_lin("#fff2bc")
+    filament.color_ramp.elements.new(.19).color = studio_rig.hex_to_lin("#ffae42")
+    filament.color_ramp.elements.new(.36).color = studio_rig.hex_to_lin("#c7480e")
+    filament.color_ramp.elements.new(.50).color = studio_rig.hex_to_lin("#481709")
+    filament.color_ramp.elements[-1].color = (0, 0, 0, 1)
+    tree.links.new(radius.outputs["Value"], filament.inputs[0])
+    bsdf = tree.nodes.get("Principled BSDF")
+    tree.links.new(filament.outputs[0], bsdf.inputs["Emission Color"])
+    bsdf.inputs["Emission Strength"].default_value = drive
+    return lens
+
+
+def pilot(parts, mats, name, x, y, radius, drive, mounted=0, live=True):
+    disk(name + ".dark socket", x, y, radius, .0028, mounted + .0027, mats["socket"])
+    if not live:
+        return
+    factor = radius * SCALE * .82 / .0044
+    parts.place("lamp", name, (x, y), (factor, factor, 1), lens=mats[drive],
+                height=mounted + .0019)
+    if drive:
+        data = bpy.data.lights.new(name + ".spill", "POINT")
+        data.energy = .010 * drive
+        data.color = (1, .26, .045)
+        data.shadow_soft_size = .003
+        obj = bpy.data.objects.new(data.name, data)
+        bpy.context.scene.collection.objects.link(obj)
+        obj.location = point(x, y, mounted + .0085)
+
+
+def controls(parts, mats, font, rows, stock_art, live):
     for c in rows:
         if c["surface"] != "upper":
             continue
@@ -256,58 +347,73 @@ def controls(parts, mats, font, rows, active_stages):
         x, y = c["pos"]
         left, top, right, bottom = c["hit"]
         width, height = right - left, bottom - top
-        caption = {"mod_mix": "MOD MIX", "osc_mod": "OSC MOD"}.get(identifier, c["label"])
-        label_at = (x, bottom + 12)
-        if kind in {"knob", "selector"}:
-            factor = min(width, height) * SCALE * .75 / .0216
-            parts.place("knob", name, (x, y), (factor, factor, .8), angle=.55)
-            if kind == "selector":
-                label_at = (318, 670) if identifier == "osc3_range" else (x, top - 19)
-            elif identifier == "feedback":
-                label_at = (2504, y)
-        elif kind == "meter":
-            meter(c, mats, font)
-        elif kind == "jack":
-            parts.place("jack", name, (x, y), (1.27, 1.27, 1))
+        if identifier.startswith("pilot.stage"):
+            pilot(parts, mats, name, x, y, 19, 3.8, mounted=.0036, live=live)
+            continue
+        if kind == "meter":
+            meter(c, mats, live)
         elif identifier == "quality_indicator":
-            box(name, x, y, 80, 68, .003, .003, mats["Well"], .001)
-        elif kind == "lamp":
-            stage = identifier.startswith("pilot.stage")
-            lit = stage and int(identifier[-1]) <= active_stages
-            parts.place("lamp", name, (x, y), (1.23, 1.23, 1),
-                        lens=mats["pilot_on"] if lit else mats["Lens"])
-            if stage:
-                continue
-        elif identifier in {"quality", "power"}:
-            parts.place("toggle", name, (x, y), (1, 1, 1))
-        elif kind == "button":
-            box(name, x, y, 62, 26, .0033, .003, mats["Body"], .0006)
-            label_at = (x, y)
-        else:
-            vertical = height > width
-            w, h = (width, height) if vertical else (height, width)
-            factors = (w * SCALE * .75 / .014, h * SCALE * .75 / .023, 1)
-            parts.place("rocker", name, (x, y), factors, 0 if vertical else math.pi / 2)
-        text(name + ".label", caption, *label_at, 20 if kind == "button" else 28,
-             .0035 if kind == "button" else .00057,
-             mats["Index"] if kind == "button" else mats["Well"], font)
+            disk(name + ".well", x, y, 47, .0038, .0045, mats["socket"])
+            if live:
+                quality_window(name, x, y, stock_art / "quality-hi.png")
+        elif live:
+            if kind in {"knob", "selector"}:
+                factor = min(width, height) * SCALE * .75 / .0216
+                parts.place("knob", name, (x, y), (factor, factor, .8), angle=.55)
+            elif kind == "jack":
+                parts.place("jack", name, (x, y), (1.27, 1.27, 1))
+            elif kind == "lamp":
+                pilot(parts, mats, name, x, y, 22, 2.0 if identifier == "power_lamp" else 0)
+            elif identifier == "quality":
+                # HI is the middle detent; keep the chrome bat on its mechanical axis.
+                parts.place("toggle", name, (x, y), (1, 1, 1), neutral_toggle=True)
+            elif kind == "button":
+                rounded_box(name + ".seam", x, y, 88, 32, 5, .0011, .0014, mats["socket"])
+                rounded_box(name, x, y, 80, 26, 4, .0033, .003, mats["Body"])
+            else:
+                vertical = height > width
+                w, h = (width, height) if vertical else (height, width)
+                factors = (w * SCALE * .75 / .014, h * SCALE * .75 / .023, 1)
+                parts.place("rocker", name, (x, y), factors, 0 if vertical else math.pi / 2)
+        if kind != "button" or live:
+            lx, ly, caption, size = legend(c)
+            text(name + ".label", caption, lx, ly, size,
+                 .00355 if kind == "button" else .0006,
+                 mats["Index"] if kind == "button" else mats["Well"], font)
 
 
 def materials():
-    return {
-        "cream": material("Cream satin enamel", "#E0D3AA", .53, grain=.000028),
-        "bay": material("Light cream enamel", "#EEE3BD", .52, grain=.000028),
-        "paper": material("Warm ivory", "#EEE3BD", .61),
-        "teal": material("Teal satin enamel", "#12646D", .54, grain=.000024),
-        "Body": material("Black-brown Bakelite", "#373534", .52, grain=.000012),
-        "Index": material("Cream ink", "#FFF3CF", .64),
+    mats = {
+        "cream": material("Cream satin enamel", "#D4BF8C", .55, grain=.000028, specular=.035),
+        "bay": material("Ivory legend fields", "#DFCCA0", .56, grain=.000023, specular=.025),
+        "setup": material("Setup enamel", "#CCB688", .56, grain=.000023, specular=.025),
+        "paper": material("Warm dial paper", "#DFC17D", .71, specular=.015),
+        "teal": material("Teal stove enamel", "#07323A", .56, grain=.000024, specular=.012),
+        "Body": material("Black-brown Bakelite", "#211E1B", .54, grain=.000012, specular=.065),
+        "Index": material("Cream ink", "#FFF3CF", .64, specular=.025),
         "Trim": material("Chrome", "#ADADAB", .23, metal=1),
-        "Well": material("Dark ink and wells", "#282F35", .64),
-        "Lens": material("Dark amber pilot", "#80512C", .30),
-        "pilot_on": material("Tungsten amber pilot", "#FFBE67", .28, emission=.62),
-        "route": material("Feedback return ink", "#75473C", .64),
-        "red": material("Meter headroom ink", "#9F3C30", .64),
+        "rivets": material("Steel rivets", "#595A55", .29, metal=1),
+        "Well": material("Dark ink and wells", "#171A1C", .65, specular=.025),
+        "socket": material("Dark phenolic socket", "#100C0A", .64, specular=.028),
+        "route": material("Feedback return ink", "#793529", .64, specular=.02),
+        "divider": material("Etched divider", "#A89468", .58, specular=.02),
+        "meter_red": material("Meter headroom ink", "#953524", .64, specular=.02),
     }
+    for drive in (0, .55, 1.25, 2.0, 3.8):
+        mats[drive] = pilot_material(drive)
+    mats["Lens"] = mats[0]
+    return mats
+
+
+def studio(scene):
+    studio_rig.setup_studio_lights(scene)
+    scene.objects["KeySoftbox"].data.color = (1.0, .92, .78)
+    # The world texture's normal is the ray direction. Generated coordinates
+    # are undefined on a world shader and give the metal a flat environment.
+    world = scene.world.node_tree
+    coords = next(node for node in world.nodes if node.type == "TEX_COORD")
+    separate = next(node for node in world.nodes if node.type == "SEPXYZ")
+    world.links.new(coords.outputs["Normal"], separate.inputs[0])
 
 
 def main():
@@ -317,8 +423,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--samples", type=int, default=24)
     parser.add_argument("--width", type=int, default=1920)
-    parser.add_argument("--lit-stages", type=int, choices=range(6), default=3,
-                        help="How many pilot lamps are lit, in signal order.")
+    parser.add_argument("--stock-art", type=Path, required=True)
+    parser.add_argument("--plate", type=Path, help="Also render a static face without live values.")
     args = parser.parse_args(argv)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     scene, backend = studio_rig.reset_scene(samples=args.samples)
@@ -330,16 +436,31 @@ def main():
     with (DESIGN / "preview-fixtures.toml").open("rb") as source:
         fixtures = tomllib.load(source)["controls"]
     parts = Parts(args.parts, mats)
-    controls(parts, mats, font, stock + fixtures, args.lit_stages)
+    upper = [row for row in stock + fixtures if row["surface"] == "upper"]
+    controls(parts, mats, font, upper, args.stock_art, live=True)
+    missing = [c["element"] for c in upper if scene.objects.get(c["element"]) is None]
+    if missing:
+        raise RuntimeError(f"Upper hero is missing scene elements: {missing}")
+    print(f"{len(upper)} named upper scene elements", flush=True)
     parts.validate_positions()
-    studio_rig.setup_studio_lights(scene)
-    scene.objects["KeySoftbox"].data.color = (1.0, .92, .78)
+    studio(scene)
     width = args.width
     studio_rig.make_ortho_cam(scene, 0, 0, width, round(width * HEIGHT / WIDTH),
                               width / (WIDTH * SCALE))
     scene.render.filepath = str(args.output.resolve())
-    print(f"{backend}, {width}px width, {args.samples} samples, {args.lit_stages} lit pilots")
+    print(f"{backend}, {width}px width, {args.samples} samples, all five route pilots lit", flush=True)
     bpy.ops.render.render(write_still=True)
+    if args.plate:
+        scene, _ = studio_rig.reset_scene(samples=args.samples)
+        font = bpy.data.fonts.load(str(ROOT / "third_party/urw-gothic/URWGothic-Demi.otf"))
+        mats = materials()
+        face(mats, font)
+        controls(Parts(args.parts, mats), mats, font, stock + fixtures, args.stock_art, live=False)
+        studio(scene)
+        studio_rig.make_ortho_cam(scene, 0, 0, width, round(width * HEIGHT / WIDTH),
+                                  width / (WIDTH * SCALE))
+        scene.render.filepath = str(args.plate.resolve())
+        bpy.ops.render.render(write_still=True)
 
 
 if __name__ == "__main__":
