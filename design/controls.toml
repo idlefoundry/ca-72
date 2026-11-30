@@ -4315,8 +4315,8 @@ param = ["glide"]
 surface = "upper"
 element = "glide"
 states = ["glide: minimum", "glide: interpolated", "glide: maximum"]
-pos = [460, 899]
-hit = [398.0, 837.0, 522.0, 961.0]
+pos = [460, 886]
+hit = [398.0, 824.0, 522.0, 948.0]
 
 [[controls]]
 id = "keyboard_control_1"
@@ -4392,8 +4392,8 @@ param = ["mod_mix"]
 surface = "upper"
 element = "mod_mix"
 states = ["mod_mix: minimum", "mod_mix: interpolated", "mod_mix: maximum"]
-pos = [740, 899]
-hit = [678.0, 837.0, 802.0, 961.0]
+pos = [740, 886]
+hit = [678.0, 824.0, 802.0, 948.0]
 
 [[controls]]
 id = "noise_on"
@@ -4733,8 +4733,8 @@ param = ["tune"]
 surface = "upper"
 element = "tune"
 states = ["tune: minimum", "tune: interpolated", "tune: maximum"]
-pos = [180, 899]
-hit = [118.0, 837.0, 242.0, 961.0]
+pos = [180, 886]
+hit = [118.0, 824.0, 242.0, 948.0]
 
 [[controls]]
 id = "volume"

@@ -18,7 +18,7 @@ screws = [[52, -26, 7], [3056, -26, 7]]
 
 [[control]]
 param = "tune"
-at = [180, 769]
+at = [180, 756]
 
 [[control]]
 param = "osc_mod"
@@ -29,11 +29,11 @@ on = "right"
 
 [[control]]
 param = "glide"
-at = [460, 769]
+at = [460, 756]
 
 [[control]]
 param = "mod_mix"
-at = [740, 769]
+at = [740, 756]
 
 [[control]]
 param = "osc1_range"
@@ -473,17 +473,17 @@ size = 24
 
 [[text]]
 text = "TUNE"
-at = [180, 846]
+at = [180, 833]
 size = 24
 
 [[text]]
 text = "GLIDE"
-at = [460, 846]
+at = [460, 833]
 size = 24
 
 [[text]]
 text = "MODULATION MIX"
-at = [740, 846]
+at = [740, 833]
 size = 24
 
 [[text]]
