@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="118" viewBox="0 1041 3108 265">
+<title>arp-overlay</title>
+<rect x="0" y="1041" width="3108" height="734" rx="0" fill="#c5c6c1" stroke="none" stroke-width="1"/>
+<rect x="0" y="1041" width="15" height="734" rx="0" fill="#272d31" stroke="none" stroke-width="1"/>
+<rect x="3093" y="1041" width="15" height="734" rx="0" fill="#272d31" stroke="none" stroke-width="1"/>
+<rect x="15" y="1041" width="3078" height="734" rx="0" fill="#d0d0c7" stroke="none" stroke-width="1"/>
+<rect x="372" y="1041" width="2708" height="265" rx="0" fill="#abaeaa" stroke="#69747b" stroke-width="3"/>
+<g id="arp.down"><title>arp.down</title>
+<rect x="898" y="1153" width="140" height="60" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(968 1183) scale(0.92 1)" x="-36.312" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#f2ede0">DOWN</text>
+</g>
+<g id="arp.hold"><title>arp.hold</title>
+<rect x="558" y="1153" width="140" height="60" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(628 1183) scale(0.92 1)" x="-30.562" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#f2ede0">HOLD</text>
+</g>
+<g id="arp.on"><title>arp.on</title>
+<rect x="412" y="1153" width="140" height="60" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(482 1183) scale(0.92 1)" x="-18.188" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#f2ede0">ON</text>
+</g>
+<g id="arp.order"><title>arp.order</title>
+<rect x="1336" y="1153" width="140" height="60" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(1406 1183) scale(0.92 1)" x="-37.25" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#f2ede0">ORDER</text>
+</g>
+<g id="arp.random"><title>arp.random</title>
+<rect x="1190" y="1153" width="140" height="60" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(1260 1183) scale(0.92 1)" x="-52" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#f2ede0">RANDOM</text>
+</g>
+<g id="arp.up"><title>arp.up</title>
+<rect x="752" y="1153" width="140" height="60" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(822 1183) scale(0.92 1)" x="-13.812" y="8.375" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#f2ede0">UP</text>
+</g>
+<g id="arp.up_down"><title>arp.up_down</title>
+<rect x="1044" y="1153" width="140" height="60" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(1114 1183) scale(0.92 1)" x="-55.688" y="7.125" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#f2ede0">UP/DOWN</text>
+</g>
+<g id="arp_gate"><title>arp_gate</title>
+<circle cx="2398" cy="1183" r="54" fill="#80898b" stroke="#414c51" stroke-width="3"/>
+<circle cx="2447" cy="1183" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2445.33" cy="1195.682" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2440.435" cy="1207.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2432.648" cy="1217.648" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2422.5" cy="1225.435" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2410.682" cy="1230.33" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2398" cy="1232" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2385.318" cy="1230.33" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2373.5" cy="1225.435" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2363.352" cy="1217.648" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2355.565" cy="1207.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2350.67" cy="1195.682" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2349" cy="1183" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2350.67" cy="1170.318" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2355.565" cy="1158.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2363.352" cy="1148.352" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2373.5" cy="1140.565" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2385.318" cy="1135.67" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2398" cy="1134" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2410.682" cy="1135.67" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2422.5" cy="1140.565" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2432.648" cy="1148.352" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2440.435" cy="1158.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2445.33" cy="1170.318" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2398" cy="1183" r="38.34" fill="#b6babe" stroke="#69747b" stroke-width="2"/>
+<text transform="translate(2398 1099) scale(0.88 1)" x="-30.5" y="9.188" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="25" fill="#1d252a">GATE</text>
+</g>
+<g id="arp_gate.readout"><title>arp_gate.readout</title>
+<rect x="2510" y="1141" width="156" height="84" rx="6" fill="#101e2d" stroke="#59656c" stroke-width="4"/>
+</g>
+<g id="arp_octaves"><title>arp_octaves</title>
+<circle cx="2015" cy="1183" r="54" fill="#80898b" stroke="#414c51" stroke-width="3"/>
+<circle cx="2064" cy="1183" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2062.33" cy="1195.682" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2057.435" cy="1207.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2049.648" cy="1217.648" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2039.5" cy="1225.435" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2027.682" cy="1230.33" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2015" cy="1232" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2002.318" cy="1230.33" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1990.5" cy="1225.435" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1980.352" cy="1217.648" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1972.565" cy="1207.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1967.67" cy="1195.682" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1966" cy="1183" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1967.67" cy="1170.318" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1972.565" cy="1158.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1980.352" cy="1148.352" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1990.5" cy="1140.565" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2002.318" cy="1135.67" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2015" cy="1134" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2027.682" cy="1135.67" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2039.5" cy="1140.565" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2049.648" cy="1148.352" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2057.435" cy="1158.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2062.33" cy="1170.318" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2015" cy="1183" r="38.34" fill="#b6babe" stroke="#69747b" stroke-width="2"/>
+<text transform="translate(2015 1099) scale(0.88 1)" x="-55.125" y="9.188" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="25" fill="#1d252a">OCTAVES</text>
+</g>
+<g id="arp_octaves.readout"><title>arp_octaves.readout</title>
+<rect x="2127" y="1141" width="156" height="84" rx="6" fill="#101e2d" stroke="#59656c" stroke-width="4"/>
+</g>
+<g id="arp_rate"><title>arp_rate</title>
+<circle cx="1632" cy="1183" r="54" fill="#80898b" stroke="#414c51" stroke-width="3"/>
+<circle cx="1681" cy="1183" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1679.33" cy="1195.682" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1674.435" cy="1207.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1666.648" cy="1217.648" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1656.5" cy="1225.435" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1644.682" cy="1230.33" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1632" cy="1232" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1619.318" cy="1230.33" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1607.5" cy="1225.435" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1597.352" cy="1217.648" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1589.565" cy="1207.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1584.67" cy="1195.682" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1583" cy="1183" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1584.67" cy="1170.318" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1589.565" cy="1158.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1597.352" cy="1148.352" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1607.5" cy="1140.565" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1619.318" cy="1135.67" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1632" cy="1134" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1644.682" cy="1135.67" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1656.5" cy="1140.565" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1666.648" cy="1148.352" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1674.435" cy="1158.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1679.33" cy="1170.318" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1632" cy="1183" r="38.34" fill="#b6babe" stroke="#69747b" stroke-width="2"/>
+<text transform="translate(1632 1099) scale(0.88 1)" x="-28" y="9.25" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="25" fill="#1d252a">RATE</text>
+</g>
+<g id="arp_rate.readout"><title>arp_rate.readout</title>
+<rect x="1744" y="1141" width="156" height="84" rx="6" fill="#101e2d" stroke="#59656c" stroke-width="4"/>
+</g>
+<g id="arp_swing"><title>arp_swing</title>
+<circle cx="2781" cy="1183" r="54" fill="#80898b" stroke="#414c51" stroke-width="3"/>
+<circle cx="2830" cy="1183" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2828.33" cy="1195.682" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2823.435" cy="1207.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2815.648" cy="1217.648" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2805.5" cy="1225.435" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2793.682" cy="1230.33" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2781" cy="1232" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2768.318" cy="1230.33" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2756.5" cy="1225.435" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2746.352" cy="1217.648" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2738.565" cy="1207.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2733.67" cy="1195.682" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2732" cy="1183" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2733.67" cy="1170.318" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2738.565" cy="1158.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2746.352" cy="1148.352" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2756.5" cy="1140.565" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2768.318" cy="1135.67" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2781" cy="1134" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2793.682" cy="1135.67" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2805.5" cy="1140.565" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2815.648" cy="1148.352" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2823.435" cy="1158.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2828.33" cy="1170.318" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2781" cy="1183" r="38.34" fill="#b6babe" stroke="#69747b" stroke-width="2"/>
+<text transform="translate(2781 1099) scale(0.88 1)" x="-40.938" y="9.188" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="25" fill="#1d252a">SWING</text>
+</g>
+<g id="arp_swing.readout"><title>arp_swing.readout</title>
+<rect x="2893" y="1141" width="156" height="84" rx="6" fill="#101e2d" stroke="#59656c" stroke-width="4"/>
+</g>
+<g id="example-rate-state"><title>example-rate-state</title>
+<g transform="translate(1763.04 1156.12) skewX(-7)">
+<rect x="5.48" y="0" width="18.96" height="8.36" rx="4.18" fill="#28251e" stroke="none" stroke-width="1"/>
+<rect x="5.48" y="22.7" width="18.96" height="8.36" rx="4.18" fill="#28251e" stroke="none" stroke-width="1"/>
+<rect x="5.48" y="45.4" width="18.96" height="8.36" rx="4.18" fill="#28251e" stroke="none" stroke-width="1"/>
+<rect x="0" y="5.38" width="8.36" height="20.3" rx="4.18" fill="#28251e" stroke="none" stroke-width="1"/>
+<rect x="21.56" y="5.38" width="8.36" height="20.3" rx="4.18" fill="#ffb020" stroke="none" stroke-width="1"/>
+<rect x="0" y="28.08" width="8.36" height="20.3" rx="4.18" fill="#28251e" stroke="none" stroke-width="1"/>
+<rect x="21.56" y="28.08" width="8.36" height="20.3" rx="4.18" fill="#ffb020" stroke="none" stroke-width="1"/>
+</g>
+<g transform="translate(1807.04 1156.12) skewX(-7)">
+<rect x="5.48" y="0" width="18.96" height="8.36" rx="4.18" fill="#ffb020" stroke="none" stroke-width="1"/>
+<rect x="5.48" y="22.7" width="18.96" height="8.36" rx="4.18" fill="#ffb020" stroke="none" stroke-width="1"/>
+<rect x="5.48" y="45.4" width="18.96" height="8.36" rx="4.18" fill="#ffb020" stroke="none" stroke-width="1"/>
+<rect x="0" y="5.38" width="8.36" height="20.3" rx="4.18" fill="#ffb020" stroke="none" stroke-width="1"/>
+<rect x="21.56" y="5.38" width="8.36" height="20.3" rx="4.18" fill="#28251e" stroke="none" stroke-width="1"/>
+<rect x="0" y="28.08" width="8.36" height="20.3" rx="4.18" fill="#ffb020" stroke="none" stroke-width="1"/>
+<rect x="21.56" y="28.08" width="8.36" height="20.3" rx="4.18" fill="#ffb020" stroke="none" stroke-width="1"/>
+</g>
+<g transform="translate(1851.04 1156.12) skewX(-7)">
+<rect x="5.48" y="0" width="18.96" height="8.36" rx="4.18" fill="#28251e" stroke="none" stroke-width="1"/>
+<rect x="5.48" y="22.7" width="18.96" height="8.36" rx="4.18" fill="#ffb020" stroke="none" stroke-width="1"/>
+<rect x="5.48" y="45.4" width="18.96" height="8.36" rx="4.18" fill="#ffb020" stroke="none" stroke-width="1"/>
+<rect x="0" y="5.38" width="8.36" height="20.3" rx="4.18" fill="#ffb020" stroke="none" stroke-width="1"/>
+<rect x="21.56" y="5.38" width="8.36" height="20.3" rx="4.18" fill="#28251e" stroke="none" stroke-width="1"/>
+<rect x="0" y="28.08" width="8.36" height="20.3" rx="4.18" fill="#ffb020" stroke="none" stroke-width="1"/>
+<rect x="21.56" y="28.08" width="8.36" height="20.3" rx="4.18" fill="#28251e" stroke="none" stroke-width="1"/>
+</g>
+</g>
+</svg>

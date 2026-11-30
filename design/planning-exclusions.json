@@ -1,0 +1,5 @@
+{
+  "bypass": "Host bypass has no editor switch. The instrument has its own POWER parameter.",
+  "filter_mode": "Legacy host LO/HI compatibility. The visible selector operates filter_shape and clears the legacy override.",
+  "lock": "Circuit lock is available through automation and presets and has no editor hit target."
+}

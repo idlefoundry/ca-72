@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="58" viewBox="0 0 3108 130">
+<title>dial-study</title>
+<rect x="0" y="0" width="3108" height="130" rx="0" fill="#c5c6c1" stroke="none" stroke-width="1"/>
+<rect x="0" y="0" width="15" height="130" rx="0" fill="#272d31" stroke="none" stroke-width="1"/>
+<rect x="3093" y="0" width="15" height="130" rx="0" fill="#272d31" stroke="none" stroke-width="1"/>
+<rect x="15" y="0" width="3078" height="130" rx="0" fill="#9ea6a6" stroke="none" stroke-width="1"/>
+<text transform="translate(140 65) scale(1 1)" x="-68" y="16.625" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="45" fill="#1d252a">CA-72</text>
+<path d="M882 15 H3033 L3050 32 V98 L3033 115 H882 L865 98 V32 Z" fill="#101e2d" stroke="#272d31" stroke-width="5"/>
+<path d="M918 84 H2730 l-17 -8 m17 8 l-17 8" fill="none" stroke="#698692" stroke-width="2"/>
+<path d="M2280 99 V105 H1370 l11 -4 m-11 4 l11 4" fill="none" stroke="#637680" stroke-width="1.7" stroke-dasharray="6 5"/>
+<text transform="translate(948 51) scale(1 1)" x="-70.562" y="11.875" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="32" fill="#b9d9e6">SOURCES</text>
+<path d="M948 72 V96" fill="none" stroke="#b9d9e6" stroke-width="3"/>
+<text transform="translate(1370 51) scale(1 1)" x="-47.25" y="11.812" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="32" fill="#b9d9e6">MIXER</text>
+<path d="M1370 72 V96" fill="none" stroke="#b9d9e6" stroke-width="3"/>
+<text transform="translate(1920 51) scale(1 1)" x="-42.875" y="11.812" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="32" fill="#b9d9e6">FILTER</text>
+<path d="M1920 72 V96" fill="none" stroke="#b9d9e6" stroke-width="3"/>
+<text transform="translate(2280 51) scale(1 1)" x="-76.438" y="11.812" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="32" fill="#b9d9e6">AMPLIFIER</text>
+<path d="M2280 72 V96" fill="none" stroke="#b9d9e6" stroke-width="3"/>
+<text transform="translate(2500 51) scale(1 1)" x="-82" y="11.875" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="32" fill="#b9d9e6">SYNTH OUT</text>
+<path d="M2500 72 V96" fill="none" stroke="#b9d9e6" stroke-width="3"/>
+<text transform="translate(2700 51) scale(1 1)" x="-18.562" y="11.812" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="32" fill="#b9d9e6">FX</text>
+<path d="M2700 72 V96" fill="none" stroke="#b9d9e6" stroke-width="3"/>
+<path d="M980 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1009 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1038 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1067 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1096 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1125 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1154 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1183 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1212 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1241 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1270 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1299 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1328 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1357 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1386 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1415 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1444 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1473 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1502 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1531 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1560 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1589 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1618 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1647 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1676 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1705 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1734 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1763 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1792 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1821 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1850 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1879 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1908 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1937 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1966 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M1995 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2024 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2053 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2082 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2111 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2140 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2169 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2198 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2227 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2256 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2314 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2343 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2372 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2401 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2430 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2459 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2488 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2517 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2546 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2575 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2604 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2633 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<path d="M2662 85 v6" fill="none" stroke="#57717e" stroke-width="2"/>
+<text transform="translate(2766 48) scale(1 1)" x="-5.5" y="9.25" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="25" fill="#b9d9e6">L</text>
+<rect x="2790" y="42" width="236" height="12" rx="0" fill="#263c49" stroke="none" stroke-width="1"/>
+<path d="M2794 42 v12" fill="none" stroke="#67808d" stroke-width="2"/>
+<path d="M2823 42 v12" fill="none" stroke="#67808d" stroke-width="2"/>
+<path d="M2852 42 v12" fill="none" stroke="#67808d" stroke-width="2"/>
+<path d="M2881 42 v12" fill="none" stroke="#67808d" stroke-width="2"/>
+<path d="M2910 42 v12" fill="none" stroke="#67808d" stroke-width="2"/>
+<path d="M2939 42 v12" fill="none" stroke="#67808d" stroke-width="2"/>
+<path d="M2968 42 v12" fill="none" stroke="#67808d" stroke-width="2"/>
+<path d="M2997 42 v12" fill="none" stroke="#67808d" stroke-width="2"/>
+<path d="M3026 42 v12" fill="none" stroke="#67808d" stroke-width="2"/>
+<text transform="translate(2766 82) scale(1 1)" x="-7.25" y="9.25" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="25" fill="#b9d9e6">R</text>
+<rect x="2790" y="76" width="236" height="12" rx="0" fill="#263c49" stroke="none" stroke-width="1"/>
+<path d="M2794 76 v12" fill="none" stroke="#67808d" stroke-width="2"/>
+<path d="M2823 76 v12" fill="none" stroke="#67808d" stroke-width="2"/>
+<path d="M2852 76 v12" fill="none" stroke="#67808d" stroke-width="2"/>
+<path d="M2881 76 v12" fill="none" stroke="#67808d" stroke-width="2"/>
+<path d="M2910 76 v12" fill="none" stroke="#67808d" stroke-width="2"/>
+<path d="M2939 76 v12" fill="none" stroke="#67808d" stroke-width="2"/>
+<path d="M2968 76 v12" fill="none" stroke="#67808d" stroke-width="2"/>
+<path d="M2997 76 v12" fill="none" stroke="#67808d" stroke-width="2"/>
+<path d="M3026 76 v12" fill="none" stroke="#67808d" stroke-width="2"/>
+<g id="example-dial-state"><title>example-dial-state</title>
+<rect x="1902" y="80" width="65" height="8" rx="4" fill="#387a9d" stroke="none" stroke-width="1"/>
+<rect x="1914" y="81" width="41" height="6" rx="3" fill="#79c9f3" stroke="none" stroke-width="1"/>
+<rect x="2794" y="45" width="142" height="6" rx="2" fill="#79c9f3" stroke="none" stroke-width="1"/>
+<rect x="2794" y="79" width="103" height="6" rx="2" fill="#79c9f3" stroke="none" stroke-width="1"/>
+</g>
+<text transform="translate(452 65) scale(1 1)" x="-154.25" y="11.875" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="32" fill="#1d252a">EXAMPLE DIAL STATE</text>
+</svg>

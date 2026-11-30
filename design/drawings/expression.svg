@@ -1,0 +1,272 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="326" viewBox="0 1041 3108 734">
+<title>expression</title>
+<rect x="0" y="1041" width="3108" height="734" rx="0" fill="#c5c6c1" stroke="none" stroke-width="1"/>
+<rect x="0" y="1041" width="15" height="734" rx="0" fill="#272d31" stroke="none" stroke-width="1"/>
+<rect x="3093" y="1041" width="15" height="734" rx="0" fill="#272d31" stroke="none" stroke-width="1"/>
+<rect x="15" y="1041" width="3078" height="734" rx="0" fill="#d0d0c7" stroke="none" stroke-width="1"/>
+<g id="decay_on"><title>decay_on</title>
+<rect x="211" y="1325" width="90" height="46" rx="6" fill="#495258" stroke="none" stroke-width="1"/>
+<text transform="translate(117 1348) scale(1 1)" x="-37.625" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#1d252a">DECAY</text>
+</g>
+<g id="exp.input"><title>exp.input</title>
+<rect x="416" y="1170" width="240" height="50" rx="6" fill="#101e2d" stroke="#59656c" stroke-width="4"/>
+</g>
+<g id="exp.last"><title>exp.last</title>
+<rect x="416" y="1534" width="240" height="50" rx="6" fill="#101e2d" stroke="#59656c" stroke-width="4"/>
+</g>
+<g id="exp.modulates"><title>exp.modulates</title>
+<rect x="1454" y="1534" width="332" height="50" rx="6" fill="#101e2d" stroke="#59656c" stroke-width="4"/>
+</g>
+<g id="exp.response"><title>exp.response</title>
+<rect x="840" y="1479" width="440" height="160" rx="6" fill="#101e2d" stroke="#59656c" stroke-width="4"/>
+</g>
+<g id="glide_on"><title>glide_on</title>
+<rect x="211" y="1245" width="90" height="46" rx="6" fill="#495258" stroke="none" stroke-width="1"/>
+<text transform="translate(117 1268) scale(1 1)" x="-32.062" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#1d252a">GLIDE</text>
+</g>
+<g id="mod_wheel"><title>mod_wheel</title>
+<rect x="191.5" y="1468.25" width="109" height="259.5" rx="12" fill="#272d31" stroke="none" stroke-width="1"/>
+<rect x="202.4" y="1507.175" width="87.2" height="181.65" rx="12" fill="#50595c" stroke="none" stroke-width="1"/>
+<text transform="translate(246 1448.25) scale(1 1)" x="-28.062" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#1d252a">MOD</text>
+</g>
+<g id="note_priority"><title>note_priority</title>
+<rect x="211.583" y="1069" width="88.833" height="58" rx="6" fill="#272d31" stroke="none" stroke-width="1"/>
+<rect x="236.012" y="1084.95" width="39.975" height="26.1" rx="4" fill="#9da6aa" stroke="none" stroke-width="1"/>
+<text transform="translate(117 1098) scale(1 1)" x="-48.5" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#1d252a">PRIORITY</text>
+</g>
+<g id="pitch_wheel"><title>pitch_wheel</title>
+<rect x="69.5" y="1468.25" width="109" height="259.5" rx="12" fill="#272d31" stroke="none" stroke-width="1"/>
+<rect x="80.4" y="1507.175" width="87.2" height="181.65" rx="12" fill="#50595c" stroke="none" stroke-width="1"/>
+<text transform="translate(124 1448.25) scale(1 1)" x="-31" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#1d252a">PITCH</text>
+</g>
+<g id="pressure_filter"><title>pressure_filter</title>
+<circle cx="1406" cy="1195" r="54" fill="#80898b" stroke="#414c51" stroke-width="3"/>
+<circle cx="1455" cy="1195" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1453.33" cy="1207.682" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1448.435" cy="1219.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1440.648" cy="1229.648" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1430.5" cy="1237.435" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1418.682" cy="1242.33" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1406" cy="1244" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1393.318" cy="1242.33" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1381.5" cy="1237.435" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1371.352" cy="1229.648" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1363.565" cy="1219.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1358.67" cy="1207.682" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1357" cy="1195" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1358.67" cy="1182.318" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1363.565" cy="1170.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1371.352" cy="1160.352" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1381.5" cy="1152.565" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1393.318" cy="1147.67" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1406" cy="1146" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1418.682" cy="1147.67" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1430.5" cy="1152.565" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1440.648" cy="1160.352" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1448.435" cy="1170.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1453.33" cy="1182.318" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1406" cy="1195" r="38.34" fill="#b6babe" stroke="#69747b" stroke-width="2"/>
+<text transform="translate(1406 1111) scale(0.88 1)" x="-104.75" y="9.188" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="25" fill="#1d252a">PRESSURE CUTOFF</text>
+</g>
+<g id="pressure_filter.readout"><title>pressure_filter.readout</title>
+<rect x="1518" y="1153" width="198" height="84" rx="6" fill="#101e2d" stroke="#59656c" stroke-width="4"/>
+</g>
+<g id="pressure_mod"><title>pressure_mod</title>
+<circle cx="956" cy="1195" r="54" fill="#80898b" stroke="#414c51" stroke-width="3"/>
+<circle cx="1005" cy="1195" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1003.33" cy="1207.682" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="998.435" cy="1219.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="990.648" cy="1229.648" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="980.5" cy="1237.435" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="968.682" cy="1242.33" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="956" cy="1244" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="943.318" cy="1242.33" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="931.5" cy="1237.435" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="921.352" cy="1229.648" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="913.565" cy="1219.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="908.67" cy="1207.682" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="907" cy="1195" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="908.67" cy="1182.318" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="913.565" cy="1170.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="921.352" cy="1160.352" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="931.5" cy="1152.565" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="943.318" cy="1147.67" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="956" cy="1146" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="968.682" cy="1147.67" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="980.5" cy="1152.565" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="990.648" cy="1160.352" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="998.435" cy="1170.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="1003.33" cy="1182.318" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="956" cy="1195" r="38.34" fill="#b6babe" stroke="#69747b" stroke-width="2"/>
+<text transform="translate(956 1111) scale(0.88 1)" x="-141.125" y="9.188" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="25" fill="#1d252a">PRESSURE MODULATION</text>
+</g>
+<g id="pressure_mod.readout"><title>pressure_mod.readout</title>
+<rect x="1068" y="1153" width="198" height="84" rx="6" fill="#101e2d" stroke="#59656c" stroke-width="4"/>
+</g>
+<g id="retrigger"><title>retrigger</title>
+<rect x="211" y="1165" width="90" height="46" rx="6" fill="#495258" stroke="none" stroke-width="1"/>
+<text transform="translate(117 1188) scale(1 1)" x="-59.688" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#1d252a">RETRIGGER</text>
+</g>
+<g id="timbre_filter"><title>timbre_filter</title>
+<circle cx="2596" cy="1195" r="54" fill="#80898b" stroke="#414c51" stroke-width="3"/>
+<circle cx="2645" cy="1195" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2643.33" cy="1207.682" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2638.435" cy="1219.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2630.648" cy="1229.648" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2620.5" cy="1237.435" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2608.682" cy="1242.33" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2596" cy="1244" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2583.318" cy="1242.33" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2571.5" cy="1237.435" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2561.352" cy="1229.648" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2553.565" cy="1219.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2548.67" cy="1207.682" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2547" cy="1195" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2548.67" cy="1182.318" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2553.565" cy="1170.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2561.352" cy="1160.352" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2571.5" cy="1152.565" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2583.318" cy="1147.67" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2596" cy="1146" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2608.682" cy="1147.67" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2620.5" cy="1152.565" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2630.648" cy="1160.352" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2638.435" cy="1170.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2643.33" cy="1182.318" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2596" cy="1195" r="38.34" fill="#b6babe" stroke="#69747b" stroke-width="2"/>
+<text transform="translate(2596 1111) scale(0.88 1)" x="-89.875" y="9.188" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="25" fill="#1d252a">TIMBRE CUTOFF</text>
+</g>
+<g id="timbre_filter.readout"><title>timbre_filter.readout</title>
+<rect x="2708" y="1153" width="198" height="84" rx="6" fill="#101e2d" stroke="#59656c" stroke-width="4"/>
+</g>
+<g id="timbre_mod"><title>timbre_mod</title>
+<circle cx="2146" cy="1195" r="54" fill="#80898b" stroke="#414c51" stroke-width="3"/>
+<circle cx="2195" cy="1195" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2193.33" cy="1207.682" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2188.435" cy="1219.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2180.648" cy="1229.648" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2170.5" cy="1237.435" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2158.682" cy="1242.33" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2146" cy="1244" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2133.318" cy="1242.33" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2121.5" cy="1237.435" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2111.352" cy="1229.648" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2103.565" cy="1219.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2098.67" cy="1207.682" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2097" cy="1195" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2098.67" cy="1182.318" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2103.565" cy="1170.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2111.352" cy="1160.352" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2121.5" cy="1152.565" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2133.318" cy="1147.67" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2146" cy="1146" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2158.682" cy="1147.67" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2170.5" cy="1152.565" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2180.648" cy="1160.352" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2188.435" cy="1170.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2193.33" cy="1182.318" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2146" cy="1195" r="38.34" fill="#b6babe" stroke="#69747b" stroke-width="2"/>
+<text transform="translate(2146 1111) scale(0.88 1)" x="-126.25" y="9.188" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="25" fill="#1d252a">TIMBRE MODULATION</text>
+</g>
+<g id="timbre_mod.readout"><title>timbre_mod.readout</title>
+<rect x="2258" y="1153" width="198" height="84" rx="6" fill="#101e2d" stroke="#59656c" stroke-width="4"/>
+</g>
+<g id="velocity_curve"><title>velocity_curve</title>
+<circle cx="2146" cy="1559" r="54" fill="#80898b" stroke="#414c51" stroke-width="3"/>
+<circle cx="2195" cy="1559" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2193.33" cy="1571.682" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2188.435" cy="1583.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2180.648" cy="1593.648" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2170.5" cy="1601.435" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2158.682" cy="1606.33" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2146" cy="1608" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2133.318" cy="1606.33" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2121.5" cy="1601.435" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2111.352" cy="1593.648" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2103.565" cy="1583.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2098.67" cy="1571.682" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2097" cy="1559" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2098.67" cy="1546.318" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2103.565" cy="1534.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2111.352" cy="1524.352" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2121.5" cy="1516.565" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2133.318" cy="1511.67" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2146" cy="1510" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2158.682" cy="1511.67" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2170.5" cy="1516.565" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2180.648" cy="1524.352" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2188.435" cy="1534.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2193.33" cy="1546.318" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2146" cy="1559" r="38.34" fill="#b6babe" stroke="#69747b" stroke-width="2"/>
+<text transform="translate(2146 1475) scale(0.88 1)" x="-101.062" y="9.188" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="25" fill="#1d252a">VELOCITY CURVE</text>
+</g>
+<g id="velocity_curve.readout"><title>velocity_curve.readout</title>
+<rect x="2258" y="1517" width="198" height="84" rx="6" fill="#101e2d" stroke="#59656c" stroke-width="4"/>
+</g>
+<g id="velocity_floor"><title>velocity_floor</title>
+<circle cx="2596" cy="1559" r="54" fill="#80898b" stroke="#414c51" stroke-width="3"/>
+<circle cx="2645" cy="1559" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2643.33" cy="1571.682" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2638.435" cy="1583.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2630.648" cy="1593.648" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2620.5" cy="1601.435" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2608.682" cy="1606.33" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2596" cy="1608" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2583.318" cy="1606.33" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2571.5" cy="1601.435" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2561.352" cy="1593.648" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2553.565" cy="1583.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2548.67" cy="1571.682" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2547" cy="1559" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2548.67" cy="1546.318" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2553.565" cy="1534.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2561.352" cy="1524.352" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2571.5" cy="1516.565" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2583.318" cy="1511.67" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2596" cy="1510" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2608.682" cy="1511.67" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2620.5" cy="1516.565" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2630.648" cy="1524.352" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2638.435" cy="1534.5" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2643.33" cy="1546.318" r="2.4" fill="#555f63" stroke="none" stroke-width="1"/>
+<circle cx="2596" cy="1559" r="38.34" fill="#b6babe" stroke="#69747b" stroke-width="2"/>
+<text transform="translate(2596 1475) scale(0.88 1)" x="-100.375" y="9.188" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="25" fill="#1d252a">VELOCITY FLOOR</text>
+</g>
+<g id="velocity_floor.readout"><title>velocity_floor.readout</title>
+<rect x="2708" y="1517" width="198" height="84" rx="6" fill="#101e2d" stroke="#59656c" stroke-width="4"/>
+</g>
+<g id="velocity_jack"><title>velocity_jack</title>
+<circle cx="88" cy="1428" r="32" fill="#737e81" stroke="#272d31" stroke-width="2"/>
+<circle cx="88" cy="1428" r="16" fill="#171e24" stroke="none" stroke-width="1"/>
+</g>
+<g id="velocity_lamp.1"><title>velocity_lamp.1</title>
+<circle cx="142.5" cy="1439" r="6" fill="#513e32" stroke="none" stroke-width="1"/>
+</g>
+<g id="velocity_lamp.10"><title>velocity_lamp.10</title>
+<circle cx="331.5" cy="1439" r="6" fill="#513e32" stroke="none" stroke-width="1"/>
+</g>
+<g id="velocity_lamp.2"><title>velocity_lamp.2</title>
+<circle cx="163.5" cy="1439" r="6" fill="#513e32" stroke="none" stroke-width="1"/>
+</g>
+<g id="velocity_lamp.3"><title>velocity_lamp.3</title>
+<circle cx="184.5" cy="1439" r="6" fill="#513e32" stroke="none" stroke-width="1"/>
+</g>
+<g id="velocity_lamp.4"><title>velocity_lamp.4</title>
+<circle cx="205.5" cy="1439" r="6" fill="#513e32" stroke="none" stroke-width="1"/>
+</g>
+<g id="velocity_lamp.5"><title>velocity_lamp.5</title>
+<circle cx="226.5" cy="1439" r="6" fill="#513e32" stroke="none" stroke-width="1"/>
+</g>
+<g id="velocity_lamp.6"><title>velocity_lamp.6</title>
+<circle cx="247.5" cy="1439" r="6" fill="#513e32" stroke="none" stroke-width="1"/>
+</g>
+<g id="velocity_lamp.7"><title>velocity_lamp.7</title>
+<circle cx="268.5" cy="1439" r="6" fill="#513e32" stroke="none" stroke-width="1"/>
+</g>
+<g id="velocity_lamp.8"><title>velocity_lamp.8</title>
+<circle cx="289.5" cy="1439" r="6" fill="#513e32" stroke="none" stroke-width="1"/>
+</g>
+<g id="velocity_lamp.9"><title>velocity_lamp.9</title>
+<circle cx="310.5" cy="1439" r="6" fill="#513e32" stroke="none" stroke-width="1"/>
+</g>
+</svg>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="52" viewBox="0 925 3108 116">
+<title>standalone-rail</title>
+<rect x="0" y="925" width="3108" height="116" rx="0" fill="#c5c6c1" stroke="none" stroke-width="1"/>
+<rect x="0" y="925" width="15" height="116" rx="0" fill="#272d31" stroke="none" stroke-width="1"/>
+<rect x="3093" y="925" width="15" height="116" rx="0" fill="#272d31" stroke="none" stroke-width="1"/>
+<rect x="15" y="925" width="3078" height="116" rx="0" fill="#acb2af" stroke="none" stroke-width="1"/>
+<g id="rail.macro"><title>rail.macro</title>
+<rect x="49" y="949" width="86" height="62" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(92 980) scale(0.8686 1)" x="-43.75" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#f2ede0">MACRO</text>
+</g>
+<g id="rail.star"><title>rail.star</title>
+<rect x="149" y="949" width="86" height="62" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(192 980) scale(0.92 1)" x="-3.25" y="-0" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#f2ede0">☆</text>
+</g>
+<g id="rail.prev"><title>rail.prev</title>
+<rect x="1865" y="949" width="86" height="62" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(1908 980) scale(0.92 1)" x="-3.25" y="-0" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#f2ede0">◀</text>
+</g>
+<g id="rail.next"><title>rail.next</title>
+<rect x="1965" y="949" width="86" height="62" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(2008 980) scale(0.92 1)" x="-3.25" y="-0" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#f2ede0">▶</text>
+</g>
+<g id="rail.save"><title>rail.save</title>
+<rect x="2067" y="949" width="170" height="62" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(2152 980) scale(0.92 1)" x="-27.5" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#f2ede0">SAVE</text>
+</g>
+<g id="rail.panel"><title>rail.panel</title>
+<rect x="2251" y="949" width="86" height="62" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(2294 980) scale(0.92 1)" x="-33.75" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#f2ede0">PANEL</text>
+</g>
+<g id="rail.global"><title>rail.global</title>
+<rect x="2351" y="949" width="104" height="62" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(2403 980) scale(0.92 1)" x="-44.125" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#f2ede0">GLOBAL</text>
+</g>
+<g id="rail.keys"><title>rail.keys</title>
+<rect x="2469" y="949" width="86" height="62" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(2512 980) scale(0.92 1)" x="-25.938" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#f2ede0">KEYS</text>
+</g>
+<g id="rail.lfo"><title>rail.lfo</title>
+<rect x="2569" y="949" width="86" height="62" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(2612 980) scale(0.92 1)" x="-20.188" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#f2ede0">LFO</text>
+</g>
+<g id="rail.arp"><title>rail.arp</title>
+<rect x="2669" y="949" width="86" height="62" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(2712 980) scale(0.92 1)" x="-21.812" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#f2ede0">ARP</text>
+</g>
+<g id="rail.fx"><title>rail.fx</title>
+<rect x="2769" y="949" width="86" height="62" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(2812 980) scale(0.92 1)" x="-13.312" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#f2ede0">FX</text>
+</g>
+<g id="rail.exp"><title>rail.exp</title>
+<rect x="2869" y="949" width="86" height="62" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(2912 980) scale(0.92 1)" x="-20.25" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#f2ede0">EXP</text>
+</g>
+<g id="rail.settings"><title>rail.settings</title>
+<rect x="2969" y="949" width="86" height="62" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(3012 980) scale(0.92 1)" x="-11.5" y="7.188" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#f2ede0">≡</text>
+</g>
+<rect x="262" y="955" width="1582" height="50" rx="6" fill="#101e2d" stroke="#59656c" stroke-width="4"/>
+</svg>

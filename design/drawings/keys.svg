@@ -1,0 +1,208 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="326" viewBox="0 1041 3108 734">
+<title>keys</title>
+<rect x="0" y="1041" width="3108" height="734" rx="0" fill="#c5c6c1" stroke="none" stroke-width="1"/>
+<rect x="0" y="1041" width="15" height="734" rx="0" fill="#272d31" stroke="none" stroke-width="1"/>
+<rect x="3093" y="1041" width="15" height="734" rx="0" fill="#272d31" stroke="none" stroke-width="1"/>
+<rect x="15" y="1041" width="3078" height="734" rx="0" fill="#d0d0c7" stroke="none" stroke-width="1"/>
+<rect x="370" y="1041" width="2723" height="728" rx="0" fill="#d0d0c7" stroke="none" stroke-width="1"/>
+<rect x="1069" y="1057.5" width="348" height="33" rx="6" fill="#101e2d" stroke="#59656c" stroke-width="4"/>
+<text transform="translate(930 1074) scale(1 1)" x="-54.375" y="10.312" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="28" fill="#1d252a">OCTAVE</text>
+<rect x="1000.5" y="1055" width="54" height="38" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(1027.5 1074) scale(0.92 1)" x="-9.625" y="6.875" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="32" fill="#f2ede0">−</text>
+<rect x="1431.5" y="1055" width="54" height="38" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(1458.5 1074) scale(0.92 1)" x="-9.625" y="10" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="32" fill="#f2ede0">+</text>
+<rect x="402" y="1110" width="2648" height="630" rx="4" fill="#272d31" stroke="none" stroke-width="1"/>
+<g id="key.1"><title>key.1</title>
+<path d="M414.0 1122 H470.55384615384617 V1526.96 H512.9230769230769 V1728 H414.0 V1526.96 H414.0 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.3"><title>key.3</title>
+<path d="M527.0153846153846 1122 H586.6153846153845 V1526.96 H613.8461538461538 V1728 H514.9230769230769 V1526.96 H527.0153846153846 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.5"><title>key.5</title>
+<path d="M643.0769230769231 1122 H702.676923076923 V1526.96 H714.7692307692307 V1728 H615.8461538461538 V1526.96 H643.0769230769231 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.7"><title>key.7</title>
+<path d="M759.1384615384616 1122 H815.6923076923076 V1526.96 H815.6923076923076 V1728 H716.7692307692307 V1526.96 H759.1384615384616 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.8"><title>key.8</title>
+<path d="M817.6923076923076 1122 H877.273846153846 V1526.96 H916.6153846153845 V1728 H817.6923076923076 V1526.96 H817.6923076923076 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.10"><title>key.10</title>
+<path d="M933.7353846153845 1122 H1002.4184615384615 V1526.96 H1017.5384615384614 V1728 H918.6153846153845 V1526.96 H933.7353846153845 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.12"><title>key.12</title>
+<path d="M1058.88 1122 H1118.4615384615386 V1526.96 H1118.4615384615386 V1728 H1019.5384615384615 V1526.96 H1058.88 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.13"><title>key.13</title>
+<path d="M1120.4615384615386 1122 H1177.0153846153844 V1526.96 H1219.3846153846155 V1728 H1120.4615384615386 V1526.96 H1120.4615384615386 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.15"><title>key.15</title>
+<path d="M1233.476923076923 1122 H1293.076923076923 V1526.96 H1320.3076923076922 V1728 H1221.3846153846152 V1526.96 H1233.476923076923 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.17"><title>key.17</title>
+<path d="M1349.5384615384617 1122 H1409.1384615384613 V1526.96 H1421.2307692307693 V1728 H1322.3076923076924 V1526.96 H1349.5384615384617 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.19"><title>key.19</title>
+<path d="M1465.6 1122 H1522.153846153846 V1526.96 H1522.153846153846 V1728 H1423.230769230769 V1526.96 H1465.6 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.20"><title>key.20</title>
+<path d="M1524.1538461538462 1122 H1583.7353846153846 V1526.96 H1623.076923076923 V1728 H1524.1538461538462 V1526.96 H1524.1538461538462 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.22"><title>key.22</title>
+<path d="M1640.1969230769232 1122 H1708.8799999999999 V1526.96 H1724.0 V1728 H1625.076923076923 V1526.96 H1640.1969230769232 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.24"><title>key.24</title>
+<path d="M1765.3415384615384 1122 H1824.923076923077 V1526.96 H1824.923076923077 V1728 H1726.0 V1526.96 H1765.3415384615384 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.25"><title>key.25</title>
+<path d="M1826.923076923077 1122 H1883.476923076923 V1526.96 H1925.8461538461538 V1728 H1826.923076923077 V1526.96 H1826.923076923077 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.27"><title>key.27</title>
+<path d="M1939.9384615384615 1122 H1999.5384615384614 V1526.96 H2026.7692307692307 V1728 H1927.8461538461538 V1526.96 H1939.9384615384615 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.29"><title>key.29</title>
+<path d="M2056.0 1122 H2115.6 V1526.96 H2127.6923076923076 V1728 H2028.7692307692307 V1526.96 H2056.0 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.31"><title>key.31</title>
+<path d="M2172.061538461538 1122 H2228.6153846153848 V1526.96 H2228.6153846153848 V1728 H2129.6923076923076 V1526.96 H2172.061538461538 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.32"><title>key.32</title>
+<path d="M2230.6153846153848 1122 H2290.196923076923 V1526.96 H2329.538461538462 V1728 H2230.6153846153848 V1526.96 H2230.6153846153848 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.34"><title>key.34</title>
+<path d="M2346.6584615384613 1122 H2415.341538461538 V1526.96 H2430.4615384615386 V1728 H2331.5384615384614 V1526.96 H2346.6584615384613 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.36"><title>key.36</title>
+<path d="M2471.8030769230763 1122 H2531.3846153846152 V1526.96 H2531.3846153846152 V1728 H2432.461538461538 V1526.96 H2471.8030769230763 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.37"><title>key.37</title>
+<path d="M2533.3846153846152 1122 H2589.938461538462 V1526.96 H2632.3076923076924 V1728 H2533.3846153846152 V1526.96 H2533.3846153846152 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.39"><title>key.39</title>
+<path d="M2646.4 1122 H2706.0 V1526.96 H2733.2307692307695 V1728 H2634.3076923076924 V1526.96 H2646.4 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.41"><title>key.41</title>
+<path d="M2762.461538461538 1122 H2822.0615384615385 V1526.96 H2834.153846153846 V1728 H2735.230769230769 V1526.96 H2762.461538461538 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.43"><title>key.43</title>
+<path d="M2878.5230769230766 1122 H2935.0769230769233 V1526.96 H2935.0769230769233 V1728 H2836.153846153846 V1526.96 H2878.5230769230766 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.44"><title>key.44</title>
+<path d="M2937.076923076923 1122 H3036.0 V1526.96 H3036.0 V1728 H2937.076923076923 V1526.96 H2937.076923076923 Z" fill="#ede8d7" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.2"><title>key.2</title>
+<rect x="473.554" y="1122" width="50.462" height="399.96" rx="3" fill="#343b40" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.4"><title>key.4</title>
+<rect x="589.615" y="1122" width="50.462" height="399.96" rx="3" fill="#343b40" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.6"><title>key.6</title>
+<rect x="705.677" y="1122" width="50.462" height="399.96" rx="3" fill="#343b40" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.9"><title>key.9</title>
+<rect x="880.274" y="1122" width="50.462" height="399.96" rx="3" fill="#343b40" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.11"><title>key.11</title>
+<rect x="1005.418" y="1122" width="50.462" height="399.96" rx="3" fill="#343b40" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.14"><title>key.14</title>
+<rect x="1180.015" y="1122" width="50.462" height="399.96" rx="3" fill="#343b40" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.16"><title>key.16</title>
+<rect x="1296.077" y="1122" width="50.462" height="399.96" rx="3" fill="#343b40" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.18"><title>key.18</title>
+<rect x="1412.138" y="1122" width="50.462" height="399.96" rx="3" fill="#343b40" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.21"><title>key.21</title>
+<rect x="1586.735" y="1122" width="50.462" height="399.96" rx="3" fill="#343b40" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.23"><title>key.23</title>
+<rect x="1711.88" y="1122" width="50.462" height="399.96" rx="3" fill="#343b40" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.26"><title>key.26</title>
+<rect x="1886.477" y="1122" width="50.462" height="399.96" rx="3" fill="#343b40" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.28"><title>key.28</title>
+<rect x="2002.538" y="1122" width="50.462" height="399.96" rx="3" fill="#343b40" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.30"><title>key.30</title>
+<rect x="2118.6" y="1122" width="50.462" height="399.96" rx="3" fill="#343b40" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.33"><title>key.33</title>
+<rect x="2293.197" y="1122" width="50.462" height="399.96" rx="3" fill="#343b40" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.35"><title>key.35</title>
+<rect x="2418.342" y="1122" width="50.462" height="399.96" rx="3" fill="#343b40" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.38"><title>key.38</title>
+<rect x="2592.938" y="1122" width="50.462" height="399.96" rx="3" fill="#343b40" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.40"><title>key.40</title>
+<rect x="2709" y="1122" width="50.462" height="399.96" rx="3" fill="#343b40" stroke="none" stroke-width="1"/>
+</g>
+<g id="key.42"><title>key.42</title>
+<rect x="2825.062" y="1122" width="50.462" height="399.96" rx="3" fill="#343b40" stroke="none" stroke-width="1"/>
+</g>
+<g id="decay_on"><title>decay_on</title>
+<rect x="211" y="1325" width="90" height="46" rx="6" fill="#495258" stroke="none" stroke-width="1"/>
+<text transform="translate(117 1348) scale(1 1)" x="-37.625" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#1d252a">DECAY</text>
+</g>
+<g id="glide_on"><title>glide_on</title>
+<rect x="211" y="1245" width="90" height="46" rx="6" fill="#495258" stroke="none" stroke-width="1"/>
+<text transform="translate(117 1268) scale(1 1)" x="-32.062" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#1d252a">GLIDE</text>
+</g>
+<g id="mod_wheel"><title>mod_wheel</title>
+<rect x="191.5" y="1468.25" width="109" height="259.5" rx="12" fill="#272d31" stroke="none" stroke-width="1"/>
+<rect x="202.4" y="1507.175" width="87.2" height="181.65" rx="12" fill="#50595c" stroke="none" stroke-width="1"/>
+<text transform="translate(246 1448.25) scale(1 1)" x="-28.062" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#1d252a">MOD</text>
+</g>
+<g id="note_priority"><title>note_priority</title>
+<rect x="211.583" y="1069" width="88.833" height="58" rx="6" fill="#272d31" stroke="none" stroke-width="1"/>
+<rect x="236.012" y="1084.95" width="39.975" height="26.1" rx="4" fill="#9da6aa" stroke="none" stroke-width="1"/>
+<text transform="translate(117 1098) scale(1 1)" x="-48.5" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#1d252a">PRIORITY</text>
+</g>
+<g id="pitch_wheel"><title>pitch_wheel</title>
+<rect x="69.5" y="1468.25" width="109" height="259.5" rx="12" fill="#272d31" stroke="none" stroke-width="1"/>
+<rect x="80.4" y="1507.175" width="87.2" height="181.65" rx="12" fill="#50595c" stroke="none" stroke-width="1"/>
+<text transform="translate(124 1448.25) scale(1 1)" x="-31" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#1d252a">PITCH</text>
+</g>
+<g id="retrigger"><title>retrigger</title>
+<rect x="211" y="1165" width="90" height="46" rx="6" fill="#495258" stroke="none" stroke-width="1"/>
+<text transform="translate(117 1188) scale(1 1)" x="-59.688" y="8.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="23" fill="#1d252a">RETRIGGER</text>
+</g>
+<g id="velocity_jack"><title>velocity_jack</title>
+<circle cx="88" cy="1428" r="32" fill="#737e81" stroke="#272d31" stroke-width="2"/>
+<circle cx="88" cy="1428" r="16" fill="#171e24" stroke="none" stroke-width="1"/>
+</g>
+<g id="velocity_lamp.1"><title>velocity_lamp.1</title>
+<circle cx="142.5" cy="1439" r="6" fill="#513e32" stroke="none" stroke-width="1"/>
+</g>
+<g id="velocity_lamp.10"><title>velocity_lamp.10</title>
+<circle cx="331.5" cy="1439" r="6" fill="#513e32" stroke="none" stroke-width="1"/>
+</g>
+<g id="velocity_lamp.2"><title>velocity_lamp.2</title>
+<circle cx="163.5" cy="1439" r="6" fill="#513e32" stroke="none" stroke-width="1"/>
+</g>
+<g id="velocity_lamp.3"><title>velocity_lamp.3</title>
+<circle cx="184.5" cy="1439" r="6" fill="#513e32" stroke="none" stroke-width="1"/>
+</g>
+<g id="velocity_lamp.4"><title>velocity_lamp.4</title>
+<circle cx="205.5" cy="1439" r="6" fill="#513e32" stroke="none" stroke-width="1"/>
+</g>
+<g id="velocity_lamp.5"><title>velocity_lamp.5</title>
+<circle cx="226.5" cy="1439" r="6" fill="#513e32" stroke="none" stroke-width="1"/>
+</g>
+<g id="velocity_lamp.6"><title>velocity_lamp.6</title>
+<circle cx="247.5" cy="1439" r="6" fill="#513e32" stroke="none" stroke-width="1"/>
+</g>
+<g id="velocity_lamp.7"><title>velocity_lamp.7</title>
+<circle cx="268.5" cy="1439" r="6" fill="#513e32" stroke="none" stroke-width="1"/>
+</g>
+<g id="velocity_lamp.8"><title>velocity_lamp.8</title>
+<circle cx="289.5" cy="1439" r="6" fill="#513e32" stroke="none" stroke-width="1"/>
+</g>
+<g id="velocity_lamp.9"><title>velocity_lamp.9</title>
+<circle cx="310.5" cy="1439" r="6" fill="#513e32" stroke="none" stroke-width="1"/>
+</g>
+</svg>

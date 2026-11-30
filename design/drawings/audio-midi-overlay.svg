@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="788" viewBox="0 0 3108 1775">
+<title>audio-midi-overlay</title>
+<rect x="0" y="0" width="3108" height="1775" rx="0" fill="#20272b" stroke="none" stroke-width="1"/>
+<rect x="360" y="155" width="2380" height="1480" rx="20" fill="#263139" stroke="#75878d" stroke-width="4"/>
+<text transform="translate(615 235) scale(1 1)" x="-170.688" y="19.25" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="52" fill="#b9d9e6">AUDIO &amp; MIDI</text>
+<rect x="395" y="390" width="2310" height="78" rx="8" fill="#18252d" stroke="none" stroke-width="1"/>
+<text transform="translate(645 429) scale(1 1)" x="-123.938" y="12.562" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="34" fill="#e3e5dc">OUTPUT DEVICE</text>
+<path d="M2628 421 h24 l-12 16 z" fill="#ffb020" stroke="none" stroke-width="1"/>
+<rect x="395" y="480" width="2310" height="78" rx="8" fill="#18252d" stroke="none" stroke-width="1"/>
+<text transform="translate(645 519) scale(1 1)" x="-152.25" y="12.562" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="34" fill="#e3e5dc">OUTPUT CHANNELS</text>
+<path d="M2628 511 h24 l-12 16 z" fill="#ffb020" stroke="none" stroke-width="1"/>
+<rect x="395" y="570" width="2310" height="78" rx="8" fill="#18252d" stroke="none" stroke-width="1"/>
+<text transform="translate(645 609) scale(1 1)" x="-129" y="12.312" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="34" fill="#e3e5dc">EXTERNAL INPUT</text>
+<path d="M2628 601 h24 l-12 16 z" fill="#ffb020" stroke="none" stroke-width="1"/>
+<rect x="395" y="660" width="2310" height="78" rx="8" fill="#18252d" stroke="none" stroke-width="1"/>
+<text transform="translate(645 699) scale(1 1)" x="-137.375" y="12.562" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="34" fill="#e3e5dc">INPUT CHANNELS</text>
+<path d="M2628 691 h24 l-12 16 z" fill="#ffb020" stroke="none" stroke-width="1"/>
+<rect x="395" y="750" width="2310" height="78" rx="8" fill="#18252d" stroke="none" stroke-width="1"/>
+<text transform="translate(645 789) scale(1 1)" x="-105.062" y="12.562" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="34" fill="#e3e5dc">SAMPLE RATE</text>
+<path d="M2628 781 h24 l-12 16 z" fill="#ffb020" stroke="none" stroke-width="1"/>
+<rect x="395" y="840" width="2310" height="78" rx="8" fill="#18252d" stroke="none" stroke-width="1"/>
+<text transform="translate(645 879) scale(1 1)" x="-129.75" y="12.5" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="34" fill="#e3e5dc">BUFFER REQUEST</text>
+<path d="M2628 871 h24 l-12 16 z" fill="#ffb020" stroke="none" stroke-width="1"/>
+<rect x="395" y="930" width="2310" height="78" rx="8" fill="#18252d" stroke="none" stroke-width="1"/>
+<text transform="translate(645 969) scale(1 1)" x="-95.125" y="12.562" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="34" fill="#e3e5dc">MIDI INPUTS</text>
+<path d="M2628 961 h24 l-12 16 z" fill="#ffb020" stroke="none" stroke-width="1"/>
+<rect x="395" y="1020" width="2310" height="78" rx="8" fill="#18252d" stroke="none" stroke-width="1"/>
+<text transform="translate(645 1059) scale(1 1)" x="-120.312" y="12.562" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="34" fill="#e3e5dc">MIDI CHANNEL</text>
+<path d="M2628 1051 h24 l-12 16 z" fill="#ffb020" stroke="none" stroke-width="1"/>
+<rect x="395" y="1110" width="2310" height="78" rx="8" fill="#18252d" stroke="none" stroke-width="1"/>
+<text transform="translate(645 1149) scale(1 1)" x="-55.125" y="12.562" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="34" fill="#e3e5dc">TEMPO</text>
+<path d="M2628 1141 h24 l-12 16 z" fill="#ffb020" stroke="none" stroke-width="1"/>
+<rect x="405" y="1510" width="285" height="75" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(547.5 1547.5) scale(0.92 1)" x="-54.875" y="10.312" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="28" fill="#f2ede0">REFRESH</text>
+<rect x="2030" y="1510" width="305" height="75" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(2182.5 1547.5) scale(0.92 1)" x="-55.812" y="10.312" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="28" fill="#f2ede0">CANCEL</text>
+<rect x="2375" y="1510" width="315" height="75" rx="6" fill="#495258" stroke="#272d31" stroke-width="3"/>
+<text transform="translate(2532.5 1547.5) scale(0.92 1)" x="-39.75" y="10.375" font-family="URW Gothic, sans-serif" font-weight="bold" font-size="28" fill="#f2ede0">APPLY</text>
+</svg>

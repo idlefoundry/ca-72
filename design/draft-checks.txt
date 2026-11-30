@@ -1,0 +1,61 @@
+Snapshot SHA-256: 939e2ffdd0b2f8f2f03bf6dd0ba8b6da6346010f4a365c479f83e1a8e465e35f
+449 snapshot records with unique IDs and snapshot element names
+Upper nominal hit/fixture rectangles: 53 rectangles in bounds and pairwise disjoint
+Plugin rail hit rectangles: 13 rectangles in bounds and pairwise disjoint
+Standalone rail hit rectangles: 14 rectangles in bounds and pairwise disjoint
+Standalone corner hit rectangles: 4 rectangles in bounds and pairwise disjoint
+ARP hit rectangles: 15 rectangles in bounds and pairwise disjoint
+official layout + source hit formulas: 53 of 53 centres differ from the snapshot
+strip.rs KEYS_FX/NAME_FX: 0 of 14 centres differ from the snapshot
+art.rs tempo_window/tempo_key_hit: 4 of 4 centres differ from the snapshot
+strip/arp.rs tab/readout and panel knob formulas: 0 of 15 centres differ from the snapshot
+Keyboard: 26 natural, 18 accidental, source offsets and natural-key notch construction
+Static parameter declaration cross-check: 158 declarations, 155 mapped, 3 snapshot exclusions, zero unmatched IDs
+art.rs tempo_window/tempo_key_hit: 4
+keyboard.rs at root 41 / bounding box: 44
+official layout + source hit formulas: 52
+official layout + source hit formulas / dormant study only: 1
+snapshot planning only: 319
+strip.rs KEYS_FX/NAME_FX: 14
+strip/arp.rs tab/readout and panel knob formulas: 15
+Snapshot arp: 15
+Snapshot exp: 16
+Snapshot fx: 9
+Snapshot fx_browser: 19
+Snapshot fx_pins: 48
+Snapshot global: 24
+Snapshot keys: 47
+Snapshot lfo: 48
+Snapshot lfo_menu: 8
+Snapshot macro: 18
+Snapshot midi_list: 7
+Snapshot modulation_overlay: 16
+Snapshot notices: 8
+Snapshot parameter_menu: 5
+Snapshot preset_edit: 7
+Snapshot preset_list: 6
+Snapshot presets: 15
+Snapshot rail: 14
+Snapshot settings: 19
+Snapshot settings_submenu: 10
+Snapshot standalone: 4
+Snapshot standalone_settings: 15
+Snapshot upper: 53
+Snapshot wheels: 17
+Snapshot window: 1
+default.svg: 1380 x 788, 98 measured captions, minimum surplus gap 6.25 units
+minimum-width.svg: 860 x 491, 98 measured captions, minimum surplus gap 6.25 units
+compact.svg: 1380 x 462, 77 measured captions, minimum surplus gap 6.25 units
+standalone-rail.svg: 1380 x 52, 13 measured captions, minimum surplus gap 28.86 units
+standalone-upper.svg: 1380 x 411, 69 measured captions, minimum surplus gap 6.25 units
+dial-study.svg: 1380 x 58, 10 measured captions, minimum surplus gap 6.25 units
+keys.svg: 1380 x 326, 9 measured captions, minimum surplus gap 22.46 units
+lfo.svg: 1380 x 326, 42 measured captions, minimum surplus gap 39.44 units
+expression.svg: 1380 x 326, 12 measured captions, minimum surplus gap 54.00 units
+macro.svg: 1380 x 326, 21 measured captions, minimum surplus gap 60.56 units
+arp-overlay.svg: 1380 x 118, 11 measured captions, minimum surplus gap 38.43 units
+presets-overlay.svg: 1380 x 326, 11 measured captions, minimum surplus gap 39.35 units
+fx-browser-overlay.svg: 1380 x 326, 5 measured captions, minimum surplus gap 154.53 units
+routing-overlay.svg: 1380 x 788, 98 measured captions, minimum surplus gap 6.25 units
+audio-midi-overlay.svg: 1380 x 788, 13 measured captions, minimum surplus gap 51.25 units
+parts-study.svg: 1380 x 129, 10 measured captions, minimum surplus gap 32.69 units

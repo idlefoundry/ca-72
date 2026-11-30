@@ -1,0 +1,6 @@
+16 well-formed SVGs, unique group IDs within each drawing.
+Default and minimum widths share identical drawing elements and full drawing bounds.
+Compact view ends at the stock drawer top, y=1041.
+Example dial, readout, browser and routing states are isolated in their studies.
+44 keyboard shapes and distinct stock/standalone rail button groups are present.
+Materials TOML parses and the texture-width and face finish checks pass.
