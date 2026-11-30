@@ -1,0 +1,148 @@
+"""Measure actual preview evidence at both sizes and prepare the review crops."""
+
+from collections import Counter
+from pathlib import Path
+import csv
+import json
+import subprocess
+import sys
+import tomllib
+
+from PIL import Image, ImageChops, ImageDraw
+
+root = Path(__file__).resolve().parents[2]
+out = Path(sys.argv[1])
+controls = tomllib.loads((root/"design/controls.toml").read_text())["controls"]
+by_id = {c["id"]: c for c in controls}
+previous = tomllib.loads(subprocess.check_output(
+    ["git","show","f331211ce11287a8e90c4cb59b9ad7a7250ec340:design/controls.toml"], text=True))
+previous = {c["id"]:c for c in previous["controls"]}
+assert set(by_id) == set(previous)
+assert sum(c["surface"]=="standalone_settings" for c in controls)==18
+for ident, current in by_id.items():
+    old = previous[ident]
+    assert {k:v for k,v in old.items() if k not in {"hit","pos"}} == {
+        k:v for k,v in current.items() if k not in {"hit","pos"}}, ident
+    size = lambda e: (e["hit"][2]-e["hit"][0], e["hit"][3]-e["hit"][1])
+    assert size(old)==size(current), ident
+
+views = {
+    "upper":"keys", "wheels":"wheels", "keys":"keys", "global":"global",
+    "lfo":"lfo", "macro":"macro", "exp":"exp", "arp":"arp", "fx":"fx", "fx_pins":"fx-pins",
+    "rail":"keys", "window":"compact", "standalone":"standalone",
+    "presets":"presets", "preset_list":"preset-list", "preset_edit":"preset-edit",
+    "midi_list":"midi-list", "settings":"settings", "settings_submenu":"settings-submenu",
+    "parameter_menu":"parameter-menu", "lfo_menu":"lfo-menu", "modulation_overlay":"modulation-overlay",
+    "notices":"ultra-notice", "standalone_settings":"standalone-settings", "fx_browser":"fx-browser",
+}
+assert set(views)=={c["surface"] for c in controls}
+pack = out/"pack"
+manifest = json.loads((pack/"manifest.json").read_text())
+physical = {c["param"] for c in manifest["controls"]}
+panel_widths = (3840, 1380)
+# Fixed cloth is a render layer, and its actual alpha must clear source hits, rails and borders.
+loom = Image.open(pack/"loom.png").getchannel("A")
+shields = Image.new("L",loom.size)
+draw = ImageDraw.Draw(shields)
+s = 3840/3108
+for source in controls:
+    if source["surface"] in {"upper","wheels","standalone","rail","keys","window"}:
+        draw.rectangle(tuple(round(v*s) for v in source["hit"]),fill=255)
+for border in [(0,0,36,1775),(3072,0,3108,1775),(0,0,3108,130),
+               (0,925,3108,1041),(0,1759,3108,1775)]:
+    draw.rectangle(tuple(round(v*s) for v in border),fill=255)
+with (out/"checks/loom-clearance.tsv").open("w") as stream:
+    print("width\tnonzero_overlap",file=stream)
+    for width in panel_widths:
+        size = (width,round(loom.height*width/loom.width))
+        alpha = loom.resize(size,Image.Resampling.LANCZOS).point(lambda v:255 if v else 0)
+        blocked = shields.resize(size,Image.Resampling.LANCZOS).point(lambda v:255 if v else 0)
+        count = ImageChops.multiply(alpha,blocked).histogram()[255]
+        print(f"{width}\t{count}",file=stream)
+        assert count == 0, (width,count)
+results = []
+for width in panel_widths:
+    plates = out/"replay"/str(width)
+    scene = Image.open(plates/"keys.png").convert("RGB")
+    bare = Image.open(pack/"face.png").convert("RGB")
+    bare = bare.resize(scene.size, Image.Resampling.LANCZOS)
+    assert scene.width==width
+    with (out/"checks"/f"surface-pixels-{width}.tsv").open("w") as stream:
+        writer = csv.writer(stream,delimiter=chr(9),lineterminator=chr(10))
+        writer.writerow(("surface", "proof", "width", "height", "different_pixels_from_bare"))
+        for surface,name in views.items():
+            with Image.open(plates/f"{name}.png") as proof:
+                assert proof.width==width, (name,proof.size)
+                artifact = proof.convert("RGB")
+                bg = bare.crop((0,0,*artifact.size))
+                delta = ImageChops.difference(artifact,bg).convert("L")
+                count = sum(delta.histogram()[4:])
+                assert count>0, (surface, name)
+                writer.writerow((surface,name,width,proof.height,count))
+
+    # The center of every atlas state has already been verified in pack_assets.py. Replay the
+    # startup physical atlas against genuinely blank pixels at the editor's installed scale.
+    with (out/"checks"/f"physical-pixels-{width}.tsv").open("w") as stream:
+        writer = csv.writer(stream,delimiter=chr(9),lineterminator=chr(10))
+        writer.writerow(("id","center_x","center_y","different_pixels","status"))
+        for control in controls:
+            if control["id"] not in physical and control["element"] not in physical:
+                continue
+            x,y=[round(v*width/3108) for v in control["pos"]]
+            r=max(2,round(5*width/3108))
+            rect=(x-r,y-r,x+r+1,y+r+1)
+            p=ImageChops.difference(scene.crop(rect),bare.crop(rect)).convert("L")
+            count=sum(p.histogram()[4:])
+            status="visible" if count else "not drawn in startup"
+            writer.writerow((control["id"],x,y,count,status))
+            results.append((width,control["id"],status))
+
+crop_dir=out/"crops"
+crop_dir.mkdir(exist_ok=True)
+def crop(source,name,rect):
+    source.crop(rect).save(crop_dir/f"{name}.png")
+with Image.open(out/"replay/3840/keys.png") as native:
+    crop(native,"mixer-scales",(980,297,1550,1145))
+    crop(native,"loom-and-poles",(1730,390,2605,980))
+    crop(native,"preset-glass",(319,936,2430,1015))
+with Image.open(out/"studio.png") as studio:
+    crop(studio,"brass-walnut-iron",(12,17,1068,502))
+with Image.open(out/"replay/3840/standalone-settings.png") as dialog:
+    crop(dialog,"audio-midi-refresh",(443,1800,1135,1990))
+with Image.open(out/"replay/3840/keys.png") as released:
+    # The keyboard crop excludes the velocity indicators and other live input feedback.
+    rect=(850,1645,1020,2150)
+    rest = released.convert("RGB").crop(rect)
+    plate = Image.new("RGB",(3*rest.width,rest.height))
+    plate.paste(rest,(0,0))
+    for i,kind in enumerate(("white","black"),start=1):
+        with Image.open(out/f"replay/3840/key-{kind}-held.png") as held:
+            travel = held.convert("RGB").crop(rect)
+            assert ImageChops.difference(rest,travel).getbbox(), kind
+            plate.paste(travel,(i*rest.width,0))
+    plate.save(crop_dir/"key-travel.png")
+
+interaction_counts = {}
+for width in panel_widths:
+    with (out/"replay"/str(width)/"interactions.tsv").open() as stream:
+        records = list(csv.DictReader(stream,delimiter="\t"))
+    parameter_events = {row["id"] for row in records
+                        if row["observed"].startswith("[(") or row["observed"] == "host set True"}
+    key_poses = {row["id"] for row in records if "changed then restored pixels" in row["observed"]}
+    interaction_counts[width] = {"bound_parameter_events":len(parameter_events),
+                                 "key_press_release_pixels":len(key_poses)}
+    assert len(key_poses) == 44, (width,len(key_poses))
+
+summary = {
+    "placements":len(controls),
+    "host_parameters":len({p for c in controls for p in c["param"]}),
+    "non_parameter_placements":sum(not c["param"] for c in controls),
+    "surface_proofs_per_width":len(views),
+    "physical_atlases":len(physical),
+    "physical_atlas_frames":sum(s["frames"] for s in manifest["sprites"].values()),
+    "startup_physical_pixel_status":dict(Counter(status for width,ident,status in results)),
+    "native_replay":interaction_counts,
+    "review_crops":len(list(crop_dir.glob("*.png"))),
+}
+(out/"checks/full-summary.json").write_text(json.dumps(summary,indent=2)+"\n")
+print(json.dumps(summary,indent=2))

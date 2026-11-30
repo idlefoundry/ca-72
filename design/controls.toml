@@ -341,8 +341,8 @@ param = ["filter_attack"]
 surface = "upper"
 element = "filter_attack"
 states = ["filter_attack: minimum", "filter_attack: interpolated", "filter_attack: maximum"]
-pos = [1548.0, 732.0]
-hit = [1486.0, 670.0, 1610.0, 794.0]
+pos = [1548.0, 743.0]
+hit = [1486.0, 681.0, 1610.0, 805.0]
 
 [[controls]]
 id = "filter_decay"
@@ -352,8 +352,8 @@ param = ["filter_decay"]
 surface = "upper"
 element = "filter_decay"
 states = ["filter_decay: minimum", "filter_decay: interpolated", "filter_decay: maximum"]
-pos = [1754.0, 732.0]
-hit = [1692.0, 670.0, 1816.0, 794.0]
+pos = [1754.0, 743.0]
+hit = [1692.0, 681.0, 1816.0, 805.0]
 
 [[controls]]
 id = "filter_mod"
@@ -396,8 +396,8 @@ param = ["filter_sustain"]
 surface = "upper"
 element = "filter_sustain"
 states = ["filter_sustain: minimum", "filter_sustain: interpolated", "filter_sustain: maximum"]
-pos = [1960.0, 732.0]
-hit = [1898.0, 670.0, 2022.0, 794.0]
+pos = [1960.0, 743.0]
+hit = [1898.0, 681.0, 2022.0, 805.0]
 
 [[controls]]
 id = "fx.lock"
@@ -3146,8 +3146,8 @@ param = ["noise_on"]
 surface = "upper"
 element = "noise_on"
 states = ["released", "pressed", "noise_on: Off", "noise_on: On"]
-pos = [1161.0, 834.0]
-hit = [1103.0, 805.0, 1219.0, 863.0]
+pos = [1161.0, 846.0]
+hit = [1103.0, 817.0, 1219.0, 875.0]
 
 [[controls]]
 id = "noise_type"
@@ -3168,8 +3168,8 @@ param = ["noise_volume"]
 surface = "upper"
 element = "noise_volume"
 states = ["noise_volume: minimum", "noise_volume: interpolated", "noise_volume: maximum"]
-pos = [1002.0, 834.0]
-hit = [940.0, 772.0, 1064.0, 896.0]
+pos = [1002.0, 846.0]
+hit = [940.0, 784.0, 1064.0, 908.0]
 
 [[controls]]
 id = "note_priority"
@@ -3311,8 +3311,8 @@ param = ["osc1_on"]
 surface = "upper"
 element = "osc1_on"
 states = ["released", "pressed", "osc1_on: Off", "osc1_on: On"]
-pos = [1161.0, 372.0]
-hit = [1103.0, 343.0, 1219.0, 401.0]
+pos = [1161.0, 362.0]
+hit = [1103.0, 333.0, 1219.0, 391.0]
 
 [[controls]]
 id = "osc1_range"
@@ -3355,8 +3355,8 @@ param = ["osc1_volume"]
 surface = "upper"
 element = "osc1_volume"
 states = ["osc1_volume: minimum", "osc1_volume: interpolated", "osc1_volume: maximum"]
-pos = [980.0, 372.0]
-hit = [918.0, 310.0, 1042.0, 434.0]
+pos = [960.0, 362.0]
+hit = [898.0, 300.0, 1022.0, 424.0]
 
 [[controls]]
 id = "osc1_waveform"
@@ -3388,8 +3388,8 @@ param = ["osc2_on"]
 surface = "upper"
 element = "osc2_on"
 states = ["released", "pressed", "osc2_on: Off", "osc2_on: On"]
-pos = [1161.0, 520.0]
-hit = [1103.0, 491.0, 1219.0, 549.0]
+pos = [1161.0, 527.0]
+hit = [1103.0, 498.0, 1219.0, 556.0]
 
 [[controls]]
 id = "osc2_range"
@@ -3443,8 +3443,8 @@ param = ["osc2_volume"]
 surface = "upper"
 element = "osc2_volume"
 states = ["osc2_volume: minimum", "osc2_volume: interpolated", "osc2_volume: maximum"]
-pos = [1002.0, 520.0]
-hit = [940.0, 458.0, 1064.0, 582.0]
+pos = [1002.0, 527.0]
+hit = [940.0, 465.0, 1064.0, 589.0]
 
 [[controls]]
 id = "osc2_waveform"
@@ -3542,8 +3542,8 @@ param = ["osc3_volume"]
 surface = "upper"
 element = "osc3_volume"
 states = ["osc3_volume: minimum", "osc3_volume: interpolated", "osc3_volume: maximum"]
-pos = [980.0, 680.0]
-hit = [918.0, 618.0, 1042.0, 742.0]
+pos = [960.0, 680.0]
+hit = [898.0, 618.0, 1022.0, 742.0]
 
 [[controls]]
 id = "osc3_waveform"

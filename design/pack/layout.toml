@@ -94,11 +94,11 @@ at = [726.0, 590.0]
 
 [[control]]
 param = "osc1_volume"
-at = [980, 242]
+at = [960, 232]
 
 [[control]]
 param = "osc1_on"
-at = [1161, 242]
+at = [1161, 232]
 size = [108, 50]
 colour = "blue"
 on = "right"
@@ -116,29 +116,29 @@ on = "right"
 
 [[control]]
 param = "osc2_volume"
-at = [1002, 390]
+at = [1002, 397]
 
 [[control]]
 param = "osc2_on"
-at = [1161, 390]
+at = [1161, 397]
 size = [108, 50]
 colour = "blue"
 on = "right"
 
 [[control]]
 param = "noise_volume"
-at = [1002, 704]
+at = [1002, 716]
 
 [[control]]
 param = "noise_on"
-at = [1161, 704]
+at = [1161, 716]
 size = [108, 50]
 colour = "blue"
 on = "right"
 
 [[control]]
 param = "osc3_volume"
-at = [980, 550]
+at = [960, 550]
 
 [[control]]
 param = "osc3_on"
@@ -197,15 +197,15 @@ at = [1958.0, 264.0]
 
 [[control]]
 param = "filter_attack"
-at = [1548, 602]
+at = [1548, 613]
 
 [[control]]
 param = "filter_decay"
-at = [1754, 602]
+at = [1754, 613]
 
 [[control]]
 param = "filter_sustain"
-at = [1960, 602]
+at = [1960, 613]
 
 [[control]]
 param = "loudness_attack"
@@ -354,22 +354,22 @@ size = 23
 
 [[text]]
 text = "VOLUME"
-at = [991, 150]
+at = [981, 144]
 size = 18
 
 [[text]]
 text = "ON"
-at = [1161, 150]
+at = [1161, 144]
 size = 18
 
 [[text]]
 text = "OSC 1"
-at = [858, 214]
+at = [858, 204]
 size = 17
 
 [[text]]
 text = "OSC 2"
-at = [858, 362]
+at = [858, 369]
 size = 17
 
 [[text]]
@@ -379,7 +379,7 @@ size = 17
 
 [[text]]
 text = "NOISE"
-at = [858, 682]
+at = [858, 694]
 size = 17
 
 [[text]]
@@ -429,7 +429,7 @@ size = 18
 
 [[text]]
 text = "POLES"
-at = [1865, 454]
+at = [1754, 484]
 size = 18
 
 [[text]]
@@ -439,22 +439,22 @@ size = 18
 
 [[text]]
 text = "FILTER CONTOUR"
-at = [1755, 485]
+at = [1755, 506]
 size = 22
 
 [[text]]
 text = "ATTACK"
-at = [1548, 512]
+at = [1548, 528]
 size = 17
 
 [[text]]
 text = "DECAY"
-at = [1754, 510]
+at = [1754, 528]
 size = 17
 
 [[text]]
 text = "SUSTAIN"
-at = [1960, 512]
+at = [1960, 528]
 size = 17
 
 [[text]]

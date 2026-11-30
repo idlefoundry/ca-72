@@ -437,13 +437,17 @@ def lower_console():
     for name in ("pitch_wheel", "mod_wheel"):
         x, y = positions[name]
         block(name + ".well", x, y, 60, 130, .003, .001, gasket, .0012)
-        block(name, x, y+5, 49, 99, .0074, .004, iron, .002)
+        cap = block(name, x, y+5, 49, 99, .0074, .004, iron, .002)
+        switches[name] = cap
         for dy in range(-36, 47, 8):
-            tube(name + ".flute", [(x-19,y+dy,.008),(x+19,y+dy,.008)], .65, pipe_iron)
+            flute = tube(name + ".flute", [(x-19,y+dy,.008),(x+19,y+dy,.008)], .65, pipe_iron)
+            bpy.context.view_layer.update()
+            flute.parent = cap
+            flute.matrix_parent_inverse = cap.matrix_world.inverted()
         type_on_face(name + ".legend", name.split("_")[0].upper(), x, y+82, 10)
     for name in ("glide_on", "decay_on", "retrigger", "note_priority"):
         x, y = positions[name]
-        rocker(name, x, y, 48, 22)
+        switches[name] = rocker(name, x, y, 43, 21)
         type_on_face(name + ".legend", {"note_priority": "PRIORITY"}.get(name, name.split("_")[0].upper()), x, y+26, 9.2)
     gland("velocity_jack", *positions["velocity_jack"], 11)
     for i in range(1,11):
@@ -521,6 +525,18 @@ moving_controls = draw_console()
 corner = lower_console()
 standalone_rail, rail_caps = rail_console(False)
 hosted_rail, _ = rail_console(True)
+
+if "--native" in sys.argv:
+    sys.path.insert(0, str(ROOT / "design/full"))
+    from render_assets import export
+    from loom import place
+    cloth = finish("pw.modulation.cloth", "#544031", .86, grain=((2200, 1400, 2900),
+                   "#33281e", "#87664c"), bump=.00016)
+    thread = finish("pw.modulation.thread", "#c0a17d", .8)
+    place(gland, elbow, cloth, thread, type_on_face)
+    export(OUT, scene, SCENE_MAP, positions, switches, keys, corner, standalone_rail,
+           hosted_rail, world, render, moving_controls, timed_parts)
+    sys.exit(0)
 
 
 def hide(objects, value):

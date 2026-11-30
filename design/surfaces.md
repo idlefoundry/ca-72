@@ -2,7 +2,11 @@
 
 Pneumatic Works preview inventory from `origin/main` at `a561a27e135c699823a4360534b3fca5af26348a`. Each row is in scope. **Drafted** means the region appears in the [2D proof](layout-proof.svg). **Audited** means the source and states are identified for the next wave. Both statuses describe design work.
 
-The [concept replay](concept/replay.md) maps the current 4K and editor-width plates to these source surfaces.
+The [concept replay](concept/replay.md) maps the design plates to these source surfaces.
+The [full preview replay](full/replay.md) opens the source editors at 3840 and 1380 pixels.
+The generated `checks/surface-pixels-*.tsv` files record the proof for each manifest surface.
+Representative menu rows in the original design manifest describe concept templates. At runtime
+the editor places the actual rows using its own menu origin, visible range and input geometry.
 
 ## Persistent panel and lower views
 
@@ -34,7 +38,7 @@ GLOBAL, KEYS, LFO and EXP are mutually exclusive. MACRO is independent of that s
 | Control context and value entry | Knob and selector menus, shape mode, glide range, bend range, QUALITY shutter, LFO reverse and wave mode, source/target lists, depth and Remove/Remove All, macro rename, custom text/numeric entry, invalid and accepted text, tooltips, assignment rings and live woven leads. Meter and modulation marks track the source editor's states. | `context_menu` in [editor](../crates/ca72-plugin/src/editor.rs), [entry](../crates/ca72-plugin/src/editor/entry.rs), [value entry art](../crates/ca72-panel/src/value_entry.rs), [modulation art and hit tests](../crates/ca72-panel/src/modulation.rs) | Audited |
 | Standalone top corner | Tempo control and readout, modulation menu and typed entry, Typing and Panic with pressed feedback, MIDI activity. Reachable from each page and from the compact view. | `tempo_hit` and `tempo_key_hit` in [art](../crates/ca72-panel/src/art.rs), `tempo_hovered` in the [editor LFO module](../crates/ca72-plugin/src/editor/lfo_page.rs) and the standalone interaction tests in [editor](../crates/ca72-plugin/src/editor.rs) | Drafted |
 | Standalone Audio & MIDI settings | Read-only backend and audio status, input/output device and channel selection, sample rate and buffer, immediate Tempo value, MIDI inputs/channel, menu choices and footer paging, Refresh, Cancel and Apply/Done with disabled, focus and issue states. | `Dialog`, `Choice` and input dispatch in [standalone settings](../crates/ca72-plugin/src/standalone_settings.rs), [source action and geometry contract](../crates/ca72-plugin/src/standalone_dialog.rs), dialog composition in [editor](../crates/ca72-plugin/src/editor.rs) | Drafted |
-| Notices and dialogs | Scrollable What's New with close, standalone startup error with close, real-time warning, ULTRA first-use note, MIDI notes, agent and update statuses. The first-use ULTRA notice consumes a pointer press anywhere in the visible editor and persists that it was read. Preserve each surface's own dismissal and focus behavior. | [What's New](../crates/ca72-panel/src/whats_new.rs), [startup error](../crates/ca72-plugin/src/standalone_error.rs), `show_release_notes`, `ultra_note` and `draw` in [editor](../crates/ca72-plugin/src/editor.rs) | Audited |
+| Notices and dialogs | Scrollable What's New with close, standalone startup error with close, real-time warning, ULTRA first-use note, MIDI notes, agent and update statuses. The first-use ULTRA notice consumes a pointer press in the visible editor and persists that it was read. What's New, Audio & MIDI, an open value-entry field and an active typed readout handle the press first. Preserve each surface's own dismissal and focus behavior. | [What's New](../crates/ca72-panel/src/whats_new.rs), [startup error](../crates/ca72-plugin/src/standalone_error.rs), `show_release_notes`, `ultra_note` and `draw` in [editor](../crates/ca72-plugin/src/editor.rs) | Audited |
 
 ## Inventory and geometry for the proof check
 
