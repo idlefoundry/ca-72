@@ -14,8 +14,8 @@ sys.path.insert(0, str(ROOT / "tools/panel-3d"))
 import studio_rig
 
 from upper_layout import (
-    BAYS, DIVIDERS, FACE_LEGENDS, HEADER_CENTRE, HEADER_SIZE, HEIGHT, KEY_CONTROL,
-    RETURN, RETURN_ARROW, WIDTH, legend, meter_marks,
+    BAYS, DIVIDERS, FACE_LEGENDS, HEADER_CENTRE, HEADER_SIZE, HEIGHT, KEY_CAP,
+    KEY_CONTROL, KEY_RECESS, RETURN, RETURN_ARROW, WIDTH, legend, meter_marks,
 )
 
 SCALE = .00027
@@ -100,7 +100,7 @@ def trim(name, points, z, depth, mat):
     return finish(obj, name, mat, .0005)
 
 
-def text(name, caption, x, y, size, z, mat, font):
+def text(name, caption, x, y, size, z, mat, font, *, face_ink=False):
     glyphs = bpy.data.curves.new(name, "FONT")
     glyphs.body = caption
     glyphs.font = font
@@ -111,6 +111,10 @@ def text(name, caption, x, y, size, z, mat, font):
     obj.location = point(x, y, z)
     bpy.context.scene.collection.objects.link(obj)
     finish(obj, name, mat)
+    # The relief here is a rendering proxy for flat printed ink. Keep the
+    # primary lettering and diffuse response without mirroring its glyph mesh.
+    if face_ink:
+        obj.visible_glossy = False
     # FONT alignment uses line metrics. Centre the actual ink rectangle instead.
     bpy.context.view_layer.update()
     bounds = obj.bound_box
@@ -173,6 +177,7 @@ class Parts:
                     if slot.material == self.materials["Lens"]:
                         slot.link = "OBJECT"
                         slot.material = lens
+        return root
 
     def validate_positions(self):
         # One dependency-graph evaluation covers first imports and cached copies alike.
@@ -217,10 +222,11 @@ def meter(control, mats, live):
 
 
 def conduit(mats):
-    # A shallow crowned stamping gives the chrome several reflection angles.
+    # Keep the crown's exposed facets below 45° so the chrome primarily
+    # reflects the studio above it, even at the two long rolled edges.
     rings = [(77, 23), (2987, 23), (3040, 0)]
-    profile = [(-1, .0011), (-.86, .0024), (-.62, .0036), (.62, .0036),
-               (.86, .0024), (1, .0011)]
+    profile = [(-1, .0016), (-.76, .0025), (-.49, .0034), (-.42, .0036),
+               (.42, .0036), (.49, .0034), (.76, .0025), (1, .0016)]
     vertices = [point(x, 226 + v * half_h, z) for x, half_h in rings for v, z in profile]
     n = len(profile)
     faces = [(i, i + 1, n + i + 1, n + i) for i in range(n - 1)]
@@ -230,7 +236,7 @@ def conduit(mats):
     mesh.update()
     obj = bpy.data.objects.new(mesh.name, mesh)
     bpy.context.scene.collection.objects.link(obj)
-    finish(obj, obj.name, mats["Trim"])
+    finish(obj, obj.name, mats["conduit"])
     # The left return terminates in a pressed end cap.
     trim("Conduit end cap", [(57, 226), (77, 203), (77, 249)],
          .0019, .0018, mats["Trim"])
@@ -254,7 +260,8 @@ def face(mats, font):
                     .00013, .0003, mats["teal"])
         rounded_box(name + ".inset print field", x, 532, right - left - 20, 566, 10,
                     .00019, .00012, mats["bay"])
-        text(name + ".print", name, x, HEADER_CENTRE, HEADER_SIZE, .00038, mats["Index"], font)
+        text(name + ".print", name, x, HEADER_CENTRE, HEADER_SIZE, .00038, mats["Index"], font,
+             face_ink=True)
     rounded_box("Setup enamel", WIDTH / 2, 918, 2996, 166, 12, .00014, .00022, mats["setup"])
     bar("Setup rule", (56, 833), (3052, 833), 5, .00028, mats["teal"])
     for a, b in DIVIDERS:
@@ -271,7 +278,7 @@ def face(mats, font):
             bar("Key control dash", start, end, 3.5, .00034, mats["teal"])
     inks = {"teal": mats["teal"], "ink": mats["Well"], "red": mats["route"]}
     for x, y, size, caption, role in FACE_LEGENDS:
-        text(caption, caption, x, y, size, .00044, inks[role], font)
+        text(caption, caption, x, y, size, .00044, inks[role], font, face_ink=True)
 
 
 def quality_window(name, x, y, artwork):
@@ -310,15 +317,22 @@ def pilot_material(drive):
     radius.operation = "LENGTH"
     tree.links.new(flatten.outputs[0], radius.inputs[0])
     filament = tree.nodes.new("ShaderNodeValToRGB")
-    filament.color_ramp.elements[0].color = studio_rig.hex_to_lin("#fff2bc")
-    filament.color_ramp.elements.new(.19).color = studio_rig.hex_to_lin("#ffae42")
-    filament.color_ramp.elements.new(.36).color = studio_rig.hex_to_lin("#c7480e")
+    filament.color_ramp.elements[0].color = studio_rig.hex_to_lin("#ffefab")
+    filament.color_ramp.elements.new(.16).color = studio_rig.hex_to_lin("#ffc53b")
+    filament.color_ramp.elements.new(.36).color = studio_rig.hex_to_lin("#c97012")
     filament.color_ramp.elements.new(.50).color = studio_rig.hex_to_lin("#481709")
     filament.color_ramp.elements[-1].color = (0, 0, 0, 1)
     tree.links.new(radius.outputs["Value"], filament.inputs[0])
     bsdf = tree.nodes.get("Principled BSDF")
     tree.links.new(filament.outputs[0], bsdf.inputs["Emission Color"])
-    bsdf.inputs["Emission Strength"].default_value = drive
+    # A sampled emitter provides local spill. The microscopic lens pattern is
+    # visible to the camera without acting as a second, noisy light source.
+    paths = tree.nodes.new("ShaderNodeLightPath")
+    intensity = tree.nodes.new("ShaderNodeMath")
+    intensity.operation = "MULTIPLY"
+    intensity.inputs[1].default_value = drive
+    tree.links.new(paths.outputs["Is Camera Ray"], intensity.inputs[0])
+    tree.links.new(intensity.outputs[0], bsdf.inputs["Emission Strength"])
     return lens
 
 
@@ -331,9 +345,10 @@ def pilot(parts, mats, name, x, y, radius, drive, mounted=0, live=True):
                 height=mounted + .0019)
     if drive:
         data = bpy.data.lights.new(name + ".spill", "POINT")
-        data.energy = .010 * drive
-        data.color = (1, .26, .045)
-        data.shadow_soft_size = .003
+        data.energy = .008 * drive
+        data.color = (1, .48, .055)
+        data.shadow_soft_size = .0045
+        data.specular_factor = .24
         obj = bpy.data.objects.new(data.name, data)
         bpy.context.scene.collection.objects.link(obj)
         obj.location = point(x, y, mounted + .0085)
@@ -361,6 +376,7 @@ def controls(parts, mats, font, rows, stock_art, live):
                 factor = min(width, height) * SCALE * .75 / .0216
                 parts.place("knob", name, (x, y), (factor, factor, .8), angle=.55)
             elif kind == "jack":
+                disk(name + ".well", x, y, 10, .0004, .00048, mats["socket"])
                 parts.place("jack", name, (x, y), (1.27, 1.27, 1))
             elif kind == "lamp":
                 pilot(parts, mats, name, x, y, 22, 2.0 if identifier == "power_lamp" else 0)
@@ -368,8 +384,8 @@ def controls(parts, mats, font, rows, stock_art, live):
                 # HI is the middle detent; keep the chrome bat on its mechanical axis.
                 parts.place("toggle", name, (x, y), (1, 1, 1), neutral_toggle=True)
             elif kind == "button":
-                rounded_box(name + ".seam", x, y, 88, 32, 5, .0011, .0014, mats["socket"])
-                rounded_box(name, x, y, 80, 26, 4, .0033, .003, mats["Body"])
+                rounded_box(name + ".seam", x, y, *KEY_RECESS, 5, .0011, .0014, mats["socket"])
+                rounded_box(name, x, y, *KEY_CAP, 4, .0033, .003, mats["Body"])
             else:
                 vertical = height > width
                 w, h = (width, height) if vertical else (height, width)
@@ -379,7 +395,25 @@ def controls(parts, mats, font, rows, stock_art, live):
             lx, ly, caption, size = legend(c)
             text(name + ".label", caption, lx, ly, size,
                  .00355 if kind == "button" else .0006,
-                 mats["Index"] if kind == "button" else mats["Well"], font)
+                 mats["Index"] if kind == "button" else mats["Well"], font, face_ink=True)
+
+
+def validate_control_anchors(scene, rows):
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    for row in rows:
+        x, y = row["pos"]
+        name = row["element"]
+        hit, _, _, _, obj, _ = scene.ray_cast(depsgraph, Vector(point(x, y, .95)),
+                                             Vector((0, 0, -1)))
+        if not hit or not (obj.name == name or obj.name.startswith(name + ".")):
+            raise RuntimeError(f"{row['id']} anchor falls on {obj.name if hit else 'empty space'}")
+        # Stock key hit boxes include the adjacent note/direction sign. The
+        # toggle includes LO, HI and ULTRA captions around its actual pivot.
+        left, _, right, _ = row["hit"]
+        if row["kind"] in {"button", "toggle"} and x != (left + right) / 2:
+            print(f"{name}: drawn {obj.name} at ({x:g}, {y:g}); "
+                  f"stock hit centre dx={(left + right) / 2 - x:+g}", flush=True)
+    print(f"Camera rays hit all {len(rows)} declared upper anchors", flush=True)
 
 
 def materials():
@@ -392,6 +426,7 @@ def materials():
         "Body": material("Black-brown Bakelite", "#211E1B", .54, grain=.000012, specular=.065),
         "Index": material("Cream ink", "#FFF3CF", .64, specular=.025),
         "Trim": material("Chrome", "#ADADAB", .23, metal=1),
+        "conduit": material("Polished chrome stamping", "#D9DADC", .19, metal=1),
         "rivets": material("Steel rivets", "#595A55", .29, metal=1),
         "Well": material("Dark ink and wells", "#171A1C", .65, specular=.025),
         "socket": material("Dark phenolic socket", "#100C0A", .64, specular=.028),
@@ -408,6 +443,7 @@ def materials():
 def studio(scene):
     studio_rig.setup_studio_lights(scene)
     scene.objects["KeySoftbox"].data.color = (1.0, .92, .78)
+    scene.objects["FillSoftbox"].data.energy = 2.7
     # The world texture's normal is the ray direction. Generated coordinates
     # are undefined on a world shader and give the metal a flat environment.
     world = scene.world.node_tree
@@ -443,6 +479,7 @@ def main():
         raise RuntimeError(f"Upper hero is missing scene elements: {missing}")
     print(f"{len(upper)} named upper scene elements", flush=True)
     parts.validate_positions()
+    validate_control_anchors(scene, upper)
     studio(scene)
     width = args.width
     studio_rig.make_ortho_cam(scene, 0, 0, width, round(width * HEIGHT / WIDTH),

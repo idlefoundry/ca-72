@@ -11,9 +11,11 @@ BAYS = (
 )
 HEADER_CENTRE = (148 + 203) / 2
 HEADER_SIZE = 46
+KEY_CAP = (68, 26)
+KEY_RECESS = (72, 32)
 DIVIDERS = (
     ((79, 437), (795, 437)), ((79, 626), (795, 626)),
-    ((863, 502), (1385, 502)), ((1449, 449), (2063, 449)),
+    ((863, 507), (1385, 507)), ((1449, 449), (2063, 449)),
     ((2128, 449), (2585, 449)),
 )
 RETURN = ((2555, 764), (2555, 803), (1123, 803), (1123, 769))
@@ -50,7 +52,9 @@ def legend(control):
         return 2492, y, label, size
     if identifier == "osc3_control":
         return x, 786, "OSC CTRL", 19
-    if identifier in {"osc1_volume", "osc2_volume", "osc3_volume", "noise_volume", "ext_volume"}:
+    if identifier in {"noise_volume", "ext_volume"}:
+        return x, y - 62, "NOISE LEVEL" if identifier == "noise_volume" else label, size
+    if identifier in {"osc1_volume", "osc2_volume", "osc3_volume"}:
         return x, y - 68, label, size
     if identifier == "noise_type":
         return x, 269, label, size

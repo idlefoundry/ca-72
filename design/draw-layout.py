@@ -11,7 +11,9 @@ from pathlib import Path
 import sys
 import tomllib
 
-from upper_layout import BAYS, FACE_LEGENDS, HEADER_CENTRE, HEADER_SIZE, legend, meter_marks
+from upper_layout import (
+    BAYS, FACE_LEGENDS, HEADER_CENTRE, HEADER_SIZE, KEY_CAP, KEY_RECESS, legend, meter_marks,
+)
 
 DESIGN = Path(__file__).resolve().parent
 WIDTH = 3108
@@ -43,6 +45,14 @@ def rect(x, y, width, height, color, radius=8, stroke="none"):
 
 def circle(x, y, r, color, stroke="none"):
     return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{color}" stroke="{stroke}" stroke-width="3"/>'
+
+
+def resize_handle(right, bottom, width, height):
+    body = rect(right - width, bottom - height, width, height, DARK, 5)
+    for offset in (9, 16, 23):
+        body += (f'<path d="M{right-offset} {bottom-5} l{offset-5} {-offset+5}" '
+                 f'stroke="{CREAM}" stroke-width="2.5"/>')
+    return body
 
 
 def meter(x, y, width, height):
@@ -109,7 +119,7 @@ def control(c, dy=0, stock_art=None):
         radius = min(width, height) * .40
         body = circle(x, y, radius, "#adadab", INK) + circle(x, y, radius * .58, INK)
         if identifier == "velocity_jack":
-            body += caption(x + 30, t - 16, "VELOCITY", 21)
+            body += caption(x + 22, t - 9, "VELOCITY", 21)
         elif not upper:
             label = "OUT" if surface == "macro" else "LEVEL" if surface == "lfo" else label
             body += caption(x, b + 16, label, 22)
@@ -156,12 +166,15 @@ def control(c, dy=0, stock_art=None):
         body = rect(l + 4, t + 4, width - 8, height - 8, DARK)
         body += caption(x, b + 14, "MOD" if identifier == "mod_wheel" else label, 20)
     elif kind == "grip":
-        body = rect(l + 4, t + 4, width - 8, height - 8, DARK)
-        for offset in (12, 22, 32):
-            body += f'<path d="M{r-offset} {b-8} l{offset-8} {-offset+8}" stroke="{CREAM}" stroke-width="3"/>'
+        body = resize_handle(r - 32, b - 30, 52, 27)
     elif identifier == "quality":
         body = circle(x, y, 23, "#adadab", INK) + circle(x, y, 16, INK)
         body += circle(x, y, 10, "#d6d0b7", "#666662")
+    elif upper and kind == "button":
+        w, h = KEY_RECESS
+        body = rect(x - w / 2, y - h / 2, w, h, "#201e1b", 5)
+        w, h = KEY_CAP
+        body += rect(x - w / 2, y - h / 2, w, h, DARK, 4)
     elif upper and kind in {"switch", "toggle"}:
         w, h = width * .75, height * .75
         body = rect(x - w / 2, y - h / 2, w, h, "#adadab", 6, INK)
@@ -169,7 +182,7 @@ def control(c, dy=0, stock_art=None):
     else:
         shortcuts = {
             "octave_down": "−", "octave_up": "+", "note_priority": "PRIORITY",
-            "standalone.typing": "TYPE", "rail.settings": "SET",
+            "standalone.typing": "TYPE", "rail.settings": "SETUP",
         }
         label = shortcuts.get(identifier, label)
         if surface == "lfo" and identifier.startswith("lfo") and "_" in identifier:
@@ -181,7 +194,8 @@ def control(c, dy=0, stock_art=None):
         if identifier in {"note_priority", "retrigger", "glide_on", "decay_on"}:
             body += caption(l - 13, y, label, 21, INK, "end")
         elif not upper:
-            size = min(22, (width - 2 * pad - 10) / (len(label) * .64))
+            cap = 19 if surface == "presets" and kind == "tab" else 22
+            size = min(cap, (width - 2 * pad - 10) / (len(label) * .64))
             body += caption((l + r) / 2, y, label, size, CREAM)
     if upper and not identifier.startswith("pilot.stage"):
         lx, ly, label, size = legend(c)
@@ -228,7 +242,7 @@ def draw(surface, stock_art=None):
         for c in rail:
             print(control(c, stock_art=stock_art))
     if surface == "compact":
-        print(rect(3068, 1066, 40, 40, "#adadab", 2))
+        print(resize_handle(3098, 1097, 28, 27))
     elif surface not in {"upper", "rail"}:
         print(rect(0, 1106, WIDTH, height - 1106, "#e0d3aa", 0))
         print(rect(24, 1125, WIDTH - 48, height - 1125 - 22, "#eee3bd", 16, TEAL))
