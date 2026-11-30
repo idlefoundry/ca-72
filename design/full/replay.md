@@ -77,7 +77,7 @@ export CA72_PNEUMATIC_LAYOUT="$PWD/design/pack"
 export CA72_PNEUMATIC_ART="$out/pack" CA72_PNEUMATIC_REVIEW="$out/replay"
 build test --locked -j2 -p ca72-panel --features native-preview --lib \
   pneumatic_native_artwork -- --ignored --nocapture > "$out/checks/native-artwork.log" 2>&1
-for name in selector context drawer fx audio_midi lower; do
+for name in selector context drawer fx rail audio_midi lower; do
   build test --locked -j2 -p ca72-plugin --features pneumatic-preview --lib \
     "pneumatic_${name}_witness" -- --ignored --nocapture > "$out/checks/$name.log" 2>&1
 done

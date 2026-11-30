@@ -1582,7 +1582,25 @@ fn pneumatic_fx_witness() {
         );
         fx_action(&mut e, fx::centre(target), target);
         assert!(!fake.preset_status().locked);
+        fake.take();
         for slot in 0..SLOTS {
+            fake.take();
+            let target = FxTarget::Name(slot);
+            let xy = fx::centre(target);
+            go(&mut e, Point { x: 2., y: 2. });
+            let before = window_frame(&mut e).clone();
+            let bounds = fx_action(&mut e, xy, target);
+            assert_eq!(effects_done(&mut e, &fake, 1), [format!("window {slot}")]);
+            let delta = shown_delta(&mut e, &before, bounds);
+            book.source(
+                &format!("fx.slot{}.name", slot + 1),
+                "rack",
+                "hover",
+                "slot effect display",
+                bounds,
+                delta,
+                "the source slot display highlighted and opened its effect window",
+            );
             let target = FxTarget::Tab(slot);
             let before = window_frame(&mut e).clone();
             let bounds = fx_action(&mut e, fx::centre(target), target);
@@ -1650,7 +1668,33 @@ fn pneumatic_fx_witness() {
                     (FxTarget::Field(slot, place), "value"),
                     (FxTarget::Arrow(slot, place), "menu"),
                 ] {
-                    let bounds = fx_action(&mut e, fx::centre(target), target);
+                    let xy = fx::centre(target);
+                    let bounds = live_hit_box(xy, |x, y| e.fx_scene.hit(x, y) == Some(target));
+                    go(&mut e, Point { x: 2., y: 2. });
+                    let rest = window_frame(&mut e).clone();
+                    let pointed = if suffix == "value" {
+                        fx::pin_at(slot, place)
+                    } else {
+                        xy
+                    };
+                    let p = at(&e, pointed);
+                    go(&mut e, p);
+                    e.draw();
+                    if suffix == "value" {
+                        let shown = e.fx_scene.pin(slot, place).unwrap();
+                        assert!(shown.text.as_ref().is_some_and(|text| !text.is_empty()));
+                        assert_eq!(shown.target, index);
+                    } else {
+                        assert_eq!(e.fx_scene.hover, Some(target));
+                    }
+                    let delta = shown_delta(&mut e, &rest, bounds);
+                    let area = pixels(&e, bounds);
+                    window_frame(&mut e)
+                        .clone_rect(area)
+                        .unwrap()
+                        .save_png(book.folder.join(format!("{id}.{suffix}-active.png")))
+                        .unwrap();
+                    assert_eq!(fx_action(&mut e, xy, target), bounds);
                     let list = e.fx_scene.list.as_ref().expect("real pin editor opened");
                     assert_eq!(list.slot, slot);
                     assert!(list.find.is_some());
@@ -1660,7 +1704,7 @@ fn pneumatic_fx_witness() {
                         "opened",
                         "pin editor control",
                         bounds,
-                        0,
+                        delta,
                         "opened source parameter overlay for this slot",
                     );
                     assert!(keyed(&mut e, Key::Escape));
@@ -1685,18 +1729,60 @@ fn pneumatic_fx_witness() {
                 break;
             }
         }
+        let list = e.fx_scene.list.as_ref().expect("replacement catalogue");
+        let xy = fx::find_at(list, 5.5);
+        let target = e.fx_scene.hit(xy.0, xy.1).expect("FIND field");
+        assert!(matches!(target, FxTarget::Find(_)));
+        let bounds = fx_action(&mut e, xy, target);
+        let before = window_frame(&mut e).clone();
+        assert!(keyed(&mut e, Key::Character("Plate".into())));
+        e.draw();
+        let list = e.fx_scene.list.as_ref().unwrap();
+        assert_eq!(list.query.text, "Plate");
+        let matches: Vec<_> = list
+            .rows
+            .iter()
+            .filter(|row| row.count.is_none() && !row.action && !row.name.is_empty())
+            .map(|row| row.name.as_str())
+            .collect();
+        assert_eq!(matches, ["Plate"]);
+        let delta = shown_delta(&mut e, &before, bounds);
+        book.source(
+            "fx_browser.search",
+            "effect-browser",
+            "editing",
+            "catalogue FIND",
+            bounds,
+            delta,
+            "source keyboard input narrowed the visible catalogue",
+        );
+        book.save("catalogue-filtered", window_frame(&mut e));
+        assert!(keyed(&mut e, Key::Escape));
+        e.draw();
+
+        let first = e.fx_scene.list.as_ref().unwrap().order;
+        let alternative = FxOrder::ALL
+            .into_iter()
+            .find(|order| *order != first)
+            .unwrap();
+        let list = e.fx_scene.list.as_ref().unwrap();
+        let xy = fx::find_at(list, fx::order_col(alternative) as f64 + 0.5);
+        fx_action(&mut e, xy, FxTarget::Order(alternative));
         for order in FxOrder::ALL {
             let chosen = e.fx_scene.list.as_ref().unwrap();
             let xy = fx::find_at(chosen, fx::order_col(order) as f64 + 0.5);
+            let before = window_frame(&mut e).clone();
             let bounds = fx_action(&mut e, xy, FxTarget::Order(order));
             assert_eq!(e.fx_scene.list.as_ref().unwrap().order, order);
+            let area = pixels(&e, bounds);
+            let delta = difference(&before, window_frame(&mut e), area);
             book.source(
                 &format!("fx.order.{:?}", order).to_lowercase(),
                 "effect-browser",
                 "selected",
                 "browser grouping",
                 bounds,
-                0,
+                delta,
                 "source catalogue grouping selected",
             );
         }
@@ -1707,16 +1793,18 @@ fn pneumatic_fx_witness() {
             .position(|r| r.count.is_none() && !r.name.is_empty())
             .unwrap();
         let xy = fx::row_centre(list, row);
+        let before = window_frame(&mut e).clone();
         let bounds = fx_action(&mut e, xy, FxTarget::Row(row));
         let observed = effects_done(&mut e, &fake, 1);
         assert!(!observed.is_empty());
+        let delta = shown_delta(&mut e, &before, bounds);
         book.source(
             "fx_browser.effect_row",
             "effect-browser",
             "activated",
             "effect catalogue result",
             bounds,
-            0,
+            delta,
             "selected a live catalogue result and invoked the fake backend",
         );
     }
@@ -1730,6 +1818,155 @@ fn activate_page(e: &mut Editing, key: BarTarget) {
     let p = at(e, strip::centre(e.rail, StripTarget::Bar(key)));
     click(e, p);
     e.draw();
+}
+
+#[test]
+#[ignore = "writes pressed and released evidence for the source rail"]
+fn pneumatic_rail_witness() {
+    let root = PathBuf::from(std::env::var_os("CA72_PNEUMATIC_REVIEW").unwrap());
+    let scratch = tempfile::tempdir().unwrap();
+    for width in [1380, 3840] {
+        let library = Library::at(scratch.path().join(width.to_string()));
+        library
+            .save("Steam Valves", vec![("cutoff".into(), 4.)], None)
+            .unwrap();
+        let initial = Ca72Params::default();
+        *initial.preset.write().unwrap() = "Steam Valves".into();
+        let (mut e, _, params) = editing_for_api(initial, library.clone(), PluginApi::Standalone);
+        e.use_effects(FxView::new(Some(crate::fx_view::fake::Fake::with(
+            &["Chorus"],
+            &["Delay", "Plate"],
+        ))));
+        e.fit(1., width, width);
+        let mut book = Witness::new(&root, width, "rail");
+        for (action, name) in [
+            (BarTarget::Star, "star"),
+            (BarTarget::Next, "next"),
+            (BarTarget::Prev, "prev"),
+            (BarTarget::Name, "name"),
+            (BarTarget::Save, "save"),
+            (BarTarget::Global, "global"),
+            (BarTarget::Keyboard, "keys"),
+            (BarTarget::Lfo, "lfo"),
+            (BarTarget::Mpe, "exp"),
+            (BarTarget::Macro, "macro"),
+            (BarTarget::Arp, "arp"),
+            (BarTarget::Fx, "fx"),
+            (BarTarget::Settings, "settings"),
+            (BarTarget::Panel, "panel"),
+        ] {
+            let before_preset = preset(&params);
+            let before_favorite = library.find(&before_preset).unwrap().favorite;
+            let before_expanded = e.expanded();
+            go(&mut e, Point { x: 2., y: 2. });
+            let rest = window_frame(&mut e).clone();
+            let xy = strip::centre(e.rail, StripTarget::Bar(action));
+            let bounds = live_hit_box(xy, |x, y| e.on_rail((x, y)) == Some(action));
+            let p = at(&e, xy);
+            go(&mut e, p);
+            press(&mut e);
+            assert_eq!(e.browser.bar.held, Some(action));
+            let rect = pixels(&e, bounds);
+            let held = window_frame(&mut e).clone();
+            let delta = difference(&rest, &held, rect);
+            let outcome = match action {
+                BarTarget::Star => {
+                    assert_eq!(
+                        library.find(&before_preset).unwrap().favorite,
+                        !before_favorite
+                    );
+                    "toggled the selected preset's persisted favourite"
+                }
+                BarTarget::Prev | BarTarget::Next => {
+                    assert_ne!(preset(&params), before_preset);
+                    "selected a different preset through the source rail"
+                }
+                BarTarget::Name => {
+                    assert!(e.browser.open);
+                    "opened the preset browser"
+                }
+                BarTarget::Save => {
+                    assert_eq!(e.browser.drawer.focus, Some(FieldId::SaveName));
+                    "opened the save form and focused its name"
+                }
+                BarTarget::Global => {
+                    assert_eq!(e.lower_page(), BarTarget::Global);
+                    "showed the GLOBAL panel"
+                }
+                BarTarget::Keyboard => {
+                    assert!(e.keyboard_shown());
+                    "showed the keyboard page"
+                }
+                BarTarget::Lfo => {
+                    assert!(e.page_shows());
+                    "showed the LFO page"
+                }
+                BarTarget::Mpe => {
+                    assert!(e.expression_shows());
+                    "showed the Expression page"
+                }
+                BarTarget::Macro => {
+                    assert!(e.macros_show());
+                    "replaced the wheels with the macro column"
+                }
+                BarTarget::Arp | BarTarget::Fx => {
+                    let expected = if action == BarTarget::Arp {
+                        Lower::Arp
+                    } else {
+                        Lower::Fx
+                    };
+                    assert_eq!(e.lower.which, expected);
+                    assert!(e.lower.open);
+                    "opened the expected source lower drawer"
+                }
+                BarTarget::Settings => {
+                    assert!(e.learning.menu_open());
+                    "opened the source Settings menu"
+                }
+                BarTarget::Panel => {
+                    assert_ne!(e.expanded(), before_expanded);
+                    "changed the live viewport state"
+                }
+            };
+            if delta > 0 {
+                held.clone_rect(rect)
+                    .unwrap()
+                    .save_png(book.folder.join(format!("{name}-held.png")))
+                    .unwrap();
+            }
+            book.source(
+                &format!("rail.{name}"),
+                "effects rail",
+                "held",
+                "source rail control",
+                bounds,
+                delta,
+                outcome,
+            );
+            release(&mut e);
+            assert!(e.browser.bar.held.is_none());
+            if delta > 0 {
+                let released = window_frame(&mut e);
+                let moved = difference(&held, released, rect);
+                if name != "name" {
+                    assert!(moved > 0, "released {name} cap did not travel");
+                }
+                released
+                    .clone_rect(rect)
+                    .unwrap()
+                    .save_png(book.folder.join(format!("{name}-released.png")))
+                    .unwrap();
+            }
+            if e.browser.open {
+                e.browser.show(false, &params);
+                e.follow_drawer();
+                slid(&mut e);
+            }
+            if e.learning.menu_open() {
+                e.learning.close_menu();
+            }
+        }
+    }
 }
 
 #[test]

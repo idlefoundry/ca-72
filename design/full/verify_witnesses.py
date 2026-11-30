@@ -68,6 +68,7 @@ families = {
     "presets-midi": "drawer",
     "fx": "fx",
     "lower": "lower",
+    "rail": "rail",
 }
 widths = [1380, 3840]
 metrics = {}
