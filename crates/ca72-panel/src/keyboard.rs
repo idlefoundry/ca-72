@@ -700,11 +700,11 @@ fn drawing(scene: &Scene, fonts: &Fonts, paint_case: bool) -> String {
             "#d9d2c0"
         );
     }
-    if paint_case {
-        out += &format!(
-            "<rect x='402' y='{KEYBED_TOP}' width='2648' height='632' fill='#0c100e' rx='7' stroke='#241d15' stroke-width='6'/>"
-        );
-    }
+    // The native case shows through around the keybed. Inside it, the opaque backing
+    // keeps the lower panel's artwork from showing through the transparent key sprites.
+    out += &format!(
+        "<rect x='402' y='{KEYBED_TOP}' width='2648' height='632' fill='#0c100e' rx='7' stroke='#241d15' stroke-width='6'/>"
+    );
     if scene.skin == Skin::Drawn {
         for dark in [false, true] {
             for relative in 0..KEYS {
@@ -868,6 +868,37 @@ fn pressed_key(source: &Pixmap) -> Pixmap {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn keyboard_backing_covers_the_note_area_without_covering_the_native_case() {
+        let fonts = Fonts::default();
+        let mut frame = crate::strip::blank(1.0).unwrap();
+        let scene = Scene {
+            skin: Skin::Worn,
+            ..Scene::default()
+        };
+        let document = art::document(
+            [
+                0.0,
+                art::PANEL_H,
+                f64::from(frame.width()),
+                f64::from(frame.height()),
+            ],
+            frame.width(),
+            frame.height(),
+            &drawing(&scene, &fonts, false),
+        );
+        let options = usvg::Options {
+            fontdb: fonts.database(),
+            ..Default::default()
+        };
+        let tree = usvg::Tree::from_str(&document, &options).unwrap();
+        resvg::render(&tree, Transform::identity(), &mut frame.as_mut());
+        let y = (BED[1] - art::PANEL_H + 10.0) as u32;
+        assert_eq!(frame.pixel(524, y).unwrap().alpha(), 255);
+        assert_eq!(frame.pixel(819, y).unwrap().alpha(), 255);
+        assert_eq!(frame.pixel(390, y).unwrap().alpha(), 0);
+    }
 
     #[test]
     fn typing_octave_indicator_is_redrawn_when_its_root_changes() {
