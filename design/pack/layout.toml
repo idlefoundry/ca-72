@@ -1,0 +1,857 @@
+# Flight Director '65 uses the same 3108-unit width as the official panel.
+# Face coordinates start at the top of the enamel, above the source-stage headings.
+format = 1
+controls = 8
+
+[panel]
+face = 1010
+wood = 90
+
+[fixtures]
+power = [2950, 908]
+lamp = [3030, 908]
+overload = [1375, 729]
+ultra = [2773, 908]
+plate = [2530, -85]
+phones = [2923, 440, 32]
+screws = [[30, -45, 8], [3078, -45, 8], [30, 988, 8], [3078, 988, 8]]
+
+[[control]]
+param = "tune"
+at = [550, 890]
+
+[[control]]
+param = "osc_mod"
+at = [1190, 890]
+size = [108, 50]
+colour = "red"
+on = "right"
+
+[[control]]
+param = "glide"
+at = [760, 890]
+
+[[control]]
+param = "mod_mix"
+at = [970, 890]
+
+[[control]]
+param = "osc1_range"
+at = [180, 202]
+
+[[control]]
+param = "osc2_range"
+at = [180, 397]
+
+[[control]]
+param = "osc3_range"
+at = [180, 592]
+
+[[control]]
+param = "osc2_frequency"
+at = [425, 397]
+big = true
+
+[[control]]
+param = "osc3_frequency"
+at = [425, 592]
+big = true
+
+[[control]]
+param = "osc1_waveform"
+at = [665, 202]
+
+[[control]]
+param = "osc2_waveform"
+at = [665, 397]
+
+[[control]]
+param = "osc3_waveform"
+at = [665, 592]
+
+[[control]]
+param = "osc3_control"
+at = [440, 753]
+size = [55, 111]
+colour = "red"
+on = "top"
+
+[[control]]
+param = "osc2_timed"
+at = [180, 489]
+
+[[control]]
+param = "osc3_timed"
+at = [180, 684]
+
+[[control]]
+param = "osc1_shape_mod"
+at = [665, 294]
+
+[[control]]
+param = "osc2_shape_mod"
+at = [665, 489]
+
+[[control]]
+param = "osc3_shape_mod"
+at = [665, 684]
+
+[[control]]
+param = "osc1_volume"
+at = [1020, 174]
+
+[[control]]
+param = "osc1_on"
+at = [1211, 174]
+size = [108, 50]
+colour = "blue"
+on = "right"
+
+[[control]]
+param = "ext_volume"
+at = [1020, 738]
+
+[[control]]
+param = "ext_on"
+at = [1211, 738]
+size = [108, 50]
+colour = "blue"
+on = "right"
+
+[[control]]
+param = "osc2_volume"
+at = [1020, 315]
+
+[[control]]
+param = "osc2_on"
+at = [1211, 315]
+size = [108, 50]
+colour = "blue"
+on = "right"
+
+[[control]]
+param = "noise_volume"
+at = [1020, 597]
+
+[[control]]
+param = "noise_on"
+at = [1211, 597]
+size = [108, 50]
+colour = "blue"
+on = "right"
+
+[[control]]
+param = "osc3_volume"
+at = [1020, 456]
+
+[[control]]
+param = "osc3_on"
+at = [1211, 456]
+size = [108, 50]
+colour = "blue"
+on = "right"
+
+[[control]]
+param = "noise_type"
+at = [770, 749]
+size = [44, 114]
+colour = "blue"
+on = "bottom"
+
+[[control]]
+param = "filter_mode"
+at = [1590, 405]
+
+[[control]]
+param = "filter_mod"
+at = [2010, 405]
+size = [108, 50]
+colour = "red"
+on = "right"
+
+[[control]]
+param = "keyboard_control_1"
+at = [1800, 540]
+size = [108, 48]
+colour = "red"
+on = "right"
+
+[[control]]
+param = "keyboard_control_2"
+at = [2010, 540]
+size = [108, 48]
+colour = "red"
+on = "right"
+
+[[control]]
+param = "filter_poles"
+at = [1800, 405]
+
+[[control]]
+param = "cutoff"
+at = [1590, 214]
+
+[[control]]
+param = "emphasis"
+at = [1800, 214]
+
+[[control]]
+param = "contour_amount"
+at = [2010, 214]
+
+[[control]]
+param = "filter_attack"
+at = [1590, 724]
+
+[[control]]
+param = "filter_decay"
+at = [1800, 724]
+
+[[control]]
+param = "filter_sustain"
+at = [2010, 724]
+
+[[control]]
+param = "loudness_attack"
+at = [2255, 465]
+
+[[control]]
+param = "loudness_decay"
+at = [2480, 465]
+
+[[control]]
+param = "loudness_sustain"
+at = [2368, 698]
+
+[[control]]
+param = "volume"
+at = [2730, 215]
+
+[[control]]
+param = "main_output"
+at = [2923, 215]
+size = [110, 48]
+colour = "blue"
+on = "right"
+
+[[control]]
+param = "a440"
+at = [1400, 890]
+size = [112, 50]
+colour = "blue"
+on = "right"
+
+[[control]]
+param = "feedback"
+at = [1375, 456]
+
+[[control]]
+param = "quality"
+at = [2615, 908]
+size = [50, 80.83333333333333]
+across = false
+
+[[line]]
+from = [38, 67]
+to = [66, 67]
+width = 3
+
+[[line]]
+from = [440, 67]
+to = [819, 67]
+width = 3
+
+[[line]]
+from = [38, 67]
+to = [38, 827]
+width = 2
+
+[[line]]
+from = [819, 67]
+to = [819, 827]
+width = 2
+
+[[line]]
+from = [38, 827]
+to = [819, 827]
+width = 2
+
+[[text]]
+at = [253, 67]
+text = "OSCILLATORS + NOISE"
+size = 32
+
+[[line]]
+from = [38, 110]
+to = [819, 110]
+width = 5
+
+[[line]]
+from = [848, 67]
+to = [876, 67]
+width = 3
+
+[[line]]
+from = [1250, 67]
+to = [1451, 67]
+width = 3
+
+[[line]]
+from = [848, 67]
+to = [848, 827]
+width = 2
+
+[[line]]
+from = [1451, 67]
+to = [1451, 827]
+width = 2
+
+[[line]]
+from = [848, 827]
+to = [1451, 827]
+width = 2
+
+[[text]]
+at = [1063, 67]
+text = "MIXER"
+size = 32
+
+[[line]]
+from = [819, 110]
+to = [841, 110]
+width = 5
+
+[[line]]
+from = [830, 100]
+to = [841, 110]
+width = 5
+
+[[line]]
+from = [830, 120]
+to = [841, 110]
+width = 5
+
+[[line]]
+from = [848, 110]
+to = [1451, 110]
+width = 5
+
+[[line]]
+from = [1480, 67]
+to = [1508, 67]
+width = 3
+
+[[line]]
+from = [1882, 67]
+to = [2112, 67]
+width = 3
+
+[[line]]
+from = [1480, 67]
+to = [1480, 827]
+width = 2
+
+[[line]]
+from = [2112, 67]
+to = [2112, 827]
+width = 2
+
+[[line]]
+from = [1480, 827]
+to = [2112, 827]
+width = 2
+
+[[text]]
+at = [1695, 67]
+text = "FILTER"
+size = 32
+
+[[line]]
+from = [1451, 110]
+to = [1473, 110]
+width = 5
+
+[[line]]
+from = [1462, 100]
+to = [1473, 110]
+width = 5
+
+[[line]]
+from = [1462, 120]
+to = [1473, 110]
+width = 5
+
+[[line]]
+from = [1480, 110]
+to = [2112, 110]
+width = 5
+
+[[line]]
+from = [2141, 67]
+to = [2169, 67]
+width = 3
+
+[[line]]
+from = [2510, 67]
+to = [2590, 67]
+width = 3
+
+[[line]]
+from = [2141, 67]
+to = [2141, 827]
+width = 2
+
+[[line]]
+from = [2590, 67]
+to = [2590, 827]
+width = 2
+
+[[line]]
+from = [2141, 827]
+to = [2590, 827]
+width = 2
+
+[[text]]
+at = [2339, 67]
+text = "AMPLIFIER"
+size = 32
+
+[[line]]
+from = [2112, 110]
+to = [2134, 110]
+width = 5
+
+[[line]]
+from = [2123, 100]
+to = [2134, 110]
+width = 5
+
+[[line]]
+from = [2123, 120]
+to = [2134, 110]
+width = 5
+
+[[line]]
+from = [2141, 110]
+to = [2590, 110]
+width = 5
+
+[[line]]
+from = [2619, 67]
+to = [2647, 67]
+width = 3
+
+[[line]]
+from = [2990, 67]
+to = [3070, 67]
+width = 3
+
+[[line]]
+from = [2619, 67]
+to = [2619, 827]
+width = 2
+
+[[line]]
+from = [3070, 67]
+to = [3070, 827]
+width = 2
+
+[[line]]
+from = [2619, 827]
+to = [3070, 827]
+width = 2
+
+[[text]]
+at = [2818, 67]
+text = "OUTPUT"
+size = 32
+
+[[line]]
+from = [2590, 110]
+to = [2612, 110]
+width = 5
+
+[[line]]
+from = [2601, 100]
+to = [2612, 110]
+width = 5
+
+[[line]]
+from = [2601, 120]
+to = [2612, 110]
+width = 5
+
+[[line]]
+from = [2619, 110]
+to = [3070, 110]
+width = 5
+
+[[line]]
+from = [40, 839]
+to = [817, 839]
+width = 2
+
+[[line]]
+from = [850, 839]
+to = [1449, 839]
+width = 2
+
+[[line]]
+from = [1482, 839]
+to = [2110, 839]
+width = 2
+
+[[line]]
+from = [2143, 839]
+to = [2588, 839]
+width = 2
+
+[[line]]
+from = [2621, 839]
+to = [3068, 839]
+width = 2
+
+[[line]]
+from = [71, 314]
+to = [786, 314]
+width = 2
+
+[[line]]
+from = [71, 514]
+to = [786, 514]
+width = 2
+
+[[line]]
+from = [1509, 636]
+to = [2083, 636]
+width = 2
+
+[[line]]
+from = [2175, 360]
+to = [2557, 360]
+width = 2
+
+[[line]]
+from = [1321, 174]
+to = [1417, 174]
+width = 2
+
+[[line]]
+from = [1331, 534]
+to = [1417, 534]
+width = 2
+
+[[line]]
+from = [2670, 345]
+to = [3020, 345]
+width = 2
+
+[[line]]
+from = [1570, 910]
+to = [2400, 910]
+width = 2
+
+[[text]]
+at = [244, 906]
+text = "OPERATIONS"
+size = 38
+
+[[text]]
+at = [1984, 883]
+text = "ENGINE STATUS"
+size = 29
+
+[[text]]
+at = [1984, 950]
+text = "LO / HI / ULTRA"
+size = 23
+
+[[text]]
+at = [78, 202]
+text = "OSC 1"
+size = 22
+
+[[text]]
+at = [78, 397]
+text = "OSC 2"
+size = 22
+
+[[text]]
+at = [78, 592]
+text = "OSC 3"
+size = 22
+
+[[text]]
+at = [1355, 200]
+text = "RETURN"
+size = 21
+
+[[text]]
+at = [1375, 785]
+text = "OVERLOAD"
+size = 23
+
+[[text]]
+at = [1800, 624]
+text = "FILTER ENVELOPE"
+size = 25
+
+[[text]]
+at = [2368, 343]
+text = "LOUDNESS ENVELOPE"
+size = 25
+
+[[text]]
+at = [2923, 503]
+text = "PHONES"
+size = 26
+
+[[text]]
+at = [2950, 987]
+text = "POWER"
+size = 23
+
+[[text]]
+at = [550, 967]
+text = "TUNE"
+size = 23
+
+[[text]]
+at = [1190, 937]
+text = "OSC MOD"
+size = 23
+
+[[text]]
+at = [760, 967]
+text = "GLIDE"
+size = 23
+
+[[text]]
+at = [970, 967]
+text = "MOD MIX"
+size = 23
+
+[[text]]
+at = [180, 268]
+text = "RANGE"
+size = 23
+
+[[text]]
+at = [180, 463]
+text = "RANGE"
+size = 23
+
+[[text]]
+at = [180, 658]
+text = "RANGE"
+size = 23
+
+[[text]]
+at = [425, 474]
+text = "FREQUENCY"
+size = 23
+
+[[text]]
+at = [425, 669]
+text = "FREQUENCY"
+size = 23
+
+[[text]]
+at = [665, 268]
+text = "WAVEFORM"
+size = 23
+
+[[text]]
+at = [665, 463]
+text = "WAVEFORM"
+size = 23
+
+[[text]]
+at = [665, 658]
+text = "WAVEFORM"
+size = 23
+
+[[text]]
+at = [435, 816]
+text = "OSC 3 KEY FOLLOW"
+size = 21
+
+[[text]]
+at = [245, 490]
+text = "TIMED"
+size = 18
+
+[[text]]
+at = [245, 685]
+text = "TIMED"
+size = 18
+
+[[text]]
+at = [730, 295]
+text = "MOD"
+size = 18
+
+[[text]]
+at = [730, 490]
+text = "MOD"
+size = 18
+
+[[text]]
+at = [730, 685]
+text = "MOD"
+size = 18
+
+[[text]]
+at = [920, 174]
+text = "OSC 1"
+size = 23
+
+[[text]]
+at = [1211, 221]
+text = "IN"
+size = 23
+
+[[text]]
+at = [920, 738]
+text = "EXT"
+size = 23
+
+[[text]]
+at = [1211, 785]
+text = "IN"
+size = 23
+
+[[text]]
+at = [920, 315]
+text = "OSC 2"
+size = 23
+
+[[text]]
+at = [1211, 362]
+text = "IN"
+size = 23
+
+[[text]]
+at = [920, 597]
+text = "NOISE"
+size = 23
+
+[[text]]
+at = [1211, 644]
+text = "IN"
+size = 23
+
+[[text]]
+at = [920, 456]
+text = "OSC 3"
+size = 23
+
+[[text]]
+at = [1211, 503]
+text = "IN"
+size = 23
+
+[[text]]
+at = [725, 811]
+text = "NOISE COLOUR"
+size = 21
+
+[[text]]
+at = [1590, 482]
+text = "MODE"
+size = 23
+
+[[text]]
+at = [2010, 452]
+text = "FILTER MOD"
+size = 23
+
+[[text]]
+at = [1800, 587]
+text = "KEY FOLLOW 1"
+size = 23
+
+[[text]]
+at = [2010, 587]
+text = "KEY FOLLOW 2"
+size = 23
+
+[[text]]
+at = [1800, 482]
+text = "POLES"
+size = 23
+
+[[text]]
+at = [1590, 291]
+text = "CUTOFF"
+size = 23
+
+[[text]]
+at = [1800, 291]
+text = "EMPHASIS"
+size = 23
+
+[[text]]
+at = [2010, 291]
+text = "CONTOUR"
+size = 23
+
+[[text]]
+at = [1590, 801]
+text = "ATTACK"
+size = 23
+
+[[text]]
+at = [1800, 801]
+text = "DECAY"
+size = 23
+
+[[text]]
+at = [2010, 801]
+text = "SUSTAIN"
+size = 23
+
+[[text]]
+at = [2255, 542]
+text = "ATTACK"
+size = 23
+
+[[text]]
+at = [2480, 542]
+text = "DECAY"
+size = 23
+
+[[text]]
+at = [2368, 775]
+text = "SUSTAIN"
+size = 23
+
+[[text]]
+at = [2730, 292]
+text = "VOLUME"
+size = 23
+
+[[text]]
+at = [2923, 262]
+text = "MAIN OUT"
+size = 23
+
+[[text]]
+at = [1400, 937]
+text = "A440"
+size = 23
+
+[[text]]
+at = [1375, 533]
+text = "FEEDBACK"
+size = 23
+
+[[text]]
+at = [2615, 987]
+text = "QUALITY"
+size = 23
+
+[[text]]
+at = [1064, 807]
+text = "CHANNEL LEVEL"
+size = 21
