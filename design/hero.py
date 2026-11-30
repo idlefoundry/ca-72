@@ -164,7 +164,6 @@ class Parts:
                         slot.link = "OBJECT"
                         slot.material = lens
 
-
     def validate_positions(self):
         # One dependency-graph evaluation covers first imports and cached copies alike.
         depsgraph = bpy.context.evaluated_depsgraph_get()
@@ -240,7 +239,7 @@ def face(mats, font):
         (2828, 53, 42, "CA-72", "teal"),
         (1829, 472, 21, "FILTER CONTOUR", "teal"),
         (2357, 472, 21, "LOUDNESS CONTOUR", "teal"),
-        (1792, 782, 23, "PER-VOICE FEEDBACK RETURN", "route"),
+        (2215, 786, 26, "PER-VOICE FEEDBACK RETURN", "route"),
         (1470, 876, 28, "SETUP", "teal"),
         (123, 334, 22, "OSC 1", "Well"),
         (123, 514, 22, "OSC 2", "Well"),
@@ -263,7 +262,7 @@ def controls(parts, mats, font, rows, active_stages):
             factor = min(width, height) * SCALE * .75 / .0216
             parts.place("knob", name, (x, y), (factor, factor, .8), angle=.55)
             if kind == "selector":
-                label_at = (x, top - 19)
+                label_at = (318, 670) if identifier == "osc3_range" else (x, top - 19)
             elif identifier == "feedback":
                 label_at = (2504, y)
         elif kind == "meter":
@@ -289,9 +288,26 @@ def controls(parts, mats, font, rows, active_stages):
             w, h = (width, height) if vertical else (height, width)
             factors = (w * SCALE * .75 / .014, h * SCALE * .75 / .023, 1)
             parts.place("rocker", name, (x, y), factors, 0 if vertical else math.pi / 2)
-        text(name + ".label", caption, *label_at, 19 if kind == "button" else 23,
+        text(name + ".label", caption, *label_at, 20 if kind == "button" else 28,
              .0035 if kind == "button" else .00057,
              mats["Index"] if kind == "button" else mats["Well"], font)
+
+
+def materials():
+    return {
+        "cream": material("Cream satin enamel", "#E0D3AA", .53, grain=.000028),
+        "bay": material("Light cream enamel", "#EEE3BD", .52, grain=.000028),
+        "paper": material("Warm ivory", "#EEE3BD", .61),
+        "teal": material("Teal satin enamel", "#12646D", .54, grain=.000024),
+        "Body": material("Black-brown Bakelite", "#373534", .52, grain=.000012),
+        "Index": material("Cream ink", "#FFF3CF", .64),
+        "Trim": material("Chrome", "#ADADAB", .23, metal=1),
+        "Well": material("Dark ink and wells", "#282F35", .64),
+        "Lens": material("Dark amber pilot", "#80512C", .30),
+        "pilot_on": material("Tungsten amber pilot", "#FFBE67", .28, emission=.62),
+        "route": material("Feedback return ink", "#75473C", .64),
+        "red": material("Meter headroom ink", "#9F3C30", .64),
+    }
 
 
 def main():
@@ -307,20 +323,7 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     scene, backend = studio_rig.reset_scene(samples=args.samples)
     font = bpy.data.fonts.load(str(ROOT / "third_party/urw-gothic/URWGothic-Demi.otf"))
-    mats = {
-        "cream": material("Cream satin enamel", "#E0D3AA", .53, grain=.000028),
-        "bay": material("Light cream enamel", "#EEE3BD", .52, grain=.000028),
-        "paper": material("Warm ivory", "#EEE3BD", .61),
-        "teal": material("Teal satin enamel", "#12646D", .54, grain=.000024),
-        "Body": material("Black-brown Bakelite", "#373534", .52, grain=.000012),
-        "Index": material("Cream ink", "#FFF3CF", .64),
-        "Trim": material("Chrome", "#ADADAB", .23, metal=1),
-        "Well": material("Dark ink and wells", "#282F35", .64),
-        "Lens": material("Dark amber pilot", "#80512C", .30),
-        "pilot_on": material("Tungsten amber pilot", "#FFBE67", .28, emission=.62),
-        "route": material("Feedback return ink", "#75473C", .64),
-        "red": material("Meter headroom ink", "#9F3C30", .64),
-    }
+    mats = materials()
     face(mats, font)
     with (DESIGN / "controls.toml").open("rb") as source:
         stock = tomllib.load(source)["controls"]

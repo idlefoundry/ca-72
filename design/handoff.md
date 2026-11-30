@@ -83,3 +83,35 @@ Use the Blender-enabled Python on the authorized render host and the shared rig 
 | 18 Completeness | Live source counts above. Scene, render and interaction gates pending. |
 
 The meters are proposed diagnostics and the pilot sequence is visual only. Their final signal taps and timing envelope need to be specified when wiring the preview. The branch has no concept critic verdict yet.
+
+## Candidate caption and display evidence
+
+On the 1380 px proof for `233dde3`, the OSC 2 TIMED cap at the top of the OSC 3 row touched that row's RANGE caption. The label for the feedback return also crossed the dashed key-control trace. The candidate moves RANGE to the gap at (318, 670) and moves the return legend along the return line to (2215, 786), past the dashed trace. Ordinary upper legends went from 23 to 28 units in the hero. At 1380 logical px, URW Gothic Demi metrics put uppercase RANGE at about 9.4 px of ink, compared with about 7.7 px at the previous size. The supplied image was inspected at 1380 px. The corrected type and clearances still need inspection on the candidate raster. Canonical control centres, hit geometry, IDs and the stock skin-pack layout retain their tested values.
+
+Run from the theme checkout on omarchy after getting the render lease. Choose a new directory for this candidate and run the two Cycles jobs serially. The example uses the stock QUALITY HI lamp and the exact Expression overlay functions for the amber dot matrix and seven-segment numbers. The SVG export embeds those PNGs with no external image links. The key study covers the natural and sharp shared GLBs that do not appear in the upper hero.
+
+```sh
+set -eu
+render_root="$HOME/plugin-ui-renders/ca-72/atomic-utility-58"
+candidate="$render_root/candidate-$(git rev-parse --short HEAD)"
+shared="$HOME/plugin-ui-renders/shared/parts"
+bpy_python="$HOME/tmp-ms20-blender/.venv/bin/python"
+batch="$HOME/plugin-ui-themes/shared/render_batch.py"
+
+CARGO_TARGET_DIR="$candidate/target" cargo run -j2 -p ca72-panel \
+  --example atomic_proof_art -- "$candidate/stock-art"
+python3 design/draw-layout.py --export-dir "$candidate/flat" --stock-art "$candidate/stock-art"
+rsvg-convert -w 1380 "$candidate/flat/compact.svg" -o "$candidate/compact-1380.png"
+rsvg-convert -w 1380 "$candidate/flat/expanded.svg" -o "$candidate/expanded-1380.png"
+rsvg-convert -w 1380 "$candidate/flat/exp.svg" -o "$candidate/expression-1380.png"
+
+python3 "$batch" -- "$bpy_python" design/hero.py --parts "$shared" \
+  --output "$candidate/cycles-hero-4k.png" --samples 24 --width 3840 --lit-stages 3
+python3 "$batch" -- "$bpy_python" design/hero-parts.py --parts "$shared" \
+  --output "$candidate/keys-study.png"
+magick "$candidate/cycles-hero-4k.png" -resize 1380x "$candidate/cycles-hero-1380.png"
+```
+
+Inspect the candidate at `cycles-hero-1380.png` and compare the two caption areas with the supplied proof. The critic's flat inputs are `flat/compact.svg`, `flat/expanded.svg` and `flat/<surface>.svg` for the other 24 surface names in the manifest. The expanded proof represents Global. `flat/exp.svg` shows the seven-segment sample; compact and expanded show the stock QUALITY and dot-matrix samples. The other flat views remain placement proofs for alternate states, templates and controls. Windows checked Python syntax, formatting, SVG generation and source geometry. The new Rust exporter and Blender scripts await execution on omarchy.
+
+The `concept-1` render remains the first, rejected study.

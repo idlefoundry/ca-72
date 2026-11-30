@@ -3,6 +3,9 @@
 Run from any directory with Python 3.11+. Without arguments, write the expanded
 Global view to stdout. Pass a surface name to draw that surface below the rail.
 """
+import argparse
+from base64 import b64encode
+from contextlib import redirect_stdout
 from html import escape
 from pathlib import Path
 import sys
@@ -55,7 +58,13 @@ def meter(x, y, width, height):
     )
 
 
-def control(c, dy=0):
+def stock_image(path, x, y, w, h):
+    png = b64encode(path.read_bytes()).decode("ascii")
+    return (f'<image x="{x}" y="{y}" width="{w}" height="{h}" '
+            f'href="data:image/png;base64,{png}"/>')
+
+
+def control(c, dy=0, stock_art=None):
     x, y = c["pos"]
     l, t, r, b = c["hit"]
     title = f'<title>{escape(c["id"])} • {escape(c["label"])}</title>'
@@ -75,9 +84,15 @@ def control(c, dy=0):
         if c["id"] == "feedback":
             body += caption(x + 86, y, label, anchor="start")
         else:
-            body += caption(x, t - 19 if kind == "selector" else b + 12, label)
+            caption_x, caption_y = (318, 670) if c["id"] == "osc3_range" else (
+                x, t - 19 if kind == "selector" else b + 12
+            )
+            body += caption(caption_x, caption_y, label, 28)
     elif kind == "meter":
         body = meter(x, y, width, height) + caption(x, b + 12, label, 21)
+    elif c["id"] == "quality_indicator" and stock_art is not None:
+        body = stock_image(stock_art / "quality-hi.png", l, t, width, height)
+        body += caption(x, b + 12, "QUALITY · HI", 24)
     elif kind == "lamp":
         radius = min(width, height) * .44
         body = circle(x, y, radius, INK, "#aead9e") + circle(x, y, radius * .62, "#80512c")
@@ -90,19 +105,27 @@ def control(c, dy=0):
         body = rect(l, t, width, height, DARK if kind == "black_key" else CREAM, 4, "#807760")
     elif kind in {"display", "row"}:
         body = rect(l, t, width, height, "#192c30", 8, "#a5a79a")
-        body += caption(x, y, "PRESET NAME" if c["id"] == "rail.name" else label, 23, "#ffbe67")
+        samples = {
+            "rail.name": ("dot-matrix.png", 260, 50),
+            "pressure_mod.readout": ("seven-segment.png", 170, 62),
+        }
+        if stock_art is not None and c["id"] in samples:
+            name, sample_w, sample_h = samples[c["id"]]
+            body += stock_image(stock_art / name, x - sample_w / 2, y - sample_h / 2, sample_w, sample_h)
+        else:
+            body += caption(x, y, "PRESET NAME" if c["id"] == "rail.name" else label, 23, "#ffbe67")
     else:
         pad = 4
         body = rect(l + pad, t + pad, width - pad * 2, height - pad * 2, DARK)
         if c["surface"] == "upper" and kind in {"switch", "toggle"}:
             body += rect(x - width * .23, y - height * .34, width * .46, height * .52, "#7a6d58", 5)
-            body += caption(x, b + 12, label, 22)
+            body += caption(x, b + 12, label, 28)
         else:
             body += caption(x, y, label, 22, CREAM)
     return f'<g id="{escape(c["id"])}">{title}{body}</g>'
 
 
-def draw(surface):
+def draw(surface, stock_art=None):
     rail = [c for c in CONTROLS if c["surface"] == "rail"]
     lower = [c for c in CONTROLS if c["surface"] == surface]
     if surface not in {"compact", "upper"} and not lower:
@@ -114,7 +137,7 @@ def draw(surface):
         height = 1106
     art = (DESIGN / "skin-pack/art/panel.svg").read_text(encoding="utf-8")
     print(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" '
-          f'width="{WIDTH}" height="{height}" font-family="Arial, Liberation Sans, sans-serif" font-weight="700">')
+          f'width="{WIDTH}" height="{height}" font-family="URW Gothic, Arial, Liberation Sans, sans-serif" font-weight="700">')
     print('<title>Atomic Utility ’58 • CA-72 placement draft</title>')
     # Stock art backs its fixed light print with teal. The concept uses dark ink on warm enamel.
     art = art.replace('id="bay-fields" fill="#133f46"', 'id="bay-fields" fill="#eee3bd"')
@@ -130,15 +153,15 @@ def draw(surface):
         print(caption(89, y, name, 22, anchor="start"))
     print(caption(1829, 472, "FILTER CONTOUR", 21, TEAL))
     print(caption(2357, 472, "LOUDNESS CONTOUR", 21, TEAL))
-    print(caption(1792, 782, "PER-VOICE FEEDBACK RETURN", 23, "#75473c"))
+    print(caption(2215, 786, "PER-VOICE FEEDBACK RETURN", 26, "#75473c"))
     print(caption(1470, 876, "SETUP", 28, TEAL))
     for c in CONTROLS:
         if c["surface"] == "upper":
-            print(control(c))
+            print(control(c, stock_art=stock_art))
     if surface != "upper":
         print(rect(0, 1010, WIDTH, 96, "#133f46", 0))
         for c in rail:
-            print(control(c))
+            print(control(c, stock_art=stock_art))
     if surface == "compact":
         print(rect(3068, 1066, 40, 40, "#adadab", 2))
     elif surface not in {"upper", "rail"}:
@@ -153,11 +176,25 @@ def draw(surface):
             lower += [c for c in CONTROLS if c["surface"] == ("fx" if surface == "fx_pins" else "fx_pins")]
         lower.sort(key=lambda c: c["kind"] == "black_key")
         for c in lower:
-            print(control(c, dy))
+            print(control(c, dy, stock_art))
         print(rect(3058, 1808, 42, 44, "#adadab", 5, INK))
     print("</svg>")
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    draw(sys.argv[1] if len(sys.argv) > 1 else "global")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("surface", nargs="?", default="global")
+    parser.add_argument("--export-dir", type=Path, help="Write compact, expanded and every surface SVG.")
+    parser.add_argument("--stock-art", type=Path, help="Embed CA-72 display and QUALITY PNGs from this directory.")
+    args = parser.parse_args()
+    if args.export_dir is None:
+        draw(args.surface, args.stock_art)
+    else:
+        args.export_dir.mkdir(parents=True, exist_ok=True)
+        surfaces = {c["surface"] for c in CONTROLS} | {"compact"}
+        for surface in sorted(surfaces):
+            name = "expanded" if surface == "global" else surface
+            with (args.export_dir / f"{name}.svg").open("w", encoding="utf-8", newline="\n") as proof:
+                with redirect_stdout(proof):
+                    draw(surface, args.stock_art)
