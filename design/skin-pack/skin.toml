@@ -1,0 +1,27 @@
+format = 1
+id = "com.idlefoundry.ca72-atomic-utility-58"
+name = "Atomic Utility '58"
+version = "0.1.0"
+plugin = "ca-72"
+summary = "Draft upper layout with numbered, enamelled signal bays."
+license = "GPL-3.0-or-later"
+license_files = ["LICENSE"]
+
+[[creators]]
+name = "Idle Foundry Ltd."
+role = "layout and drawing"
+
+[[assets]]
+path = "layout.toml"
+origin = "original"
+author = "Idle Foundry Ltd."
+
+[[assets]]
+path = "art/panel.svg"
+origin = "original"
+author = "Idle Foundry Ltd."
+
+[look]
+base = "classic"
+layout = "layout.toml"
+art = "art/panel.svg"

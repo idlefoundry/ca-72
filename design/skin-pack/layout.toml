@@ -1,0 +1,507 @@
+# Atomic Utility ’58 upper geometry. The pack check uses the stock renderer.
+
+format = 1
+controls = 8
+
+[panel]
+face = 880
+wood = 130
+
+[fixtures]
+power = [2980, 788]
+lamp = [2860, 788]
+overload = [1305, 570]
+ultra = [2380, 788]
+plate = [2735, -104]
+phones = [2934, 593, 34]
+screws = [[52, -26, 7], [3056, -26, 7]]
+
+[[control]]
+param = "tune"
+at = [164, 788]
+
+[[control]]
+param = "osc_mod"
+at = [788, 788]
+size = [108, 50]
+colour = "red"
+on = "right"
+
+[[control]]
+param = "glide"
+at = [372, 788]
+
+[[control]]
+param = "mod_mix"
+at = [580, 788]
+
+[[control]]
+param = "osc1_range"
+at = [232, 213]
+
+[[control]]
+param = "osc2_range"
+at = [232, 395]
+
+[[control]]
+param = "osc3_range"
+at = [232, 579]
+
+[[control]]
+param = "osc2_frequency"
+at = [405, 395]
+big = true
+
+[[control]]
+param = "osc3_frequency"
+at = [405, 579]
+big = true
+
+[[control]]
+param = "osc1_waveform"
+at = [566, 213]
+
+[[control]]
+param = "osc2_waveform"
+at = [566, 395]
+
+[[control]]
+param = "osc3_waveform"
+at = [566, 579]
+
+[[control]]
+param = "osc3_control"
+at = [111, 583]
+size = [55, 111]
+colour = "red"
+on = "top"
+
+[[control]]
+param = "osc2_timed"
+at = [232, 481]
+
+[[control]]
+param = "osc3_timed"
+at = [232, 665]
+
+[[control]]
+param = "osc1_shape_mod"
+at = [724, 213]
+
+[[control]]
+param = "osc2_shape_mod"
+at = [724, 395]
+
+[[control]]
+param = "osc3_shape_mod"
+at = [724, 579]
+
+[[control]]
+param = "osc1_volume"
+at = [940, 210]
+
+[[control]]
+param = "osc1_on"
+at = [940, 314]
+size = [108, 50]
+colour = "blue"
+on = "right"
+
+[[control]]
+param = "ext_volume"
+at = [1123, 463]
+
+[[control]]
+param = "ext_on"
+at = [1123, 567]
+size = [108, 50]
+colour = "blue"
+on = "right"
+
+[[control]]
+param = "osc2_volume"
+at = [1123, 210]
+
+[[control]]
+param = "osc2_on"
+at = [1123, 314]
+size = [108, 50]
+colour = "blue"
+on = "right"
+
+[[control]]
+param = "noise_volume"
+at = [940, 463]
+
+[[control]]
+param = "noise_on"
+at = [940, 567]
+size = [108, 50]
+colour = "blue"
+on = "right"
+
+[[control]]
+param = "osc3_volume"
+at = [1307, 210]
+
+[[control]]
+param = "osc3_on"
+at = [1307, 314]
+size = [108, 50]
+colour = "blue"
+on = "right"
+
+[[control]]
+param = "noise_type"
+at = [405, 213]
+size = [44, 114]
+colour = "blue"
+on = "bottom"
+
+[[control]]
+param = "filter_mode"
+at = [1522, 412]
+
+[[control]]
+param = "filter_mod"
+at = [1522, 572]
+size = [108, 50]
+colour = "red"
+on = "right"
+
+[[control]]
+param = "keyboard_control_1"
+at = [1737, 572]
+size = [108, 48]
+colour = "red"
+on = "right"
+
+[[control]]
+param = "keyboard_control_2"
+at = [1950, 572]
+size = [108, 48]
+colour = "red"
+on = "right"
+
+[[control]]
+param = "filter_poles"
+at = [1987, 213]
+
+[[control]]
+param = "cutoff"
+at = [1522, 213]
+
+[[control]]
+param = "emphasis"
+at = [1681, 213]
+
+[[control]]
+param = "contour_amount"
+at = [1840, 213]
+
+[[control]]
+param = "filter_attack"
+at = [1681, 412]
+
+[[control]]
+param = "filter_decay"
+at = [1840, 412]
+
+[[control]]
+param = "filter_sustain"
+at = [1987, 412]
+
+[[control]]
+param = "loudness_attack"
+at = [2192, 412]
+
+[[control]]
+param = "loudness_decay"
+at = [2358, 412]
+
+[[control]]
+param = "loudness_sustain"
+at = [2522, 412]
+
+[[control]]
+param = "volume"
+at = [2752, 457]
+
+[[control]]
+param = "main_output"
+at = [2934, 457]
+size = [110, 48]
+colour = "blue"
+on = "right"
+
+[[control]]
+param = "a440"
+at = [1190, 788]
+size = [112, 50]
+colour = "blue"
+on = "right"
+
+[[control]]
+param = "feedback"
+at = [2358, 579]
+
+[[control]]
+param = "quality"
+at = [2180, 788]
+size = [50, 80.83333333333333]
+across = false
+
+[[title]]
+text = "01 SOURCES"
+span = [78, 799]
+baseline = 53
+size = 36
+
+[[text]]
+text = "RANGE"
+at = [232, 130.0]
+size = 24
+
+[[text]]
+text = "WAVEFORM"
+at = [566, 130.0]
+size = 24
+
+[[text]]
+text = "MOD"
+at = [724, 245.0]
+size = 24
+
+[[text]]
+text = "RANGE"
+at = [232, 312.0]
+size = 24
+
+[[text]]
+text = "FREQUENCY"
+at = [405, 482.0]
+size = 24
+
+[[text]]
+text = "WAVEFORM"
+at = [566, 312.0]
+size = 24
+
+[[text]]
+text = "TIMED"
+at = [232, 513.0]
+size = 24
+
+[[text]]
+text = "MOD"
+at = [724, 427.0]
+size = 24
+
+[[text]]
+text = "RANGE"
+at = [232, 496.0]
+size = 24
+
+[[text]]
+text = "FREQUENCY"
+at = [405, 666.0]
+size = 24
+
+[[text]]
+text = "WAVEFORM"
+at = [566, 496.0]
+size = 24
+
+[[text]]
+text = "OSC 3 CTRL"
+at = [111, 656.5]
+size = 24
+
+[[text]]
+text = "TIMED"
+at = [232, 697.0]
+size = 24
+
+[[text]]
+text = "MOD"
+at = [724, 611.0]
+size = 24
+
+[[text]]
+text = "NOISE TYPE"
+at = [405, 288.0]
+size = 24
+
+[[title]]
+text = "02 MIXER"
+span = [861, 1387]
+baseline = 53
+size = 36
+
+[[text]]
+text = "OSC 1 LEVEL"
+at = [940, 286.0]
+size = 24
+
+[[text]]
+text = "OSC 2 LEVEL"
+at = [1123, 286.0]
+size = 24
+
+[[text]]
+text = "OSC 3 LEVEL"
+at = [1307, 286.0]
+size = 24
+
+[[text]]
+text = "OSC 1 ON"
+at = [940, 357.0]
+size = 24
+
+[[text]]
+text = "OSC 2 ON"
+at = [1123, 357.0]
+size = 24
+
+[[text]]
+text = "OSC 3 ON"
+at = [1307, 357.0]
+size = 24
+
+[[text]]
+text = "EXT. LEVEL"
+at = [1123, 539.0]
+size = 24
+
+[[text]]
+text = "EXT. ON"
+at = [1123, 610.0]
+size = 24
+
+[[title]]
+text = "03 FILTER"
+span = [1449, 2063]
+baseline = 53
+size = 36
+
+[[text]]
+text = "CUTOFF"
+at = [1522, 289.0]
+size = 24
+
+[[text]]
+text = "EMPHASIS"
+at = [1681, 289.0]
+size = 24
+
+[[text]]
+text = "CONTOUR"
+at = [1840, 289.0]
+size = 24
+
+[[text]]
+text = "POLES"
+at = [1987, 130.0]
+size = 24
+
+[[text]]
+text = "MODE"
+at = [1522, 329.0]
+size = 24
+
+[[text]]
+text = "ATTACK"
+at = [1681, 488.0]
+size = 24
+
+[[text]]
+text = "DECAY"
+at = [1840, 488.0]
+size = 24
+
+[[text]]
+text = "SUSTAIN"
+at = [1987, 488.0]
+size = 24
+
+[[text]]
+text = "FILTER MOD"
+at = [1522, 615.0]
+size = 24
+
+[[text]]
+text = "KEY CTRL 1"
+at = [1737, 614.0]
+size = 24
+
+[[text]]
+text = "KEY CTRL 2"
+at = [1950, 614.0]
+size = 24
+
+[[title]]
+text = "04 AMP"
+span = [2125, 2589]
+baseline = 53
+size = 36
+
+[[text]]
+text = "ATTACK"
+at = [2192, 488.0]
+size = 24
+
+[[text]]
+text = "DECAY"
+at = [2358, 488.0]
+size = 24
+
+[[text]]
+text = "SUSTAIN"
+at = [2522, 488.0]
+size = 24
+
+[[title]]
+text = "05 OUTPUT"
+span = [2651, 3030]
+baseline = 53
+size = 36
+
+[[text]]
+text = "VOLUME"
+at = [2752, 533.0]
+size = 24
+
+[[text]]
+text = "TUNE"
+at = [164, 865.0]
+size = 24
+
+[[text]]
+text = "GLIDE"
+at = [372, 865.0]
+size = 24
+
+[[text]]
+text = "MODULATION MIX"
+at = [580, 865.0]
+size = 24
+
+[[text]]
+text = "OSCILLATOR MODULATION"
+at = [788, 832.0]
+size = 24
+
+[[text]]
+text = "A-440"
+at = [1190, 832.0]
+size = 24
+
+[[text]]
+text = "FEEDBACK"
+at = [2504, 579]
+size = 24
+
+[[text]]
+text = "MAIN OUT"
+at = [2934, 500.0]
+size = 24

@@ -7318,6 +7318,7 @@ fn power_switched(on: bool, power: bool, bypass: bool) -> (Option<bool>, Option<
 }
 #[cfg(test)]
 mod tests {
+    mod atomic_utility;
     mod fx_pins;
     mod readability;
     use std::sync::Mutex;
