@@ -1,12 +1,16 @@
 """Measure concept render geometry and extract full-resolution review crops."""
 import argparse
+import json
 from itertools import combinations
-from math import ceil, hypot
+from math import ceil, cos, hypot, pi, sin
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageFont, ImageStat
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageStat
 
-from draw import BAY_BOTTOM, DESIGN, HEIGHT, PANEL_FOOT, TRACK_HALF_WIDTH, WIDTH, dial_radius, dial_ticks, drawing_top, inputs, tracks
+from draw import (
+    BALL, BAY_BOTTOM, DESIGN, HEIGHT, INLETS, MIX, PANEL_FOOT, TRACK_HALF_WIDTH, WIDTH,
+    dial_radius, dial_ticks, drawing_top, face_captions, inputs, save, svg, text, tracks,
+)
 
 
 def caption_boxes(layout):
@@ -89,6 +93,154 @@ def track_clearance(layout, upper):
         print(f"  {needle}: {value:.1f} design units")
 
 
+def nominal_footprints(controls):
+    """CPU preflight only. The final audit uses evaluated Blender silhouettes."""
+    circles = {"knob", "selector"}
+    dimensions = {
+        "switch": (.91, .86), "toggle": (.78, .88),
+        "button": (.98, .97), "jack": (.86, .86), "lamp": (.74, .74),
+    }
+    shapes = {}
+    for control in controls:
+        name, kind = control["id"], control["kind"]
+        x, y = control["pos"]
+        l, t, r, b = control["hit"]
+        if kind in circles:
+            radius = dial_radius(control)
+            # Sampled circumference tightens the corners beyond a rectangular envelope.
+            polygon = [(x+radius*cos(i*pi/32), y+radius*sin(i*pi/32)) for i in range(64)]
+        else:
+            wf, hf = dimensions[kind]
+            w, h = (r-l)*wf, (b-t)*hf
+            if kind == "button":
+                w, h = 66*wf, 34*hf
+            if name == "quality_indicator":
+                w, h = (r-l)*.94, (b-t)*.95
+            polygon = [(x-w/2,y-h/2), (x+w/2,y-h/2),
+                       (x+w/2,y+h/2), (x-w/2,y+h/2)]
+        shapes[name] = [polygon]
+    return shapes
+
+
+def ink_clearance(out, layout, controls, footprints, image=None):
+    """Raster ink against bevel silhouettes, marks, other ink and the conduit footprint."""
+    top = drawing_top(layout)
+    face_top = PANEL_FOOT - layout["panel"]["face"]
+    width = image.width if image is not None else 3840
+    scale = width / WIDTH
+    size = (width, round((HEIGHT-top)*scale))
+    captions = face_captions(layout)
+    mode = "vector" if image is None else f"render-{width}"
+    stem = f"caption-ink-{mode}"
+    # Isolate each label in a strip, shifting only by whole output pixels to keep its
+    # antialias grid matched to the face texture. This avoids guessing text extents.
+    stride = 64 if width == 3840 else 32
+    offsets = [i*stride + stride//2 - round((y-top)*scale)
+               for i, (_, _, y, _) in enumerate(captions)]
+    strips = [text(x, y-top+dy/scale, name, cap)
+              for (name,x,y,cap), dy in zip(captions, offsets)]
+    save(out, stem, svg(len(captions)*stride/scale, strips), width)
+    atlas = Image.open(out/f"{stem}.png").getchannel("A").point(lambda a: 255 if a >= 96 else 0)
+    ink = Image.new("L", size)
+    glyphs = []
+    for i, dy in enumerate(offsets):
+        strip = atlas.crop((0,i*stride,width,(i+1)*stride))
+        l,t,r,b = strip.getbbox()
+        glyph = strip.crop((l,t,r,b))
+        x, y = l, i*stride+t-dy
+        ink.paste(glyph, (x,y), glyph)
+        glyphs.append((x,y,glyph))
+    face = image.convert("RGB") if image is not None else None
+
+    def pixel(x, y):
+        return (round(x*scale), round((y-top)*scale))
+
+    layers = {name: Image.new("L", size) for name in ("solid", "tick", "track")}
+    solids = ImageDraw.Draw(layers["solid"])
+    for polygons in footprints.values():
+        for outline in polygons:
+            solids.polygon([pixel(x,y) for x,y in outline], fill=255)
+    ticks = ImageDraw.Draw(layers["tick"])
+    for c in controls:
+        if c["kind"] in {"knob","selector"}:
+            for x,y,u,v in dial_ticks(c):
+                ticks.line([pixel(x,y),pixel(u,v)], fill=255, width=max(1, round(2.5*scale)))
+    conductor = ImageDraw.Draw(layers["track"])
+    for path in tracks(face_top):
+        conductor.line([pixel(x,y) for x,y in path], fill=255, width=round(2*TRACK_HALF_WIDTH*scale),
+                       joint="curve")
+    for x,y,r in (MIX, INLETS, (*BALL,48)):
+        conductor.ellipse([pixel(x-r,y+face_top-r),pixel(x+r,y+face_top+r)], fill=255)
+
+    by_id = {c["id"]: c for c in controls}
+    focus = {"NOISE TYPE", "NOISE LEVEL", "NOISE IN", "EXT LEVEL", "EXT IN"}
+    records = ["label\tx_unit\ty_unit\tsolid_px\ttick_px\ttrack_px\tneighbor_px\tswitch_bezel_px\tmedian_red_contrast"]
+    failures = []
+    minimum = int(width / 384)
+    for (label, x, y, _), (left, upper, glyph) in zip(captions, glyphs):
+        margin = 24 if width == 3840 else 11
+        box = (left-margin,upper-margin,left+glyph.width+margin,upper+glyph.height+margin)
+        own = Image.new("L", (box[2]-box[0],box[3]-box[1]))
+        own.paste(glyph, (margin,margin))
+        other = ImageChops.subtract(ink.crop(box), own)
+        obstacles = [mask.crop(box) for mask in layers.values()] + [other]
+
+        switch = None
+        if label in {"RANGE", "WAVEFORM"}:
+            row = min(range(1, 4), key=lambda i: abs(y - by_id[f"osc{i}_range"]["pos"][1]))
+            kind = "timed" if label == "RANGE" else "shape_mod"
+            switch = footprints.get(f"osc{row}_{kind}")
+        if switch:
+            mask = Image.new("L", own.size)
+            for polygon in switch:
+                ImageDraw.Draw(mask).polygon(
+                    [(px-box[0],py-box[1]) for px,py in (pixel(u,v) for u,v in polygon)],
+                    fill=255,
+                )
+            obstacles.append(mask)
+
+        gaps = []
+        for obstacle in obstacles:
+            if not obstacle.getbbox():
+                gaps.append(margin)
+                continue
+            if ImageChops.multiply(own, obstacle).getbbox():
+                gaps.append(0)
+                continue
+            gap = margin
+            # Chebyshev pixel gap is a lower bound on Euclidean clearance.
+            lo, hi = 1, margin
+            while lo <= hi:
+                step = (lo+hi)//2
+                expanded = obstacle.filter(ImageFilter.MaxFilter(2*step+1))
+                if ImageChops.multiply(own, expanded).getbbox():
+                    gap, hi = step-1, step-1
+                else:
+                    lo = step+1
+            gaps.append(gap)
+        bezel = gaps.pop() if switch else "-"
+        seen = "-"
+        if face:
+            rendered = face.crop(box).getchannel("R")
+            # Compare ink to the nearby beech under the same local lighting. Red
+            # is absorbed by both the navy legends and the cobalt routing ink.
+            blocked = ImageChops.lighter(ImageChops.lighter(obstacles[0], obstacles[1]),
+                                        ImageChops.lighter(obstacles[2], ink.crop(box)))
+            paper = ImageChops.invert(blocked.filter(ImageFilter.MaxFilter(5)))
+            foreground = ImageStat.Stat(rendered, own).median[0]
+            background = ImageStat.Stat(rendered, paper).median[0]
+            contrast = background - foreground
+            seen = f"{contrast:.1f}"
+            if contrast < 27:
+                failures.append((label,x,y,"local ink red contrast",seen))
+        records.append("\t".join(map(str,(label,x,y,*gaps,bezel,seen))))
+        if min(gaps) < (minimum if label in focus else 1) or (switch and bezel < minimum):
+            failures.append((label,x,y,gaps,bezel))
+    (out/f"caption-clearance-{mode}.tsv").write_text("\n".join(records)+"\n")
+    assert not failures, (mode, failures)
+    print(f"{mode}: {len(captions)} upper ink groups checked against solid parts, ticks, track and neighbors")
+
+
 def display_centers(image, top, by_id, description, identifiers):
     scale = image.width / WIDTH
     for name in identifiers:
@@ -113,10 +265,18 @@ def display_centers(image, top, by_id, description, identifiers):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
-    out = parser.parse_args().output
+    parser.add_argument("--vector", action="store_true", help="CPU preflight before Blender")
+    args = parser.parse_args()
+    out = args.output
     layout, controls = inputs()
     top = drawing_top(layout)
     scale = 3840 / WIDTH
+    upper = [c for c in controls if c["surface"] == "upper"]
+    if args.vector:
+        caption_spacing(layout, scale)
+        track_clearance(layout, upper)
+        ink_clearance(out, layout, upper, nominal_footprints(upper))
+        return
     hero = Image.open(out / "cycles-hero.png").convert("RGB")
     default = Image.open(out / "default-hero.png").convert("RGB")
     static = Image.open(out / "static-plate.png").convert("RGB")
@@ -151,7 +311,6 @@ def main():
     crop("rail-and-range", 20, 947, 2075, 1113)
     crop("performance", 27, 1050, 386, 1771)
 
-    upper = [c for c in controls if c["surface"] == "upper"]
     for c in upper:
         l, t, r, b = c["hit"]
         assert 0 <= l < r <= WIDTH and top <= t < b <= PANEL_FOOT, c["id"]
@@ -162,6 +321,10 @@ def main():
     print(f"Upper geometry · {len(upper)} in-face hit bounds · zero rectangular overlaps")
     caption_spacing(layout, scale)
     track_clearance(layout, upper)
+    footprints = json.loads((out/"front-silhouettes.json").read_text())
+    assert footprints.keys() == {c["id"] for c in upper}
+    ink_clearance(out, layout, upper, footprints, hero)
+    ink_clearance(out, layout, upper, footprints, default)
 
     for name in ("osc1_range", "osc1_on", "cutoff", "phones", "power_lamp", "rail.name", "key.1", "mod_wheel"):
         x, y = by_id[name]["pos"]

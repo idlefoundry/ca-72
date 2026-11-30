@@ -1,5 +1,6 @@
 """Render one orthographic Marble Run material study with CA-72's studio rig."""
 import argparse
+import json
 from math import cos, hypot, pi, sin
 from pathlib import Path
 import sys
@@ -380,7 +381,7 @@ class Panel:
                 return
             word = {"STAR": "FAV", "TYPING": "KEYS",
                     "SETTINGS": "SETUP", "OCTAVE_UP": "+", "OCTAVE_DOWN": "−"}.get(word, word)
-            size = 23 if len(word) <= 4 else 21
+            size = 44 if word in {"+", "−"} else 23 if len(word) <= 4 else 21
             self.lettering(word, x, y, cap.location.z + .00246, size, max_width=w*.61)
         else:
             self.switch(name, x, y, w, h)
@@ -440,6 +441,45 @@ def engravings(layout, controls):
             elif c["kind"] in {"toggle", "switch"}:
                 marks.append(text(132, y, performance_label(c), 20))
     return marks
+
+
+def front_silhouettes(panel, solids):
+    """Conservative orthographic footprints of the evaluated meshes, bevels included."""
+    def hull(points):
+        def turn(a, b, c):
+            return (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0])
+
+        points = sorted(set(points))
+        chains = []
+        for order in (points, reversed(points)):
+            chain = []
+            for point in order:
+                while len(chain) > 1 and turn(chain[-2], chain[-1], point) <= 0:
+                    chain.pop()
+                chain.append(point)
+            chains.extend(chain[:-1])
+        return chains
+
+    graph = bpy.context.evaluated_depsgraph_get()
+    footprints = {}
+    for name, objects in solids.items():
+        polygons = []
+        for obj in sorted(objects, key=lambda o: o.name):
+            if obj.type != "MESH" or obj.name.endswith(".art"):
+                continue
+            evaluated = obj.evaluated_get(graph)
+            mesh = evaluated.to_mesh()
+            points = []
+            for vertex in mesh.vertices:
+                x, y, _ = evaluated.matrix_world @ vertex.co
+                points.append((round(x/SCALE + WIDTH*.5, 3), round(panel.middle - y/SCALE, 3)))
+            evaluated.to_mesh_clear()
+            outline = hull(points)
+            if len(outline) > 2:
+                polygons.append(outline)
+        if polygons:
+            footprints[name] = polygons
+    return footprints
 
 
 def sample_lights(scene):
@@ -517,9 +557,12 @@ def main():
     visible = {"upper", "keys", "rail", "wheels", "window", "standalone"}
     by_id = {c["id"]: c for c in controls}
     static_objects = set(scene.objects)
+    upper_solids = {}
     for c in controls:
         if c["surface"] == "upper":
+            before = set(scene.objects)
             panel.upper(c)
+            upper_solids[c["id"]] = set(scene.objects) - before
         else:
             panel.lower(c)
 
@@ -531,6 +574,7 @@ def main():
     width = 3840
     height = round(width * (HEIGHT - top) / WIDTH)
     camera = studio_rig.make_ortho_cam(scene, 0, 0, width, height, width / (WIDTH * SCALE))
+    (args.output / "front-silhouettes.json").write_text(json.dumps(front_silhouettes(panel, upper_solids)))
 
     def render(name):
         scene.render.filepath = str(args.output / f"{name}.png")
@@ -542,7 +586,7 @@ def main():
         scene.render.border_min_y = 1 - (bottom - top) / (HEIGHT - top)
         scene.render.border_max_y = 1 - (top_y - top) / (HEIGHT - top)
 
-    lens_colors = {"power": "#ff9441", "overload": "#ff4a28", "velocity": "#ff9341"}
+    lens_colors = {"power": "#ff8029", "overload": "#ff4a28", "velocity": "#ff7d27"}
     def drive_lens(kind, intensity):
         shader = mats[kind].node_tree.nodes.get("Principled BSDF")
         shader.inputs["Emission Color"].default_value = studio_rig.hex_to_lin(lens_colors[kind])
@@ -621,7 +665,8 @@ def main():
         x, y = by_id[identifier]["pos"]
         dx, dy = region
         set_crop(x-dx, y-dy, min(x+dx, WIDTH), y+dy)
-        for state, intensity in (("off", 0), ("dim", .21), ("mid", .72), ("bright", 2.1)):
+        bright = 2.1 if kind == "overload" else 1.46
+        for state, intensity in (("off", 0), ("dim", .21), ("mid", .72), ("bright", bright)):
             drive_lens(kind, intensity)
             render(f"study-{kind}-{state}")
         drive_lens(kind, .56 if kind == "power" else 0)

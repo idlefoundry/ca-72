@@ -192,14 +192,28 @@ def tracks(face_top):
     return [[(x, y + face_top) for x, y in path] for path in paths]
 
 
+def input_captions(face_top):
+    return (
+        ("NOISE IN", 1382, face_top+775, 21),
+        ("EXT IN", 1382, face_top+872, 21),
+    )
+
+
+def face_captions(layout):
+    face_top = PANEL_FOOT - layout["panel"]["face"]
+    return [
+        *((cap["text"], cap["at"][0], cap["at"][1]+face_top, cap["size"]) for cap in layout["text"]),
+        *input_captions(face_top),
+    ]
+
+
 def route_furniture(face_top, *, physical=False):
     marks = []
     for x in ARROWS:
         y = face_top + TRACK_ROWS[1]
         marks.append(f'<path d="M{x-8} {y-3.8}l16 3.8-16 3.8z" fill="{COBALT}"/>')
     marks.extend([
-        text(1386, face_top+785, "NOISE IN", 19, COBALT),
-        text(1386, face_top+883, "EXT IN", 19, COBALT),
+        *(text(x, y, label, size, COBALT) for label, x, y, size in input_captions(face_top)),
         line(2730, face_top + 316, 2730, face_top + 345, 2.6, COBALT),
         dot(2730, face_top + 348, 3, COBALT),
     ])

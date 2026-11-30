@@ -78,23 +78,23 @@ on = "top"
 
 [[control]]
 param = "osc2_timed"
-at = [381, 539]
+at = [380, 549]
 
 [[control]]
 param = "osc3_timed"
-at = [381, 774]
+at = [380, 788]
 
 [[control]]
 param = "osc1_shape_mod"
-at = [774, 305]
+at = [774, 313]
 
 [[control]]
 param = "osc2_shape_mod"
-at = [774, 540]
+at = [774, 549]
 
 [[control]]
 param = "osc3_shape_mod"
-at = [774, 775]
+at = [774, 789]
 
 [[control]]
 param = "osc1_volume"
@@ -109,7 +109,7 @@ on = "right"
 
 [[control]]
 param = "ext_volume"
-at = [1038, 914]
+at = [1027, 914]
 
 [[control]]
 param = "ext_on"
@@ -153,7 +153,7 @@ on = "right"
 
 [[control]]
 param = "noise_type"
-at = [996, 780]
+at = [996, 760]
 size = [44, 114]
 colour = "blue"
 on = "bottom"
@@ -487,12 +487,12 @@ text = "RANGE"
 size = 27
 
 [[text]]
-at = [640, 513]
+at = [640, 523]
 text = "FREQUENCY"
 size = 27
 
 [[text]]
-at = [640, 748]
+at = [640, 758]
 text = "FREQUENCY"
 size = 27
 
@@ -517,27 +517,27 @@ text = "OSC 3 KEY CTRL"
 size = 23
 
 [[text]]
-at = [468, 539]
+at = [468, 549]
 text = "TIMED"
 size = 21
 
 [[text]]
-at = [468, 774]
+at = [468, 788]
 text = "TIMED"
 size = 21
 
 [[text]]
-at = [856, 305]
+at = [856, 313]
 text = "MOD"
 size = 21
 
 [[text]]
-at = [856, 540]
+at = [856, 549]
 text = "MOD"
 size = 21
 
 [[text]]
-at = [856, 775]
+at = [856, 789]
 text = "MOD"
 size = 21
 
@@ -552,7 +552,7 @@ text = "IN"
 size = 24
 
 [[text]]
-at = [1038, 985]
+at = [1034, 984]
 text = "EXT LEVEL"
 size = 23
 
@@ -568,9 +568,9 @@ text = "IN"
 size = 24
 
 [[text]]
-at = [1167, 889]
+at = [1173, 888]
 text = "NOISE LEVEL"
-size = 27
+size = 23
 
 
 [[text]]
@@ -584,9 +584,9 @@ text = "IN"
 size = 24
 
 [[text]]
-at = [1031, 845]
+at = [1036, 831]
 text = "NOISE TYPE"
-size = 20
+size = 23
 
 [[text]]
 at = [1590, 527]
@@ -700,7 +700,7 @@ size = 25
 
 [[text]]
 at = [2953, 481]
-text = "MAIN OUTPUT"
+text = "OUT"
 size = 24
 
 [[text]]

@@ -319,8 +319,8 @@ param = ["ext_volume"]
 surface = "upper"
 element = "ext_volume"
 states = ["ext_volume: minimum", "ext_volume: interpolated", "ext_volume: maximum"]
-pos = [1038.0, 829.0]
-hit = [976.0, 767.0, 1100.0, 891.0]
+pos = [1027.0, 829.0]
+hit = [965.0, 767.0, 1089.0, 891.0]
 
 [[controls]]
 id = "feedback"
@@ -3157,8 +3157,8 @@ param = ["noise_type"]
 surface = "upper"
 element = "noise_type"
 states = ["released", "pressed", "noise_type: White", "noise_type: Pink"]
-pos = [996.0, 695.0]
-hit = [970.0, 634.0, 1022.0, 756.0]
+pos = [996.0, 675.0]
+hit = [970.0, 614.0, 1022.0, 736.0]
 
 [[controls]]
 id = "noise_volume"
@@ -3322,8 +3322,8 @@ param = ["osc1_shape_mod", "osc1_shape_mod_dir"]
 surface = "upper"
 element = "osc1_shape_mod"
 states = ["released", "pressed", "osc1_shape_mod: Off", "osc1_shape_mod: On", "osc1_shape_mod_dir: Clockwise", "osc1_shape_mod_dir: Anticlockwise", "osc1_shape_mod_dir: Both Ways"]
-pos = [774.0, 220.0]
-hit = [738.0, 202.0, 843.0, 238.0]
+pos = [774.0, 228.0]
+hit = [738.0, 210.0, 843.0, 246.0]
 
 [[controls]]
 id = "osc1_shape_mode"
@@ -3399,8 +3399,8 @@ param = ["osc2_shape_mod", "osc2_shape_mod_dir"]
 surface = "upper"
 element = "osc2_shape_mod"
 states = ["released", "pressed", "osc2_shape_mod: Off", "osc2_shape_mod: On", "osc2_shape_mod_dir: Clockwise", "osc2_shape_mod_dir: Anticlockwise", "osc2_shape_mod_dir: Both Ways"]
-pos = [774.0, 455.0]
-hit = [738.0, 437.0, 843.0, 473.0]
+pos = [774.0, 464.0]
+hit = [738.0, 446.0, 843.0, 482.0]
 
 [[controls]]
 id = "osc2_shape_mode"
@@ -3421,8 +3421,8 @@ param = ["osc2_timed"]
 surface = "upper"
 element = "osc2_timed"
 states = ["released", "pressed", "osc2_timed: Off", "osc2_timed: On"]
-pos = [381.0, 454.0]
-hit = [345.0, 436.0, 450.0, 472.0]
+pos = [380.0, 464.0]
+hit = [344.0, 446.0, 449.0, 482.0]
 
 [[controls]]
 id = "osc2_volume"
@@ -3498,8 +3498,8 @@ param = ["osc3_shape_mod", "osc3_shape_mod_dir"]
 surface = "upper"
 element = "osc3_shape_mod"
 states = ["released", "pressed", "osc3_shape_mod: Off", "osc3_shape_mod: On", "osc3_shape_mod_dir: Clockwise", "osc3_shape_mod_dir: Anticlockwise", "osc3_shape_mod_dir: Both Ways"]
-pos = [774.0, 690.0]
-hit = [738.0, 672.0, 843.0, 708.0]
+pos = [774.0, 704.0]
+hit = [738.0, 686.0, 843.0, 722.0]
 
 [[controls]]
 id = "osc3_shape_mode"
@@ -3520,8 +3520,8 @@ param = ["osc3_timed"]
 surface = "upper"
 element = "osc3_timed"
 states = ["released", "pressed", "osc3_timed: Off", "osc3_timed: On"]
-pos = [381.0, 689.0]
-hit = [345.0, 671.0, 450.0, 707.0]
+pos = [380.0, 703.0]
+hit = [344.0, 685.0, 449.0, 721.0]
 
 [[controls]]
 id = "osc3_volume"

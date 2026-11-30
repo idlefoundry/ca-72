@@ -17,7 +17,7 @@ geometry and editor-width basis come from the existing panel and editor.
 
 From a clean checkout of the frozen commit, reserve a compatible fleet slot and use a local
 output directory separate from the builder's. Set `out` to that directory. Python 3.11+,
-Fontconfig and librsvg are needed for the flat proofs. Blender 5.1.2 provided Metal Cycles on
+Fontconfig and librsvg are needed for the flat proofs. The raster audit also needs Pillow 12.2 or later. Blender 5.1.2 provided Metal Cycles on
 the Mac. The batch wrapper handles Mac power, cutoff and the shared Cycles lock.
 
 ```sh
@@ -48,7 +48,7 @@ python3 "$HOME/plugin-ui-themes/shared/render_batch.py" --eta 8 -- \
 python3 -B design/concept/audit.py "$out" | tee "$out/render-audit.log"
 ```
 
-See [the round-two changes](changes-round-2.md). Review `cycles-hero.png`, `default-hero.png`, `console-profile.png`, the `crop-*.png` and
+See [the round-three changes](changes-round-3.md) and [the previous round](changes-round-2.md). Review `cycles-hero.png`, `default-hero.png`, `console-profile.png`, the `crop-*.png` and
 `study-*.png` files, and `static-plate.png`. Lower pages and overlays have full-size
 `layout-*.png` and `default/layout-*.png` proofs. See the
 [surface evidence map](../surfaces.md#concept-evidence) for file names.
