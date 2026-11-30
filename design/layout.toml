@@ -1,0 +1,247 @@
+# GPL-3.0-or-later. Official control kinds and sizes with themed centres.
+format = 1
+controls = 8
+
+[fixtures]
+power = [2994, 665]
+lamp = [2994, 494]
+overload = [1496, 387]
+ultra = [2994, 174]
+phones = [2756, 692, 34]
+plate = [2578, -106]
+screws = [[155.4, -22, 7], [1087.8, -22, 7], [2020.2, -22, 7], [2952.6, -22, 7]]
+
+[[control]]
+param = "tune"
+at = [114, 213]
+
+[[control]]
+param = "osc_mod"
+at = [193, 570]
+size = [108, 50]
+colour = "red"
+on = "right"
+
+[[control]]
+param = "glide"
+at = [272, 213]
+
+[[control]]
+param = "mod_mix"
+at = [193, 405]
+
+[[control]]
+param = "osc1_range"
+at = [506, 196]
+
+[[control]]
+param = "osc2_range"
+at = [506, 412]
+
+[[control]]
+param = "osc3_range"
+at = [506, 627]
+
+[[control]]
+param = "osc2_frequency"
+at = [721, 412]
+big = true
+
+[[control]]
+param = "osc3_frequency"
+at = [721, 627]
+big = true
+
+[[control]]
+param = "osc1_waveform"
+at = [941, 196]
+
+[[control]]
+param = "osc2_waveform"
+at = [941, 412]
+
+[[control]]
+param = "osc3_waveform"
+at = [941, 627]
+
+[[control]]
+param = "osc3_control"
+at = [193, 681]
+size = [55, 111]
+colour = "red"
+on = "top"
+
+[[control]]
+param = "osc2_timed"
+at = [506, 505]
+
+[[control]]
+param = "osc3_timed"
+at = [506, 721]
+
+[[control]]
+param = "osc1_shape_mod"
+at = [941, 291]
+
+[[control]]
+param = "osc2_shape_mod"
+at = [941, 507]
+
+[[control]]
+param = "osc3_shape_mod"
+at = [941, 722]
+
+[[control]]
+param = "osc1_volume"
+at = [1159, 211]
+
+[[control]]
+param = "osc1_on"
+at = [1310, 211]
+size = [108, 50]
+colour = "blue"
+on = "right"
+
+[[control]]
+param = "ext_volume"
+at = [1496, 184]
+
+[[control]]
+param = "ext_on"
+at = [1496, 307]
+size = [108, 50]
+colour = "blue"
+on = "right"
+
+[[control]]
+param = "osc2_volume"
+at = [1159, 427]
+
+[[control]]
+param = "osc2_on"
+at = [1310, 427]
+size = [108, 50]
+colour = "blue"
+on = "right"
+
+[[control]]
+param = "noise_volume"
+at = [1496, 506]
+
+[[control]]
+param = "noise_on"
+at = [1496, 622]
+size = [108, 50]
+colour = "blue"
+on = "right"
+
+[[control]]
+param = "osc3_volume"
+at = [1159, 642]
+
+[[control]]
+param = "osc3_on"
+at = [1310, 642]
+size = [108, 50]
+colour = "blue"
+on = "right"
+
+[[control]]
+param = "noise_type"
+at = [1496, 718]
+size = [44, 114]
+colour = "blue"
+on = "bottom"
+
+[[control]]
+param = "filter_mode"
+at = [1720, 429]
+
+[[control]]
+param = "filter_mod"
+at = [1720, 630]
+size = [108, 50]
+colour = "red"
+on = "right"
+
+[[control]]
+param = "keyboard_control_1"
+at = [1720, 711]
+size = [108, 48]
+colour = "red"
+on = "right"
+
+[[control]]
+param = "keyboard_control_2"
+at = [1918, 711]
+size = [108, 48]
+colour = "red"
+on = "right"
+
+[[control]]
+param = "filter_poles"
+at = [1720, 221]
+
+[[control]]
+param = "cutoff"
+at = [1940, 221]
+
+[[control]]
+param = "emphasis"
+at = [2140, 221]
+
+[[control]]
+param = "contour_amount"
+at = [2269, 394]
+
+[[control]]
+param = "filter_attack"
+at = [1934, 543]
+
+[[control]]
+param = "filter_decay"
+at = [2121, 543]
+
+[[control]]
+param = "filter_sustain"
+at = [2296, 543]
+
+[[control]]
+param = "loudness_attack"
+at = [2460, 543]
+
+[[control]]
+param = "loudness_decay"
+at = [2640, 543]
+
+[[control]]
+param = "loudness_sustain"
+at = [2820, 543]
+
+[[control]]
+param = "volume"
+at = [2770, 228]
+
+[[control]]
+param = "main_output"
+at = [2770, 372]
+size = [110, 48]
+colour = "blue"
+on = "right"
+
+[[control]]
+param = "a440"
+at = [2478, 363]
+size = [112, 50]
+colour = "blue"
+on = "right"
+
+[[control]]
+param = "feedback"
+at = [2516, 705]
+
+[[control]]
+param = "quality"
+at = [2994, 344]
+size = [50, 80.83333333333333]
+across = false
