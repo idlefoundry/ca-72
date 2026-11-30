@@ -1,0 +1,6 @@
+# Memphis Terraces references
+
+- The early Memphis work paired geometric fields and loud laminate surfaces with recognisable furniture functions. Borrow that contrast for the terrace boundaries and plain legends. Draw original terrazzo scatter, squiggles, cap profiles and footprints. [Design Museum, Memphis](https://designmuseum.org/memphis)
+- The V&A's collection drawings show how strong colour blocks and asymmetric silhouettes change the perceived structure. Apply the principle to step heights and leave the silhouette as a compact studio instrument. [V&A, Postmodern Design](https://www.vam.ac.uk/info/collection-selection-boxes-postmodern-design)
+- Terrazzo exposes chips by grinding a pigmented matrix. Use the NTMA's matte finish example to plan a shallow, lapped mineral surround with flush chips and a visible cross-section. [National Terrazzo & Mosaic Association, Terrazzo Sealers](https://ntma.com/optional-finishes-for-terrazzo/)
+- Thin HPL is bonded to a prepared substrate under distributed pressure. Use a skinny dark core line and a tight machined edge at the junction between laminate fields. [Arpa technical information hosted by Formica, section 8](https://www.formica.com/-/media/project/formica/north-america/product-images/arpa/arpa-technical-information-thin-hpl.pdf?rev=46b2a44f4a88493b81259b8ccc015250)
