@@ -250,6 +250,22 @@ impl View {
         self.scroll(direction * page);
     }
 
+    /// The actual text strip and scroll track used by the native review.
+    #[cfg(feature = "native-preview")]
+    pub fn native_review_regions(&self) -> [[f64; 4]; 2] {
+        let (top, bottom) = self.layout.area;
+        let ((start, end), _) = self.bar();
+        [
+            [
+                STRIP_X,
+                top - PAD * self.layout.k,
+                STRIP_RIGHT - STRIP_X,
+                bottom - top + (PAD + DESCENT) * self.layout.k,
+            ],
+            [BAR_X - 3.0, start, BAR_W + 6.0, end - start],
+        ]
+    }
+
     /// GOT IT's rectangle in the drawing: left, top, width, height.
     pub fn button(&self) -> [f64; 4] {
         [

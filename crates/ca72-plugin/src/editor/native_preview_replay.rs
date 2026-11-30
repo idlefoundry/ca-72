@@ -1,5 +1,6 @@
 include!("native_menu_replay.rs");
 include!("native_drawer_replay.rs");
+include!("native_context_replay.rs");
 
 /// Replay source-dispatched controls and capture the same renderer used by the preview window.
 #[test]
@@ -221,7 +222,10 @@ fn native_preview_replay() {
         }
         let (x, y, w, h) = keyboard::RANGE_WINDOW;
         let centre = (x + w / 2.0, y + h / 2.0);
-        assert!(keyboard::hit(e.playing.root, centre.0, centre.1).is_none());
+        assert_eq!(
+            keyboard::hit(e.playing.root, centre.0, centre.1),
+            Some(keyboard::Target::Back)
+        );
         let root = e.playing.root;
         let p = at(&e, centre);
         click(&mut e, p);
@@ -797,6 +801,16 @@ fn native_preview_replay() {
         e.draw();
         assert!(e.standalone_dialog.is_some());
         save(&mut e, "standalone-settings");
+        let dialog_dir = path.join("dialog-rows");
+        let mut dialog_evidence = ContextEvidence::new(&dialog_dir);
+        let crop =
+            |proof: &mut ContextEvidence<'_>, e: &mut Editing, id: &str, [l, t, r, b]: [f64; 4]| {
+                proof.image(
+                    e,
+                    &format!("standalone_settings.{id}"),
+                    [l, t, r - l, b - t],
+                );
+            };
         for (index, (id, _)) in crate::standalone_dialog::ROWS.iter().enumerate() {
             let [l, t, r, b] = crate::standalone_dialog::row_bounds(index);
             let x = (crate::standalone_dialog::VALUE_X + r) / 2.0;
@@ -808,6 +822,15 @@ fn native_preview_replay() {
             click(&mut e, p);
             let (focus, open) = e.standalone_dialog.as_ref().unwrap().replay_focus();
             assert_eq!(focus, index, "{id} receives its real pointer focus");
+            if open.is_none() {
+                crop(
+                    &mut dialog_evidence,
+                    &mut e,
+                    id,
+                    [l + 35.0, t, r - 35.0, b - 12.0],
+                );
+            }
+
             writeln!(hits,"standalone_settings.{id}\tvalue hit {l:.1},{t:.1},{r:.1},{b:.1}\tfocus {focus}, chooser {}",open.is_some()).unwrap();
             if open.is_some() {
                 // A pointer outside a chooser closes it without acting on the underlying row.
@@ -821,10 +844,17 @@ fn native_preview_replay() {
                         .1
                         .is_none()
                 );
+                crop(
+                    &mut dialog_evidence,
+                    &mut e,
+                    id,
+                    [l + 35.0, t, r - 35.0, b - 12.0],
+                );
             }
         }
         let [l, t, r, b] = crate::standalone_dialog::Action::Refresh.bounds();
         let p = at(&e, ((l + r) / 2.0, (t + b) / 2.0));
+        crop(&mut dialog_evidence, &mut e, "refresh", [l, t, r, b]);
         click(&mut e, p);
         save(&mut e, "standalone-settings-refresh");
         writeln!(hits,"standalone_settings.refresh\tclick footer centre\tdevice request and dialog remains open").unwrap();
@@ -844,6 +874,12 @@ fn native_preview_replay() {
                 .1
                 .expect("tempo chooser");
             let [l, t, r, b] = menu.page(previous);
+            crop(
+                &mut dialog_evidence,
+                &mut e,
+                &format!("menu_{label}"),
+                [l, t, r, b],
+            );
             let p = at(&e, ((l + r) / 2.0, (t + b) / 2.0));
             click(&mut e, p);
             let (_, after, _) = e
@@ -872,6 +908,7 @@ fn native_preview_replay() {
             .1
             .expect("tempo chooser");
         let [l, t, r, b] = menu.choice(0);
+        crop(&mut dialog_evidence, &mut e, "menu_choice", [l, t, r, b]);
         let p = at(&e, ((l + r) / 2.0, (t + b) / 2.0));
         click(&mut e, p);
         assert!(
@@ -884,6 +921,7 @@ fn native_preview_replay() {
         );
         writeln!(hits,"standalone_settings.menu_choice\tvalidated pointer\tfirst visible tempo choice closed chooser").unwrap();
         let [l, t, r, b] = crate::standalone_dialog::Action::Cancel.bounds();
+        crop(&mut dialog_evidence, &mut e, "cancel", [l, t, r, b]);
         let p = at(&e, ((l + r) / 2.0, (t + b) / 2.0));
         click(&mut e, p);
         assert!(!e.standalone_dialog_open());
@@ -899,6 +937,7 @@ fn native_preview_replay() {
         let [l, t, r, b] = layout.bounds();
         let (x, y) = ((l + r) / 2.0, (t + b) / 2.0);
         assert_eq!(crate::standalone_dialog::Action::at(x, y), Some(layout));
+        crop(&mut dialog_evidence, &mut e, "apply_done", [l, t, r, b]);
         let p = at(&e, (x, y));
         click(&mut e, p);
         assert!(!e.standalone_dialog_open(), "DONE closes the clean dialog");
@@ -917,6 +956,12 @@ fn native_preview_replay() {
             ("error", crate::standalone_dialog::STATUS_Y + 58.0),
         ] {
             let x = crate::standalone_dialog::X + 90.0;
+            crop(
+                &mut dialog_evidence,
+                &mut e,
+                id,
+                [x - 35.0, y - 24.0, x + 1800.0, y + 17.0],
+            );
             assert!(crate::standalone_dialog::row_at(x, y).is_none());
             assert!(crate::standalone_dialog::Action::at(x, y).is_none());
             let p = at(&e, (x, y));

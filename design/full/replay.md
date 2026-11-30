@@ -11,7 +11,7 @@ directory. Its CLAP replay uses the same source renderer and hosted rail.
 
 ## Reproduce the evidence
 
-Run from the exact freeze commit in a separate worktree. Use an Omarchy lease,
+Run from the exact review commit in a separate worktree. Use an Omarchy lease,
 a private target directory and the serial OptiX lock. The paths are local to
 the render host.
 
@@ -46,8 +46,10 @@ bash design/full/replay-runtime.sh "$out"
 The normal source inventory and preview renderer prove different things.
 `replay-source.sh` walks the host parameter map and source hit geometry and
 checks the manifest, including the empty inventory and the individual REFRESH, ULTRA, GLIDE socket,
-and DECAY socket omissions. The Blender scene check verifies named bodies at the registered
-elements. The RGBA frame hashes and transparent borders are replayed from
+and DECAY socket omissions. The Blender scene check verifies named physical parts and isolated
+source-compositor studies. Each study uses the actual rendered pixels and placement
+returned by production draw and hit code at both widths. The study collections
+are hidden when rendering the cabinet and remain separate from live artwork. The RGBA frame hashes and transparent borders are replayed from
 the packed atlases. The installed renderer is driven at 3840 and 1380 px. It
 captures source-dispatched transitions, representative latched/held states
 and all 25 surface families. The two native X11 windows independently prove
@@ -62,6 +64,7 @@ shifted beside their active rockers to keep the newly rendered mounts clear.
 
 The builder's evidence is in
 `~/plugin-ui-renders/ca-72/streamline-broadcast/full-1`. From that directory,
-`sha256sum -c full.sha256` checks the exact set. `checks/scene-bindings.tsv`,
-`checks/sprite-states.tsv`, `checks/neighbour-clearance.tsv`, `replay/` and
-`window/` are the main review inputs.
+`sha256sum -c checkpoint.sha256` verifies a development checkpoint. A complete
+review uses `python -B design/full/freeze.py <evidence directory>` and verifies
+`full.sha256`. The separate names keep partial evidence from being mistaken for a
+full freeze. The per-ID ledgers and `checks/full-summary.json` list open gates.

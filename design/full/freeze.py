@@ -20,7 +20,7 @@ required = (
 )
 assert all((OUT/p).stat().st_size for p in required)
 assert json.loads((OUT/"checks/full-summary.json").read_text())["ready_for_freeze"], (
-    "per-ID pixel or action witnesses are still incomplete"
+    "per-ID scene, pixel or action witnesses are still incomplete"
 )
 assert 3<=len(list((OUT/"review-crops").glob("*.png")))<=6
 assert "1 passed; 0 failed" in (OUT/"checks/native-interactions.log").read_text()

@@ -22,6 +22,8 @@ use crate::fonts::{Fonts, Weight};
 use crate::svg::{N, Svg, colour, escape, put};
 
 mod drawer;
+#[cfg(feature = "native-preview")]
+pub use drawer::native_review_text;
 pub use drawer::{
     DrawerRenderer, PresetKey, ROW_H, ROWS_SHOWN, TAG_LINES, Tab, caret_at, chip_centre,
     drawer_hit, drawer_silkscreen, drawer_windows, field_centre, in_tags, key_centre,

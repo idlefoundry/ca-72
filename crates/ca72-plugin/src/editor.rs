@@ -3932,6 +3932,13 @@ impl Editing {
         if self.velocity_press((x, y)) {
             return;
         }
+        // The native cabinet's visible grip is above the keyboard's or
+        // lower page's backplate. Their background cannot take its press.
+        #[cfg(feature = "native-preview")]
+        if self.renderer.look().uses_native_assets() && self.hit(x, y) == Some(Target::Grip) {
+            self.press_target(Target::Grip, modifiers);
+            return;
+        }
         // The LFO page, in the lower page's place.
         if self.page_shows() && lfo_ui::inside(x, y) {
             self.page_press((x, y), modifiers);
@@ -4276,7 +4283,10 @@ impl Editing {
             self.playing.hover = None;
             return;
         }
-        self.playing.hover = if self.expanded()
+        let native_grip = native_preview_paint(&self.renderer)
+            && (self.resizing.is_some() || self.hit(x, y) == Some(Target::Grip));
+        self.playing.hover = if !native_grip
+            && self.expanded()
             && self.keyboard_shown()
             && self.in_drawer((x, y)).is_none()
             && !self.in_lower((x, y))

@@ -92,7 +92,7 @@ def verify_sources():
     return source
 
 
-def verify_width(width,source,manifest):
+def verify_width(width,source):
     replay = OUT/"replay"/str(width)
     expected_height = round(1775*width/3108)
     assert (OUT/"checks"/f"window-{width}-geometry.log").read_text().find(f"Width: {width}\n")>=0
@@ -154,6 +154,11 @@ def verify_width(width,source,manifest):
 
     ids = {entry["id"] for entry in source}
     activity = records(replay/"interactions.tsv")
+    contextual = (CHECKS/"context-interactions.log").exists() and (
+        "1 passed; 0 failed" in (CHECKS/"context-interactions.log").read_text()
+    )
+    if contextual:
+        activity.extend(records(replay/"context-rows/interactions.tsv"))
     host = {row["id"] for row in activity if row["observed"].startswith("[(") or row["observed"]=="host set true"}
     keys = {row["id"] for row in activity if "changed then restored pixels" in row["observed"]}
     assert len(keys)==44
@@ -168,35 +173,54 @@ def verify_width(width,source,manifest):
     menu_receipts = records(rows_path) if rows_path.exists() else []
     menu_ids = set()
     menu_actions = set()
+    review_tiles = {}
     for row in menu_receipts:
         l,t,r,b = [int(row[k]) for k in ("left","top","right","bottom")]
         assert 0<=l<r<=width and 0<=t<b<=expected_height and int(row["changed_pixels"])>0,row
         with Image.open(replay/"menu-rows"/row["asset"]) as tile:
             assert tile.size==(r-l,b-t),row
         menu_ids.add(row["id"])
+        review_tiles[row["id"]] = (replay/"menu-rows"/row["asset"], (l,t,r,b), row["context"])
         if row["enabled"]=="true":
             menu_actions.add(row["id"])
-    drawer_ids = set()
-    for row in records(replay/"drawer-rows.tsv") if (replay/"drawer-rows.tsv").exists() else []:
-        l,t,r,b = [int(row[k]) for k in ("left","top","right","bottom")]
-        assert 0<=l<r<=width and 0<=t<b<=expected_height,row
-        with Image.open(replay/"drawer-rows"/row["asset"]) as tile:
-            assert tile.size==(r-l,b-t) and max(ImageStat.Stat(tile.convert("RGB")).stddev)>3,row
-        drawer_ids.add(row["id"])
+    measured_ids = set()
+    measured_sources = [
+        (replay/"drawer-rows.tsv", replay/"drawer-rows", "source drawer"),
+        (replay/"dialog-rows/pixels.tsv", replay/"dialog-rows", "standalone dialog source"),
+    ]
+    if contextual:
+        measured_sources.append((replay/"context-rows/pixels.tsv", replay/"context-rows", "source context"))
+    for receipt,folder,origin in measured_sources:
+        if not receipt.exists():
+            continue
+        for row in records(receipt):
+            l,t,r,b = [int(row[k]) for k in ("left","top","right","bottom")]
+            assert 0<=l<r<=width and 0<=t<b<=expected_height,row
+            asset = folder/row["asset"]
+            with Image.open(asset) as tile:
+                assert tile.size==(r-l,b-t) and max(ImageStat.Stat(tile.convert("RGB")).stddev)>3,row
+            measured_ids.add(row["id"])
+            review_tiles[row["id"]] = (asset, (l,t,r,b), origin)
     image_receipts = {row["id"] for row in records(CHECKS/f"physical-centres-{width}.tsv")
                       if row["status"]=="observed"}
-    assert menu_ids|drawer_ids<=ids, (menu_ids|drawer_ids)-ids
+    assert menu_ids|measured_ids<=ids, (menu_ids|measured_ids)-ids
+    with (CHECKS/f"compositor-observations-{width}.tsv").open("w") as report:
+        print("id\tasset\tleft\ttop\tright\tbottom\tcontext",file=report)
+        for ident,(asset,rect,origin) in sorted(review_tiles.items()):
+            print(ident,asset.relative_to(OUT),*rect,origin,sep="\t",file=report)
     with (CHECKS/f"per-id-witnesses-{width}.tsv").open("w") as report:
-        print("id\tsurface\tcentre_pixel_witness\tinput_witness",file=report)
+        print("id\tsurface\tscene_witness\tcentre_pixel_witness\tinput_witness",file=report)
         for entry in source:
             key = entry["id"]
-            pixel = "active source menu row" if key in menu_ids else "active source drawer row" if key in drawer_ids else "registered hardware" if key in image_receipts else "pending"
+            pixel = "active source menu row" if key in menu_ids else "active source geometry" if key in measured_ids else "registered hardware" if key in image_receipts else "pending"
             action = "editor dispatch" if key in observed else "source menu dispatch" if key in menu_actions else "pending"
-            print(key,entry["surface"],pixel,action,sep="\t",file=report)
+            geometry = scene[key]["scene"]
+            binding = scene[key]["element"] if geometry!="source layer" else "pending"
+            print(key,entry["surface"],binding,pixel,action,sep="\t",file=report)
     return {"parameter_gestures":len(host & ids),"key_press_release_pairs":len(keys),
             "menu_pixel_witnesses":len(menu_ids),"menu_dispatch_witnesses":len(menu_actions),
             "direct_replay_placements":len(observed),
-            "missing_pixel_ids":sorted(ids-(image_receipts|menu_ids|drawer_ids)),
+            "missing_pixel_ids":sorted(ids-(image_receipts|menu_ids|measured_ids)),
             "missing_action_ids":sorted(ids-(observed|menu_actions))}
 
 
@@ -226,10 +250,14 @@ summary = {
     "paired_surface_families":len(VIEWS),
     "signed_atlases":len(pack["sprites"]),
     "signed_atlas_frames":sum(s["frames"] for s in pack["sprites"].values()),
-    "native_replay":{width:verify_width(width,source,pack) for width in WIDTHS},
+    "native_replay":{width:verify_width(width,source) for width in WIDTHS},
+    "missing_scene_ids":sorted(r["id"] for r in records(CHECKS/"scene-bindings.tsv")
+                               if r["scene"]=="source layer"),
 }
-summary["ready_for_freeze"] = all(not result["missing_pixel_ids"] and not result["missing_action_ids"]
-                                  for result in summary["native_replay"].values())
+summary["ready_for_freeze"] = not summary["missing_scene_ids"] and all(
+    not result["missing_pixel_ids"] and not result["missing_action_ids"]
+    for result in summary["native_replay"].values()
+)
 crops()
 (CHECKS/"full-summary.json").write_text(json.dumps(summary,indent=2)+"\n")
-print({k:v for k,v in summary.items() if k!="native_replay"})
+print({k:v for k,v in summary.items() if k not in {"native_replay","missing_scene_ids"}})

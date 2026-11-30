@@ -1145,6 +1145,75 @@ pub fn midi_action_centre(m: &MidiList, i: usize, a: MidiAction) -> Option<(f64,
     ))
 }
 
+/// The native proof follows the exact dot-grid drawing items, including
+/// read-only parts of a row that share its single pointer target.
+#[cfg(feature = "native-preview")]
+pub fn native_review_text(s: &DrawerScene, id: &str, selected_row: usize) -> Option<[f64; 4]> {
+    let (grid, items, col, row) = match id {
+        "preset_list.preset_name" | "preset_list.preset_tags" => {
+            let col = if id.ends_with("name") {
+                NAME_AT
+            } else {
+                TAGS_AT
+            };
+            (
+                LIST,
+                list_items(s),
+                COL + 6 * col,
+                list_row(selected_row.checked_sub(s.first)?),
+            )
+        }
+        "midi_list.controller_value" => {
+            let midi = s.midi.as_ref()?;
+            (
+                LIST,
+                midi_items(s, midi),
+                COL + 6 * MIDI_AT,
+                list_row(midi.chosen.checked_sub(midi.first)?),
+            )
+        }
+        "midi_list.reserved" => {
+            let midi = s.midi.as_ref()?;
+            let first = midi.keys.split(" · ").count() + 1;
+            (TAGS, tags_items(s), TAG_COL[0], tag_row(first))
+        }
+        "midi_list.status" => (STATUS, status_items(s), STATUS_COL, status_row(2)),
+        "preset_list.update_status" => (
+            STATUS,
+            status_items(s),
+            STATUS_COL,
+            status_row(UPDATE_LINE - 1),
+        ),
+        "preset_edit.confirm" | "preset_edit.cancel" => {
+            (STATUS, status_items(s), STATUS_COL, status_row(8))
+        }
+        "preset_edit.delete_message" => (STATUS, status_items(s), STATUS_COL, status_row(0)),
+        "preset_edit.status" => (STATUS, status_items(s), STATUS_COL, status_row(4)),
+        _ => return None,
+    };
+    let drawn = items
+        .iter()
+        .find(|i| i.col == col && i.row == row && !i.text.is_empty())?;
+    let (offset, len) = if let Some((confirm, cancel)) = drawn.text.split_once("  ESC:") {
+        if id.ends_with(".cancel") {
+            (confirm.chars().count() + 2, 4 + cancel.chars().count())
+        } else if id.ends_with(".confirm") {
+            (0, confirm.chars().count())
+        } else {
+            (0, drawn.text.chars().count())
+        }
+    } else {
+        (0, drawn.text.chars().count())
+    };
+    let (x, y) = grid.at((col + offset * 6) as f64, row as f64);
+    Some([
+        x - grid.pitch,
+        y - grid.pitch,
+        grid.pitch * (6 * len + 1) as f64,
+        grid.pitch * 9.0,
+    ])
+}
+
 // ---- Drawing.
 
 /// The drawer's renderer at the panel's scale.
