@@ -81,6 +81,7 @@ def check_dialog(controls):
         "let direction = if x < left + width / 2.0 { -10 } else { 10 }",
         "Key::PageDown => menu.move_by(10)", "Key::PageUp => menu.move_by(-10)",
         "let height = self.visible() as f64 * 64.0 + 72.0;",
+        "top: highlighted.saturating_sub(9)", "self.top = self.highlighted - 9;",
     ):
         if fragment not in rust:
             raise SystemExit(f"Audio & MIDI source changed at {fragment!r}")
@@ -114,6 +115,7 @@ def check_dialog(controls):
         checked_equal(name, rect, controls[f"standalone_settings.menu_{name}"]["hit"])
         print(f"Audio & MIDI TEMPO menu {name}: {rect}")
     print(f"Output-device first page bounds: {dialog_bounds(0, 10, c)}")
+    print("From zero, Next highlights item ten at the bottom of the newly visible range 1–10.")
 
 
 def check_upper(controls):

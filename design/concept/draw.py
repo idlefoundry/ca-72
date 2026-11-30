@@ -826,15 +826,22 @@ def audio_dialog(s, mode):
         s.label("APPLY" if mode == "issue" and ident == "apply_done" else c["label"],
                 (l+r)/2,(t+b)/2,34,"#978070" if mode == "issue" and ident == "apply_done" else IVORY)
     if mode.startswith("devices"):
-        start = 9 if mode.endswith("2") else 0
+        # Opening with the first choice selected highlights row zero. Source
+        # move_by(10) scrolls just enough to leave item ten on the last row.
+        highlighted = 10 if mode.endswith("2") else 0
+        start = max(0,highlighted-9)
         l,t,r,b = dialog_bounds(0,10,bounds)
         s.ink = [a for a in s.ink if a[3] <= l or a[1] >= r or a[4] <= t or a[2] >= b]
         s.add(rect(l,t,r-l,b-t,"#2a1d18",8,"#b38763",3))
         for row in range(10):
             yy = t+row*64
-            if row == (0 if start else 1):
+            item = start+row
+            if item == highlighted:
                 s.add(rect(l+4,yy,r-l-8,64,"#533926"))
-            s.label("System default" if not start and row == 0 else f"Output device {start+row:02}",
+            if item == 0:
+                s.add(path(f"M{l+28:g} {yy+31:g}l11 11l22 -25",stroke="#ffae61",sw=5,
+                           extra='stroke-linecap="round" stroke-linejoin="round"'))
+            s.label("System default" if item == 0 else f"Output device {item:02}",
                     l+85,yy+32,32,IVORY,"left")
         for word, cx in (("↑ Previous page",(3*l+r)/4),("Next page ↓",(l+3*r)/4)):
             s.label(word,cx,b-36,30,IVORY)
