@@ -165,7 +165,7 @@ def cabinet(s, expanded=True):
           rect(17, 936, W-34, 103, "url(#cast)", 8, "#4d514e", 1.5),
           rect(19, 938, W-38, 99, "url(#pits)", 7))
     # Broad beds are inset into one casting at the same Z.
-    for x, y, w, h in ((33,207,478,620), (518,207,611,620), (1136,207,682,620),
+    for x, y, w, h in ((33,207,478,620), (518,219,611,608), (1136,207,682,620),
                        (1829,207,159,620), (2009,207,562,349), (2009,616,538,211),
                        (2582,207,353,620), (2946,177,128,650)):
         steel_bed(s, x, y, w, h)
@@ -300,7 +300,7 @@ def cap(s, x, y, w, h, text="", state="", size=22):
 
 def knob(s, x, y, r, angle=None, selector=False):
     if selector:
-        turns = (0, 60, 120, 180, 240, 300)
+        turns = ()  # Selector marks are drawn from the source legend set.
     else:
         turns = range(0, 301, 30)
     for a in turns:
@@ -330,7 +330,7 @@ UPPER_LABELS = {
     "osc_mod": "OSC MOD", "mod_mix": "MOD MIX", "osc3_control": "OSC 3 CONTROL",
     "filter_poles": "POLES", "filter_mode": "MODE", "cutoff": "CUTOFF", "contour_amount": "CONTOUR",
     "ext_on": "EXT ON", "ext_volume": "EXT LEVEL", "noise_volume": "NOISE LEVEL",
-    "noise_type": "WHITE / PINK", "loudness_attack": "ATTACK", "loudness_decay": "DECAY",
+    "noise_type": "", "loudness_attack": "ATTACK", "loudness_decay": "DECAY",
     "loudness_sustain": "SUSTAIN", "filter_attack": "ATTACK", "filter_decay": "DECAY",
     "filter_sustain": "SUSTAIN", "keyboard_control_1": "KEY TRACK 1", "keyboard_control_2": "KEY TRACK 2",
     "main_output": "MAIN OUTPUT", "volume": "VOLUME", "feedback": "FEEDBACK", "quality": "",
@@ -597,9 +597,11 @@ def adjusted(c, x=None, y=None, w=None):
 
 def upper(s, variant="", static=False):
     route(s)
+    at_lo = variant in ("conditional", "lo-timed-released")
+    continuous = variant in ("conditional", "continuous-waves")
     for c in SURFACES["upper"]:
         ident = c["id"]
-        if ident.endswith(("_timed", "_shape_mod")) and variant != "conditional":
+        if (ident.endswith("_timed") and not at_lo) or (ident.endswith("_shape_mod") and not continuous):
             continue
         state = ""
         if variant == "conditional" and ident == "osc3_control":
@@ -610,16 +612,17 @@ def upper(s, variant="", static=False):
             state = {"quality-lo":"down", "quality-hi":"mid", "quality-ultra":"up"}[variant]
         elif variant == "hero" and ident in ("power_lamp", "power"):
             state = "live" if ident == "power_lamp" else "pressed"
-        elif variant == "conditional" and ident.endswith("_waveform"):
+        elif continuous and ident.endswith("_waveform"):
             state = "continuous"
-        elif variant == "conditional" and ident in ("osc2_range","osc3_range"):
+        elif at_lo and ident in ("osc2_range","osc3_range"):
             state = "lo"
         elif variant == "conditional" and ident.endswith("_timed"):
             state = "selected"
         elif variant in ("hero", "conditional") and c["kind"] in ("knob", "selector"):
             state = "live"
         control(s, c, state, static=static)
-    for text,x,y in (("ULTRA",3023,346),("HI",2983,396),("LO",3023,448),("ON",3023,638)):
+    for text,x,y in (("ULTRA",3023,346),("HI",2983,396),("LO",3023,448),("ON",3023,638),
+                     ("WHITE",1766,538),("PINK",1766,689)):
         s.label(text,x,y,17)
 
 
@@ -1125,7 +1128,8 @@ def main():
         ("global","audio-focus",True,False),("global","audio-devices",True,False),
         ("global","audio-devices-page-2",True,False),("global","audio-issue",True,False),
         ("global","audio-applying",True,False), ("global","ultra-dismissed-compact",False,True),
-        ("global","conditional",False,False),("keys","standalone-keys",True,False),
+        ("global","conditional",False,False),("global","lo-timed-released",False,False),
+        ("global","continuous-waves",False,False),("keys","standalone-keys",True,False),
         ("global","quality-lo",False,False),("global","quality-hi",False,False),("global","quality-ultra",False,False),
         ("global","ultra-whole",False,False),("global","ultra-split",False,True),
         ("global","ultra-dismissed",False,False),
