@@ -110,11 +110,14 @@ def cutoff_menu():
 def modulation(control_by_id):
     sx, sy = control_by_id["lfo1_level"]["pos"]
     tx, ty = control_by_id["cutoff"]["pos"]
+    path = (
+        f"M{sx} {sy} C{sx+34} {sy-76}, {sx+91} 1534, {sx+141} 1534 "
+        f"H1016 Q1044 1534,1044 1506 V1054 Q1044 1026,1072 1026 "
+        f"H1430 Q1458 1026,1458 998 V{ty+44} Q1458 {ty}, {tx-61} {ty}"
+    )
     return [
-        f'<path d="M{sx} {sy} C{sx+60} {sy-160},1458 1580,1458 1450 '
-        f'L1458 {ty+44} Q1458 {ty}, {tx-61} {ty}" fill="none" stroke="#131e27" stroke-width="11"/>',
-        f'<path d="M{sx} {sy} C{sx+60} {sy-160},1458 1580,1458 1450 '
-        f'L1458 {ty+44} Q1458 {ty}, {tx-61} {ty}" fill="none" stroke="{MODULATION}" stroke-width="4"/>',
+        f'<path d="{path}" fill="none" stroke="#131e27" stroke-width="11"/>',
+        f'<path d="{path}" fill="none" stroke="{MODULATION}" stroke-width="4"/>',
         dot(sx, sy, 15, MODULATION, "#18232b"),
         f'<circle cx="{tx}" cy="{ty}" r="60" fill="none" stroke="{MODULATION}" stroke-width="4"/>',
         *panel(1678, 204, 625, 250, "CUTOFF · LFO 1"),
@@ -132,7 +135,7 @@ def preset_edit(delete=False):
     if delete:
         marks.extend([
             text(x+31, y+120, "Night Watch · Yours", 33, left=True),
-            text(x+31, y+187, "Enter: Delete    Esc: Keep", 31, AMBER, left=True),
+            text(x+31, y+187, "Enter: Delete  ·  Esc: Keep", 31, AMBER, left=True),
         ])
     else:
         marks.extend([
@@ -140,7 +143,7 @@ def preset_edit(delete=False):
             *field(x+32, y+133, w-64, "Night Watch II"),
             text(x+32, y+234, "TAGS", 29, MODULATION, left=True),
             *field(x+32, y+260, w-64, "pad warm"),
-            text(x+32, y+367, "Enter: Save    Esc: Cancel", 31, AMBER, left=True),
+            text(x+32, y+367, "Enter: Save  ·  Esc: Cancel", 31, AMBER, left=True),
         ])
     return marks
 

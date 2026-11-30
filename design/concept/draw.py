@@ -12,8 +12,8 @@ DESIGN = Path(__file__).resolve().parents[1]
 WIDTH = 3108
 PANEL_FOOT = 925  # ca72_panel::art::PANEL_H, the origin of the existing lower strip
 HEIGHT = 1775
-INK = "#ede5d1"
-AMBER = "#eab050"
+INK = "#f0e3c7"
+AMBER = "#e9a132"
 EDGE = "#879f9f"
 ENAMEL = "#3d5466"
 DARK = "#26353b"
@@ -27,7 +27,9 @@ DOTS = {"rail.name": "preset", "keyboard_range": "range", "standalone.tempo": "t
 SAMPLE = {"global.voices": "8", "global.entropy": "36", "global.width": "65",
           "global.detune": "0", "global.auto": "-3.2", "global.drive": "7.5",
           "global.level": "-0.8", "global.inner": "25", "arp_rate.readout": "1/8",
-          "arp_octaves.readout": "2", "arp_gate.readout": "50", "arp_swing.readout": "0"}
+          "arp_octaves.readout": "2", "arp_gate.readout": "50", "arp_swing.readout": "0",
+          "pressure_mod.readout": "25", "pressure_filter.readout": "18", "timbre_mod.readout": "-12",
+          "timbre_filter.readout": "40", "velocity_curve.readout": "10", "velocity_floor.readout": "0"}
 MACRO_NAMES = ("CUTOFF", "DETUNE", "CONTOUR", "DRIVE", "WIDTH", "GLIDE")
 
 
@@ -56,7 +58,18 @@ def stock_art(directory, name, x, y, w, h):
     png = (directory / "native-art" / f"{name}.png").read_bytes()
     data = base64.b64encode(png).decode()
     return (f'<image x="{x}" y="{y}" width="{w}" height="{h}" '
-            f'href="data:image/png;base64,{data}"/>')
+            f'preserveAspectRatio="none" href="data:image/png;base64,{data}"/>')
+
+
+def dot_dimensions(name, w, h):
+    if name == "range":
+        return w * .49, h * .67
+    return w - 14, h - 8
+
+
+def dot_vertical_offset(name):
+    # Bright range glyphs occupy fewer descender rows than the surrounding dot field.
+    return 2 if name == "range" else 0
 
 
 def display_art(directory, control):
@@ -64,8 +77,10 @@ def display_art(directory, control):
     w, h = x1 - x0, y1 - y0
     identifier = control["id"]
     if identifier in DOTS:
-        width = min(w - 12, 625) if identifier == "rail.name" else w - 8
-        return stock_art(directory, f"display-{DOTS[identifier]}", x0 + 8, y0 + 3, width, h - 6)
+        name = DOTS[identifier]
+        art_w, art_h = dot_dimensions(name, w, h)
+        return stock_art(directory, f"display-{name}", x0 + (w - art_w) / 2,
+                         y0 + (h - art_h) / 2 + dot_vertical_offset(name), art_w, art_h)
     if identifier in SAMPLE:
         value = SAMPLE[identifier].replace("/", "-")
         return stock_art(directory, f"digits-{value}", x0 + 6, y0 + 4, w - 12, h - 8)
@@ -77,11 +92,15 @@ def grip_marks(x=3062, y=1744):
 
 
 def velocity_label():
-    return text(232, 1409, "VELOCITY", 23, MODULATION)
+    return text(91, 1370, "VELOCITY", 23, MODULATION)
 
 
 def performance_label(control):
     return control["label"].split(" (")[0].replace("MODULATION", "MOD")
+
+
+def wheel_label(control):
+    return text(control["pos"][0], control["hit"][3] + 13, performance_label(control), 23)
 
 
 def quality_art(output, control, state):
@@ -140,9 +159,13 @@ def print_layers(layout, controls):
         x2, y2 = rule["to"]
         width = rule["width"]
         route = AMBER if width >= 5 else EDGE
-        if (x1, y1) in {(1509, 636), (2175, 360)} or (x1 >= 1285 and y1 >= 650 and width == 3) or (x1, y1) == (3050, 110):
+        feedback = width == 3 and (x1 >= 1285 and y1 >= 650 or (x1, y1) == (3008, 110))
+        if (x1, y1) in {(1509, 652), (2175, 360)} or feedback:
             route = MODULATION
-        marks.append(line(x1, y1 + face_top, x2, y2 + face_top, width, route))
+        mark = line(x1, y1 + face_top, x2, y2 + face_top, width, route)
+        if feedback and abs(x1-x2) + abs(y1-y2) > 35:
+            mark = mark.replace("/>", ' stroke-dasharray="12 8"/>')
+        marks.append(mark)
     for caption in layout["text"]:
         x, y = caption["at"]
         title = caption["text"]
@@ -266,7 +289,7 @@ def bay_parts(controls, surfaces, key_shapes, artwork):
         elif kind == "wheel":
             marks.extend([box(x0, y0, w, h, GRAPHITE, EDGE, 6),
                           line(x0 + 15, y, x1 - 15, y, 5, AMBER),
-                          text(x, y1 + 16, performance_label(c), 23)])
+                          wheel_label(c)])
         else:
             marks.append(face_control(c))
             if c["surface"] == "lfo" and c["id"].endswith("_mode"):
@@ -278,7 +301,11 @@ def bay_parts(controls, surfaces, key_shapes, artwork):
                     label = c["id"].split("_", 1)[-1].upper()
                 else:
                     label = performance_label(c)
-                size = 25 if c["surface"] == "wheels" else min(26, 2.1 * w / max(2, len(label)))
+                if c["surface"] == "exp":
+                    label = {"pressure_mod": "PRESSURE MOD", "pressure_filter": "PRESSURE CUTOFF",
+                             "timbre_mod": "TIMBRE MOD", "timbre_filter": "TIMBRE CUTOFF",
+                             "velocity_curve": "VELOCITY CURVE", "velocity_floor": "VELOCITY FLOOR"}[c["id"]]
+                size = 25 if c["surface"] in {"wheels", "exp"} else min(26, 2.1 * w / max(2, len(label)))
                 marks.append(text(x, y1 + 15, label, size))
     return [*marks, *last_keys]
 
@@ -300,7 +327,7 @@ def bay(controls, surfaces, selected, key_shapes, artwork):
     return marks
 
 
-def preset_bay(controls, output, key_shapes, midi=False):
+def preset_bay(controls, output, key_shapes, midi=False, with_status=True):
     """Use the existing browser window geometry with theme print and example rows."""
     source = json.loads((output / "source-layout/page-presets.json").read_text())
     windows = {c["param"]: c for c in source["controls"] if c.get("role") == "preset"}
@@ -311,11 +338,14 @@ def preset_bay(controls, output, key_shapes, midi=False):
         "status": ["NIGHT WATCH", "YOURS  /  PAD", "SAVED"],
     }
     if midi:
-        examples["list"] = ["CONTROL        CONTROLLER       COMMAND",
-                            "CUTOFF          CC 74            REMOVE",
-                            "TUNE            —                LEARN",
-                            "MOD MIX         LISTENING        CANCEL"]
+        examples["list"] = [("PARAMETER", "CONTROLLER", "ACTION"),
+                            ("Cutoff", "CC 74 · Brightness", "REMOVE"),
+                            ("Volume", "CC 7 · Channel volume", "REMOVE"),
+                            ("Tune", "Unassigned", "LEARN"),
+                            ("Mod Mix", "Waiting for a MIDI message", "CANCEL")]
     for role, entries in examples.items():
+        if role == "status" and not with_status:
+            continue
         c = windows[role]
         x0, y0 = c["x"] - c["w"] / 2, c["y"] + PANEL_FOOT - c["h"] / 2
         marks.append(box(x0, y0, c["w"], c["h"], "#241f19", "#807768", 6))
@@ -327,14 +357,48 @@ def preset_bay(controls, output, key_shapes, midi=False):
             y = first + i * 55
             if i == 1 and role == "list":
                 marks.append(box(x0 + 18, y - 22, c["w"] - 36, 44, "#593e25", radius=4))
-            if role == "list" and not midi:
+            if role == "list" and midi:
+                for dx, entry in zip((36, 580, 1190), value, strict=True):
+                    marks.append(text(x0 + dx, y, entry, 29, AMBER if i == 0 else INK, left=True))
+            elif role == "list":
                 marks.extend([text(x0 + 42, y, "★" if i == 1 else "☆", 26, AMBER),
                               text(x0 + 91, y, value, 29, AMBER, left=True),
                               text(x0 + 1115, y, ("BASS", "PAD", "SEQUENCE", "LEAD")[i], 26, left=True)])
             else:
                 marks.append(text(x0 + 31, y, value, 29, AMBER, left=True))
-    marks.extend(bay_parts(controls, {"presets"}, key_shapes, output))
+    available = controls if with_status else [c for c in controls if c["id"] != "presets.update"]
+    marks.extend(bay_parts(available, {"presets"}, key_shapes, output))
     return marks
+
+
+def hero_ink(layout, controls, output):
+    """Write the same caption geometry used by both the proof and the Cycles shader."""
+    top = drawing_top(layout)
+    ink = print_layers(layout, controls)
+    ink.extend([line(30, PANEL_FOOT + 1, WIDTH - 30, PANEL_FOOT + 1, 4),
+                line(30, 1034, WIDTH - 30, 1034, 3),
+                text(110, 1078, "PERFORMANCE", 22), velocity_label()])
+    for c in controls:
+        x, y = c["pos"]
+        if c["surface"] == "rail" and c["id"] != "rail.name":
+            word = c["id"].split(".")[1].upper()
+            ink.append(text(x, y + 43, word, min(19, (c["hit"][2] - c["hit"][0]) / 5)))
+        if c["surface"] == "wheels":
+            if c["kind"] == "wheel":
+                ink.append(wheel_label(c))
+            elif c["kind"] in {"toggle", "switch"}:
+                label = performance_label(c)
+                ink.append(text(x, c["hit"][3] + 17, label, 20))
+    captions = [mark for mark in ink if mark.startswith("<text")]
+    cut_edges = []
+    for caption in captions:
+        shadow = caption.replace("fill=", 'stroke-width="2.4" stroke="#18262d" fill=')
+        rim = caption.replace("fill=", 'stroke-width="1.0" stroke="#938c78" fill=')
+        cut_edges.extend([f'<g transform="translate(0 -1.8)">{shadow}</g>',
+                          f'<g transform="translate(0 1.1)">{rim}</g>'])
+    save(output, "hero-ink", svg(HEIGHT - top, [*cut_edges, *ink], top), 6216)
+    save(output, "hero-engraving", svg(HEIGHT - top, captions, top), 6216)
+
 
 
 def main():
@@ -346,6 +410,7 @@ def main():
     top = drawing_top(layout)
     key_shapes = white_key_shapes(options.output)
     marks = print_layers(layout, controls)
+    hero_ink(layout, controls, options.output)
     upper = [box(0, top, WIDTH, PANEL_FOOT - top, ENAMEL),
              box(0, top, WIDTH, layout["panel"]["wood"], DARK),
              *marks, *(face_control(c, options.output) for c in controls if c["surface"] == "upper")]
@@ -360,17 +425,17 @@ def main():
         ("fx", {"fx"}),
         ("fx-pins", {"fx", "fx_pins"}),
     ]:
-        save(options.output, f"layout-{name}", svg(HEIGHT - PANEL_FOOT, bay(controls, surfaces, name, key_shapes, options.output), PANEL_FOOT), 2500)
+        save(options.output, f"layout-{name}", svg(HEIGHT - PANEL_FOOT, bay(controls, surfaces, name, key_shapes, options.output), PANEL_FOOT), 3840)
     for midi, name in [(False, "presets"), (True, "midi-list")]:
         drawing = preset_bay(controls, options.output, key_shapes, midi)
-        save(options.output, f"layout-{name}", svg(HEIGHT - PANEL_FOOT, drawing, PANEL_FOOT), 2500)
+        save(options.output, f"layout-{name}", svg(HEIGHT - PANEL_FOOT, drawing, PANEL_FOOT), 3840)
     import overlays
 
     output = options.output
     full = [*upper, *bay(controls, {"keys", "wheels"}, "keys", key_shapes, output), *grip_marks()]
     lfo = [*upper, *bay(controls, {"lfo", "wheels"}, "lfo", key_shapes, output)]
     fx = [*upper, *bay(controls, {"fx", "fx_pins"}, "fx-pins", key_shapes, output)]
-    presets = [*upper, *preset_bay(controls, output, key_shapes)]
+    presets = [*upper, *preset_bay(controls, output, key_shapes, with_status=False)]
     by_id = {c["id"]: c for c in controls}
     for name, background, overlay in [
         ("settings", full, overlays.settings()), ("settings-submenu", full, overlays.mpe_settings()),
@@ -384,8 +449,8 @@ def main():
         ("notices", full, overlays.release_notes()), ("standalone-error", full, overlays.audio_error()),
         ("standalone-settings", full, overlays.audio_dialog()),
     ]:
-        save(output, f"layout-{name}", svg(HEIGHT - top, [*background, *overlay], top), 2500)
-    save(output, "layout-collapsed", svg(1026 - top, [*upper, *rail(controls, "panel", output), *grip_marks(3062, 990)], top), 2500)
+        save(output, f"layout-{name}", svg(HEIGHT - top, [*background, *overlay], top), 3840)
+    save(output, "layout-collapsed", svg(1026 - top, [*upper, *rail(controls, "panel", output), *grip_marks(3062, 990)], top), 3840)
     quality = [box(0, 0, WIDTH, 375, ENAMEL)]
     for x, state in [(705, "lo"), (1554, "hi"), (2403, "ultra")]:
         quality.extend([
@@ -393,7 +458,7 @@ def main():
             stock_art(output, f"quality-{state}", x - 102, 52, 204, 204),
             text(x, 272, state.upper(), 35),
         ])
-    save(output, "quality-states", svg(375, quality), 2500)
+    save(output, "quality-states", svg(375, quality), 3840)
     standalone = [box(0, top, WIDTH, layout["panel"]["wood"], DARK), *marks[:4]]
     for c in controls:
         if c["surface"] != "standalone":
@@ -404,7 +469,7 @@ def main():
             box(x0, y0, x1 - x0, y1 - y0, "#211b15", EDGE, 4),
             display_art(options.output, c) or text(x, y, c["label"], 22, AMBER),
         ])
-    save(options.output, "layout-standalone", svg(layout["panel"]["wood"], standalone, top), 2500)
+    save(options.output, "layout-standalone", svg(layout["panel"]["wood"], standalone, top), 3840)
     default = output / "default"
     default.mkdir(exist_ok=True)
     for path in sorted(output.glob("layout-*.svg")):

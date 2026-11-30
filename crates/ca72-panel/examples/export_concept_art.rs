@@ -24,6 +24,25 @@ fn aperture(image: &mut Pixmap, radius: i32) {
     }
 }
 
+fn centered_dots(text: &str, width: u32, scale: f64) -> Pixmap {
+    let working_height = 140;
+    let drawing = screen_overlay(scale, (width, working_height), text).expect("dot matrix");
+    let mut rows = drawing
+        .pixels()
+        .chunks_exact(width as usize)
+        .enumerate()
+        .filter_map(|(row, pixels)| pixels.iter().any(|pixel| pixel.alpha() != 0).then_some(row));
+    let first = rows.next().expect("top dot row") as i32;
+    let last = rows.next_back().expect("bottom dot row") as i32;
+    assert!(
+        first >= 3 && last + 3 < working_height as i32,
+        "dot field clipped"
+    );
+    let crop = IntRect::from_xywh(0, first - 3, width, (last - first + 7) as u32)
+        .expect("dot field with padding");
+    drawing.clone_rect(crop).expect("center complete dot field")
+}
+
 fn main() {
     let out = PathBuf::from(env::args_os().nth(1).expect("output directory"));
     fs::create_dir_all(&out).expect("create artwork directory");
@@ -87,18 +106,18 @@ fn main() {
         name: "Night Watch".into(),
         ..BarScene::default()
     };
-    for (name, value, size) in [
-        ("preset", bar.name.to_ascii_uppercase(), (1250, 100)),
-        ("range", range, (696, 66)),
-        ("tempo", "120 BPM".into(), (498, 140)),
+    for (name, value, width) in [
+        ("preset", bar.name.to_ascii_uppercase(), 3136),
+        ("range", range, 696),
+        ("tempo", "120 BPM".into(), 498),
     ] {
-        screen_overlay(scale, size, &value)
-            .expect("dot matrix")
+        centered_dots(&value, width, scale)
             .save_png(out.join(format!("display-{name}.png")))
             .expect("write dot matrix");
     }
     for value in [
-        "8", "36", "65", "0", "-3.2", "7.5", "-0.8", "25", "50", "2", "1/8",
+        "8", "36", "65", "0", "-3.2", "7.5", "-0.8", "25", "50", "2", "1/8", "18", "-12", "40",
+        "10",
     ] {
         readout_overlay(&usvg::Options::default(), scale, (400, 168), value)
             .expect("segmented display")

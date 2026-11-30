@@ -517,13 +517,13 @@ to = [786, 314]
 width = 2
 
 [[line]]
-from = [71, 514]
-to = [786, 514]
+from = [71, 521]
+to = [786, 521]
 width = 2
 
 [[line]]
-from = [1509, 636]
-to = [2083, 636]
+from = [1509, 652]
+to = [2083, 652]
 width = 2
 
 [[line]]
@@ -572,7 +572,7 @@ text = "OVERLOAD"
 size = 23
 
 [[text]]
-at = [1800, 624]
+at = [1800, 634]
 text = "FILTER ENVELOPE"
 size = 25
 
@@ -657,12 +657,12 @@ text = "OSC 3 KEY FOLLOW"
 size = 21
 
 [[text]]
-at = [335, 490]
+at = [200, 506]
 text = "TIMED"
 size = 18
 
 [[text]]
-at = [335, 685]
+at = [200, 701]
 text = "TIMED"
 size = 18
 
@@ -828,7 +828,7 @@ size = 23
 
 [[text]]
 at = [2615, 979]
-text = "MODE"
+text = "QUALITY"
 size = 23
 
 [[text]]
@@ -837,17 +837,17 @@ text = "LEVEL"
 size = 21
 
 [[line]]
-from = [3050, 110]
-to = [3050, 848]
+from = [3008, 110]
+to = [3008, 859]
 width = 3
 
 [[line]]
-from = [3050, 848]
-to = [1465, 848]
+from = [3008, 859]
+to = [1465, 859]
 width = 3
 
 [[line]]
-from = [1465, 848]
+from = [1465, 859]
 to = [1465, 659]
 width = 3
 
@@ -888,7 +888,7 @@ size = 22
 
 [[text]]
 at = [2780, 979]
-text = "QUALITY STATUS"
+text = "STATUS"
 size = 22
 
 [[text]]

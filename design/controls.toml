@@ -2091,8 +2091,8 @@ param = ["lfo1_on"]
 surface = "lfo"
 element = "lfo1_on"
 states = ["released", "pressed", "lfo1_on: Off", "lfo1_on: On"]
-pos = [604.75, 1725.0]
-hit = [568.75, 1707.0, 673.75, 1743.0]
+pos = [604.75, 1704.0]
+hit = [568.75, 1686.0, 673.75, 1722.0]
 
 [[controls]]
 id = "lfo1_phase"
@@ -2113,8 +2113,8 @@ param = ["lfo1_polarity"]
 surface = "lfo"
 element = "lfo1_polarity"
 states = ["released", "pressed", "lfo1_polarity: Bipolar", "lfo1_polarity: Unipolar"]
-pos = [836.75, 1725.0]
-hit = [800.75, 1707.0, 905.75, 1743.0]
+pos = [836.75, 1704.0]
+hit = [800.75, 1686.0, 905.75, 1722.0]
 
 [[controls]]
 id = "lfo1_rate"
@@ -2245,8 +2245,8 @@ param = ["lfo2_on"]
 surface = "lfo"
 element = "lfo2_on"
 states = ["released", "pressed", "lfo2_on: Off", "lfo2_on: On"]
-pos = [1282.25, 1725.0]
-hit = [1246.25, 1707.0, 1351.25, 1743.0]
+pos = [1282.25, 1704.0]
+hit = [1246.25, 1686.0, 1351.25, 1722.0]
 
 [[controls]]
 id = "lfo2_phase"
@@ -2267,8 +2267,8 @@ param = ["lfo2_polarity"]
 surface = "lfo"
 element = "lfo2_polarity"
 states = ["released", "pressed", "lfo2_polarity: Bipolar", "lfo2_polarity: Unipolar"]
-pos = [1514.25, 1725.0]
-hit = [1478.25, 1707.0, 1583.25, 1743.0]
+pos = [1514.25, 1704.0]
+hit = [1478.25, 1686.0, 1583.25, 1722.0]
 
 [[controls]]
 id = "lfo2_rate"
@@ -2399,8 +2399,8 @@ param = ["lfo3_on"]
 surface = "lfo"
 element = "lfo3_on"
 states = ["released", "pressed", "lfo3_on: Off", "lfo3_on: On"]
-pos = [1959.75, 1725.0]
-hit = [1923.75, 1707.0, 2028.75, 1743.0]
+pos = [1959.75, 1704.0]
+hit = [1923.75, 1686.0, 2028.75, 1722.0]
 
 [[controls]]
 id = "lfo3_phase"
@@ -2421,8 +2421,8 @@ param = ["lfo3_polarity"]
 surface = "lfo"
 element = "lfo3_polarity"
 states = ["released", "pressed", "lfo3_polarity: Bipolar", "lfo3_polarity: Unipolar"]
-pos = [2191.75, 1725.0]
-hit = [2155.75, 1707.0, 2260.75, 1743.0]
+pos = [2191.75, 1704.0]
+hit = [2155.75, 1686.0, 2260.75, 1722.0]
 
 [[controls]]
 id = "lfo3_rate"
@@ -2553,8 +2553,8 @@ param = ["lfo4_on"]
 surface = "lfo"
 element = "lfo4_on"
 states = ["released", "pressed", "lfo4_on: Off", "lfo4_on: On"]
-pos = [2637.25, 1725.0]
-hit = [2601.25, 1707.0, 2706.25, 1743.0]
+pos = [2637.25, 1704.0]
+hit = [2601.25, 1686.0, 2706.25, 1722.0]
 
 [[controls]]
 id = "lfo4_phase"
@@ -2575,8 +2575,8 @@ param = ["lfo4_polarity"]
 surface = "lfo"
 element = "lfo4_polarity"
 states = ["released", "pressed", "lfo4_polarity: Bipolar", "lfo4_polarity: Unipolar"]
-pos = [2869.25, 1725.0]
-hit = [2833.25, 1707.0, 2938.25, 1743.0]
+pos = [2869.25, 1704.0]
+hit = [2833.25, 1686.0, 2938.25, 1722.0]
 
 [[controls]]
 id = "lfo4_rate"
@@ -2960,8 +2960,8 @@ param = ["mod_wheel"]
 surface = "wheels"
 element = "mod_wheel"
 states = ["mod_wheel: minimum", "mod_wheel: interpolated", "mod_wheel: maximum"]
-pos = [246.0, 1598.0]
-hit = [191.5, 1468.25, 300.5, 1727.75]
+pos = [246.0, 1579.0]
+hit = [191.5, 1449.25, 300.5, 1708.75]
 
 [[controls]]
 id = "modulation_overlay.assign"
@@ -3587,8 +3587,8 @@ param = ["pitch_wheel"]
 surface = "wheels"
 element = "pitch_wheel"
 states = ["pitch_wheel: minimum", "pitch_wheel: interpolated", "pitch_wheel: maximum"]
-pos = [124.0, 1598.0]
-hit = [69.5, 1468.25, 178.5, 1727.75]
+pos = [124.0, 1579.0]
+hit = [69.5, 1449.25, 178.5, 1708.75]
 
 [[controls]]
 id = "power"
@@ -4808,8 +4808,8 @@ param = []
 surface = "wheels"
 element = "velocity_jack"
 states = ["open", "dragging", "routed"]
-pos = [88.0, 1428.0]
-hit = [56.0, 1396.0, 120.0, 1460.0]
+pos = [88.0, 1413.0]
+hit = [56.0, 1381.0, 120.0, 1445.0]
 
 [[controls]]
 id = "velocity_lamp.1"

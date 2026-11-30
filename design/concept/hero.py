@@ -9,7 +9,7 @@ from mathutils import Vector
 
 from draw import (
     ACTIVE, DESIGN, DOTS, HEIGHT, PANEL_FOOT, RED_SWITCHES, WIDTH, drawing_top,
-    inputs, line, performance_label, print_layers, save, svg, text, velocity_label, white_key_shapes,
+    dot_dimensions, dot_vertical_offset, inputs, white_key_shapes,
 )
 
 sys.path.insert(0, str(DESIGN.parent / "tools/panel-3d"))
@@ -296,11 +296,12 @@ class Panel:
         self.cuboid(name, x, y, w - 8, h - 6, FACE_Z + .0033, .0013, "glass")
         if art is None:
             return
-        art_w, art_h = (min(w - 12, 625), h - 7) if art == "display-preset" else (w - 10, h - 7)
-        if art.startswith("quality-"):
-            art_w = art_h
-        if art == "display-preset":
-            x += (art_w - w) / 2 + 12
+        if art.startswith("display-"):
+            display = art.removeprefix("display-")
+            art_w, art_h = dot_dimensions(display, w, h)
+            y += dot_vertical_offset(display)
+        else:
+            art_w = art_h = h - 7
         px, py = self.xy(x, y)
         bpy.ops.mesh.primitive_plane_add(size=1, location=(px, py, FACE_Z + .0047))
         artwork = bpy.context.object
@@ -382,30 +383,6 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     layout, controls = inputs()
     top = drawing_top(layout)
-    ink = print_layers(layout, controls)
-    ink.extend([line(30, PANEL_FOOT + 1, WIDTH - 30, PANEL_FOOT + 1, 4),
-                line(30, 1034, WIDTH - 30, 1034, 3),
-                text(110, 1078, "PERFORMANCE", 22), velocity_label()])
-    for c in controls:
-        x, y = c["pos"]
-        if c["surface"] == "rail" and c["id"] != "rail.name":
-            word = c["id"].split(".")[1].upper()
-            ink.append(text(x, y + 43, word, min(19, (c["hit"][2] - c["hit"][0]) / 5)))
-        if c["surface"] == "wheels":
-            if c["kind"] == "wheel":
-                ink.append(text(x, c["hit"][3] + 18, performance_label(c), 23))
-            elif c["kind"] in {"toggle", "switch"}:
-                label = performance_label(c)
-                ink.append(text(x, c["hit"][3] + 17, label, 20))
-    captions = [mark for mark in ink if mark.startswith("<text")]
-    cut_edges = []
-    for caption in captions:
-        shadow = caption.replace("fill=", 'stroke-width="2.4" stroke="#18262d" fill=')
-        rim = caption.replace("fill=", 'stroke-width="1.0" stroke="#938c78" fill=')
-        cut_edges.extend([f'<g transform="translate(0 -1.8)">{shadow}</g>',
-                          f'<g transform="translate(0 1.1)">{rim}</g>'])
-    save(args.output, "hero-ink", svg(HEIGHT - top, [*cut_edges, *ink], top), 6216)
-    save(args.output, "hero-engraving", svg(HEIGHT - top, captions, top), 6216)
 
     scene, backend = studio_rig.reset_scene(samples=args.samples)
     if backend != "OPTIX":
