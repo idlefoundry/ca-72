@@ -36,9 +36,9 @@ def check(out):
     for width in SIZES:
         with Image.open(out/str(width)/"global.png") as image:
             x=round(55*width/W)
-            y=round(924*image.height/1775)
-            for dy,expected in ((-4,"cream"),(4,"blue")):
-                r,g,b=image.getpixel((x,y+dy))[:3]
+            for source_y,expected in ((905,"cream"),(940,"blue")):
+                y=round(source_y*image.height/1775)
+                r,g,b=image.getpixel((x,y))[:3]
                 assert (r>b if expected=="cream" else b>r), (width,expected,r,g,b)
             x=round(1150*width/W)
             y=round(1515*image.height/1775)
