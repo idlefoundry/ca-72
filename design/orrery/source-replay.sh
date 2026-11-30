@@ -5,7 +5,8 @@ out=$(realpath -m "${1:?provide a fresh external evidence directory}")
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 mkdir -p "$out"/{checks,tmp,native-dialog}
-export PYTHONDONTWRITEBYTECODE=1 CARGO_TARGET_DIR="$out/cargo-target" TMPDIR="$out/tmp"
+export PYTHONDONTWRITEBYTECODE=1 CARGO_TARGET_DIR="${ORRERY_CARGO_TARGET:-$out/cargo-target}"
+export TMPDIR="$out/tmp"
 export CA72_3D_PACK="$root/design/pack"
 export CA72_DIALOG_EVIDENCE="$out/native-dialog" CA72_ULTRA_NOTICE_EVIDENCE="$out/native-dialog"
 stock="$HOME/plugin-ui-themes/inputs/inventories/ca-72-stock-455.toml"
