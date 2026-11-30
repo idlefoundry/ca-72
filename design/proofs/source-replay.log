@@ -1,0 +1,54 @@
+Flight Director planning snapshot SHA-256 939e2ffdd0b2f8f2f03bf6dd0ba8b6da6346010f4a365c479f83e1a8e465e35f
+locked plugin-kit glyph source SHA-256 4c8ec8ecba63156d5a5f38ad41aacf518aa28690b3444228a5367884207a4cb2
+official layout SHA-256 0a12b386f7caf51bce7194e7f8f65fb6b583d60325e1cd63a5e4e6f8f5f88080
+Planning keyboard: 26 white + 18 black. Source rails: 12 plug-in + 13 standalone buttons.
+placement-upper.svg: 1380×899, 108 outline captions, 0 spacing/bounds findings
+Neutral upper layout: 47 visible hardware envelopes, no pairwise overlaps.
+Upper body/hit envelopes: 53 in face bounds; 52 exactly match snapshot sizes.
+Official upper placement IDs: 53; Puebla IDs: 53; missing 0, extra 0 (static 2D only).
+layout-default.svg: 1380×788, 130 outline captions, 0 spacing/bounds findings
+layout-default-3840-vector.svg: 3840×2193, 130 outline captions, 0 spacing/bounds findings
+Expanded default and 3840-wide vector have identical viewBox, geometry and layers.
+layout-compact.svg: 1380×462, 100 outline captions, 0 spacing/bounds findings
+layout-compact-standalone.svg: 1380×462, 103 outline captions, 0 spacing/bounds findings
+layout-global.svg: 1380×788, 130 outline captions, 0 spacing/bounds findings
+layout-keys.svg: 1380×788, 110 outline captions, 0 spacing/bounds findings
+layout-lfo.svg: 1380×788, 148 outline captions, 0 spacing/bounds findings
+layout-exp.svg: 1380×788, 121 outline captions, 0 spacing/bounds findings
+layout-macro.svg: 1380×788, 122 outline captions, 0 spacing/bounds findings
+overlay-arp.svg: 1380×788, 123 outline captions, 0 spacing/bounds findings
+overlay-presets-browse.svg: 1380×788, 112 outline captions, 0 spacing/bounds findings
+overlay-presets-midi.svg: 1380×788, 112 outline captions, 0 spacing/bounds findings
+overlay-presets-save.svg: 1380×788, 112 outline captions, 0 spacing/bounds findings
+overlay-presets-rename.svg: 1380×788, 112 outline captions, 0 spacing/bounds findings
+overlay-presets-tags.svg: 1380×788, 112 outline captions, 0 spacing/bounds findings
+overlay-presets-delete.svg: 1380×788, 112 outline captions, 0 spacing/bounds findings
+overlay-fx-chain.svg: 1380×788, 118 outline captions, 0 spacing/bounds findings
+overlay-fx-pins.svg: 1380×788, 126 outline captions, 0 spacing/bounds findings
+overlay-fx-effects.svg: 1380×788, 118 outline captions, 0 spacing/bounds findings
+overlay-fx-parameters.svg: 1380×788, 118 outline captions, 0 spacing/bounds findings
+overlay-fx-fault.svg: 1380×788, 124 outline captions, 0 spacing/bounds findings
+overlay-settings-plugin.svg: 1380×788, 151 outline captions, 0 spacing/bounds findings
+overlay-settings-standalone.svg: 1380×788, 161 outline captions, 0 spacing/bounds findings
+overlay-settings-compact.svg: 1380×462, 121 outline captions, 0 spacing/bounds findings
+overlay-menu-oscillator.svg: 1380×788, 136 outline captions, 0 spacing/bounds findings
+overlay-menu-lfo.svg: 1380×788, 155 outline captions, 0 spacing/bounds findings
+overlay-menu-lfo-edges.svg: 1380×788, 155 outline captions, 0 spacing/bounds findings
+overlay-menu-macro.svg: 1380×788, 127 outline captions, 0 spacing/bounds findings
+overlay-menu-glide.svg: 1380×788, 136 outline captions, 0 spacing/bounds findings
+overlay-menu-mpe.svg: 1380×788, 139 outline captions, 0 spacing/bounds findings
+overlay-menu-wheel.svg: 1380×788, 136 outline captions, 0 spacing/bounds findings
+overlay-menu-quality.svg: 1380×788, 135 outline captions, 0 spacing/bounds findings
+overlay-menu-fx.svg: 1380×788, 142 outline captions, 0 spacing/bounds findings
+overlay-menu-pin.svg: 1380×788, 149 outline captions, 0 spacing/bounds findings
+overlay-menu-size.svg: 1380×788, 137 outline captions, 0 spacing/bounds findings
+overlay-menu-wheel-source.svg: 1380×788, 139 outline captions, 0 spacing/bounds findings
+overlay-parameters.svg: 1380×788, 149 outline captions, 0 spacing/bounds findings
+overlay-entry.svg: 1380×788, 149 outline captions, 0 spacing/bounds findings
+overlay-audio-midi.svg: 1380×788, 157 outline captions, 0 spacing/bounds findings
+overlay-audio-midi-choice.svg: 1380×788, 162 outline captions, 0 spacing/bounds findings
+overlay-audio-midi-apply.svg: 1380×788, 157 outline captions, 0 spacing/bounds findings
+overlay-release-notes.svg: 1380×788, 134 outline captions, 0 spacing/bounds findings
+overlay-realtime-notice.svg: 1380×788, 134 outline captions, 0 spacing/bounds findings
+overlay-standalone-error.svg: 720×186, 3 outline captions, 0 spacing/bounds findings
+study-states.svg: 1380×315, 30 outline captions, 0 spacing/bounds findings
