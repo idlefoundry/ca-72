@@ -1,0 +1,40 @@
+450 targets, 155 mapped parameter IDs, 158 source declaration IDs, 311 non-parameter placements
+117 panel IDs read from declarations, including LFO_COLUMNS; Rust replay pending.
+Snapshot: 449 carried and Refresh added. No missing or extra snapshot IDs, no duplicate IDs, elements or bindings. Three source exclusions.
+standalone_settings.refresh: actual half-open mouse box [405.0, 1510.0, 690.0, 1585.0], focus ROWS (9), Enter invokes refresh
+Draft rectangles lie inside face. Lower action templates retain snapshot size except Audio & MIDI,
+where stock source draw/press dimensions supersede the snapshot's placeholder rectangles.
+arp: 15 targets, 0 rectangular intersections
+exp: 16 targets, 0 rectangular intersections
+fx: 9 targets, 0 rectangular intersections
+fx_browser: 19 targets, 0 rectangular intersections
+fx_pins: 48 targets, 0 rectangular intersections
+global: 24 targets, 0 rectangular intersections
+keys: 47 targets, 36 rectangular intersections
+lfo: 48 targets, 0 rectangular intersections
+lfo_menu: 8 targets, 0 rectangular intersections
+macro: 18 targets, 0 rectangular intersections
+midi_list: 7 targets, 0 rectangular intersections
+modulation_overlay: 16 targets, 0 rectangular intersections
+notices: 8 targets, 0 rectangular intersections
+parameter_menu: 5 targets, 0 rectangular intersections
+preset_edit: 7 targets, 0 rectangular intersections
+preset_list: 6 targets, 0 rectangular intersections
+presets: 15 targets, 0 rectangular intersections
+rail: 14 targets, 0 rectangular intersections
+settings: 19 targets, 0 rectangular intersections
+settings_submenu: 10 targets, 0 rectangular intersections
+standalone: 4 targets, 0 rectangular intersections
+standalone_settings: 16 targets, 0 rectangular intersections
+upper: 53 targets, 0 rectangular intersections
+wheels: 17 targets, 0 rectangular intersections
+window: 1 targets, 0 rectangular intersections
+Host rail: 13 stock-sized targets, no overlap; effects rail: 14 targets.
+global composition: zero cross-surface fixed-hit overlap.
+keys composition: zero cross-surface fixed-hit overlap.
+lfo composition: zero cross-surface fixed-hit overlap.
+macro composition: zero cross-surface fixed-hit overlap.
+exp composition: zero cross-surface fixed-hit overlap.
+arp composition: zero cross-surface fixed-hit overlap.
+fx composition: zero cross-surface fixed-hit overlap.
+Compact effects rail: resize grip clears all rail targets.

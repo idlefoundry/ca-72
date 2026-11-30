@@ -1,7 +1,7 @@
 # CA-72 Deep-Space Freighter
 
 > Use the `themed-3d-plugin-ui` skill (read it in full first, then `vst-3d-ui`).
-> **Plugin:** idlefoundry/ca-72. **Mode:** themed. **Theme:** Deep-Space Freighter (cassette futurism), a working freighter’s instrument service deck. New theme.. **Scope:** all surfaces except none. **Target:** preview.
+> **Plugin:** idlefoundry/ca-72. **Mode:** themed. **Theme:** Deep-Space Freighter (cassette futurism), a working freighter’s instrument service deck. New theme. **Scope:** all surfaces except none. **Target:** preview.
 > **Branch:** `ui3d/ca-72/themed-deep-space-freighter-cassette-futurism` from `origin/main` (worktree).
 > **Done when:** the skill's §1 list is all true, including an independent critic PASS (§12)
 > on the concept and on the full build. Before you call it finished, check your work against
@@ -40,7 +40,7 @@ EXT IN ────┘      ▲         ▲       ▲      │             └�
 A-440 ───────────────────────────► VCA
 ```
 
-The feedback arrow is shorthand for the voice's pre-host output return into the external-input path. The hosted output path has no built-in effects. The standalone branch goes through the FX host only where it is available. The output jack and meter are shown with their source controls and gating. OSC 3 and noise have a separate modulation branch through MOD MIX. Place pitch controls outside the audio line and both contours below their destination stages.
+The feedback arrow is shorthand for the voice's pre-host output return into the external-input path. The hosted output path has no built-in effects. The standalone branch goes through the FX host only where it is available. The output edge carries the source master volume and MAIN OUTPUT gate. The dormant PHONES fixture is reserved for a separate study. OSC 3 and noise have a separate modulation branch through MOD MIX. Place pitch controls outside the audio line and both contours below their destination stages.
 
 Start at the 3108×1775 source canvas to preserve host scaling. Design at the stock 1380-pixel logical default width and also test the compact crop and 860-pixel minimum. Source-only drawings precede the same-rig concept hero. Use the existing panel crate and compositor, source gate predicates, and tools/panel-3d light rig. No theme is selected in the shipped editor by this preview assignment.
 

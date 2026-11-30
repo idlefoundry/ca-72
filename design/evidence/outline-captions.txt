@@ -1,0 +1,41 @@
+Legend font: /usr/share/fonts/gsfonts/URWGothic-Demi.otf, SHA256 5b009410cf5231dcb1e45b155c1afedcfc63d82042fd8c414d0dd7705c9fbbae
+Dot matrix: git+https://github.com/idlefoundry/plugin-kit?rev=91faf69ae98045b9c1d3b4846c7831262353be98#91faf69ae98045b9c1d3b4846c7831262353be98, 95 × 5 × 7, /home/idlewile/.cargo/git/checkouts/plugin-kit-18c194b6c1504a54/91faf69/crates/plugin-kit-materials/src/lib.rs
+Seven segment: crates/ca72-panel/src/strip/worn.rs, 18 masks, source pitch/height/skew
+Rotary selector angles: (-83.75, -50.25, -16.75, 16.75, 50.25, 83.75); POLES and MODE use the middle four.
+default-host                   1380 px  110 captions  min cap 6.22 px  closest 0.53 cap heights  0 fit issues
+compact-host                   1380 px   83 captions  min cap 6.55 px  closest 0.53 cap heights  0 fit issues
+minimum-compact-host            860 px   83 captions  min cap 4.08 px  closest 0.53 cap heights  0 fit issues
+layout-3840                    3840 px  110 captions  min cap 17.30 px  closest 0.53 cap heights  0 fit issues
+static-plate-default           1380 px  110 captions  min cap 6.22 px  closest 0.53 cap heights  0 fit issues
+static-plate-compact           1380 px   83 captions  min cap 6.55 px  closest 0.53 cap heights  0 fit issues
+upper                          1380 px   71 captions  min cap 6.55 px  closest 0.53 cap heights  0 fit issues
+rail                           1380 px   13 captions  min cap 6.88 px  closest 3.15 cap heights  0 fit issues
+window                          110 px    0 captions  min cap 0.00 px  closest n/a cap heights  0 fit issues
+arp                            1380 px  102 captions  min cap 6.22 px  closest 0.53 cap heights  0 fit issues
+wheels                         1380 px   90 captions  min cap 6.22 px  closest 0.53 cap heights  0 fit issues
+global                         1380 px  110 captions  min cap 6.22 px  closest 0.53 cap heights  0 fit issues
+exp                            1380 px  103 captions  min cap 6.22 px  closest 0.53 cap heights  0 fit issues
+fx                             1380 px   96 captions  min cap 6.22 px  closest 0.53 cap heights  0 fit issues
+fx_browser                     1380 px  103 captions  min cap 6.55 px  closest 0.53 cap heights  0 fit issues
+fx_pins                        1380 px  112 captions  min cap 6.22 px  closest 0.53 cap heights  0 fit issues
+parameter_menu                 1380 px   89 captions  min cap 6.55 px  closest 0.53 cap heights  0 fit issues
+keys                           1380 px   94 captions  min cap 6.22 px  closest 0.53 cap heights  0 fit issues
+lfo                            1380 px  130 captions  min cap 6.22 px  closest 0.53 cap heights  0 fit issues
+lfo_menu                       1380 px   92 captions  min cap 6.55 px  closest 0.53 cap heights  0 fit issues
+macro                          1380 px   89 captions  min cap 6.55 px  closest 0.53 cap heights  0 fit issues
+midi_list                      1380 px   91 captions  min cap 6.55 px  closest 0.53 cap heights  0 fit issues
+modulation_overlay             1380 px  100 captions  min cap 6.55 px  closest 0.53 cap heights  0 fit issues
+notices                        1380 px   92 captions  min cap 6.55 px  closest 0.53 cap heights  0 fit issues
+preset_edit                    1380 px   91 captions  min cap 6.55 px  closest 0.53 cap heights  0 fit issues
+preset_list                    1380 px   90 captions  min cap 6.55 px  closest 0.53 cap heights  0 fit issues
+presets                        1380 px   98 captions  min cap 6.55 px  closest 0.53 cap heights  0 fit issues
+settings                       1380 px  103 captions  min cap 6.55 px  closest 0.53 cap heights  0 fit issues
+settings_submenu               1380 px   94 captions  min cap 6.55 px  closest 0.53 cap heights  0 fit issues
+standalone                     1380 px  114 captions  min cap 6.22 px  closest 0.53 cap heights  0 fit issues
+standalone_settings            1380 px   25 captions  min cap 7.88 px  closest 1.63 cap heights  0 fit issues
+routing-active                 1380 px  130 captions  min cap 6.22 px  closest 0.53 cap heights  0 fit issues
+audio-and-midi-picker          1380 px   25 captions  min cap 7.88 px  closest 1.63 cap heights  0 fit issues
+parts-and-states               1380 px   56 captions  min cap 6.88 px  closest 3.15 cap heights  0 fit issues
+key-travel                     1380 px    1 captions  min cap 11.17 px  closest n/a cap heights  0 fit issues
+dormant-phones                  450 px    1 captions  min cap 22.17 px  closest n/a cap heights  0 fit issues
+conditional-oscillator-controls 1380 px   13 captions  min cap 6.88 px  closest 5.09 cap heights  0 fit issues

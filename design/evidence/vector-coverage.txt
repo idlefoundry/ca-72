@@ -1,0 +1,30 @@
+upper: 53 IDs in their surface drawings
+arp: 15 IDs in their surface drawings
+wheels: 17 IDs in their surface drawings
+global: 24 IDs in their surface drawings
+exp: 16 IDs in their surface drawings
+fx: 9 IDs in their surface drawings
+fx_browser: 19 IDs in their surface drawings
+fx_pins: 48 IDs in their surface drawings
+parameter_menu: 5 IDs in their surface drawings
+keys: 47 IDs in their surface drawings
+lfo: 48 IDs in their surface drawings
+lfo_menu: 8 IDs in their surface drawings
+macro: 18 IDs in their surface drawings
+midi_list: 7 IDs in their surface drawings
+modulation_overlay: 16 IDs in their surface drawings
+notices: 8 IDs in their surface drawings
+preset_edit: 7 IDs in their surface drawings
+preset_list: 6 IDs in their surface drawings
+presets: 15 IDs in their surface drawings
+rail: 14 IDs in their surface drawings
+window: 1 IDs in their surface drawings
+settings: 19 IDs in their surface drawings
+settings_submenu: 10 IDs in their surface drawings
+standalone: 4 IDs in their surface drawings
+standalone_settings: 16 IDs in their surface drawings
+450 mapped drawing IDs across 37 SVGs. No missing or duplicate IDs.
+Identical normalized control groups at 3840 and 1380. Shared groups also match at the 1380
+and 860 compact crops. The dock hides at the fold and the grip moves to the rail.
+Host/standalone variants, dormant PHONES, blank static glyph layer and Audio & MIDI picker checked.
+Drawing evidence only. No native pixels, frame composition, or live interactions tested.
