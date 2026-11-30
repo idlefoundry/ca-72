@@ -4,6 +4,15 @@
 use std::path::PathBuf;
 
 fn main() -> Result<(), String> {
+    if std::env::args()
+        .skip(1)
+        .any(|arg| arg == "--startup-error-study")
+    {
+        ca72_plugin::standalone_error::show(
+            "Preview fixture: the standalone session could not start.",
+        );
+        return Ok(());
+    }
     let shared = std::env::var_os("IDLE_FOUNDRY_SHARED")
         .map(PathBuf::from)
         .ok_or("set IDLE_FOUNDRY_SHARED to a private preview directory")?;

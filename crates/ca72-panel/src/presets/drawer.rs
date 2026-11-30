@@ -1178,7 +1178,7 @@ pub fn native_review_text(s: &DrawerScene, id: &str, selected_row: usize) -> Opt
             (TAGS, tags_items(s), TAG_COL[0], tag_row(first))
         }
         "midi_list.status" => (STATUS, status_items(s), STATUS_COL, status_row(2)),
-        "preset_list.update_status" => (
+        "preset_list.update_status" | "notices.update" => (
             STATUS,
             status_items(s),
             STATUS_COL,

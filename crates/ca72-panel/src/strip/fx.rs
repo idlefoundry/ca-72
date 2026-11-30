@@ -454,6 +454,39 @@ pub fn list_hit(list: &FxList, x: f64, y: f64) -> Option<FxTarget> {
     })
 }
 
+/// The source browser writes the pin marker and formatted value in fixed
+/// columns, and the current operation's status at the right of the title.
+#[cfg(feature = "native-preview")]
+impl FxList {
+    pub fn native_review_status(&self) -> [f64; 4] {
+        let count = self.note.chars().count().min(28);
+        self.native_review_ink(LIST_CHARS - count, 0, count)
+    }
+
+    pub fn native_review_parameter(&self, row: usize) -> Option<[[f64; 4]; 2]> {
+        let local = row.checked_sub(self.first)?;
+        let value = self.rows.get(row)?.maker.chars().count().min(12);
+        (self.find.is_some() && local < LIST_ROWS && value > 0).then(|| {
+            [
+                self.native_review_ink(2, local + 2, 1),
+                self.native_review_ink(28, local + 2, value),
+            ]
+        })
+    }
+
+    fn native_review_ink(&self, col: usize, line: usize, chars: usize) -> [f64; 4] {
+        let (x, y, _, _) = list_rect(self);
+        let dx = DISPLAY.0 + PAD + col as f64 * 6.0 * LIST_DOT;
+        let dy = line_y(line) - CAP_LIFT - 3.0 * LIST_DOT;
+        [
+            x + dx - LIST_DOT,
+            y + dy - LIST_DOT,
+            LIST_DOT * (6 * chars + 1) as f64,
+            9.0 * LIST_DOT,
+        ]
+    }
+}
+
 /// Row `row`'s middle, in view (the tests').
 pub fn row_centre(list: &FxList, row: usize) -> (f64, f64) {
     let (x, y, _, _) = list_rect(list);

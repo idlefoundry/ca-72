@@ -72,6 +72,13 @@ impl Menu {
         (self.size * 0.82, self.size * 0.14)
     }
 
+    /// The source menu's title band, separate from the first selectable row.
+    #[cfg(feature = "native-preview")]
+    pub fn native_review_title(&self, fonts: &Fonts) -> [f64; 4] {
+        let (w, _) = self.extent(fonts);
+        [self.x, self.y, w, self.pad() + self.row()]
+    }
+
     /// A group's head's lettering: a little smaller still, bold, spaced (0.72 of the items' left
     /// it the smallest print in the window: decisions.md R-READABILITY-MINIMUM).
     fn head_type(&self) -> (f64, f64) {

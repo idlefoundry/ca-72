@@ -225,6 +225,7 @@ fn native_context_replay() {
         context_review_modulation(&mut e, &host, &mut evidence);
         context_review_displays(&mut e, &host, &mut evidence);
         context_review_settings(&mut e, &mut evidence);
+        context_review_quality_and_notices(&mut e, &host, &mut evidence);
     }
 }
 
@@ -288,6 +289,7 @@ fn context_review_fx(width: u32, evidence: &mut ContextEvidence<'_>) {
     let (mut e, fake) = editing_effects();
     e.fit(1.0, width, width);
     fake.parameters(0, &["Mix", "Time", "Feedback"]);
+    fake.parameter_rows.lock().unwrap().get_mut(&0).unwrap()[0].steps = 4;
     lower_open(&mut e, Rail::Effects, BarTarget::Fx);
     context_fx_menu(
         &mut e,
@@ -297,6 +299,14 @@ fn context_review_fx(width: u32, evidence: &mut ContextEvidence<'_>) {
         "fx_browser.all_parameters",
     );
     assert!(e.fx_scene.list.as_ref().unwrap().find.is_some());
+    let list = e.fx_scene.list.as_ref().unwrap();
+    assert_eq!(list.note, "0 OF 4 PINNED");
+    let status = list.native_review_status();
+    evidence.image(&mut e, "fx_browser.status", status);
+    evidence.action(
+        "fx_browser.status",
+        "source catalogue displayed its zero-pin state",
+    );
     evidence.action(
         "fx_browser.all_parameters",
         "source parameter catalogue opened",
@@ -348,12 +358,72 @@ fn context_review_fx(width: u32, evidence: &mut ContextEvidence<'_>) {
         "fx_browser.parameter_row",
         "clicking the source parameter row pinned Mix",
     );
+    e.draw();
+    let list = e.fx_scene.list.as_ref().unwrap();
+    assert_eq!(list.note, "1 OF 4 PINNED");
+    let status = list.native_review_status();
+    let [marker, value] = list
+        .native_review_parameter(row)
+        .expect("real parameter marker and value");
+    assert_eq!(list.rows[row].pinned, Some(0));
+    evidence.image(&mut e, "fx_browser.pin", marker);
+    evidence.action(
+        "fx_browser.pin",
+        "the clicked parameter's production pin marker lit",
+    );
+    evidence.image(&mut e, "fx_browser.confirmation", status);
+    evidence.action(
+        "fx_browser.confirmation",
+        "source result changed the pin count to one",
+    );
+    evidence.image(&mut e, "fx_browser.value", value);
+    evidence.action(
+        "fx_browser.value",
+        "formatted third-party value appears in its source catalogue column",
+    );
     assert!(keyed(&mut e, Key::Escape));
     assert!(
         !e.fx_view.list_open(),
         "Escape closed the source parameter catalogue"
     );
     e.draw();
+    let pos = fx_ui::centre(FxTarget::Pin(0, 0));
+    let [x, y, w, h] = {
+        let (x, y, w, h) = fx_ui::pin_screen(0, 0);
+        [x, y, w - 34.0, h]
+    };
+    let p = at(&e, pos);
+    go(&mut e, p);
+    press(&mut e);
+    go(&mut e, below(p, -70.0));
+    release(&mut e);
+    effects_done(&mut e, &fake, 1);
+    let steps = fake.pins().unwrap()[0].value * 4.0;
+    assert!((steps - steps.round()).abs() < 1e-6);
+    e.draw();
+    evidence.image(&mut e, "fx_browser.step", [x, y, w, h]);
+    evidence.action(
+        "fx_browser.step",
+        "real drag snapped the catalogue parameter to its four-step value",
+    );
+
+    let p = at(&e, fx_ui::centre(FxTarget::Arrow(0, 0)));
+    click(&mut e, p);
+    e.draw();
+    let list = e.fx_scene.list.as_ref().unwrap();
+    assert_eq!(list.title, "REPLACE MIX");
+    let row = list.rows.iter().position(|row| row.name == "Time").unwrap();
+    prove_fx_press(&mut e, evidence, FxTarget::Row(row), "fx_browser.repin");
+    assert_eq!(effects_done(&mut e, &fake, 1), ["repin 0 1"]);
+    assert_eq!(fake.pins().unwrap()[0].id, 1);
+    evidence.action(
+        "fx_browser.repin",
+        "picker reassigned the same pin to the actual source Time parameter",
+    );
+    if e.fx_view.list_open() {
+        assert!(keyed(&mut e, Key::Escape));
+        e.draw();
+    }
     let p = at(&e, fx_ui::centre(FxTarget::Pin(0, 0)));
     right_click(&mut e, p);
     let unpin = e
@@ -379,7 +449,7 @@ fn context_review_fx(width: u32, evidence: &mut ContextEvidence<'_>) {
         );
         evidence.action(
             "fx_browser.unpin",
-            "source context item removed the Mix pin",
+            "source context item removed the re-assigned pin",
         );
     } else {
         e.learning.close_menu();
@@ -507,6 +577,11 @@ fn context_review_drawer(e: &mut Editing, width: u32, evidence: &mut ContextEvid
         "source button dispatched to a private offline update fixture",
     );
     context_drawer_text(e, evidence, "preset_list.update_status", 0);
+    context_drawer_text(e, evidence, "notices.update", 0);
+    evidence.action(
+        "notices.update",
+        "the actual offline update warning uses the shared preset status display",
+    );
     evidence.action(
         "preset_list.update_status",
         "shows offline result without a host parameter",
@@ -757,25 +832,60 @@ fn context_review_modulation(e: &mut Editing, host: &Host, evidence: &mut Contex
         );
     }
 
-    right_click(e, to);
-    let remove = e
+    let (x, y, w, h) = art::tempo_window(e.renderer.arrangement().plate_at());
+    let tempo = at(e, (x + w / 2.0, y + h / 2.0));
+    right_click(e, tempo);
+    let assign = Item::Mod(ModItem::Assign(Source::Lfo(0), Dest::Tempo));
+    let (_, _, _, [l, t, r, b], enabled, _) = e
         .learning
         .replay_rows(e.renderer.fonts())
         .into_iter()
-        .find(|row| matches!(row.1, Item::Mod(ModItem::RemoveAll(_))));
-    if let Some((_, item @ Item::Mod(ModItem::RemoveAll(source)), _, [l, t, r, b], true, _)) =
-        remove
-    {
-        evidence.image(e, "modulation_overlay.remove_all", [l, t, r - l, b - t]);
-        replay_menu_at(e, |choice| choice == item);
-        assert_eq!(e.params.lfo_patch.count(source), 0);
-        evidence.action(
-            "modulation_overlay.remove_all",
-            "source context menu dispatched removal of its assignments",
-        );
-    } else {
-        e.learning.close_menu();
-    }
+        .find(|row| row.1 == assign)
+        .expect("TEMPO assign row");
+    assert!(enabled);
+    evidence.image(e, "modulation_overlay.assign", [l, t, r - l, b - t]);
+    replay_menu_at(e, |choice| choice == assign);
+    assert_eq!(
+        e.params.lfo_patch.depth(Source::Lfo(0), Dest::Tempo),
+        Some(crate::lfo::DEFAULT_DEPTH)
+    );
+    evidence.action(
+        "modulation_overlay.assign",
+        "the real TEMPO source menu assigned LFO 1",
+    );
+
+    e.params
+        .lfo_patch
+        .assign(Source::Macro(0), Dest::Cutoff, 0.25)
+        .unwrap();
+    e.params
+        .lfo_patch
+        .assign(Source::Macro(0), Dest::Volume, 0.25)
+        .unwrap();
+    let x = at(e, strip::centre(e.rail, StripTarget::Bar(BarTarget::Macro)));
+    click(e, x);
+    e.draw();
+    assert!(e.macros_show());
+    let knob = at(e, CONTROLS[ca72_panel::controls::MACRO_FIRST].centre());
+    right_click(e, knob);
+    let remove = Item::Mod(ModItem::RemoveAll(Source::Macro(0)));
+    let (_, _, _, [l, t, r, b], enabled, _) = e
+        .learning
+        .replay_rows(e.renderer.fonts())
+        .into_iter()
+        .find(|row| row.1 == remove)
+        .expect("MACRO remove all item");
+    assert!(enabled);
+    evidence.image(e, "modulation_overlay.remove_all", [l, t, r - l, b - t]);
+    replay_menu_at(e, |choice| choice == remove);
+    assert_eq!(e.params.lfo_patch.count(Source::Macro(0)), 0);
+    let p = at(e, strip::centre(e.rail, StripTarget::Bar(BarTarget::Macro)));
+    click(e, p);
+    e.draw();
+    evidence.action(
+        "modulation_overlay.remove_all",
+        "source MACRO menu cleared both routes",
+    );
 
     let p = at(
         e,
@@ -828,6 +938,25 @@ fn context_review_modulation(e: &mut Editing, host: &Host, evidence: &mut Contex
     evidence.action(
         "modulation_overlay.value_entry",
         "Control-click opened exact entry and committed one cutoff value",
+    );
+    go(e, to);
+    e.mouse(MouseEvent::ButtonPressed {
+        button: MouseButton::Left,
+        modifiers: Modifiers::CONTROL,
+    });
+    release(e);
+    assert!(keyed(e, Key::Character("é".into())));
+    e.draw();
+    let field = e.scene.entry.as_ref().unwrap();
+    assert_eq!(field.text, "Invalid value");
+    let [l, t, r, b] = field.bounds;
+    evidence.image(e, "modulation_overlay.entry_status", [l, t, r - l, b - t]);
+    assert!(keyed(e, Key::Enter));
+    assert!(e.knob_entry.is_none());
+    assert!(host.take().is_empty());
+    evidence.action(
+        "modulation_overlay.entry_status",
+        "actual invalid-value field rejected Enter without a host write",
     );
 }
 
@@ -897,4 +1026,140 @@ fn context_review_settings(e: &mut Editing, evidence: &mut ContextEvidence<'_>) 
         "settings.agents_off",
         "source settings turned off the isolated agent option",
     );
+    e.keep_settings(Change::Agents(true));
+    e.agents.error = Some("isolated replay has no agent service".into());
+    let settings = at(
+        e,
+        strip::centre(e.rail, StripTarget::Bar(BarTarget::Settings)),
+    );
+    click(e, settings);
+    let rows = e.learning.replay_rows(e.renderer.fonts());
+    let (_, _, _, [l, t, r, b], enabled, _) = rows
+        .iter()
+        .find(|row| row.2 == "COULD NOT LISTEN: SEE THE LOG")
+        .unwrap();
+    assert!(!enabled);
+    evidence.image(e, "settings.agent_status", [*l, *t, r - l, b - t]);
+    let p = at(e, ((l + r) / 2.0, (t + b) / 2.0));
+    click(e, p);
+    assert!(e.agents.server.is_none() && e.agents.error.is_some());
+    evidence.action("settings.agent_status", "source error label is read-only");
+    e.learning.close_menu();
+    click(e, settings);
+    let rows = e.learning.replay_rows(e.renderer.fonts());
+    let (_, item, label, [l, t, r, b], enabled, dispatched) =
+        rows.iter().find(|row| row.2.contains("SETUP:")).unwrap();
+    evidence.image(e, "settings.agent_setup", [*l, *t, r - l, b - t]);
+    if *enabled {
+        assert!(matches!(item, Item::Setup(_)));
+        evidence.action(
+            "settings.agent_setup",
+            format!("real menu returned {dispatched:?}; clipboard side effect isolated"),
+        );
+    } else {
+        assert!(label.contains("NO BRIDGE"));
+        let p = at(e, ((l + r) / 2.0, (t + b) / 2.0));
+        click(e, p);
+        assert!(e.agents.copied.is_none());
+        evidence.action(
+            "settings.agent_setup",
+            "missing bridge row ignored its press",
+        );
+    }
+    e.learning.close_menu();
+    e.keep_settings(Change::Agents(false));
+
+    e.set_look(Skin::Drawn);
+    click(e, settings);
+    let rows = e.learning.replay_rows(e.renderer.fonts());
+    let (_, item, _, [l, t, r, b], enabled, _) = rows
+        .into_iter()
+        .find(|row| {
+            matches!(row.1, Item::Pack(_)) && row.2.to_ascii_lowercase().contains("streamline")
+        })
+        .expect("installed Streamline choice");
+    assert!(enabled);
+    evidence.image(e, "settings.installed_look", [l, t, r - l, b - t]);
+    replay_menu_at(e, |candidate| candidate == item);
+    assert!(e.renderer.look().uses_native_assets());
+    evidence.action(
+        "settings.installed_look",
+        "source settings selected the installed preview pack",
+    );
+}
+
+fn context_review_quality_and_notices(
+    e: &mut Editing,
+    host: &Host,
+    evidence: &mut ContextEvidence<'_>,
+) {
+    use nih_plug::context::process::TestProcessContext;
+    let p =
+        TestProcessContext::<crate::Ca72>::new(e.params.clone(), 48_000.0, ProcessMode::Realtime);
+    assert!(p.automate(
+        e.params.quality.as_ptr(),
+        e.params.quality.preview_normalized(QualityMode::Hi)
+    ));
+    e.keep_settings(Change::Shutter(true));
+    e.settings.ultra_note_read = true;
+    e.motion = Motion::at(QualityMode::Hi, 0.18);
+    e.draw();
+    let (ox, oy) = e.renderer.arrangement().overload;
+    let oy = oy + art::TOP;
+    let p = at(e, (ox, oy));
+    let (px, py) = (p.x.round() as u32, p.y.round() as u32);
+    let dim = window_frame(e).pixel(px, py).unwrap();
+    e.meters.publish(0.95, (0.0, 0.0), 0);
+    let lit = window_frame(e).pixel(px, py).unwrap();
+    assert_ne!(dim, lit, "live overload lens responds to meter");
+    evidence.image(e, "overload", [ox - 31.0, oy - 31.0, 62.0, 62.0]);
+    e.meters.publish(0.0, (0.0, 0.0), 0);
+    let (x, y) = e.renderer.arrangement().ultra_at();
+    evidence.image(e, "quality_indicator", [x - 51.0, y - 39.0, 102.0, 78.0]);
+    let point = at(e, (x, y));
+    host.take();
+    click(e, point);
+    assert_eq!(e.params.quality.value(), QualityMode::Hi);
+    assert!(host.take().is_empty());
+    evidence.action(
+        "quality_indicator",
+        "live HI display received no parameter gesture",
+    );
+
+    #[cfg(target_os = "linux")]
+    {
+        e.realtime.read = stood::no_rtkit;
+        go(e, Point { x: 2.0, y: 2.0 });
+        e.draw();
+        let (words, x, y) = e.realtime_tip().expect("a fresh realtime notice");
+        assert!(words.starts_with("AUDIO NOT REAL-TIME"));
+        let tip = art::tip(e.renderer.fonts(), x, y, &words, e.renderer.text_size());
+        let [l, t, r, b] = tip.bounds;
+        evidence.image(
+            e,
+            "notices.realtime",
+            [tip.origin.0 + l, tip.origin.1 + t, r - l, b - t],
+        );
+        e.realtime.since = Some(Instant::now() - REALTIME_NOTICE);
+        e.draw();
+        assert!(e.realtime_tip().is_none());
+        evidence.action(
+            "notices.realtime",
+            "source notice appeared on simulated RTKit refusal and expired at its timer",
+        );
+    }
+    let p = at(
+        e,
+        strip::centre(e.rail, StripTarget::Bar(BarTarget::Settings)),
+    );
+    click(e, p);
+    let menu = e.learning.menu().unwrap();
+    assert!(menu.title.starts_with("SETTINGS · CA-72"));
+    let bounds = menu.native_review_title(e.renderer.fonts());
+    evidence.image(e, "notices.settings_status", bounds);
+    evidence.action(
+        "notices.settings_status",
+        "source SET menu title reports the running version",
+    );
+    e.learning.close_menu();
 }

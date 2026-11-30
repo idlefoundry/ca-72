@@ -36,6 +36,8 @@ build test --locked -j2 -p ca72-plugin --features native-preview --lib \
 
 bash design/full/capture-window.sh "$out" 1380
 bash design/full/capture-window.sh "$out" 3840
+startup_status=0
+bash design/full/capture-error-window.sh "$out" || startup_status=$?
 nice python -B design/full/verify_outputs.py "$out" > "$out/checks/full-verification.log" 2>&1
 
 if [[ ! -f "$out/tmp/physical-base.blend" ]]; then
@@ -45,4 +47,4 @@ blender_python="$HOME/tmp-ms20-blender/.venv/bin/python"
 nice "$blender_python" -B design/full/bind_compositor.py "$out" > "$out/checks/compositor-scene.log" 2>&1
 nice "$blender_python" -B design/full/verify_scene.py "$out" > "$out/checks/scene.log" 2>&1
 nice python -B design/full/verify_outputs.py "$out" > "$out/checks/full-verification.log" 2>&1
-exit "$context_status"
+exit "$((context_status || startup_status))"

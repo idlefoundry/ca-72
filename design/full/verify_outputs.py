@@ -124,7 +124,7 @@ def verify_width(width,source):
         for entry in source:
             ident = entry["id"]
             surface = entry["surface"]
-            if scene[ident]["scene"]=="source layer" and surface!="standalone_settings":
+            if scene[ident]["scene"] not in {"MESH","CURVE"} and surface!="standalone_settings":
                 continue
             name = VIEWS[surface]
             if ident.endswith("_shape_mod"):
@@ -201,6 +201,46 @@ def verify_width(width,source):
                 assert tile.size==(r-l,b-t) and max(ImageStat.Stat(tile.convert("RGB")).stddev)>3,row
             measured_ids.add(row["id"])
             review_tiles[row["id"]] = (asset, (l,t,r,b), origin)
+    ul = json.loads((OUT/"source-layout/ultra-first-use.json").read_text())
+    with Image.open(replay/"ultra-notice.png") as active, Image.open(replay/"ultra-notice-dismissed.png") as closed:
+        assert active.size==closed.size
+        changed = ImageChops.difference(active.convert("RGB"),closed.convert("RGB")).convert("L")
+        mask = changed.point(lambda value:255 if value>=5 else 0)
+        rect = mask.getbbox()
+        if rect:
+            l,t,r,b = rect
+            # Follow the painted note wherever the live font fits at this
+            # width. Its source anchor is high on the control's right half.
+            note_top = round(ul["notes"][0]["origin"][1]*width/3108)
+            assert l>width/2 and 0<=t<b<=expected_height
+            assert abs(t-note_top)<=round(8*width/3108) and r-l>width/6
+            ident = "notices.ultra_first_use_dismiss"
+            asset = replay/"ultra-note-ink.png"
+            active.crop(rect).save(asset)
+            review_tiles[ident] = (asset,rect,"actual first-use ULTRA source note")
+            measured_ids.add(ident)
+    startup = OUT/"window/startup-error.png"
+    startup_close = CHECKS/"startup-error-close.log"
+    startup_status = startup_close.read_text() if startup_close.exists() else ""
+    if "exited successfully" in startup_status:
+        observed.add("notices.standalone_error_close")
+    if startup.exists() and "visible_pixels=1" in startup_status:
+        # The fatal startup window belongs to the executable before the editor
+        # opens. Its actual 720px X11 surface is shared by both preview widths.
+        with Image.open(startup) as window:
+            assert window.width==720
+            h = window.height
+            for ident,rect in (
+                ("notices.standalone_error",(23,22,699,h-65)),
+                ("notices.standalone_error_close",(552,h-58,688,h-20)),
+            ):
+                tile = window.crop(rect)
+                assert max(ImageStat.Stat(tile.convert("RGB")).stddev)>3
+                asset = replay/f"{ident}.png"
+                tile.save(asset)
+                review_tiles[ident] = (asset,rect,"actual standalone startup window")
+                measured_ids.add(ident)
+                observed.add(ident)
     image_receipts = {row["id"] for row in records(CHECKS/f"physical-centres-{width}.tsv")
                       if row["status"]=="observed"}
     assert menu_ids|measured_ids<=ids, (menu_ids|measured_ids)-ids
@@ -222,6 +262,49 @@ def verify_width(width,source):
             "direct_replay_placements":len(observed),
             "missing_pixel_ids":sorted(ids-(image_receipts|menu_ids|measured_ids)),
             "missing_action_ids":sorted(ids-(observed|menu_actions))}
+
+
+def verify_declared_states(source,manifest):
+    """Identify exactly which declared visual states a paired artifact demonstrates."""
+    pending = []
+    rows = {w:records(OUT/"replay"/str(w)/"menu-rows.tsv") for w in WIDTHS}
+    rendered = {
+        w:{row["id"]:row for row in records(CHECKS/f"per-id-witnesses-{w}.tsv")}
+        for w in WIDTHS
+    }
+    with (CHECKS/"declared-states.tsv").open("w") as report:
+        print("id\tstate\tproof",file=report)
+        for entry in source:
+            ident,element = entry["id"],entry["element"]
+            sprite = manifest["sprites"].get(element)
+            for state in entry["states"]:
+                proof = "pending"
+                if sprite and entry["kind"] in {"white_key","black_key"} and state in {"released","pressed"}:
+                    index = int(state=="pressed")
+                    proof = f'pack/{sprite["file"]} frame {index}; paired key input replay'
+                elif sprite and entry["kind"] in {"wheel","knob"}:
+                    position = state.rsplit(": ",1)[-1]
+                    indices = {"minimum":0,"interpolated":sprite["frames"]//2,
+                               "maximum":sprite["frames"]-1}
+                    if position in indices:
+                        proof = f'pack/{sprite["file"]} frame {indices[position]}'
+                elif sprite and entry["kind"] in {"selector","toggle"} and sprite["frames"]==len(entry["states"]):
+                    proof = f'pack/{sprite["file"]} detent {entry["states"].index(state)}'
+                elif state=="inactive" and all(
+                    rendered[w][ident]["centre_pixel_witness"]!="pending"
+                    and rendered[w][ident]["input_witness"]!="pending" for w in WIDTHS
+                ):
+                    proof = "paired visible passive fixture and negative press"
+                elif state=="disabled" and all(any(
+                    row["id"]==ident and row["enabled"]=="false" for row in rows[w]
+                ) for w in WIDTHS):
+                    proof = "paired disabled source-menu row"
+                elif ident=="notices.ultra_first_use_dismiss" and state=="dismissed":
+                    proof = "paired ultra-notice-dismissed.png and consumed press replay"
+                if proof=="pending":
+                    pending.append((ident,state))
+                print(ident,state,proof,sep="\t",file=report)
+    return pending
 
 
 def crops():
@@ -254,7 +337,8 @@ summary = {
     "missing_scene_ids":sorted(r["id"] for r in records(CHECKS/"scene-bindings.tsv")
                                if r["scene"]=="source layer"),
 }
-summary["ready_for_freeze"] = not summary["missing_scene_ids"] and all(
+summary["unverified_state_count"] = len(verify_declared_states(source,pack))
+summary["ready_for_freeze"] = not summary["missing_scene_ids"] and not summary["unverified_state_count"] and all(
     not result["missing_pixel_ids"] and not result["missing_action_ids"]
     for result in summary["native_replay"].values()
 )
