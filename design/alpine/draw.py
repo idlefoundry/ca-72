@@ -202,7 +202,7 @@ def screw(d, x, y, r=7):
           line(x-r*.55,y-r*.38,x+r*.55,y+r*.38,"#463d2c",2))
 
 
-def cabinet(d, expanded=True):
+def cabinet(d, expanded=True, standalone=False):
     d.add(rect((0,0,WIDTH,d.height), "#4d4232"),
           rect((15,10,3093,d.height-6), "url(#birch)"))
     relief(d, 12, 129, (805,-16), (985,186), 22)
@@ -220,12 +220,13 @@ def cabinet(d, expanded=True):
         d.add(rect((17, BAY+2, 3091, HEIGHT-8), "url(#birch)"))
         plate(d, (22, BAY+10, 360, HEIGHT-12))
     d.text(49, 41, "CA-72", 49, align="left", weight="Bold")
-    d.text(50, 91, "ALPINE CARTOGRAPHY", 23, align="left", limit=400)
+    d.text(50, 91, "ALPINE CARTOGRAPHY", 23, align="left", limit=201 if standalone else 400)
     d.text(2668, 46, "IDLE FOUNDRY", 36, align="left", weight="Bold")
-    points = [(x, y) for x,y,_ in STAGES]
+    stages = [(940,43,"OSCILLATORS"), *STAGES[1:]] if standalone else STAGES
+    points = [(x,y) for x,y,_ in stages]
     d.add(path(points, stroke="#f3dec1", stroke_width=9),
           path(points, stroke=RIVER, stroke_width=4))
-    for x,y,label in STAGES:
+    for x,y,label in stages:
         d.add(circle(x,y,6,RIVER))
         d.text(x,y-17,label,25,fill=RIVER,weight="Bold",limit=310)
     for (x,y),(nx,ny) in zip(points,points[1:]):
@@ -630,11 +631,13 @@ class Panels:
                         d.add(line(x+9*cos(a),980+9*sin(a),x+14*cos(a),980+14*sin(a),"#f4e5c6",3))
 
     def face(self,page="global",*,edition="plugin",static=False,collapsed=False,
-             macros=False,enabled=False,example=True,overlay=None,quality_state="HI"):
+             macros=False,enabled=False,example=True,overlay=None,quality_state="HI",
+             standalone_without_fx=False):
+        standalone = edition=="standalone" or standalone_without_fx
         d=Drawing(BAY if collapsed else HEIGHT)
-        cabinet(d,not collapsed)
+        cabinet(d,not collapsed,standalone)
         self.surface(d,"upper",static=static,enabled=enabled,example=example,quality_state=quality_state)
-        if edition=="standalone":
+        if standalone:
             for c in self.groups["standalone"]:
                 self.draw(d,c,value="120 BPM" if c["kind"]=="display" else None,static=static)
         self.rail(d,edition,page,static)
@@ -942,6 +945,7 @@ def main():
         views["macro"]=panels.face(macros=True)
         for page in ("global","keys","lfo","exp","arp","fx","fx_pins","fx_browser"):
             views["standalone-"+page.replace("_","-")]=panels.face(page,edition="standalone")
+        views["standalone-no-fx"]=panels.face(standalone_without_fx=True)
         views["standalone-macro"]=panels.face(edition="standalone",macros=True)
         views["standalone-presets"]=panels.face("presets",edition="standalone")
         for edition in ("plugin","standalone"):
