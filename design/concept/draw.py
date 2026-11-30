@@ -6,6 +6,7 @@ import math
 import re
 import random
 import subprocess
+from io import BytesIO
 from pathlib import Path
 
 from fontTools.pens.boundsPen import BoundsPen
@@ -125,8 +126,19 @@ class Plate:
         self.ink.append((text, (left + l*scale, baseline - t*scale,
                                  left + r*scale, baseline - b*scale), layer))
 
-    def image(self, name, x, y, w, h, opacity=1):
-        png = base64.b64encode((ASSETS / (name + ".png")).read_bytes()).decode()
+    def image(self, name, x, y, w, h, opacity=1, frame=None):
+        path = ASSETS / (name + ".png")
+        if frame is None:
+            data = path.read_bytes()
+        else:
+            with Image.open(path) as atlas:
+                width = atlas.width // 8
+                assert (width,atlas.height) == (230,120)
+                frame_image = atlas.crop((width*frame,0,width*(frame+1),atlas.height))
+                output = BytesIO()
+                frame_image.save(output,format="PNG")
+                data = output.getvalue()
+        png = base64.b64encode(data).decode()
         self.add(f'<image x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" opacity="{opacity}" href="data:image/png;base64,{png}"/>')
 
     def svg(self, width):
@@ -266,6 +278,7 @@ LABELS = {
     "feedback": "FEEDBACK", "osc1_volume": "OSC 1 LEVEL", "osc2_volume": "OSC 2 LEVEL",
     "osc3_volume": "OSC 3 LEVEL", "osc1_on": "ON", "osc2_on": "ON", "osc3_on": "ON",
     "double": "DETUNE", "pressure_mod": "PRESSURE MOD", "timbre_mod": "TIMBRE MOD",
+    "octave_down": "−", "octave_up": "+",
 }
 for key in TABLE:
     if key.startswith("osc") and "_" in key:
@@ -504,8 +517,20 @@ def upper_parts(p, mode="hi"):
             if cid=="quality_indicator":
                 p.circle(x,y,48,"#28312a","#8a9588",2)
                 if mode in ("lo", "lo-idle"):
-                    p.image("hamster-wheel", x,y,90,87)
-                    p.image("hamster-asleep" if mode=="lo-idle" else "hamster-run",x,y,67,58)
+                    p.image("hamster-wheel",x,y,90/.99,90/.99)
+                    if mode=="lo-idle":
+                        w=27
+                        h=w*289/300
+                        p.image("hamster-asleep",x,y+45*.91-h/2,w,h)
+                    else:
+                        w=45*.95
+                        h=w*120/230
+                        climb=math.radians(12)
+                        foot=45*.91-h/2
+                        dx,dy=foot*math.sin(climb),foot*math.cos(climb)
+                        p.add(f'<g transform="rotate(-12 {x+dx} {y+dy})">')
+                        p.image("hamster-run",x+dx,y+dy,w,h,frame=3)
+                        p.add("</g>")
                 elif mode=="ultra":
                     p.image("tesla-bezel-on",x,y,91,85)
                     p.image("tesla-lens-on",x,y,76,74)
@@ -555,7 +580,7 @@ def lamp(p,x,y,r,level=0):
         p.add("</g>")
 
 
-def rail(p, standalone, active=None, macro=False, name="INIT"):
+def rail(p, standalone, active=None, macro=False, name="INIT", typing=False):
     key_source = "KEYS_FX" if standalone else "KEYS"
     bank = STRIP.split(f"const {key_source}:",1)[1].split("];",1)[0]
     names = {"keyboard": "keys", "mpe": "exp"}
@@ -581,9 +606,10 @@ def rail(p, standalone, active=None, macro=False, name="INIT"):
                 window(p,win)
                 dots(p,"120 BPM" if name else "",win)
             else:
-                typing = cid=="standalone.typing"
-                button(p,bounds((x,y),86,62),"" if typing else c["label"])
-                if typing:
+                keyboard_icon = cid=="standalone.typing"
+                state = "selected" if keyboard_icon and typing else "released"
+                button(p,bounds((x,y),86,62),"" if keyboard_icon else c["label"],state)
+                if keyboard_icon:
                     p.rect(bounds((x,y),46,28),"none",INK,2.6,4)
                     for row in range(2):
                         for col in range(6):
@@ -708,11 +734,15 @@ def lower_control(p,cid,preview=True):
             values={"keyboard_range":"F2 - C6", "exp.input":"MPE AUTO","exp.last":"NO INPUT",
                     "exp.modulates":"MODULATES","fx.slot1.name":"EMPTY","fx.slot2.name":"EMPTY",
                     "fx.slot3.name":"EMPTY","fx.slot4.name":"EMPTY"}
-            dots(p,values.get(cid,label) if preview else "",(l,t,r,b))
+            if cid=="keyboard_range":
+                # A 5 × 7 display uses the glass's full cap height.
+                dots(p,values[cid] if preview else "",(l,t-2,r,b+2),maximum=4.2)
+            else:
+                dots(p,values.get(cid,label) if preview else "",(l,t,r,b))
     p.ids.add(cid)
 
 
-def lower(p,page,macro=False,held=False):
+def lower(p,page,macro=False,held=False,typing=False):
     lower_frame(p,44,1047,360,1768,"MACRO" if macro else None)
     for cid,c in TABLE.items():
         if c["surface"]==("macro" if macro else "wheels"):
@@ -728,6 +758,13 @@ def lower(p,page,macro=False,held=False):
     lower_frame(p,376,1047,3060,1757)
     if page=="keys":
         keyboard(p,held)
+        sections=STRIP.split("const SECTIONS:",1)[1].split("];",1)[0]
+        bounds_by_section=[tuple(map(float,pair)) for pair in re.findall(r"\(([\d.]+), ([\d.]+),",sections)]
+        cv=sum(bounds_by_section[1])/2
+        ci=sum(bounds_by_section[2])/2
+        p.caption("OCTAVE",cv,1074,28)
+        if typing:
+            p.caption("A = C3 · Z / X OCTAVE",ci,1074,18)
     for cid,c in TABLE.items():
         if c["surface"]==page and c["kind"] not in ("white_key","black_key"):
             lower_control(p,cid)
@@ -750,15 +787,15 @@ def resize_grip(p):
     p.ids.add(c["id"])
 
 
-def instrument(name,page="global",standalone=False,compact=False,mode="hi",macro=False,held=False):
+def instrument(name,page="global",standalone=False,compact=False,mode="hi",macro=False,held=False,typing=False):
     p=Plate(name,COMPACT if compact else HEIGHT)
     case(p)
     upper_static(p)
     upper_parts(p,mode)
-    rail(p,standalone,None if compact else page,macro)
+    rail(p,standalone,None if compact else page,macro,typing=typing)
     resize_grip(p)
     if not compact:
-        lower(p,page,macro,held)
+        lower(p,page,macro,held,typing)
     return p
 
 
@@ -1039,6 +1076,7 @@ def studies():
 def make_plates():
     yield instrument("01-global")
     yield instrument("02-keys","keys")
+    yield instrument("02-standalone-typing","keys",standalone=True,held=True,typing=True)
     yield instrument("03-lfo","lfo")
     yield instrument("04-expression","exp")
     yield instrument("05-macros",macro=True)
@@ -1170,6 +1208,8 @@ def render(out, plates, require_every_id):
         ("lfo","03-lfo",(370,1040,1060,1450)),
         ("audio-refresh","20-audio-midi-refresh",(390,1480,715,1604)),
         ("held-keys","08-lo-timed-and-held",(410,1120,940,1735)),
+        ("hamster-running","08-lo-timed-and-held",(2938,240,3068,369)),
+        ("hamster-asleep","09-lo-timed-off",(2938,240,3068,369)),
         ("key-travel","physical-studies",(2478,174,3070,881)),
     ):
         src=out/"proofs"/f"{view}-3840.png"
