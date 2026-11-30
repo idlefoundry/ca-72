@@ -40,7 +40,7 @@ UPPER = {
     "osc2_range": (315, 510), "osc2_waveform": (714, 510), "osc2_shape_mod": (829, 564),
     "osc3_range": (315, 715), "osc3_waveform": (714, 715), "osc3_shape_mod": (829, 769),
     "osc2_frequency": (510, 510), "osc3_frequency": (510, 715),
-    "osc2_timed": (404, 608), "osc3_timed": (404, 813), "osc3_control": (119, 736),
+    "osc2_timed": (510, 622), "osc3_timed": (510, 827), "osc3_control": (119, 736),
     "osc1_volume": (1000, 305), "osc2_volume": (1000, 510), "osc3_volume": (1000, 715),
     "osc1_on": (1145, 305), "osc2_on": (1145, 510), "osc3_on": (1145, 715),
     "noise_volume": (1323, 305), "noise_on": (1323, 441), "noise_type": (1323, 579),
@@ -401,7 +401,7 @@ class Elevation:
                 if sample is not None:
                     self.add(f'<g transform="rotate({sample} {x} {y})">'
                              + rect([x-2.2, y-r*.74, x+2.2, y-r*.42], IVORY, rx=2) + "</g>")
-            self.caption(cap, x, b[3]+17, min(22, 15 if w < 55 else 22), 180)
+            self.caption(cap, x, b[3]+(11 if id_ in ("osc2_frequency","osc3_frequency") else 17), min(22, 15 if w < 55 else 22), 180)
         elif kind in ("switch", "button", "tab", "toggle"):
             cap_w, cap_h = row.get("cap_size", (w - 8, h - 8))
             if kind == "toggle":
@@ -1056,7 +1056,7 @@ def write_crops(out):
     images = {
         "global-4k": {
             "selector-and-pitch": (205,400,789,627),
-            "adjacent-filter-knobs": (1445,220,2028,409),
+            "adjacent-filter-knobs": (1445,220,2059,409),
             "velocity-source": (32,1380,337,1605),
             "rail-glass": (242,1090,1955,1186),
         },
@@ -1074,7 +1074,7 @@ def write_crops(out):
 def rectangles(row):
     b = row["hit"]
     if "hit_polygon" not in row:
-        return [b]
+        return [b, *row.get("legend_hits", [])]
     p = row["hit_polygon"]
     return [[p[0][0],p[0][1],p[1][0],p[3][1]], [p[5][0],p[3][1],p[4][0],p[4][1]]]
 
@@ -1106,7 +1106,20 @@ def check_hits(inventory):
                         if row["surface"] == other["surface"] == "keys":
                             min_key = min(min_key, math.hypot(max(-width,0),max(-height,0)))
     print(f"Source-sized or larger drawing targets; keyboard polygon min clearance {min_key:.3f} units")
-    print("No overlapping physical targets in co-visible full arrangements (7 views plus MACRO overlay)")
+    for standalone in (False, True):
+        upper = [r for r in group["upper"] if r["id"] != "phones"]
+        rail = [r if standalone else {**r, "hit": r["host_hit"]}
+                for r in group["rail"] if standalone or r["host_hit"]]
+        entries = upper + rail + (group["standalone"] if standalone else [])
+        for i, row in enumerate(entries):
+            for other in entries[i+1:]:
+                for a in rectangles(row):
+                    for b in rectangles(other):
+                        require(min(a[2],b[2]) <= max(a[0],b[0])+1e-6
+                                or min(a[3],b[3]) <= max(a[1],b[1])+1e-6,
+                                f"Top-level hit overlap: {row['id']} / {other['id']}")
+    print("No overlapping physical targets in co-visible drawing arrangements, including selector legends.")
+    print("Host and standalone rail hit sets checked with their corresponding top corners.")
 
 
 def write_proof(out, name, elevation, raster):
@@ -1146,7 +1159,6 @@ def main():
     print("Pinned plugin-kit glyphs:", masks()[2])
     inventory = drawing_inventory(args.snapshot)
     verify(inventory)
-    check_hits(inventory)
 
     pages = {}
     for page in ("global","keys","lfo","macro","exp","arp","fx","presets"):
@@ -1188,6 +1200,7 @@ def main():
         write_proof(args.out, "static-plate", s, args.raster)
         drawn.add("static-plate")
     if not args.only:
+        check_hits(inventory)
         missing = sorted(set(r["id"] for r in inventory["controls"]) - covered)
         require(not missing, f"Unillustrated manifest entries: {missing}")
     if args.raster and not args.only:
