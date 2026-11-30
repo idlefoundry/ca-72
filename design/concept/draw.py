@@ -874,15 +874,22 @@ def studies():
     p.caption("CASE SCREW",2215,600,22)
     p.path("M2200 661l21 21m-10-28l21 21m-10-28l21 21","#a5abb4",3)
     p.caption("RESIZE GRIP",2215,729,22)
-    # Profiles show displaced noses and stationary hinges using the measured stock pitches.
-    for i,pressed in enumerate((False,True)):
-        x=2534+i*274
-        nose=684-(29 if pressed else 0)
-        p.path(f"M{x} 284h100V{nose}h-100Z","#2a2a31",1.4,"url(#ivory)")
-        p.path(f"M{x+79} 284h50V{551-(18 if pressed else 0)}h-50Z","#1b202a",1.1,"url(#button)")
-        p.path(f"M{x} 754l99 {14 if pressed else 0}v12l-99 {-14 if pressed else 0}Z",
+    # Draw the released and depressed pairs at the same dimensions as the keybed.
+    natural, sharp = TABLE["key.1"], TABLE["key.2"]
+    for i, pressed in enumerate((False, True)):
+        x, y = 2534+i*274, 215
+        for key in (natural, sharp):
+            t = key["hit"][1]
+            shift_x = x-natural["hit"][0]
+            p.add(f'<g transform="translate({shift_x} {y-t})">')
+            p.path(key_shape(key,pressed),"#2a2a31",1.4,
+                   "url(#ivory)" if key["kind"]=="white_key" else "url(#button)")
+            p.add("</g>")
+        wing = x+145
+        slope = 14 if pressed else 0
+        p.path(f"M{wing} 756l99 {slope}v12l-99 {-slope}Z",
                "#28303a",1.6,"url(#ivory)")
-        p.caption("DEPRESSED" if pressed else "RELEASED",x+61,832,23)
+        p.caption("DEPRESSED" if pressed else "RELEASED",x+67,851,23)
     return p
 
 
