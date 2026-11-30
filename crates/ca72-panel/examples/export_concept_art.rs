@@ -174,10 +174,22 @@ fn main() {
         ("preset", bar.name.to_ascii_uppercase(), 3136),
         ("range", range, 696),
         ("tempo", "120 BPM".into(), 498),
+        ("mpe-input", "MPE LOWER".into(), 700),
+        ("mpe-last", "A3".into(), 700),
+        ("cutoff", "CUTOFF".into(), 700),
+        ("no-routes", "NO ROUTES".into(), 700),
+        ("delay", "TAPE DELAY".into(), 700),
+        ("filter", "FILTER".into(), 700),
+        ("empty", "EMPTY".into(), 700),
     ] {
         centered_dots(&value, width, scale)
             .save_png(out.join(format!("display-{name}.png")))
             .expect("write dot matrix");
+    }
+    for index in 1..=6 {
+        centered_dots(&format!("MACRO {index}"), 400, scale)
+            .save_png(out.join(format!("display-macro-{index}.png")))
+            .expect("write macro dot matrix");
     }
     for value in [
         "8", "36", "65", "0", "-3.2", "7.5", "-0.8", "25", "50", "2", "1/8", "18", "-12", "40",
