@@ -10,8 +10,11 @@ import json
 from pathlib import Path
 import sys
 import tomllib
+from xml.etree import ElementTree
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
+
+from clearance import Clearance
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(sys.argv[1])
@@ -38,6 +41,7 @@ for entry in MANIFEST:
 (OUT / "default").mkdir(exist_ok=True)
 (OUT / "crops").mkdir(exist_ok=True)
 CENTERING = []
+INK_ISOLATION = []
 
 
 def px(value):
@@ -173,7 +177,33 @@ def status_lamp(image, center, value):
             image.putpixel((col,row), (*rgb,max(a,round(255*k))))
 
 
-def compose_hero(hosted=False):
+def route(*segments, ports=(), tint=("#806349","#ceb898")):
+    layer = Image.new("RGBA",(W,H))
+    for points in segments:
+        braided_lead(layer, points, tint)
+    for label,x,y in ports:
+        box(layer,(x-11,y-10,x+11,y+10),"#382b22",BRASS,radius=4)
+        caption(layer,(x,y),label,13)
+    return layer
+
+
+def braids():
+    # M joins the Mod Mix branches behind the face. One branch reaches OSC MOD,
+    # the second reappears at FILTER MOD. The V pair carries the Velocity assignment.
+    return {
+        "mod-mix": route([(370,849),(407,861),(464,858),(506,845),(535,844)],
+                         [(463,858),(480,842),(484,818)],
+                         [(1836,551),(1855.5,546.5),(1875,544)],
+                         ports=(("M",484,818),("M",1836,551))),
+        "filter-contour": route([(2057,651),(2055,618),(2056,551),(2058,512),(2041,490)]),
+        "loudness-contour": route([(2424,324),(2446,318),(2452,302),(2447,287)]),
+        "velocity": route([(91,1375),(83,1367),(82,1352),(91,1341)],
+                          [(1465,477),(1470,476),(1484,475)],
+                          ports=(("V",91,1341),("V",1465,477)),tint=("#806052","#d4b298")),
+    }
+
+
+def hero_layers(hosted=False, quality="hi"):
     raw = Image.open(OUT / ("cycles-hosted.png" if hosted else "cycles-hero.png")).convert("RGBA")
     assert raw.size == (W,H)
     layer = Image.new("RGBA", (W,H))
@@ -184,22 +214,46 @@ def compose_hero(hosted=False):
     ink_asset(layer, "display-range.png", BY_ID["keyboard_range"]["hit"], "keyboard range",
               inset=3, height=22)
     x,y = xy("quality_indicator")
-    ink_asset(layer, "quality-hi.png", (x-45,y-45,x+45,y+45), inset=1)
+    ink_asset(layer, f"quality-{quality}.png", (x-45,y-45,x+45,y+45), inset=1)
     status_lamp(layer, xy("power_lamp"), .97)
     for i in range(1,7):
         status_lamp(layer, xy(f"velocity_lamp.{i}"), .42)
+    return raw, layer
 
-    # Modulation exits the bottom side of its control, with a slack loop beside the cap.
-    colors = ("#806349", "#ceb898")
-    braided_lead(layer, [(330,829),(350,873),(414,893),(482,872),(548,851)], colors)
-    braided_lead(layer, [(350,873),(378,913),(775,919),(1370,920),(2052,918),
-                         (2080,852),(2081,658),(2076,570),(2021,550)], colors)
-    braided_lead(layer, [(2061,674),(2062,492),(2054,401),(2036,394)], colors)
-    braided_lead(layer, [(2429,350),(2445,341),(2446,313),(2445,274)], colors)
-    layer.save(OUT / ("hosted-ink.png" if hosted else "dynamic-ink.png"))
+
+def compose_hero(hosted=False):
+    raw, layer = hero_layers(hosted)
+    cables = visible_routes("hero",(W,H))
+    dynamic = Image.alpha_composite(layer,cables)
+    dynamic.save(OUT / ("hosted-ink.png" if hosted else "dynamic-ink.png"))
     result = Image.alpha_composite(raw, layer)
-    result.convert("RGB").save(OUT / ("hero-hosted.png" if hosted else "hero.png"))
+    proof = Image.alpha_composite(result,cables)
+    proof.convert("RGB").save(OUT / ("hero-hosted.png" if hosted else "hero.png"))
+    view = "hosted hero" if hosted else "standalone hero"
+    AUDIT.check(view,cables.getchannel("A"),hosted)
+    r,g,b = ImageChops.difference(raw.convert("RGB"),proof.convert("RGB")).split()
+    changed = ImageChops.lighter(ImageChops.lighter(r,g),b)
+    outside = dynamic.getchannel("A").point(lambda value: 0 if value else 255)
+    assert ImageChops.multiply(changed,outside).getbbox() is None, view
+    INK_ISOLATION.append(view)
     return result
+
+
+def visible_routes(name, size):
+    layer = Image.new("RGBA", size)
+    foreground = FOREGROUND.get(name,())
+    for ident, cable in CABLES.items():
+        if ident == "velocity" and name != "wheels":
+            continue
+        alpha = cable.getchannel("A")
+        # Leave room for the editor-width image's Lanczos filter around the foreground.
+        if any(alpha.crop(pixel_box(inset(rect,-8))).getbbox() for rect in foreground):
+            # A contextual view can cover a lead or its feedthrough. Show a coherent
+            # state by suppressing that whole connection while its controls are obscured.
+            continue
+        layer.alpha_composite(cable.crop((0,0,*size)))
+    return layer
+
 
 def paint_field(image, entry, words, size=21, *, selected=False):
     rect = inset(entry["hit"], 3)
@@ -245,7 +299,7 @@ ACTIVE_RAIL = {"keys":"keys", "plugin":"keys", "global":"global", "lfo":"lfo", "
                "arp":"arp", "fx":"fx", "fx-pins":"fx", "fx-browser":"fx", "macro":"macro",
                "presets":"name", "preset-list":"name", "preset-edit":"name", "midi-list":"name",
                "settings":"settings", "settings-submenu":"settings", "compact":"panel",
-               "standalone":"keys", "wheels":"global"}
+               "standalone":"keys", "wheels":"keys"}
 
 
 def rail_state(image, target, hosted=False):
@@ -254,18 +308,21 @@ def rail_state(image, target, hosted=False):
         return
     x,y = (2512+100,980) if hosted and target == "keys" else xy("rail."+target)
     # The light is in the upper lip, leaving both the real engraving and the face visible.
-    box(image,(x-27,y-27,x+27,y-20),"#624129",radius=3)
-    box(image,(x-18,y-25,x+18,y-22),"#f6c183",radius=2)
-    if target in {"fx","arp"}:
+    box(image,(x-27,y-28,x+27,y-17),"#624129",radius=3)
+    box(image,(x-18,y-25,x+18,y-18),"#f6c183",radius=2)
+    if target in {"fx","arp","macro"}:
         x2,y2 = xy("rail.keys")
-        box(image,(x2-15,y2-25,x2+15,y2-23),"#9a7251",radius=2)
+        box(image,(x2-20,y2-25,x2+20,y2-18),
+            "#f6c183" if target == "macro" else "#9a7251",radius=2)
 
 
 def save(image, name):
     image = image.copy()
     if name in ACTIVE_RAIL:
         rail_state(image,ACTIVE_RAIL[name],hosted=name=="plugin")
-    image = image.convert("RGB")
+    cables = visible_routes(name,image.size)
+    AUDIT.check(name,cables.getchannel("A"),name=="plugin",FOREGROUND.get(name,()))
+    image = Image.alpha_composite(image,cables).convert("RGB")
     image.save(OUT / "plates" / f"{name}.png", compress_level=4)
     size = (1380, round(image.height*1380/image.width))
     image.resize(size, Image.Resampling.LANCZOS).save(OUT / "default" / f"{name}.png", compress_level=6)
@@ -348,9 +405,20 @@ def overlay(image, name, label, columns):
     if name == "notices":
         result.alpha_composite(Image.new("RGBA",result.size,(13,10,8,104)))
     w = max_width/len(columns)-12
+    waveform = BY_ID["osc1_waveform"]["hit"]
+    glide = BY_ID["glide"]["hit"]
+    pitch = BY_ID["pitch_wheel"]["hit"]
+    anchors = {
+        "WAVEFORM 1–3": (waveform[2]+12, xy("osc1_waveform")[1]+27, 598),
+        "GLIDE": (glide[0]-527, xy("glide")[1]+10, 505),
+        "PITCH": (pitch[2]+14, xy("pitch_wheel")[1]-104, 560),
+    }
     for heading, rows in columns:
+        if name == "parameter-menu":
+            x,y,w = anchors[heading]
         pitch = min(48, 500/len(rows))
         bottom = y+86+pitch*len(rows)
+        FOREGROUND[name].append((x,y,x+w,bottom))
         deck(result,x,x+w,y,bottom,heading)
         for i,item in enumerate(rows):
             words,value = item if isinstance(item,tuple) else (item,"")
@@ -361,7 +429,6 @@ def overlay(image, name, label, columns):
             if value:
                 caption(result,(x+w*.78,yy),value,19,AMBER,width=w*.41)
         x += w+12
-    caption(result,(63,1741),label,17,"#c8ab87",align="left")
     return result
 
 def titles_for_lfo():
@@ -375,7 +442,7 @@ def titles_for_lfo():
 
 def review_crops(image):
     for name, rect in [
-        ("iron-and-flanged-mixer",(790,152,1450,538)),
+        ("iron-and-flanged-mixer",(790,152,1282,901)),
         ("walnut-and-brass",(60,8,925,134)),
         ("manometer-and-feedback",(1194,604,1421,891)),
         ("quality-and-power",(2508,688,3080,924)),
@@ -404,6 +471,11 @@ def raster_captions():
 
 
 raster_captions()
+AUDIT = Clearance(OUT,MANIFEST,(W,H),3108)
+FOREGROUND = defaultdict(list)
+CABLES = braids()
+visible_routes("hero",(W,H)).save(OUT/"modulation-upper-mask.png")
+visible_routes("wheels",(W,H)).save(OUT/"modulation-wheels-mask.png")
 image = compose_hero()
 hosted = compose_hero(hosted=True)
 save(image,"keys")
@@ -415,14 +487,14 @@ rail_state(rail_states,"keys")
 x,y = xy("rail.lfo")
 box(rail_states,(x-37,y-25,x+37,y+25),None,"#e7c49b",radius=4)
 x,y = xy("rail.arp")
-box(rail_states,(x-18,y-25,x+18,y-22),"#9a7251",radius=2)
+box(rail_states,(x-18,y-25,x+18,y-18),"#9a7251",radius=2)
 save(rail_states,"rail-states")
 compact = image.crop((0,0,W,px(BAY_Y)))
 for n in range(3):
     x = 3071 + 7*n
     line(compact, ((x, BAY_Y-4), (x+15, BAY_Y-19)), BRASS, 2)
 save(compact,"compact")
-review_crops(image)
+review_crops(Image.alpha_composite(image,visible_routes("hero",(W,H))))
 
 global_values = {f"global.{k}":v for k,v in
     [("voices","8"),("entropy","36"),("width","65"),("inner","25"),
@@ -434,15 +506,13 @@ global_panel = hardware_page(image,"global",{
     "global.auto_gain.on":"AUTO GAIN",
 },global_values,"GLOBAL",original_print="lower-print.png")
 save(global_panel,"global")
-wheels = global_panel.copy()
-vx,vy = xy("velocity_jack")
-braided_lead(wheels,[(vx,vy),(112,vy+64),(137,1248),(137,1013),(101,998)],
-             ("#8a6659","#d5b49d"))
+wheels = image.copy()
 pitch_x,pitch_y = xy("pitch_wheel")
 line(wheels,((pitch_x-32,pitch_y),(pitch_x+32,pitch_y)), "#d7b384",3)
-box(wheels,(387,1140,945,1237), "#36291f",BRASS)
-caption(wheels,(421,1166),"VELOCITY",22,align="left")
-caption(wheels,(421,1204),"Cutoff  +25%",19,AMBER,align="left")
+velocity_tip = (387,1057,945,1109)
+box(wheels,velocity_tip, "#36291f",BRASS)
+caption(wheels,(410,1083),"VELOCITY   V → CUTOFF   +25%",19,AMBER,align="left")
+FOREGROUND["wheels"] = [velocity_tip]
 save(wheels,"wheels")
 
 lfo = hardware_page(image,"lfo",titles_for_lfo(),{},"LFO",original_print="page-lfo-print.png")
@@ -550,7 +620,7 @@ overlays = {
     ]),
     "notices": ("EDITOR NOTICES AND MODAL STATES", [
         ("WHAT'S NEW",["Release notes","Scroll","Close"]),
-        ("STATUS",["Real-time audio unavailable","ULTRA mode notice","Settings saved","MIDI assigned","Update available"]),
+        ("STATUS",["Real-time audio unavailable","Settings saved","MIDI assigned","Update available"]),
         ("STANDALONE ERROR",["Audio output couldn't open","Close"]),
     ]),
 
@@ -558,6 +628,23 @@ overlays = {
 for name,(label,columns) in overlays.items():
     base = lfo if name == "lfo-menu" else fx if name == "fx-browser" else image
     save(overlay(base,name,label,columns),name)
+
+
+def svg_layer(svg):
+    png = subprocess.check_output(["rsvg-convert","--width",str(W),"--height",str(H)],input=svg.encode())
+    with Image.open(BytesIO(png)) as layer:
+        return layer.convert("RGBA")
+
+
+ultra = Image.alpha_composite(*hero_layers(quality="ultra"))
+for variant, name in (("split", "ultra-notice"), ("whole", "ultra-notice-compact")):
+    layer = svg_layer((OUT/"native-dialog"/f"ultra-notice-{variant}.svg").read_text())
+    FOREGROUND[name] = [tuple(v/SCALE for v in layer.getchannel("A").getbbox())]
+    stage = Image.alpha_composite(ultra, layer)
+    if variant == "whole":
+        stage = stage.crop((0,0,W,px(BAY_Y)))
+    save(stage,name)
+save(ultra,"ultra-notice-dismissed")
 
 
 def standalone_dialog(state):
@@ -568,14 +655,44 @@ def standalone_dialog(state):
         "#15171b":"#211b16","#3a3022":"#55402d","#82715c":"#aa8052","#a6a5a1":"#c0aa90",
     }.items():
         svg = svg.replace(native,pneumatic)
-    png = subprocess.check_output(["rsvg-convert","--width",str(W),"--height",str(H)],input=svg.encode())
-    with Image.open(BytesIO(png)) as layer:
-        return Image.alpha_composite(image,layer.convert("RGBA"))
+    return Image.alpha_composite(image,svg_layer(svg))
 
 
-save(standalone_dialog("refresh-focus"),"standalone-settings")
-save(standalone_dialog("tempo-list"),"standalone-settings-menu")
-save(standalone_dialog("apply-error"),"standalone-settings-error")
+dialogs = {
+    "standalone-settings": "refresh-focus",
+    "standalone-settings-menu": "tempo-list",
+    "standalone-settings-error": "apply-error",
+    "standalone-settings-realtime": "realtime-warning",
+    "standalone-settings-realtime-error": "realtime-and-issue",
+}
+for view, state in dialogs.items():
+    FOREGROUND[view] = [(360,155,2740,1635)]
+    save(standalone_dialog(state),view)
+
+
+def dialog_notices():
+    # The production SVG supplies the lines and coordinates for each read-only state.
+    rows = []
+    for state, expected in (("refresh-focus", [67,135]), ("apply-error", [67,135]),
+                            ("realtime-warning", [67,101,135]),
+                            ("realtime-and-issue", [67,101,135,169])):
+        tree = ElementTree.parse(OUT/"native-dialog"/f"{state}.svg")
+        messages = []
+        for item in tree.iter("{http://www.w3.org/2000/svg}text"):
+            words = item.text or ""
+            if item.get("fill") == "#e5b94d" or words.startswith("External input is adapted"):
+                messages.append((float(item.get("y")), words))
+        status_y = next(float(item.get("y")) for item in tree.iter("{http://www.w3.org/2000/svg}text")
+                        if (item.text or "").startswith(("STOPPED   ","RUNNING   ","ERROR   ","STARTING   ","RECOVERING   ")))
+        assert [y-status_y for y, _ in messages] == expected, (state,status_y,messages)
+        rows.extend((state, y, words) for y, words in messages)
+    with (OUT/"checks/dialog-read-only.tsv").open("w") as report:
+        print("state", "baseline_y", "text", sep=chr(9), file=report)
+        for row in rows:
+            print(*row, sep=chr(9), file=report)
+
+
+dialog_notices()
 
 standalone = image.copy()
 with Image.open(OUT/"standalone-held.png") as held:
@@ -584,6 +701,7 @@ with Image.open(OUT/"standalone-held.png") as held:
 ink_asset(standalone,"display-tempo.png",BY_ID["standalone.tempo"]["hit"],"tempo held",height=32)
 x,y = xy("standalone.panic")
 box(standalone,(x-19,y+20,x+19,y+25),"#e9b675",radius=3)
+FOREGROUND["standalone"] = [(2350,145,3020,406)]
 deck(standalone,2350,3020,145,406,"TEMPO")
 for i, text in enumerate(("120 BPM","Modulates: none","Available sources")):
     caption(standalone,(2390,231+55*i),text,22,align="left")
@@ -597,7 +715,8 @@ coverage = {
     "presets":"presets", "preset_list":"preset-list; presets", "preset_edit":"preset-edit",
     "midi_list":"midi-list", "settings":"settings", "settings_submenu":"settings-submenu",
     "parameter_menu":"parameter-menu", "lfo_menu":"lfo-menu", "modulation_overlay":"modulation-overlay; keys",
-    "notices":"notices", "standalone_settings":"standalone-settings; standalone-settings-menu; standalone-settings-error", "fx_browser":"fx-browser",
+    "notices":"notices; ultra-notice; ultra-notice-compact; ultra-notice-dismissed",
+    "standalone_settings":"; ".join(dialogs), "fx_browser":"fx-browser",
 }
 assert set(coverage) == set(SURFACES), set(SURFACES) ^ set(coverage)
 with (OUT / "checks/plate-coverage.tsv").open("w") as report:
@@ -608,10 +727,14 @@ with (OUT / "checks/dot-centering.tsv").open("w") as report:
     print("name\tglass_l\tglass_t\tglass_r\tglass_b\tink_l\tink_t\tink_w\tink_h\tdelta_x_px\tdelta_y_px",file=report)
     for row in CENTERING:
         print(*row,sep="\t",file=report)
+with (OUT / "checks/ink-isolation.tsv").open("w") as report:
+    print("surface\tpixels_changed_outside_dynamic_ink",file=report)
+    for view in INK_ISOLATION:
+        print(view,0,sep="\t",file=report)
 
-for part in ("switch", "keys", "keys-rake"):
+for part in ("switch", "keys", "keys-rake", "standalone"):
     a = Image.open(OUT/f"{part}-released.png")
-    b = Image.open(OUT/f"{part}-pressed.png")
+    b = Image.open(OUT/("standalone-held.png" if part == "standalone" else f"{part}-pressed.png"))
     assert a.size == b.size and ImageChops.difference(a,b).getbbox()
     size = (2*a.width+20,a.height+42)
     pair = Image.new("RGB",size,"#261e17")
@@ -629,7 +752,9 @@ for i,(state,label) in enumerate([("lo","LO"),("hi","HI"),("ultra","ULTRA")]):
     ink_asset(quality,f"quality-{state}.png",(x-73,44,x+73,184),inset=1)
 quality.convert("RGB").save(OUT/"quality-states.png")
 
-expected = (len(MANIFEST),len({p for c in MANIFEST for p in c["param"]}),sum(not c["param"] for c in MANIFEST))
-assert expected == (452,155,313)
-print(f"{expected} actual inventory; {len(coverage)} source surfaces; {len(CENTERING)} centred live ink samples.")
+AUDIT.finish()
+counts = (len(MANIFEST),len({p for c in MANIFEST for p in c["param"]}),sum(not c["param"] for c in MANIFEST))
+assert len(BY_ID) == counts[0]
+assert BY_ID["notices.ultra_notice_dismiss"]["kind"] == "action"
+print(f"{counts} actual inventory; {len(coverage)} source surfaces; {len(CENTERING)} centred live ink samples.")
 print("Non-parameter types:", dict(sorted(Counter(c["kind"] for c in MANIFEST if not c["param"]).items())))

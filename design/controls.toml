@@ -330,8 +330,8 @@ param = ["feedback"]
 surface = "upper"
 element = "feedback"
 states = ["feedback: minimum", "feedback: interpolated", "feedback: maximum"]
-pos = [1320.0, 674.0]
-hit = [1258.0, 612.0, 1382.0, 736.0]
+pos = [1331.0, 674.0]
+hit = [1269.0, 612.0, 1393.0, 736.0]
 
 [[controls]]
 id = "filter_attack"
@@ -3146,8 +3146,8 @@ param = ["noise_on"]
 surface = "upper"
 element = "noise_on"
 states = ["released", "pressed", "noise_on: Off", "noise_on: On"]
-pos = [1158.0, 834.0]
-hit = [1100.0, 805.0, 1216.0, 863.0]
+pos = [1161.0, 834.0]
+hit = [1103.0, 805.0, 1219.0, 863.0]
 
 [[controls]]
 id = "noise_type"
@@ -3260,6 +3260,17 @@ pos = [310.0, 1253.0]
 hit = [91.0, 1220.0, 529.0, 1286.0]
 
 [[controls]]
+id = "notices.ultra_notice_dismiss"
+label = "ULTRA · HIGH FIDELITY"
+kind = "action"
+param = []
+surface = "notices"
+element = "notices/ultra_notice_dismiss"
+states = ["shown expanded", "shown compact", "dismissed and read persisted"]
+pos = [1554.0, 887.5]
+hit = [0.0, 0.0, 3108.0, 1775.0]
+
+[[controls]]
 id = "notices.update"
 label = "UPDATE"
 kind = "row"
@@ -3300,8 +3311,8 @@ param = ["osc1_on"]
 surface = "upper"
 element = "osc1_on"
 states = ["released", "pressed", "osc1_on: Off", "osc1_on: On"]
-pos = [1158.0, 360.0]
-hit = [1100.0, 331.0, 1216.0, 389.0]
+pos = [1161.0, 372.0]
+hit = [1103.0, 343.0, 1219.0, 401.0]
 
 [[controls]]
 id = "osc1_range"
@@ -3344,8 +3355,8 @@ param = ["osc1_volume"]
 surface = "upper"
 element = "osc1_volume"
 states = ["osc1_volume: minimum", "osc1_volume: interpolated", "osc1_volume: maximum"]
-pos = [1026.0, 360.0]
-hit = [964.0, 298.0, 1088.0, 422.0]
+pos = [980.0, 372.0]
+hit = [918.0, 310.0, 1042.0, 434.0]
 
 [[controls]]
 id = "osc1_waveform"
@@ -3377,8 +3388,8 @@ param = ["osc2_on"]
 surface = "upper"
 element = "osc2_on"
 states = ["released", "pressed", "osc2_on: Off", "osc2_on: On"]
-pos = [1144.0, 520.0]
-hit = [1086.0, 491.0, 1202.0, 549.0]
+pos = [1161.0, 520.0]
+hit = [1103.0, 491.0, 1219.0, 549.0]
 
 [[controls]]
 id = "osc2_range"
@@ -3476,8 +3487,8 @@ param = ["osc3_on"]
 surface = "upper"
 element = "osc3_on"
 states = ["released", "pressed", "osc3_on: Off", "osc3_on: On"]
-pos = [1158.0, 680.0]
-hit = [1100.0, 651.0, 1216.0, 709.0]
+pos = [1161.0, 680.0]
+hit = [1103.0, 651.0, 1219.0, 709.0]
 
 [[controls]]
 id = "osc3_range"
@@ -3531,8 +3542,8 @@ param = ["osc3_volume"]
 surface = "upper"
 element = "osc3_volume"
 states = ["osc3_volume: minimum", "osc3_volume: interpolated", "osc3_volume: maximum"]
-pos = [1026.0, 680.0]
-hit = [964.0, 618.0, 1088.0, 742.0]
+pos = [980.0, 680.0]
+hit = [918.0, 618.0, 1042.0, 742.0]
 
 [[controls]]
 id = "osc3_waveform"

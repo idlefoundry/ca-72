@@ -94,11 +94,11 @@ at = [726.0, 590.0]
 
 [[control]]
 param = "osc1_volume"
-at = [1026, 230]
+at = [980, 242]
 
 [[control]]
 param = "osc1_on"
-at = [1158, 230]
+at = [1161, 242]
 size = [108, 50]
 colour = "blue"
 on = "right"
@@ -120,7 +120,7 @@ at = [1002, 390]
 
 [[control]]
 param = "osc2_on"
-at = [1144, 390]
+at = [1161, 390]
 size = [108, 50]
 colour = "blue"
 on = "right"
@@ -131,18 +131,18 @@ at = [1002, 704]
 
 [[control]]
 param = "noise_on"
-at = [1158, 704]
+at = [1161, 704]
 size = [108, 50]
 colour = "blue"
 on = "right"
 
 [[control]]
 param = "osc3_volume"
-at = [1026, 550]
+at = [980, 550]
 
 [[control]]
 param = "osc3_on"
-at = [1158, 550]
+at = [1161, 550]
 size = [108, 50]
 colour = "blue"
 on = "right"
@@ -239,7 +239,7 @@ on = "right"
 
 [[control]]
 param = "feedback"
-at = [1320.0, 544.0]
+at = [1331.0, 544.0]
 
 [[control]]
 param = "quality"
@@ -349,37 +349,37 @@ size = 17
 
 [[text]]
 text = "MIXER"
-at = [896, 164]
+at = [901, 84]
 size = 23
 
 [[text]]
 text = "VOLUME"
-at = [1128, 165]
+at = [991, 150]
 size = 18
 
 [[text]]
 text = "ON"
-at = [1186, 146]
+at = [1161, 150]
 size = 18
 
 [[text]]
 text = "OSC 1"
-at = [878, 230]
+at = [858, 214]
 size = 17
 
 [[text]]
 text = "OSC 2"
-at = [870, 390]
+at = [858, 362]
 size = 17
 
 [[text]]
 text = "OSC 3"
-at = [878, 550]
+at = [858, 522]
 size = 17
 
 [[text]]
 text = "NOISE"
-at = [864, 710]
+at = [858, 682]
 size = 17
 
 [[text]]
@@ -424,12 +424,12 @@ size = 18
 
 [[text]]
 text = "MODE"
-at = [1548, 486]
+at = [1462, 454]
 size = 18
 
 [[text]]
 text = "POLES"
-at = [1754, 486]
+at = [1865, 454]
 size = 18
 
 [[text]]
@@ -439,7 +439,7 @@ size = 18
 
 [[text]]
 text = "FILTER CONTOUR"
-at = [1957, 481]
+at = [1755, 485]
 size = 22
 
 [[text]]
@@ -559,7 +559,7 @@ size = 16
 
 [[text]]
 text = "MODULATION MIX"
-at = [442, 712]
+at = [452, 767]
 size = 17
 
 [[text]]
