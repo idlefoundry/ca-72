@@ -1,0 +1,79 @@
+# Passive concept fixtures in cabinet-local coordinates.
+# Each adds representative artwork without adding an editor target.
+
+[[controls]]
+id = "meter.input"
+label = "EXTERNAL INPUT"
+kind = "meter"
+param = []
+surface = "upper"
+element = "meter/input"
+states = ["rest", "sweep", "peak"]
+pos = [1305, 593]
+hit = [1226.0, 537.0, 1384.0, 649.0]
+
+[[controls]]
+id = "meter.output"
+label = "MAIN LEVEL"
+kind = "meter"
+param = []
+surface = "upper"
+element = "meter/output"
+states = ["rest", "sweep", "peak"]
+pos = [2840, 381]
+hit = [2681.0, 295.0, 2999.0, 467.0]
+
+[[controls]]
+id = "pilot.stage1"
+label = "SIGNAL PILOT"
+kind = "lamp"
+param = []
+surface = "upper"
+element = "pilot/stage1"
+states = ["off", "dim", "mid", "bright"]
+pos = [111, 226]
+hit = [89.0, 204.0, 133.0, 248.0]
+
+[[controls]]
+id = "pilot.stage2"
+label = "SIGNAL PILOT"
+kind = "lamp"
+param = []
+surface = "upper"
+element = "pilot/stage2"
+states = ["off", "dim", "mid", "bright"]
+pos = [891, 226]
+hit = [869.0, 204.0, 913.0, 248.0]
+
+[[controls]]
+id = "pilot.stage3"
+label = "SIGNAL PILOT"
+kind = "lamp"
+param = []
+surface = "upper"
+element = "pilot/stage3"
+states = ["off", "dim", "mid", "bright"]
+pos = [1480, 226]
+hit = [1458.0, 204.0, 1502.0, 248.0]
+
+[[controls]]
+id = "pilot.stage4"
+label = "SIGNAL PILOT"
+kind = "lamp"
+param = []
+surface = "upper"
+element = "pilot/stage4"
+states = ["off", "dim", "mid", "bright"]
+pos = [2156, 226]
+hit = [2134.0, 204.0, 2178.0, 248.0]
+
+[[controls]]
+id = "pilot.stage5"
+label = "SIGNAL PILOT"
+kind = "lamp"
+param = []
+surface = "upper"
+element = "pilot/stage5"
+states = ["off", "dim", "mid", "bright"]
+pos = [2682, 226]
+hit = [2660.0, 204.0, 2704.0, 248.0]

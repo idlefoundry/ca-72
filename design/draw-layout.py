@@ -18,6 +18,8 @@ DARK = "#373534"
 
 with (DESIGN / "controls.toml").open("rb") as source:
     CONTROLS = tomllib.load(source)["controls"]
+with (DESIGN / "preview-fixtures.toml").open("rb") as source:
+    CONTROLS.extend(tomllib.load(source)["controls"])
 
 
 def caption(x, y, label, size=24, color=INK, anchor="middle"):
@@ -114,6 +116,10 @@ def draw(surface):
     print(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" '
           f'width="{WIDTH}" height="{height}" font-family="Arial, Liberation Sans, sans-serif" font-weight="700">')
     print('<title>Atomic Utility ’58 • CA-72 placement draft</title>')
+    # Stock art backs its fixed light print with teal. The concept uses dark ink on warm enamel.
+    art = art.replace('id="bay-fields" fill="#133f46"', 'id="bay-fields" fill="#eee3bd"')
+    art = art.replace('id="setup-field" x="56" y="824" width="2996" height="178" rx="13" fill="#133f46"',
+                      'id="setup-field" x="56" y="824" width="2996" height="178" rx="13" fill="#e0d3aa"')
     print(art[art.index(">") + 1:art.rindex("</svg>")])
     print(caption(1554, 49, "ATOMIC UTILITY ’58", 69, TEAL))
     print(caption(2828, 53, "CA-72", 42, TEAL))

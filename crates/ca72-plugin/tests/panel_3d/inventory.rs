@@ -168,6 +168,18 @@ pub fn read(arrangement: &Arrangement) -> Manifest {
         inventory.parameters.keys().collect::<Vec<_>>()
     );
     let manifest = &mut inventory.manifest;
+    // Arrangement keeps the lower edge fixed in editor coordinates. Upper manifest positions
+    // are relative to the rendered cabinet top, including when its height differs from stock.
+    for control in manifest
+        .controls
+        .iter_mut()
+        .filter(|c| c.surface == "upper")
+    {
+        let top = arrangement.panel.top();
+        control.pos[1] -= top;
+        control.hit[1] -= top;
+        control.hit[3] -= top;
+    }
     manifest.controls.sort_by(|a, b| a.id.cmp(&b.id));
     std::mem::take(manifest)
 }
@@ -193,7 +205,12 @@ fn panel(inv: &mut Inventory, arrangement: &Arrangement) {
             Kind::Jack => "jack",
         };
         let (x, y) = c.centre();
-        let [l, t, r, b] = hit_bounds(&c.kind);
+        let [mut l, mut t, mut r, mut b] = hit_bounds(&c.kind);
+        if c.param == "quality" {
+            // Include both the visible switch and the labels that also accept a click.
+            let [hl, ht, hr, hb] = ca72_panel::interact::TOGGLE_HIT;
+            (l, t, r, b) = (l.min(hl), t.min(ht), r.max(hr), b.max(hb));
+        }
         let states = match c.kind {
             Kind::Rocker { .. } | Kind::Key => PRESS,
             Kind::Jack => &["open", "dragging", "routed"][..],

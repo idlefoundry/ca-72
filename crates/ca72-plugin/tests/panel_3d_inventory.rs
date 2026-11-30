@@ -115,7 +115,7 @@ fn panel_3d_manifest_covers_the_live_editor() {
     let checked_in = design.join("controls.toml");
     let pack = std::env::var_os("CA72_3D_PACK")
         .map(PathBuf::from)
-        .or_else(|| (!dump && checked_in.is_file()).then(|| design.join("pack")));
+        .or_else(|| (!dump && checked_in.is_file()).then(|| design.join("skin-pack")));
     let arrangement = match pack {
         Some(pack) => {
             Look::open(&pack)

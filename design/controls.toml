@@ -4315,8 +4315,8 @@ param = ["glide"]
 surface = "upper"
 element = "glide"
 states = ["glide: minimum", "glide: interpolated", "glide: maximum"]
-pos = [372, 918]
-hit = [310.0, 856.0, 434.0, 980.0]
+pos = [372, 886]
+hit = [310.0, 824.0, 434.0, 948.0]
 
 [[controls]]
 id = "keyboard_control_1"
@@ -4385,28 +4385,6 @@ pos = [2934, 587]
 hit = [2875.0, 559.0, 2993.0, 615.0]
 
 [[controls]]
-id = "meter.input"
-label = "EXTERNAL INPUT"
-kind = "meter"
-param = []
-surface = "upper"
-element = "meter/input"
-states = ["rest", "sweep", "peak"]
-pos = [1305, 593]
-hit = [1226.0, 537.0, 1384.0, 649.0]
-
-[[controls]]
-id = "meter.output"
-label = "MAIN LEVEL"
-kind = "meter"
-param = []
-surface = "upper"
-element = "meter/output"
-states = ["rest", "sweep", "peak"]
-pos = [2840, 381]
-hit = [2681.0, 295.0, 2999.0, 467.0]
-
-[[controls]]
 id = "mod_mix"
 label = "MODULATION MIX"
 kind = "knob"
@@ -4414,8 +4392,8 @@ param = ["mod_mix"]
 surface = "upper"
 element = "mod_mix"
 states = ["mod_mix: minimum", "mod_mix: interpolated", "mod_mix: maximum"]
-pos = [580, 918]
-hit = [518.0, 856.0, 642.0, 980.0]
+pos = [580, 886]
+hit = [518.0, 824.0, 642.0, 948.0]
 
 [[controls]]
 id = "noise_on"
@@ -4704,61 +4682,6 @@ pos = [2934, 723]
 hit = [2900.0, 689.0, 2968.0, 757.0]
 
 [[controls]]
-id = "pilot.stage1"
-label = "SIGNAL PILOT"
-kind = "lamp"
-param = []
-surface = "upper"
-element = "pilot/stage1"
-states = ["off", "dim", "mid", "bright"]
-pos = [111, 226]
-hit = [89.0, 204.0, 133.0, 248.0]
-
-[[controls]]
-id = "pilot.stage2"
-label = "SIGNAL PILOT"
-kind = "lamp"
-param = []
-surface = "upper"
-element = "pilot/stage2"
-states = ["off", "dim", "mid", "bright"]
-pos = [891, 226]
-hit = [869.0, 204.0, 913.0, 248.0]
-
-[[controls]]
-id = "pilot.stage3"
-label = "SIGNAL PILOT"
-kind = "lamp"
-param = []
-surface = "upper"
-element = "pilot/stage3"
-states = ["off", "dim", "mid", "bright"]
-pos = [1480, 226]
-hit = [1458.0, 204.0, 1502.0, 248.0]
-
-[[controls]]
-id = "pilot.stage4"
-label = "SIGNAL PILOT"
-kind = "lamp"
-param = []
-surface = "upper"
-element = "pilot/stage4"
-states = ["off", "dim", "mid", "bright"]
-pos = [2156, 226]
-hit = [2134.0, 204.0, 2178.0, 248.0]
-
-[[controls]]
-id = "pilot.stage5"
-label = "SIGNAL PILOT"
-kind = "lamp"
-param = []
-surface = "upper"
-element = "pilot/stage5"
-states = ["off", "dim", "mid", "bright"]
-pos = [2682, 226]
-hit = [2660.0, 204.0, 2704.0, 248.0]
-
-[[controls]]
 id = "power"
 label = "Power"
 kind = "switch"
@@ -4810,8 +4733,8 @@ param = ["tune"]
 surface = "upper"
 element = "tune"
 states = ["tune: minimum", "tune: interpolated", "tune: maximum"]
-pos = [164, 918]
-hit = [102.0, 856.0, 226.0, 980.0]
+pos = [164, 886]
+hit = [102.0, 824.0, 226.0, 948.0]
 
 [[controls]]
 id = "volume"

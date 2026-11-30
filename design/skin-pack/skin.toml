@@ -1,11 +1,11 @@
 format = 1
-id = "com.idlefoundry.ca72-atomic-utility-58"
+id = "org.example.ca72-atomic-utility-58"
 name = "Atomic Utility '58"
 version = "0.1.0"
 plugin = "ca-72"
 summary = "Draft upper layout with numbered, enamelled signal bays."
 license = "GPL-3.0-or-later"
-license_files = ["LICENSE"]
+license_files = ["LICENSE.txt"]
 
 [[creators]]
 name = "Idle Foundry Ltd."

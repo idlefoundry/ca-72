@@ -66,10 +66,13 @@ def panel_declarations():
     )
 
 
-def check(draft, snapshot):
+def check(draft, snapshot, fixtures):
     rows = draft["controls"]
     old = {row["id"]: row for row in snapshot["controls"]}
-    assert_ids((row["id"] for row in rows), old.keys() | ADDED, "placement IDs")
+    assert_ids((row["id"] for row in rows), old.keys(), "placement IDs")
+    assert_ids((row["id"] for row in fixtures), ADDED, "preview fixtures")
+    assert all(not row["param"] for row in fixtures), "preview fixture has a host binding"
+    rows = [*rows, *fixtures]
     by_id = {row["id"]: row for row in rows}
     elements = [row["element"] for row in rows]
     assert len(set(elements)) == len(rows), "duplicate scene element names"
@@ -131,7 +134,8 @@ def check(draft, snapshot):
         proof = ET.fromstring(subprocess.check_output(
             [sys.executable, str(DESIGN / "draw-layout.py"), surface],
         ))
-        ids = [node.get("id") for node in proof.iter(SVG + "g") if node.get("id")]
+        ids = [node.get("id") for node in proof.iter(SVG + "g")
+               if node.get("id") and node.find(SVG + "title") is not None]
         expected = upper.keys() | {row["id"] for row in rows if row["surface"] == surface}
         if surface in {"global", "keys", "lfo", "exp", "arp"}:
             expected |= {row["id"] for row in rows if row["surface"] == "wheels"}
@@ -147,18 +151,19 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     snapshot = load(Path(sys.argv[1]) if len(sys.argv) > 1 else INPUT)
     draft = load(DESIGN / "controls.toml")
+    fixtures = load(DESIGN / "preview-fixtures.toml")["controls"]
     try:
-        check({"excluded": draft["excluded"], "controls": []}, snapshot)
+        check({"excluded": draft["excluded"], "controls": []}, snapshot, fixtures)
     except AssertionError as error:
         assert str(error).startswith("placement IDs: missing ["), error
         print("Empty manifest rejected for missing placement IDs.")
     else:
         raise AssertionError("empty manifest accepted")
-    host, panel, upper = check(draft, snapshot)
+    host, panel, upper = check(draft, snapshot, fixtures)
     mapped = sum(len(row["param"]) for row in draft["controls"])
     bound = sum(bool(row["param"]) for row in draft["controls"])
     print(f"{host} static host declarations, {mapped} mapped, {len(draft['excluded'])} excluded.")
-    print(f"{panel} panel IDs, {upper} upper placements, {len(draft['controls'])} total placements.")
+    print(f"{panel} panel IDs, {upper} upper placements, {len(draft['controls'])} canonical placements and {len(fixtures)} passive fixtures.")
     print(f"{bound} parameter-bearing placements, {len(draft['controls']) - bound} other placements.")
     print("0 missing, duplicate, unbound or overlapping rows in the checked draft sets.")
     print("Checked 25 surface proofs plus compact. Keyboard sharp precedence is a runtime check.")

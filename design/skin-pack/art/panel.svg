@@ -15,13 +15,14 @@
   <rect width="3108" height="1010" rx="28" fill="#e0d3aa"/>
   <rect x="24" y="24" width="3060" height="962" rx="14" fill="none" stroke="#8d846c" stroke-width="4"/>
   <path d="M56 108 H1050 L1130 84 H1978 L2058 108 H3052 L3016 121 H92 Z" fill="url(#chrome)"/>
-  <g fill="#eee3bd" stroke="#12646d" stroke-width="4">
+  <g id="bay-fields" fill="#133f46" stroke="#12646d" stroke-width="4">
     <rect x="56" y="148" width="765" height="676" rx="16"/>
     <rect x="839" y="148" width="570" height="676" rx="16"/>
     <rect x="1427" y="148" width="658" height="676" rx="16"/>
     <rect x="2103" y="148" width="508" height="676" rx="16"/>
     <rect x="2629" y="148" width="423" height="676" rx="16"/>
   </g>
+  <rect id="setup-field" x="56" y="824" width="2996" height="178" rx="13" fill="#133f46"/>
   <g fill="#12646d">
     <path d="M56 148 H821 V212 H56 Z M839 148 H1409 V212 H839 Z M1427 148 H2085 V212 H1427 Z M2103 148 H2611 V212 H2103 Z M2629 148 H3052 V212 H2629 Z"/>
     <path d="M56 846 H3052 V852 H56 Z"/>

@@ -1,6 +1,6 @@
 # Atomic Utility ’58 surface ledger
 
-All 25 manifest surfaces are in scope. “Placement” means the Windows package locates the inventory's targets and draws their 2D placeholders. Every surface still needs its production materials, state artwork and preview interaction checks. Menu rows, list rows, dynamic values and floating affordances are reusable templates. Their draft coordinates illustrate one placement. The preview must resolve their final positions on open, scroll and resize.
+All 25 manifest surfaces are in scope. The seven theme fixtures sit in a separate manifest and share the upper surface with the 53 canonical upper rows. “Placement” means the Windows package locates the inventory's targets and draws their 2D placeholders. Every surface still needs its production materials, state artwork and preview interaction checks. Menu rows, list rows, dynamic values and floating affordances are reusable templates. Their draft coordinates illustrate one placement. The preview must resolve their final positions on open, scroll and resize.
 
 | Surface | Rows | Placement and source anchor | Evidence still needed |
 | --- | ---: | --- | --- |
@@ -30,4 +30,4 @@ All 25 manifest surfaces are in scope. “Placement” means the Windows package
 | Standalone FX pins | 48 | Four pins per slot with a value field and menu each. `editor/fx_pins.rs`, `strip/fx.rs`. | Sparse pins, readback, value entry, menus, detents and MIDI mapping. |
 | Standalone FX browser | 19 | Inventory's search, sort, status, effects and parameters. `strip/fx.rs`, `editor.rs`. | Scrolling results, selection, replace/remove confirmation, failed plug-in recovery and pin/re-pin/unpin. |
 
-The 449 stock rows come from the refreshed `inputs/inventories/ca-72.toml` with SHA-256 `939e2ffdd0b2f8f2f03bf6dd0ba8b6da6346010f4a365c479f83e1a8e465e35f`. Its 32 FX menu and value rows were added by the inventory owner during this pass and are included. The seven theme-only rows describe passive fixtures. Four hundred fifty-six rows are placements, including indicators and template rows.
+The 449 stock rows come from the refreshed `inputs/inventories/ca-72.toml` with SHA-256 `939e2ffdd0b2f8f2f03bf6dd0ba8b6da6346010f4a365c479f83e1a8e465e35f`. Its 32 FX menu and value rows were added by the inventory owner during this pass and are included. The seven theme-only rows describe passive fixtures. The live checker verifies 449 canonical controls. The seven passive fixtures bring the combined placement total to 456.

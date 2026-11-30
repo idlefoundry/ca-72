@@ -1,42 +1,62 @@
 # Atomic Utility ’58 Windows concept handoff
 
-The themed CA-72 preview has a source and 2D drafting package. The brief supersedes `07567f2`. The design uses cream and teal enamel, fluted Bakelite controls, swept chrome with rivets, two needles and five amber stage pilots. The layout is 3108 by 1010 units at the upper face and 3108 by 1860 with the lower bay. The taller upper face adds 85 units while keeping the stock width. Panel center changes are confined to the unsigned draft skin pack. The shipped editor stays on its current artwork.
+The themed CA-72 preview passed the Windows live source and stock layout gates. The brief supersedes `07567f2`. The design uses cream and teal enamel, fluted Bakelite controls, swept chrome with rivets, two needles and five amber stage pilots. The layout is 3108 by 1010 units at the upper face and 3108 by 1860 with the lower bay. The taller upper face adds 85 units while keeping the stock width. Panel center changes are confined to the unsigned draft skin pack. The stock pack uses deep teal behind the renderer’s fixed cream ink. The concept artwork and hero source use the brief’s dark ink on warm enamel.
 
 ## Review files and commands
 
 - [Canonical brief and references](brief.md)
 - [Expanded Global vector proof](layout.svg)
 - [Surface and state ledger](surfaces.md)
-- [Placement manifest](controls.toml)
+- [Canonical placements](controls.toml) and [passive concept fixtures](preview-fixtures.toml)
+- [Portable hero source](hero.py)
 - [Unsigned skin pack](skin-pack/skin.toml)
 
+The live source checker was brought over from Flight Director commits `2405f26` and `0296112`. It walks `Ca72Params::param_map()`, reconciles the editor inventory, checks upper centers through the selected pack and compares stock hit dimensions. The cabinet-local transform accounts for the taller panel. QUALITY keeps the extent of the visible toggle and its clickable positions.
+
+The Windows run used lease `81e902f7f7` and two Cargo jobs. Logs and isolated target are under `%USERPROFILE%/plugin-ui-renders/ca-72/atomic-utility-58/concept-1`. Run from the theme worktree.
+
 ```powershell
+$run = "$env:USERPROFILE\plugin-ui-renders\ca-72\atomic-utility-58\concept-1"
+$env:CARGO_TARGET_DIR = "$run\target"
+$env:CA72_3D_PACK = (Resolve-Path design/skin-pack).Path
+$env:CA72_3D_MANIFEST = "$run\empty-manifest.toml"
+cargo test -j2 -p ca72-plugin --test panel_3d_inventory -- --nocapture
+$env:CA72_3D_MANIFEST = (Resolve-Path design/controls.toml).Path
+cargo test -j2 -p ca72-plugin --test panel_3d_inventory -- --nocapture
+cargo run -j2 -p ca72-panel --example check_pack -- design/skin-pack --metrics --scale 0.444015444015444
 python design/check-draft.py
-python design/draw-layout.py keys > design/keys-proof.svg
 ```
 
-The Python check rejected an empty manifest, then checked 456 placements and generated and parsed 26 SVG views. It reconciled the refreshed snapshot with 158 current host parameter declarations, of which 155 are mapped and three are intentionally excluded. It found all 117 panel IDs and all 48 official upper layout entries. There are 139 placements bearing parameters and 317 other placements including the seven new passive fixtures. No missing, duplicate, unbound or overlapping rows were found in the checked sets. Axis-aligned key envelopes use the stock sharp-over-natural convention. The Rust hit path, menus and compatibility of every combined surface remain runtime checks.
+| Log | Observed result |
+| --- | --- |
+| `empty-manifest.log` | Cargo exited 101 with all 449 canonical IDs missing. |
+| `filled-manifest.log` | 449 canonical controls, 155 mapped host parameters and 310 non-parameter controls. Zero missing, duplicate, extra or unmapped. Exclusions are bypass, legacy filter mode and circuit lock. |
+| `stock-check-pack-final.log` | Unsigned pack loads. No clipped print, out-of-bounds labels or missing glyphs reported. The marketplace declaration review is expected for this preview. |
+| Python draft check | 449 canonical placements and seven passive fixtures. All 25 surfaces and compact generated and parsed as SVG. Checks include stock-size bounds and key envelope conventions. |
 
-Run these on the authorized layout/render host before the concept critic sees the package.
+At 1380 logical px the smallest explicit pack label measures 10.7 px nominal in both lettering modes, compared with 6.7 px Standard and 7.5 px Large for stock. The smallest target stays 46.6 × 16.0 px. The three setup dial anchors moved up 32 design units for print clearance, including GLIDE’s LONG legend. The scan covers source glyphs, print bounds and target sizes. Visual legibility at the real preview size remains for the render host.
 
-```text
-cargo test -p ca72-plugin --lib atomic_utility_completeness -- --nocapture
-cargo run -p ca72-panel --example check_pack -- design/skin-pack <artifact-folder>/checked-pack.png
+### Hero source for the orchestrator
+
+```sh
+python design/hero.py --parts "$HOME/plugin-ui-renders/shared/parts" \
+  --output "$HOME/plugin-ui-renders/ca-72/atomic-utility-58/concept-1/cycles-hero.png" \
+  --samples 24 --width 1920 --lit-stages 3
 ```
 
-The Rust test walks `Ca72Params::param_map()`, checks `CONTROLS`, the keyboard count and the upper `Arrangement::read` and hit path. It was written and formatted on Windows. Its compile, execution and empty-manifest failure run are pending. The Python declaration comparison has its own empty-manifest check. The orchestrator needs the full checked layout and a quick hero with a representative sample of each upper part, using the shared rig, before the critic. Reuse the existing panel compositor and export pipeline for scene and render proof.
+Use the Blender-enabled Python on the authorized render host and the shared rig from this checkout. The script covers the upper material study. It uses the shared metric GLBs, dark Bakelite, cream and teal enamel, machined chrome, mechanical meters and one static lamp snapshot in route order. The material study has provisional fixture geometry and display content. Only Python syntax was checked on Windows. Blender import, actual colors, live metering and the pilot sequence await render and runtime evidence.
 
 ## §1 and §4 status
 
 | Requirement | Evidence |
 | --- | --- |
-| Canonical data and manifest | Static comparison passed against current declarations and snapshot. Runtime source test and accurate placement of dynamic rows are pending. |
+| Canonical data and manifest | Live Rust inventory and static placement checks passed. Placement and behavior of dynamic rows remain preview checks. |
 | Scene, render and interaction completeness | Pending. Manifest element names and states specify targets for the export. |
 | Surfaces and control states | Layout proof generation checked for all manifest surfaces. Finished states, 4K panels and close-up crops are pending. |
 | Visual report | See the evidence matrix below. |
-| Tests and builds | Python draft check, Rust formatting and Git whitespace checks ran. Panel tests, the Rust completeness test, skin-pack load and Clippy await an authorized build. |
+| Tests and builds | Rust empty/filled inventory tests, skin-pack load and sizing, Python draft check, Rust formatting and Git whitespace checks ran. Full panel tests and Clippy remain pending. |
 | Commit and push | Check the theme branch history. |
-| Independent critic | Concept and full-build reviews pending. The concept gate still needs stock layout validation and the orchestrator's hero. |
+| Independent critic | Concept and full-build reviews pending. The concept gate still needs the orchestrator’s hero. |
 | Final report | This document covers the Windows package. The full report depends on the render and critic evidence. |
 
 ## §6 visual evidence
@@ -52,7 +72,7 @@ The Rust test walks `Ca72Params::param_map()`, checks `CONTROLS`, the keyboard c
 | 7 Rotation and detents | Manifest records modes and states. Pending live movement and detent checks. |
 | 8 Lamp brightness | Pending linear-light drive and brightness strips. |
 | 9 State renders | Pending, including key hinge and button travel. |
-| 10 Text | Draft labels and stock font requirements recorded. Pending actual glyph bounds and default-size readability. |
+| 10 Text | The stock checker passed glyph coverage and print bounds and reported default-width label sizes. Hero text placement and visual readability remain pending. |
 | 11 Proportions | Draft has equal 56-unit cabinet side rails. Physical fixture proportions await the hero. |
 | 12 Geometry | Flat art defines placement. Pending scene inspection. |
 | 13 Native 4K | Pending render. The supplied proof is vector. |
@@ -60,6 +80,6 @@ The Rust test walks `Ca72Params::param_map()`, checks `CONTROLS`, the keyboard c
 | 15 Real-host editor check | N/A for the dedicated preview target. |
 | 16 Performance | Pending dirty-region preview check at 4K. |
 | 17 Signal trace | Flat proof verified for this pass. Sources → Mixer → Filter → Amplifier → Output via the riveted chrome conduit. Feedback returns from the per-voice amp to the mixer external-input leg. Hero and independent review pending. |
-| 18 Completeness | Draft counts above. Runtime source, scene, render and interaction gates pending. |
+| 18 Completeness | Live source counts above. Scene, render and interaction gates pending. |
 
 The meters are proposed diagnostics and the pilot sequence is visual only. Their final signal taps and timing envelope need to be specified when wiring the preview. The branch has no concept critic verdict yet.
