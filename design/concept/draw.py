@@ -645,10 +645,10 @@ def lower(s, page, variant=""):
                 state = "selected"
             if ident == "global.voices":
                 value = "" if variant == "global-inert" else "4"
-            if ident == "voices" and variant == "global-inert":
-                state = "disabled"
             elif c["kind"] == "display" and ident not in ("global.voice_field","global.detune"):
                 value = "0"
+            if ident == "voices" and variant == "global-inert":
+                state = "disabled"
             if ident == "double":
                 state = "disabled"
         if page == "wheels" and ident.startswith("velocity_lamp.") and int(ident.split(".")[-1]) < 6:
