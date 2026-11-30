@@ -1,0 +1,10 @@
+All 26 committed SVGs parsed using xmllint --noout and rasterized using rsvg-convert.
+Rasterization used fontconfig pointing to the repository's third_party/urw-gothic.
+The default and standalone SVGs rasterized at 1380 × 788, compact at 1380 × 462.
+The separate standalone startup window rasterized at 720 × 186.
+The default plate was inspected at stock width and as a fresh 3840-wide raster from the
+same SVG. The larger raster exposed FILTER MODE against the response pictograms. The
+label was moved under the control, and the RANGE/WAVEFORM/POLES headings moved clear
+of their neighboring marks. The compact, contextual and other overlay rasters were
+checked after the move. Glyph-box measurements cover the official upper caption block
+and are recorded separately. The 3840-wide images are flat SVG rasters.

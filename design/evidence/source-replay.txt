@@ -1,0 +1,196 @@
+Static source replay from this checkout
+Declared Params fields including nested LFOs: 158
+Snapshot parameter owners: 155; excluded: bypass, filter_mode, lock
+Static declaration comparison: 0 missing, 0 extra, 0 duplicate
+Panel CONTROLS declaration: 117
+Snapshot: 449 placements, 155 host-parameter owners, 310 entries without a host parameter
+Snapshot entries include repeated and representative runtime rows, not a canonical hit inventory.
+Official upper: 48 unchanged source centres, plus four fixtures.
+Upper snapshot centres that differ from official: 48/48
+Keys: source confirms 44 keys; snapshot has 26 white and 18 black.
+Per-surface snapshot counts:
+  arp: 15
+  exp: 16
+  fx: 9
+  fx_browser: 19
+  fx_pins: 48
+  global: 24
+  keys: 47
+  lfo: 48
+  lfo_menu: 8
+  macro: 18
+  midi_list: 7
+  modulation_overlay: 16
+  notices: 8
+  parameter_menu: 5
+  preset_edit: 7
+  preset_list: 6
+  presets: 15
+  rail: 14
+  settings: 19
+  settings_submenu: 10
+  standalone: 4
+  standalone_settings: 15
+  upper: 53
+  wheels: 17
+  window: 1
+
+Parameter declarations (sorted):
+a440
+arp_direction
+arp_gate
+arp_latch
+arp_octaves
+arp_on
+arp_rate
+arp_swing
+auto_gain
+bypass
+contour_amount
+cutoff
+decay_on
+double
+doubled
+drive
+emphasis
+entropy
+ext_on
+ext_volume
+feedback
+filter_attack
+filter_decay
+filter_mod
+filter_mode
+filter_poles
+filter_shape
+filter_sustain
+glide
+glide_on
+glide_range
+inner
+keyboard_control_1
+keyboard_control_2
+level
+lfo1_division
+lfo1_fade
+lfo1_level
+lfo1_mode
+lfo1_mono
+lfo1_on
+lfo1_phase
+lfo1_polarity
+lfo1_rate
+lfo1_reverse
+lfo1_shape
+lfo1_shape_mode
+lfo1_timed
+lfo1_waveform
+lfo2_division
+lfo2_fade
+lfo2_level
+lfo2_mode
+lfo2_mono
+lfo2_on
+lfo2_phase
+lfo2_polarity
+lfo2_rate
+lfo2_reverse
+lfo2_shape
+lfo2_shape_mode
+lfo2_timed
+lfo2_waveform
+lfo3_division
+lfo3_fade
+lfo3_level
+lfo3_mode
+lfo3_mono
+lfo3_on
+lfo3_phase
+lfo3_polarity
+lfo3_rate
+lfo3_reverse
+lfo3_shape
+lfo3_shape_mode
+lfo3_timed
+lfo3_waveform
+lfo4_division
+lfo4_fade
+lfo4_level
+lfo4_mode
+lfo4_mono
+lfo4_on
+lfo4_phase
+lfo4_polarity
+lfo4_rate
+lfo4_reverse
+lfo4_shape
+lfo4_shape_mode
+lfo4_timed
+lfo4_waveform
+lock
+loudness_attack
+loudness_decay
+loudness_sustain
+macro1
+macro2
+macro3
+macro4
+macro5
+macro6
+main_output
+midi_bend_range
+mod_mix
+mod_wheel
+noise_on
+noise_type
+noise_volume
+note_priority
+osc1_on
+osc1_range
+osc1_shape
+osc1_shape_mod
+osc1_shape_mod_dir
+osc1_shape_mode
+osc1_volume
+osc1_waveform
+osc2_division
+osc2_frequency
+osc2_on
+osc2_range
+osc2_shape
+osc2_shape_mod
+osc2_shape_mod_dir
+osc2_shape_mode
+osc2_timed
+osc2_volume
+osc2_waveform
+osc3_control
+osc3_division
+osc3_frequency
+osc3_on
+osc3_range
+osc3_shape
+osc3_shape_mod
+osc3_shape_mod_dir
+osc3_shape_mode
+osc3_timed
+osc3_volume
+osc3_waveform
+osc_mod
+pitch_wheel
+placement
+poly
+power
+pressure_filter
+pressure_mod
+quality
+retrigger
+spread
+timbre_filter
+timbre_mod
+tune
+unison
+velocity_curve
+velocity_floor
+voices
+volume

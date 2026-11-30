@@ -1,0 +1,4 @@
+Official upper captions in themed proof: 65. HarfBuzz shaped the repository URW Gothic Demi font.
+Minimum axis-aligned clearance: 0.504 cap heights (EMPHASIS / FILTER).
+Text baselines are centered on glyph ink height. The flat SVG uses stock 1380 logical px.
+This replay covers the upper official text/title block. Lower menus, dial marks, bitmap glass, and future shadowed and 4K captions require separate verification.

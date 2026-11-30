@@ -1,0 +1,9 @@
+# Celadon Kiln references
+
+- The Met’s thirteenth-century Longquan **Bowl with two fish** supplies the exposed clay/glaze transition and a pool of green inside a broad, shallow vessel. Use its material boundary to design the cabinet rim. The basin shape and underglaze graphics are original to this panel. [Object and photographs](https://www.metmuseum.org/art/collection/search/51989)
+- The Met’s **Korea** exhibition places Goryeo celadon in its own historical context. Its grey-green range informs the palette. Keep this context distinct from Longquan and Guan wares. [Exhibition](https://www.metmuseum.org/exhibitions/listings/2015/korea)
+- The Met’s Goryeo **Marbled covered box** shows glazed and unglazed stoneware in one object. Use the sharp change in finish at the cut edge. Leave the marbling and object form with the reference. [Object and photographs](https://www.metmuseum.org/art/collection/search/910554)
+- The Smithsonian’s **Guan ware long-necked vase** documents the contraction of glaze against clay and the resulting crackle. Use thin, mostly uncoloured irregular cells that read through the glaze. [Object and manufacturing notes](https://asia.si.edu/education/educator-resources/teaching-china-with-the-smithsonian/explore-by-object/guan-ware-long-necked-vase/)
+- The experimental study on manufacturing parameters treats glaze/body thickness, firing temperature and atmosphere as determinants of crackle morphology. Use variation in fracture scale and density rather than one repeated polygon tile. [Research article](https://www.sciencedirect.com/science/article/pii/S1296207414001460)
+
+Cobalt display lettering, cork grips and the progression from buff clay to jade are design choices from the brief. The references establish material cues and craft context. The CA-72 circuit and editor establish the routes, controls and wording.
