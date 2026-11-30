@@ -246,8 +246,11 @@ def upper_static(p):
         p.path(f"M{x-9} {y-8}l16 11l-15 1Z", "none", 0, SLIT)
     for left,right,y in ((1035,1092,330),(1035,1092,547),(1035,1092,761)):
         p.path(f"M{left} {y}H{right}", SLIT, 2, extra='marker-end="url(#arrow)"')
-    for y in (336,451,553,752,769):
+    for y in (336,553,769):
         p.path(f"M1387 {y}H1406",SLIT,1.6)
+        p.circle(1406,y,3,SLIT)
+    for y in (451,752):
+        p.path(f"M1442 {y}H1406",SLIT,1.6)
         p.circle(1406,y,3,SLIT)
     p.path("M1406 769V245",SLIT,2,extra='marker-end="url(#arrow)"')
     p.path("M1966 275V303M2497 305V352M2804 335V367",SLIT,2,
