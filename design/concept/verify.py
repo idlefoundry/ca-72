@@ -84,10 +84,8 @@ def route_source(ca74, ca74_art, ca74_editor, kit_lib, kit_runtime):
           prefs_positions()["menu_next"])
 
 
-def magick(*args, allowed=(0,)):
-    result = subprocess.run(["magick", *map(str, args)], capture_output=True, text=True)
-    if result.returncode not in allowed:
-        raise RuntimeError(result.stderr)
+def magick(*args):
+    result = subprocess.run(["magick", *map(str, args)], check=True, capture_output=True, text=True)
     return result.stdout.strip() or result.stderr.strip()
 
 
@@ -103,9 +101,9 @@ def render_geometry(output):
         assert magick("identify", "-format", "%wx%h", default) == logical
         assert magick("identify", "-format", "%wx%h", large) == f"3840x{heights[1]}"
         # Independently sampled raster. Resizing here is for comparison only.
-        metric = magick("compare", "-metric", "MAE", default, "(", large, "-filter", "Lanczos",
-                        "-resize", logical+"!", ")", "null:", allowed=(0, 1))
-        mae = float(re.search(r"\(([0-9.e+-]+)\)", metric)[1])*255
+        metric = magick(large, "-filter", "Lanczos", "-resize", logical+"!", default,
+                        "-metric", "MAE", "-compare", "-format", "%[distortion]", "info:")
+        mae = float(metric) * 255
         assert mae < 5, (svg.name, mae)
         print(f"{svg.stem}: {logical}, 3840x{heights[1]}, identical vector geometry, "
               f"mean absolute raster delta {mae:.3f}/255")
@@ -128,7 +126,7 @@ def render_geometry(output):
             mask = output/f"03-{page}-overlay-delta-{suffix}.png"
             magick(output/f"03-{page}-base-{suffix}.png", output/f"03-{page}-{suffix}.png",
                    "-compose", "difference", "-composite", "-crop", lower, "+repage", mask)
-            visible = magick(mask, "-colorspace", "Gray", "-threshold", "0", "-trim",
+            visible = magick(mask, "-colorspace", "Gray", "-threshold", "0",
                              "-format", "%@", "info:")
             assert visible and not visible.startswith("0x0"), page
             print(f"Lower {page} {suffix}: overlay changes pixels in {visible}, region origin y={y0}")
