@@ -1,0 +1,16 @@
+Glyph input: Cargo.lock plugin-kit 91faf69, crates/plugin-kit-materials/src/lib.rs
+25 surface classes, full default 1380×788, minimum 860×491, folded 1380×462
+Keyboard default root: 26 natural keys with source-width cut-outs, 18 accidental keys, no shape overlap.
+LEVEL / MOD: 5.08 px at stock, 3.16 px at compact, 0.59 cap heights
+MOD / LEVEL: 5.08 px at stock, 3.16 px at compact, 0.59 cap heights
+MOD / LEVEL: 5.08 px at stock, 3.16 px at compact, 0.59 cap heights
+LOUDNESS CONTOUR / ATTACK: 6.77 px at stock, 4.22 px at compact, 0.67 cap heights
+LOUDNESS CONTOUR / DECAY: 6.77 px at stock, 4.22 px at compact, 0.67 cap heights
+LOUDNESS CONTOUR / SUSTAIN: 6.77 px at stock, 4.22 px at compact, 0.67 cap heights
+TIMED / RANGE: 6.41 px at stock, 3.99 px at compact, 0.75 cap heights
+FILTER CONTOUR / DECAY: 7.66 px at stock, 4.77 px at compact, 0.75 cap heights
+MIXER / LEVEL: 8.72 px at stock, 5.43 px at compact, 0.89 cap heights
+SOURCES / WAVEFORM: 11.44 px at stock, 7.13 px at compact, 1.16 cap heights
+MIXER / ON: 12.69 px at stock, 7.91 px at compact, 1.29 cap heights
+FILTER CONTOUR / SUSTAIN: 13.42 px at stock, 8.36 px at compact, 1.32 cap heights
+Measured 75 fixed plate captions / 2775 pairs from pinned URW Gothic ink bounds.

@@ -1,0 +1,29 @@
+# Grid Mimic Board concept
+
+Five horizontal feeders meet a vertical mixer collector. The second feeder aligns with the main audio trunk so the sum reads from FILTER through AMPLIFIER to OUTPUT. A narrower solid line wraps back below the plate into the external feeder. Dashed mint control lines sit below the stages they control. The preset rail and interchangeable lower pages use the same steel and legibility rules. The tall face gives the scope pages and 44-key bed room without reducing the stock-width hit targets.
+
+This is a standalone theme based on origin/main. The design uses the stock drawing proportions and width range, with a new upper placement grid. The host and standalone use their own source rails. Dynamic statuses in the elevations are representative values. The actual opening preset, page, size, device list and activation follow the application.
+
+## Material and part recipes
+
+| Visible part | Proposed production recipe |
+|---|---|
+| Plate and enclosure | Sea-green kiln enamel on steel. Use #3D655D as the starting base, roughness 0.50–0.56, fine orange-peel bump, 0 clearcoat. Rolled trim #A8B8AD is brushed nickel at roughness 0.36–0.44. Oxidized exposed walls #15312D. Two matching side rails. |
+| Diagram and type | Gold #F1CB72 solid for audio, mint #B5DFD1 dashed for control, ivory #F6E9D2 for labels. Junction dots mean connections. Functional legends use the vendored URW Gothic Demi. Reuse plugin-kit amber dot glyphs for the preset window, keyboard range, TEMPO, EXP/LFO text and other source matrix windows. Reuse source seven-segment shapes, skew, decimals and cell counts for numeric readouts. |
+| Pot and selector | Reuse the shared fluted blank with a short #282F32 satin phenolic skirt, shallow grip cuts and a cream inlaid pointer. Use a narrow anodized skirt for discrete selectors. Reuse stock legends, detents, direction and endpoints from the panel. No broad specular lobe. |
+| Feeder switches and semaphore | Reuse rocker hinge/footprint. One end sits down and the other end rises. Change the front indicator from interrupted to in-line with the feeder according to the control. Make muted steel enclosures and ceramic pointer inlays. The same control owns the semaphore. |
+| Lever / trigger / buttons | Use the existing bat toggle for three-position QUALITY, dark phenolic rocker for POWER, small ceramic-faced actual travel for MOD/TIMED and rail actions. Keep the switch positions governed by the source and key depth visible at 0° via the beveled lip and cast shadow. |
+| Glass / moving-coil overload | Low-profile angular bezel, warm scale and dark pivot. Use the analog-shaped needle and pilot treatment with the existing preamp overload signal. The fixed scale ink can sit on the physical dial card. The needle, lit jewel and level belong to dynamic layers. The overload dial is informational. |
+| Lamps and quality | Use the existing power and velocity signals. Preserve the source LO hamster, HI lamp and ULTRA coil and the show/hide option. Fit their existing imagery to the single smoked window. Reuse the original source treatment where appropriate, with 0/22/55/100% linear-light proof for variable lamps and the bezels held dark. |
+| Wheels, keys and socket | Use the existing wheel travel, keyboard notch and accidental offsets, and the shared key profiles. Keep ivory and graphite matte with no clearcoat. Depress both key types about their rear hinge, including front-lip travel. Use a flush nickel socket on routable controls, and show source-plausible dormant PHONES only in its study. |
+| Pages and overlays | Flat paint map, narrow pressed-steel edges and dark green translucent overlays. The depth of the background and bezel is sufficient. No new raised platforms. Render menu selection, patch cables, scope traces, pins, menus and text live over their backing. |
+
+One world-space rig across plate, panels and parts, using CA-72’s studio_rig.py, AgX and 0° orthographic. Keep asset metres and seating plane consistent. Body shadow and cast shadow stay separate at export. Use vector-sourced print textures at least 1.4× native width. Exact finish, glare and seam checks require later Cycles evidence.
+
+## Read the diagram
+
+1. OSC 1/2/3 feed their individual LEVEL and ON controls. Noise colour selects the noise generator branch. External input and feedback meet ahead of EXTERNAL INPUT LEVEL and the external preamp/mixer enable. The gold upright sums the five feeds. Filter poles, mode, cutoff and emphasis are controls of one ladder, with the contour and key-tracking inputs drawn below it.
+2. The filter output reaches the loudness-controlled VCA. Its contour has a separate dashed input. A-440 enters the VCA output circuitry on the C8 side, drawn as the nearby output-amplifier spur. The voice output branches into FEEDBACK ahead of the instrument’s MAIN OUTPUT volume and switch. The return goes to the external input and requires its enable. FX are downstream of the synth and its meters in the standalone. The host output uses its own rail and host tempo.
+3. OSC 3 and the selected noise colour also feed MODULATION MIX → MOD WHEEL → OSCILLATOR MOD and FILTER MOD. Waveform MOD uses that line via its own per-oscillator control. Key pitch tracking, the dedicated filter and loudness contours, and assignment-based LFO/Macro/Expression controls form control paths. The macro-to-cutoff proof is an example assignment. Dashed printed control lines are permanent circuit marks. Live assignment cables/rings only appear when the editor state asks for them.
+
+Source anchors are `crates/ca72/src/voice.rs` (tick_jacks, tick_looped, oscillator and filter control sums), `crates/ca72/src/vca.rs` (A-440 injection), `crates/ca72-plugin/src/engine.rs` (output_gain, meter aggregation, voice placement), and `crates/ca72-plugin/src/lib.rs` (published meters and the subsequent standalone FX pass).

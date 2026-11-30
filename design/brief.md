@@ -23,3 +23,7 @@
 ## Current assignment
 
 CPU-light source and drawing pass on Omarchy under shared lease `1ceba5e397`. Use read-only inventories. No builds, native renders, GPU/UI jobs or critic threads during this pass. Hand the draft and exact-commit evidence to the orchestrator. The later concept freeze requires inspection of the actual 4K render and its default-size counterpart, all physical parts (including released/depressed keys), and an independent critic verdict before full build.
+
+## Draft design
+
+See [construction and signal flow](materials.md), [reference objects](references.md), [all editor surfaces](surfaces.md), and [verification and replay](evidence-index.md).

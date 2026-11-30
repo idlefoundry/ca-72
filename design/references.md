@@ -1,0 +1,8 @@
+# Grid Mimic Board references
+
+- The National Grid Partington site mimic is the reference for treating the face as the circuit map. Use parallel feeders, explicit junction dots and a separate dashed control path. Draw the CA-72’s own circuits and legends. [Science Museum Group object record](https://collection.sciencemuseumgroup.org.uk/objects/co8415275/national-grid-partington-collection-gas-storage)
+- The Cottam desk establishes a material family of enamelled steel, aluminium and glass and a hierarchy between readouts and controls. Use a low-lustre panel with thin recessed glass flanges. [Science Museum Group object record](https://collection.sciencemuseumgroup.org.uk/objects/co8794308/cottam-power-station-control-desk-and-equipment)
+- Battersea Control Room B guides the close grouping of switchgear and the location of the point where the voice leaves the board. [Battersea Power Station restoration gallery](https://bpspp.com/bpspp-gallery/control-room-b-ephnc-xs59e-2e952-h9m9f)
+- The Back O’ The Bank generating set’s associated control panels are the reference for the meter’s sparing dial furniture. Adapt the existing preamp overload telemetry to a short moving-coil face. [Science Museum Group object record](https://collection.sciencemuseumgroup.org.uk/objects/co8406090/15-megawatt-ac-turbo-alternator-with-steam-turbine)
+
+The canonical theme is entry 21 of the supplied themes catalogue. Its starting palette is row 21 of the shared palette table. No reference photos or marks are included in the pack. The source-era comparison in this pass concerns construction and diagram grammar. The later hero review needs part-by-part crops at the displayed scale.

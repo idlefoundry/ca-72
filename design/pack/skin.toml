@@ -1,0 +1,21 @@
+format = 1
+id = "org.idlefoundry.ca72-grid-mimic-board-concept"
+name = "Grid Mimic Board"
+version = "0.1.0"
+plugin = "ca-72"
+summary = "Grid Mimic Board preview geometry."
+license = "GPL-3.0-or-later"
+license_files = ["LICENSE.txt"]
+
+[[creators]]
+name = "Idle Foundry Ltd."
+role = "Concept layout"
+
+[[assets]]
+path = "layout.toml"
+origin = "original"
+author = "Idle Foundry Ltd."
+
+[look]
+base = "classic"
+layout = "layout.toml"
