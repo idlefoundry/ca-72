@@ -223,7 +223,7 @@ def upper_static(p):
         bottom = 522 if seed in (44,45) else 916
         recess(p,(l,t,r,bottom),seed)
         p.caption(legend,(l+r)/2,t+29,31,room=r-l-26)
-    for label,x,y in (("OSC 1",728,318),("OSC 2",728,442),("OSC 3",728,656)):
+    for label,x,y in (("OSC 1",728,318),("OSC 2",610,441),("OSC 3",610,655)):
         p.caption(label,x,y,32)
     # A narrow highlight follows the shoulder and drops at the risers.
     p.path("M404 217H1047L1092 247H1566L1610 277H2358L2401 307H2630L2673 337H2871",
@@ -241,7 +241,7 @@ def upper_static(p):
     p.path("M1966 275V303M2497 305V352M2804 335V367",SLIT,2,
            extra='marker-end="url(#arrow)"')
     p.caption("VCA",2497,382,31)
-    p.caption("VOICE SUM",2723,394,20)
+    p.caption("VOICE SUM",2714,382,20)
     p.path("M2865 432H2893V817H2872",SLIT,1.6,extra='marker-end="url(#arrow)"')
     p.caption("FILTER CONTOUR",2034,574,26)
     p.caption("LOUDNESS CONTOUR",2660,573,25)
@@ -287,13 +287,14 @@ def button(p, box, text, state="released", dot=False, layer="main"):
         ink = "#82868b"
     p.rect(box, "#252b27", "#828c83" if state != "focused" else SLIT, 1.4, 8)
     hinge = t + (8 if pressed else 3)
-    p.rect((l+4, hinge, r-4, b-(2 if pressed else 6)), "url(#button)",
+    cap_bottom = b-(2 if pressed else 6)
+    p.rect((l+4, hinge, r-4, cap_bottom), "url(#button)",
            "#aab6a9" if state in ("selected","focused") else "#707c72", .8, 5)
     if text:
         if dot:
-            dots(p, text, box, maximum=3)
+            dots(p,text,(l+4,hinge,r-4,cap_bottom),maximum=3)
         else:
-            p.caption(text, (l+r)/2, (t+b)/2 + int(pressed)*2, 24, ink, r-l-10, layer=layer)
+            p.caption(text, (l+r)/2, (hinge+cap_bottom)/2, 24, ink, r-l-10, layer=layer)
 
 
 
@@ -405,6 +406,23 @@ def selector_print(p, cid, x, y, continuous=False):
             p.add("</g>")
 
 
+def timed_dial(p,x,y):
+    raw=ART.split("const TIMED_NUMBERS:",1)[1].split("];",1)[0]
+    labels={int(n):value for n,value in re.findall(r'\((\d+), "([^"]+)"\)',raw)}
+    assert len(labels)==8
+    for step in range(18):
+        angle=-150+300*step/17
+        dx,dy=polar(72,angle)
+        ux,uy=polar(80 if step in labels else 77,angle)
+        p.path(f"M{x+dx} {y+dy}L{x+ux} {y+uy}",SLIT,1.4)
+        if step in labels:
+            dx,dy=polar(92,angle)
+            if dy>77:
+                dx+=math.copysign(7,dx)
+                dy=77
+            p.caption(labels[step],x+dx,y+dy,16,SLIT)
+
+
 def upper_parts(p, mode="hi"):
     bare = mode == "plate"
     for cid, c in TABLE.items():
@@ -425,6 +443,8 @@ def upper_parts(p, mode="hi"):
             p.circle(x,y,radius+9,"none","#879284",1.25)
             if kind == "selector":
                 selector_print(p,cid,x,y,mode=="continuous" and cid.endswith("_waveform"))
+            elif mode=="lo" and cid in ("osc2_frequency","osc3_frequency"):
+                timed_dial(p,x,y)
             else:
                 for a in range(-125, 126, 25):
                     ax,ay = polar(radius+5,a)
@@ -446,9 +466,11 @@ def upper_parts(p, mode="hi"):
             if cid=="feedback" and mode!="feedback" and not bare:
                 p.add("</g>")
             if cid=="contour_amount":
-                p.caption(label,2083,526,22)
+                p.caption(label,2066,526,22)
             else:
                 label_y = y-radius-17 if cid in ("ext_volume","noise_volume") else y+radius+22
+                if mode=="lo" and cid in ("osc2_frequency","osc3_frequency"):
+                    label_y = y+107
                 p.caption(label,x,label_y,25)
         elif kind == "switch":
             size=(r-l-8,b-t-8) if cid != "power" else (46,109)
@@ -890,9 +912,10 @@ def ultra_notice(p, splits):
     first,rest=rest.split("} else {",1)
     second,closing=rest.split("lines.extend([",2)[1:]
     lines=strings(both)+strings(first if splits else second)+strings(closing)
-    right=2917
+    x,y=TABLE["quality_indicator"]["pos"]
+    right=x-83
     left=right-1360
-    y=238
+    y-=52
     p.rect((left,y,right,y+67+43*len(lines)),"#303a32","#9da88e",3,13)
     for i,line in enumerate(lines):
         color=SLIT if i in (0,len(lines)-1) else INK
