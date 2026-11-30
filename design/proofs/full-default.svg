@@ -1,0 +1,787 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="788" viewBox="0 0 1380 788" role="img">
+<title>CA-72 De Stijl Grid — full annotated 2D proof</title>
+<desc>Plugin rail with wheels and GLOBAL. Parallel source rows meet the mixer; the red cutoff sweep leads to VCA and output. Vertical stems enter filter and amp, and a labeled bottom return runs from VCA to external preamp. Readout glass is idle.</desc>
+<g id="upper">
+<rect x="0.000" y="0.000" width="1380.000" height="411.000" fill="#f4f1e8" />
+<path d="M9 0V411 M1371 0V411" fill="none" stroke="#c4c1b7" stroke-width="1.2" />
+<path d="M9 60H1371" fill="none" stroke="#1d1d1b" stroke-width="3" />
+<text x="24.000" y="39.000" font-family="Arial,sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="#1d1d1b">CA-72</text>
+<text x="210.000" y="27.680" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1d1d1b">DE STIJL GRID</text>
+<text x="210.000" y="45.960" font-family="Arial,sans-serif" font-size="11" font-weight="400" text-anchor="start" fill="#48453f">Horizontal audio  ·  Vertical modulation</text>
+<rect x="665.000" y="190.000" width="337.000" height="38.000" fill="#d84b3b" />
+<rect x="1209.000" y="70.000" width="153.000" height="27.000" fill="#f1cd47" />
+<path d="M490 70V384" fill="none" stroke="#c4c1b7" stroke-width="1.2" />
+<path d="M660 70V384" fill="none" stroke="#c4c1b7" stroke-width="1.2" />
+<path d="M1018 70V384" fill="none" stroke="#c4c1b7" stroke-width="1.2" />
+<path d="M1202 70V384" fill="none" stroke="#c4c1b7" stroke-width="1.2" />
+<text x="25.000" y="80.680" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1d1d1b">SOURCES</text>
+<text x="505.000" y="80.680" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1d1d1b">MIXER</text>
+<text x="678.000" y="80.680" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1d1d1b">FILTER</text>
+<text x="1037.000" y="80.680" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1d1d1b">AMPLIFIER</text>
+<text x="1220.000" y="87.680" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1d1d1b">OUTPUT</text>
+<text x="27.000" y="119.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">OSC 1</text>
+<path d="M67 139H642" fill="none" stroke="#1d1d1b" stroke-width="3.2" />
+<path d="M391 124V135" fill="none" stroke="#1d1d1b" stroke-width="1.5" />
+<polygon points="391,138 388,133 394,133" fill="#1d1d1b"/>
+<text x="27.000" y="178.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">OSC 2</text>
+<path d="M67 198H642" fill="none" stroke="#1d1d1b" stroke-width="3.2" />
+<path d="M391 183V194" fill="none" stroke="#1d1d1b" stroke-width="1.5" />
+<polygon points="391,197 388,192 394,192" fill="#1d1d1b"/>
+<text x="27.000" y="237.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">OSC 3</text>
+<path d="M67 257H642" fill="none" stroke="#1d1d1b" stroke-width="3.2" />
+<path d="M391 242V253" fill="none" stroke="#1d1d1b" stroke-width="1.5" />
+<polygon points="391,256 388,251 394,251" fill="#1d1d1b"/>
+<text x="27.000" y="296.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">NOISE</text>
+<path d="M76 316H642" fill="none" stroke="#1d1d1b" stroke-width="3.2" />
+<text x="27.000" y="355.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">EXT INPUT</text>
+<path d="M116 375H642" fill="none" stroke="#1d1d1b" stroke-width="3.2" />
+<text x="125.000" y="355.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="start" fill="#1d1d1b">PREAMP</text>
+<path d="M642 139V375 M642 210H1360" fill="none" stroke="#1d1d1b" stroke-width="4.8" />
+<path d="M665 210H1002" fill="none" stroke="#1d1d1b" stroke-width="7.5" />
+<polygon points="1362,210 1351,204 1351,216" fill="#1d1d1b"/>
+<text x="833.000" y="202.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#1d1d1b">CUTOFF SWEEP</text>
+<text x="681.000" y="221.880" font-family="Arial,sans-serif" font-size="8" font-weight="700" text-anchor="start" fill="#1d1d1b">LOW</text>
+<text x="985.000" y="221.880" font-family="Arial,sans-serif" font-size="8" font-weight="700" text-anchor="end" fill="#1d1d1b">HIGH</text>
+<text x="1060.000" y="222.240" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#1d1d1b">VCA</text>
+<text x="1279.000" y="222.240" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#1d1d1b">MAIN OUT</text>
+<path d="M731 232V220" fill="none" stroke="#1d1d1b" stroke-width="1.6" />
+<polygon points="731,213 727,221 735,221" fill="#1d1d1b"/>
+<path d="M821 232V220" fill="none" stroke="#1d1d1b" stroke-width="1.6" />
+<polygon points="821,213 817,221 825,221" fill="#1d1d1b"/>
+<path d="M927 232V220" fill="none" stroke="#1d1d1b" stroke-width="1.6" />
+<polygon points="927,213 923,221 931,221" fill="#1d1d1b"/>
+<path d="M997 346V220" fill="none" stroke="#1d1d1b" stroke-width="1.6" />
+<polygon points="997,213 993,221 1001,221" fill="#1d1d1b"/>
+<path d="M1113 291V220" fill="none" stroke="#1d1d1b" stroke-width="1.6" />
+<polygon points="1113,213 1109,221 1117,221" fill="#1d1d1b"/>
+<path d="M1145 185H1174V210" fill="none" stroke="#1d1d1b" stroke-width="2.6" />
+<text x="1097.000" y="187.880" font-family="Arial,sans-serif" font-size="8" font-weight="700" text-anchor="middle" fill="#1d1d1b">REFERENCE TONE</text>
+<text x="830.000" y="301.320" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#1d1d1b">FILTER CONTOUR</text>
+<text x="1114.000" y="302.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#1d1d1b">LOUDNESS CONTOUR</text>
+<path d="M355 266V256 M967 346H997 M1189 210V286H1207V346H1240V400H119V375" fill="none" stroke="#1d1d1b" stroke-width="2.1" />
+<polygon points="355,257 351,265 359,265" fill="#1d1d1b"/>
+<polygon points="119,375 115,383 123,383" fill="#1d1d1b"/>
+<text x="667.000" y="395.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">EXTERNAL PREAMP  ←  FEEDBACK RETURN</text>
+<g id="osc1_range">
+<title>OSCILLATOR-1 RANGE</title>
+<circle cx="135.000" cy="116.000" r="14.000" fill="#1d1d1b" />
+<circle cx="135.000" cy="116.000" r="11.400" fill="#3b3933" />
+<circle cx="135.000" cy="116.000" r="9.000" fill="#292823" />
+<path d="M124 116h22" fill="none" stroke="#7a766c" stroke-width="1.2" />
+<text x="135.000" y="95.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">RANGE</text>
+</g>
+<g id="osc1_waveform">
+<title>OSCILLATOR-1 WAVEFORM</title>
+<circle cx="302.000" cy="116.000" r="14.000" fill="#1d1d1b" />
+<circle cx="302.000" cy="116.000" r="11.400" fill="#3b3933" />
+<circle cx="302.000" cy="116.000" r="9.000" fill="#292823" />
+<path d="M291 116h22" fill="none" stroke="#7a766c" stroke-width="1.2" />
+<text x="302.000" y="95.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">WAVEFORM</text>
+</g>
+<g id="osc1_shape_mod">
+<title>OSCILLATOR-1 MOD</title>
+<rect x="375.000" y="110.000" width="32.000" height="12.000" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M377.0 120.0H405.0" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="391.000" y="95.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">SHAPE MOD</text>
+</g>
+<g id="osc1_volume">
+<title>OSCILLATOR-1 VOLUME</title>
+<circle cx="531.000" cy="116.000" r="16.000" fill="#1d1d1b" />
+<circle cx="531.000" cy="116.000" r="13.400" fill="#3b3933" />
+<circle cx="531.000" cy="116.000" r="11.000" fill="#292823" />
+<text x="531.000" y="95.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">LEVEL</text>
+</g>
+<g id="osc1_on">
+<title>OSCILLATOR-1 ON</title>
+<rect x="583.523" y="107.400" width="40.954" height="17.201" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M585.523166023166 122.6003861003861H622.476833976834" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="604.000" y="95.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">ON</text>
+</g>
+<g id="osc2_range">
+<title>OSCILLATOR-2 RANGE</title>
+<circle cx="135.000" cy="175.000" r="14.000" fill="#1d1d1b" />
+<circle cx="135.000" cy="175.000" r="11.400" fill="#3b3933" />
+<circle cx="135.000" cy="175.000" r="9.000" fill="#292823" />
+<path d="M124 175h22" fill="none" stroke="#7a766c" stroke-width="1.2" />
+<text x="135.000" y="154.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">RANGE</text>
+</g>
+<g id="osc2_waveform">
+<title>OSCILLATOR-2 WAVEFORM</title>
+<circle cx="302.000" cy="175.000" r="14.000" fill="#1d1d1b" />
+<circle cx="302.000" cy="175.000" r="11.400" fill="#3b3933" />
+<circle cx="302.000" cy="175.000" r="9.000" fill="#292823" />
+<path d="M291 175h22" fill="none" stroke="#7a766c" stroke-width="1.2" />
+<text x="302.000" y="154.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">WAVEFORM</text>
+</g>
+<g id="osc2_shape_mod">
+<title>OSCILLATOR-2 MOD</title>
+<rect x="375.000" y="169.000" width="32.000" height="12.000" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M377.0 179.0H405.0" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="391.000" y="154.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">SHAPE MOD</text>
+</g>
+<g id="osc2_volume">
+<title>OSCILLATOR-2 VOLUME</title>
+<circle cx="531.000" cy="175.000" r="16.000" fill="#1d1d1b" />
+<circle cx="531.000" cy="175.000" r="13.400" fill="#3b3933" />
+<circle cx="531.000" cy="175.000" r="11.000" fill="#292823" />
+<text x="531.000" y="154.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">LEVEL</text>
+</g>
+<g id="osc2_on">
+<title>OSCILLATOR-2 ON</title>
+<rect x="583.523" y="166.400" width="40.954" height="17.201" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M585.523166023166 181.6003861003861H622.476833976834" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="604.000" y="154.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">ON</text>
+</g>
+<g id="osc2_frequency">
+<title>OSCILLATOR-2 FREQUENCY</title>
+<circle cx="200.000" cy="175.000" r="18.000" fill="#1d1d1b" />
+<circle cx="200.000" cy="175.000" r="15.400" fill="#3b3933" />
+<circle cx="200.000" cy="175.000" r="13.000" fill="#292823" />
+<text x="200.000" y="154.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">FREQUENCY</text>
+</g>
+<g id="osc2_timed">
+<title>OSCILLATOR-2 TIMED</title>
+<rect x="443.000" y="169.000" width="32.000" height="12.000" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M445.0 179.0H473.0" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="459.000" y="154.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">TIMED</text>
+</g>
+<g id="osc3_range">
+<title>OSCILLATOR-3 RANGE</title>
+<circle cx="135.000" cy="234.000" r="14.000" fill="#1d1d1b" />
+<circle cx="135.000" cy="234.000" r="11.400" fill="#3b3933" />
+<circle cx="135.000" cy="234.000" r="9.000" fill="#292823" />
+<path d="M124 234h22" fill="none" stroke="#7a766c" stroke-width="1.2" />
+<text x="135.000" y="213.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">RANGE</text>
+</g>
+<g id="osc3_waveform">
+<title>OSCILLATOR-3 WAVEFORM</title>
+<circle cx="302.000" cy="234.000" r="14.000" fill="#1d1d1b" />
+<circle cx="302.000" cy="234.000" r="11.400" fill="#3b3933" />
+<circle cx="302.000" cy="234.000" r="9.000" fill="#292823" />
+<path d="M291 234h22" fill="none" stroke="#7a766c" stroke-width="1.2" />
+<text x="302.000" y="213.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">WAVEFORM</text>
+</g>
+<g id="osc3_shape_mod">
+<title>OSCILLATOR-3 MOD</title>
+<rect x="375.000" y="228.000" width="32.000" height="12.000" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M377.0 238.0H405.0" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="391.000" y="213.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">SHAPE MOD</text>
+</g>
+<g id="osc3_volume">
+<title>OSCILLATOR-3 VOLUME</title>
+<circle cx="531.000" cy="234.000" r="16.000" fill="#1d1d1b" />
+<circle cx="531.000" cy="234.000" r="13.400" fill="#3b3933" />
+<circle cx="531.000" cy="234.000" r="11.000" fill="#292823" />
+<text x="531.000" y="213.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">LEVEL</text>
+</g>
+<g id="osc3_on">
+<title>OSCILLATOR-3 ON</title>
+<rect x="583.523" y="225.400" width="40.954" height="17.201" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M585.523166023166 240.6003861003861H622.476833976834" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="604.000" y="213.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">ON</text>
+</g>
+<g id="osc3_frequency">
+<title>OSCILLATOR-3 FREQUENCY</title>
+<circle cx="231.000" cy="234.000" r="18.000" fill="#1d1d1b" />
+<circle cx="231.000" cy="234.000" r="15.400" fill="#3b3933" />
+<circle cx="231.000" cy="234.000" r="13.000" fill="#292823" />
+<text x="231.000" y="213.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">FREQUENCY</text>
+</g>
+<g id="osc3_timed">
+<title>OSCILLATOR-3 TIMED</title>
+<rect x="443.000" y="228.000" width="32.000" height="12.000" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M445.0 238.0H473.0" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="459.000" y="213.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">TIMED</text>
+</g>
+<g id="osc3_control">
+<title>OSC. 3 CONTROL</title>
+<rect x="346.290" y="264.857" width="17.421" height="44.286" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M348.2895752895753 307.14285714285717H361.7104247104247" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="376.000" y="290.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">OSC 3 CONTROL</text>
+</g>
+<g id="noise_type">
+<title>NOISE (WHITE or PINK)</title>
+<rect x="173.732" y="264.191" width="12.537" height="45.618" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M175.73166023166024 307.8088803088803H184.26833976833976" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="201.000" y="290.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">WHITE / PINK</text>
+</g>
+<g id="noise_volume">
+<title>NOISE VOLUME</title>
+<circle cx="531.000" cy="293.000" r="16.000" fill="#1d1d1b" />
+<circle cx="531.000" cy="293.000" r="13.400" fill="#3b3933" />
+<circle cx="531.000" cy="293.000" r="11.000" fill="#292823" />
+<text x="531.000" y="272.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">LEVEL</text>
+</g>
+<g id="noise_on">
+<title>NOISE ON</title>
+<rect x="583.523" y="284.400" width="40.954" height="17.201" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M585.523166023166 299.6003861003861H622.476833976834" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="604.000" y="275.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">ON</text>
+</g>
+<g id="ext_volume">
+<title>EXTERNAL INPUT VOLUME</title>
+<circle cx="531.000" cy="352.000" r="16.000" fill="#1d1d1b" />
+<circle cx="531.000" cy="352.000" r="13.400" fill="#3b3933" />
+<circle cx="531.000" cy="352.000" r="11.000" fill="#292823" />
+<text x="531.000" y="331.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">LEVEL</text>
+</g>
+<g id="ext_on">
+<title>EXTERNAL INPUT ON</title>
+<rect x="583.523" y="343.400" width="40.954" height="17.201" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M585.523166023166 358.6003861003861H622.476833976834" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="604.000" y="331.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">ON</text>
+</g>
+<g id="overload">
+<title>OVERLOAD</title>
+<circle cx="457.000" cy="352.000" r="7.000" fill="#1d1d1b" />
+<circle cx="457.000" cy="352.000" r="4.600" fill="#6a5140" />
+<text x="457.000" y="331.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">OVERLOAD</text>
+</g>
+<g id="osc_mod">
+<title>OSCILLATOR MODULATION</title>
+<rect x="281.523" y="342.400" width="40.954" height="17.201" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M283.523166023166 357.6003861003861H320.476833976834" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="302.000" y="330.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">OSC MODULATION</text>
+</g>
+<g id="mod_mix">
+<title>MODULATION MIX</title>
+<circle cx="391.000" cy="351.000" r="16.000" fill="#1d1d1b" />
+<circle cx="391.000" cy="351.000" r="13.400" fill="#3b3933" />
+<circle cx="391.000" cy="351.000" r="11.000" fill="#292823" />
+<text x="391.000" y="330.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">MOD MIX</text>
+</g>
+<g id="filter_mode">
+<title>FILTER MODE (LO, BAND, STEEP HIGH or NOTCH)</title>
+<circle cx="722.000" cy="118.000" r="14.000" fill="#1d1d1b" />
+<circle cx="722.000" cy="118.000" r="11.400" fill="#3b3933" />
+<circle cx="722.000" cy="118.000" r="9.000" fill="#292823" />
+<path d="M711 118h22" fill="none" stroke="#7a766c" stroke-width="1.2" />
+<text x="722.000" y="97.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">FILTER MODE</text>
+</g>
+<g id="filter_poles">
+<title>FILTER POLES (1 to 4)</title>
+<circle cx="809.000" cy="118.000" r="14.000" fill="#1d1d1b" />
+<circle cx="809.000" cy="118.000" r="11.400" fill="#3b3933" />
+<circle cx="809.000" cy="118.000" r="9.000" fill="#292823" />
+<path d="M798 118h22" fill="none" stroke="#7a766c" stroke-width="1.2" />
+<text x="809.000" y="97.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">POLES</text>
+</g>
+<g id="cutoff">
+<title>CUTOFF FREQUENCY</title>
+<circle cx="785.000" cy="168.000" r="16.000" fill="#1d1d1b" />
+<circle cx="785.000" cy="168.000" r="13.400" fill="#3b3933" />
+<circle cx="785.000" cy="168.000" r="11.000" fill="#292823" />
+<text x="785.000" y="147.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">CUTOFF</text>
+</g>
+<g id="emphasis">
+<title>EMPHASIS</title>
+<circle cx="941.000" cy="168.000" r="16.000" fill="#1d1d1b" />
+<circle cx="941.000" cy="168.000" r="13.400" fill="#3b3933" />
+<circle cx="941.000" cy="168.000" r="11.000" fill="#292823" />
+<text x="941.000" y="147.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">EMPHASIS</text>
+</g>
+<g id="keyboard_control_1">
+<title>KEYBOARD CONTROL 1</title>
+<rect x="710.523" y="253.844" width="40.954" height="16.313" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M712.523166023166 268.15637065637065H749.476833976834" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="731.000" y="241.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">KEY TRACK 1</text>
+</g>
+<g id="keyboard_control_2">
+<title>KEYBOARD CONTROL 2</title>
+<rect x="800.523" y="253.844" width="40.954" height="16.313" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M802.523166023166 268.15637065637065H839.476833976834" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="821.000" y="241.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">KEY TRACK 2</text>
+</g>
+<g id="filter_mod">
+<title>FILTER MODULATION</title>
+<rect x="906.523" y="253.400" width="40.954" height="17.201" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M908.523166023166 268.6003861003861H945.476833976834" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="927.000" y="241.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">FILTER MOD</text>
+</g>
+<g id="filter_attack">
+<title>FILTER CONTOUR ATTACK TIME</title>
+<circle cx="719.000" cy="346.000" r="16.000" fill="#1d1d1b" />
+<circle cx="719.000" cy="346.000" r="13.400" fill="#3b3933" />
+<circle cx="719.000" cy="346.000" r="11.000" fill="#292823" />
+<text x="719.000" y="325.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">ATTACK</text>
+</g>
+<g id="filter_decay">
+<title>FILTER CONTOUR DECAY TIME</title>
+<circle cx="796.000" cy="346.000" r="16.000" fill="#1d1d1b" />
+<circle cx="796.000" cy="346.000" r="13.400" fill="#3b3933" />
+<circle cx="796.000" cy="346.000" r="11.000" fill="#292823" />
+<text x="796.000" y="325.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">DECAY</text>
+</g>
+<g id="filter_sustain">
+<title>FILTER CONTOUR SUSTAIN LEVEL</title>
+<circle cx="873.000" cy="346.000" r="16.000" fill="#1d1d1b" />
+<circle cx="873.000" cy="346.000" r="13.400" fill="#3b3933" />
+<circle cx="873.000" cy="346.000" r="11.000" fill="#292823" />
+<text x="873.000" y="325.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">SUSTAIN</text>
+</g>
+<g id="contour_amount">
+<title>AMOUNT OF CONTOUR</title>
+<circle cx="950.000" cy="346.000" r="16.000" fill="#1d1d1b" />
+<circle cx="950.000" cy="346.000" r="13.400" fill="#3b3933" />
+<circle cx="950.000" cy="346.000" r="11.000" fill="#292823" />
+<text x="950.000" y="325.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">AMOUNT</text>
+</g>
+<g id="loudness_attack">
+<title>LOUDNESS CONTOUR ATTACK TIME</title>
+<circle cx="1054.000" cy="346.000" r="16.000" fill="#1d1d1b" />
+<circle cx="1054.000" cy="346.000" r="13.400" fill="#3b3933" />
+<circle cx="1054.000" cy="346.000" r="11.000" fill="#292823" />
+<text x="1054.000" y="325.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">ATTACK</text>
+</g>
+<g id="loudness_decay">
+<title>LOUDNESS CONTOUR DECAY TIME</title>
+<circle cx="1113.000" cy="346.000" r="16.000" fill="#1d1d1b" />
+<circle cx="1113.000" cy="346.000" r="13.400" fill="#3b3933" />
+<circle cx="1113.000" cy="346.000" r="11.000" fill="#292823" />
+<text x="1113.000" y="325.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">DECAY</text>
+</g>
+<g id="loudness_sustain">
+<title>LOUDNESS CONTOUR SUSTAIN LEVEL</title>
+<circle cx="1172.000" cy="346.000" r="16.000" fill="#1d1d1b" />
+<circle cx="1172.000" cy="346.000" r="13.400" fill="#3b3933" />
+<circle cx="1172.000" cy="346.000" r="11.000" fill="#292823" />
+<text x="1172.000" y="325.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">SUSTAIN</text>
+</g>
+<g id="a440">
+<title>A-440</title>
+<rect x="1091.635" y="152.400" width="42.730" height="17.201" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1093.6351351351352 167.6003861003861H1132.3648648648648" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1113.000" y="140.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">A-440</text>
+</g>
+<g id="feedback">
+<title>FEEDBACK (the phones&#x27; VOLUME: the output into EXTERNAL INPUT)</title>
+<circle cx="1240.000" cy="346.000" r="16.000" fill="#1d1d1b" />
+<circle cx="1240.000" cy="346.000" r="13.400" fill="#3b3933" />
+<circle cx="1240.000" cy="346.000" r="11.000" fill="#292823" />
+<text x="1240.000" y="325.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">FEEDBACK</text>
+</g>
+<g id="volume">
+<title>MAIN OUTPUT VOLUME</title>
+<circle cx="1240.000" cy="164.000" r="16.000" fill="#1d1d1b" />
+<circle cx="1240.000" cy="164.000" r="13.400" fill="#3b3933" />
+<circle cx="1240.000" cy="164.000" r="11.000" fill="#292823" />
+<text x="1240.000" y="143.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">VOLUME</text>
+</g>
+<g id="main_output">
+<title>MAIN OUTPUT</title>
+<rect x="1304.079" y="155.844" width="41.842" height="16.313" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1306.0791505791506 170.15637065637065H1343.9208494208494" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1325.000" y="143.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">MAIN OUTPUT</text>
+</g>
+<g id="tune">
+<title>TUNE</title>
+<circle cx="665.000" cy="31.000" r="16.000" fill="#1d1d1b" />
+<circle cx="665.000" cy="31.000" r="13.400" fill="#3b3933" />
+<circle cx="665.000" cy="31.000" r="11.000" fill="#292823" />
+<text x="690.000" y="34.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">TUNE</text>
+</g>
+<g id="glide">
+<title>GLIDE</title>
+<circle cx="785.000" cy="31.000" r="16.000" fill="#1d1d1b" />
+<circle cx="785.000" cy="31.000" r="13.400" fill="#3b3933" />
+<circle cx="785.000" cy="31.000" r="11.000" fill="#292823" />
+<text x="810.000" y="34.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">GLIDE</text>
+</g>
+<g id="quality_indicator">
+<title>QUALITY INDICATOR</title>
+<rect x="938.500" y="18.000" width="51.000" height="26.000" fill="#302922" stroke="#1d1d1b" stroke-width="1.2"/>
+</g>
+<g id="quality">
+<title>QUALITY (ULTRA, HI or LO)</title>
+<circle cx="1035.000" cy="31.000" r="10.000" fill="#1d1d1b" />
+<circle cx="1035.000" cy="31.000" r="5.000" fill="#a8a7a1" />
+<text x="1056.000" y="34.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">QUALITY</text>
+</g>
+<g id="power">
+<title>Power</title>
+<rect x="1232.000" y="16.500" width="16.000" height="29.000" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1234.0 43.5H1246.0" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1261.000" y="34.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">POWER</text>
+</g>
+<g id="power_lamp">
+<title>POWER LAMP</title>
+<circle cx="1325.000" cy="31.000" r="7.000" fill="#1d1d1b" />
+<circle cx="1325.000" cy="31.000" r="4.600" fill="#6a5140" />
+</g>
+</g>
+<g id="rail">
+<rect x="0.000" y="411.000" width="1380.000" height="51.000" fill="#d8d4c9" />
+<path d="M0 411H1380 M0 461H1380" fill="none" stroke="#1d1d1b" stroke-width="2" />
+<rect x="116.332" y="424.035" width="746.834" height="22.201" fill="#302922" stroke="#1d1d1b" stroke-width="1.2"/>
+<g id="rail-macro">
+<title>Macro</title>
+<rect x="21.757" y="421.371" width="38.185" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M23.756756756756758 446.89961389961394H57.942084942084946" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="40.849" y="438.375" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#1d1d1b">MACRO</text>
+</g>
+<g id="rail-star">
+<title>Star</title>
+<rect x="66.158" y="421.371" width="38.185" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M68.15830115830116 446.89961389961394H102.34362934362935" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="85.251" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">☆</text>
+</g>
+<g id="rail-prev">
+<title>Prev</title>
+<rect x="872.490" y="421.371" width="38.185" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M874.4903474903475 446.89961389961394H908.6756756756757" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="891.583" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">◀</text>
+</g>
+<g id="rail-next">
+<title>Next</title>
+<rect x="916.892" y="421.371" width="38.185" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M918.8918918918919 446.89961389961394H953.0772200772201" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="935.985" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">▶</text>
+</g>
+<g id="rail-save">
+<title>Save</title>
+<rect x="962.181" y="421.371" width="75.483" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M964.1814671814672 446.89961389961394H1035.6640926640925" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="999.923" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">SAVE</text>
+</g>
+<g id="rail-panel">
+<title>Panel</title>
+<rect x="1043.880" y="421.371" width="38.185" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1045.8803088803088 446.89961389961394H1080.065637065637" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1062.973" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">PANEL</text>
+</g>
+<g id="rail-global">
+<title>Global</title>
+<rect x="1088.282" y="421.371" width="46.178" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1090.2818532818533 446.89961389961394H1132.4594594594596" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1111.371" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">GLOBAL</text>
+</g>
+<g id="rail-keyboard">
+<title>Keyboard</title>
+<rect x="1140.676" y="421.371" width="38.185" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1142.6756756756756 446.89961389961394H1176.8610038610038" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1159.768" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">KEYS</text>
+</g>
+<g id="rail-lfo">
+<title>Lfo</title>
+<rect x="1185.077" y="421.371" width="38.185" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1187.07722007722 446.89961389961394H1221.2625482625483" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1204.170" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">LFO</text>
+</g>
+<g id="rail-arp">
+<title>Arp</title>
+<rect x="1229.479" y="421.371" width="38.185" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1231.4787644787646 446.89961389961394H1265.6640926640928" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1248.571" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">ARP</text>
+</g>
+<g id="rail-mpe">
+<title>Mpe</title>
+<rect x="1273.880" y="421.371" width="38.185" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1275.8803088803088 446.89961389961394H1310.065637065637" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1292.973" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">EXP</text>
+</g>
+<g id="rail-settings">
+<title>Settings</title>
+<rect x="1318.282" y="421.371" width="38.185" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1320.2818532818533 446.89961389961394H1354.4671814671815" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1337.375" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">⚙</text>
+</g>
+</g>
+<g id="wheels">
+<rect x="0.000" y="462.000" width="164.000" height="326.000" fill="#eae6db" />
+<text x="22.000" y="475.320" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="start" fill="#1d1d1b">PERFORMANCE</text>
+<path d="M164 462V788" fill="none" stroke="#c4c1b7" stroke-width="1.2" />
+<text x="19.000" y="491.129" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="start" fill="#1d1d1b">PRIORITY</text>
+<rect x="96.668" y="479.029" width="34.000" height="17.000" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M98.66795366795367 494.0289575289575H128.66795366795367" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="19.000" y="531.090" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="start" fill="#1d1d1b">RETRIGGER</text>
+<rect x="96.668" y="518.990" width="34.000" height="17.000" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M98.66795366795367 533.9903474903475H128.66795366795367" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="19.000" y="566.612" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="start" fill="#1d1d1b">GLIDE</text>
+<rect x="96.668" y="554.512" width="34.000" height="17.000" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M98.66795366795367 569.511583011583H128.66795366795367" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="19.000" y="602.133" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="start" fill="#1d1d1b">DECAY</text>
+<rect x="96.668" y="590.033" width="34.000" height="17.000" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M98.66795366795367 605.0328185328185H128.66795366795367" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<rect x="40.058" y="661.537" width="30.000" height="96.000" fill="#1d1d1b" />
+<path d="M44.05791505791506 673.5366795366796h22" fill="none" stroke="#706a60" stroke-width="1.4" />
+<path d="M44.05791505791506 681.5366795366796h22" fill="none" stroke="#706a60" stroke-width="1.4" />
+<path d="M44.05791505791506 689.5366795366796h22" fill="none" stroke="#706a60" stroke-width="1.4" />
+<path d="M44.05791505791506 697.5366795366796h22" fill="none" stroke="#706a60" stroke-width="1.4" />
+<path d="M44.05791505791506 705.5366795366796h22" fill="none" stroke="#706a60" stroke-width="1.4" />
+<path d="M44.05791505791506 713.5366795366796h22" fill="none" stroke="#706a60" stroke-width="1.4" />
+<path d="M44.05791505791506 721.5366795366796h22" fill="none" stroke="#706a60" stroke-width="1.4" />
+<path d="M44.05791505791506 729.5366795366796h22" fill="none" stroke="#706a60" stroke-width="1.4" />
+<path d="M44.05791505791506 737.5366795366796h22" fill="none" stroke="#706a60" stroke-width="1.4" />
+<path d="M44.05791505791506 745.5366795366796h22" fill="none" stroke="#706a60" stroke-width="1.4" />
+<text x="55.058" y="774.137" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">PITCH</text>
+<rect x="94.228" y="661.537" width="30.000" height="96.000" fill="#1d1d1b" />
+<path d="M98.22779922779922 673.5366795366796h22" fill="none" stroke="#706a60" stroke-width="1.4" />
+<path d="M98.22779922779922 681.5366795366796h22" fill="none" stroke="#706a60" stroke-width="1.4" />
+<path d="M98.22779922779922 689.5366795366796h22" fill="none" stroke="#706a60" stroke-width="1.4" />
+<path d="M98.22779922779922 697.5366795366796h22" fill="none" stroke="#706a60" stroke-width="1.4" />
+<path d="M98.22779922779922 705.5366795366796h22" fill="none" stroke="#706a60" stroke-width="1.4" />
+<path d="M98.22779922779922 713.5366795366796h22" fill="none" stroke="#706a60" stroke-width="1.4" />
+<path d="M98.22779922779922 721.5366795366796h22" fill="none" stroke="#706a60" stroke-width="1.4" />
+<path d="M98.22779922779922 729.5366795366796h22" fill="none" stroke="#706a60" stroke-width="1.4" />
+<path d="M98.22779922779922 737.5366795366796h22" fill="none" stroke="#706a60" stroke-width="1.4" />
+<path d="M98.22779922779922 745.5366795366796h22" fill="none" stroke="#706a60" stroke-width="1.4" />
+<text x="109.228" y="774.137" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">MOD</text>
+<text x="135.000" y="619.880" font-family="Arial,sans-serif" font-size="8" font-weight="700" text-anchor="middle" fill="#1d1d1b">VEL</text>
+<circle cx="135.000" cy="637.000" r="7.500" fill="#a8a7a1" />
+<circle cx="135.000" cy="637.000" r="4.500" fill="#1d1d1b" />
+<rect x="132.000" y="653.000" width="6.000" height="4.000" fill="#6a5140" />
+<rect x="132.000" y="660.000" width="6.000" height="4.000" fill="#6a5140" />
+<rect x="132.000" y="667.000" width="6.000" height="4.000" fill="#6a5140" />
+<rect x="132.000" y="674.000" width="6.000" height="4.000" fill="#6a5140" />
+<rect x="132.000" y="681.000" width="6.000" height="4.000" fill="#6a5140" />
+<rect x="132.000" y="688.000" width="6.000" height="4.000" fill="#6a5140" />
+<rect x="132.000" y="695.000" width="6.000" height="4.000" fill="#6a5140" />
+<rect x="132.000" y="702.000" width="6.000" height="4.000" fill="#6a5140" />
+<rect x="132.000" y="709.000" width="6.000" height="4.000" fill="#6a5140" />
+<rect x="132.000" y="716.000" width="6.000" height="4.000" fill="#6a5140" />
+</g>
+<g id="global">
+<rect x="165.000" y="462.000" width="1215.000" height="326.000" fill="#f4f1e8" />
+<path d="M164.28571428571428 462V788" fill="none" stroke="#c4c1b7" stroke-width="1.2" />
+<text x="181.286" y="487.680" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1d1d1b">VOICES</text>
+<path d="M433.35907335907336 462V788" fill="none" stroke="#c4c1b7" stroke-width="1.2" />
+<text x="450.359" y="487.680" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1d1d1b">STEREO</text>
+<path d="M1052.3166023166023 462V788" fill="none" stroke="#c4c1b7" stroke-width="1.2" />
+<text x="1069.317" y="487.680" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1d1d1b">OUTPUT</text>
+<text x="298.822" y="493.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">MODE</text>
+<rect x="196.255" y="498.629" width="66.602" height="26.641" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M198.25482625482627 523.2702702702703H260.8571428571429" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="229.556" y="515.550" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">MONO</text>
+<rect x="265.521" y="498.629" width="66.602" height="26.641" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M267.52123552123555 523.2702702702703H330.12355212355214" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="298.822" y="515.550" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">POLY</text>
+<rect x="334.788" y="498.629" width="66.602" height="26.641" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M336.7876447876448 523.2702702702703H399.3899613899614" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="368.089" y="515.550" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">UNISON</text>
+<text x="629.614" y="493.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">VOICES PLAYED AS</text>
+<rect x="561.680" y="498.629" width="66.602" height="26.641" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M563.6795366795367 523.2702702702703H626.2818532818534" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="594.981" y="515.550" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">SCATTER</text>
+<rect x="630.946" y="498.629" width="66.602" height="26.641" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M632.9459459459459 523.2702702702703H695.5482625482626" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="664.247" y="515.550" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">DOUBLE</text>
+<text x="856.062" y="493.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">PLACEMENT</text>
+<rect x="788.127" y="498.629" width="66.602" height="26.641" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M790.1274131274131 523.2702702702703H852.7297297297298" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="821.429" y="515.550" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">EVEN</text>
+<rect x="857.394" y="498.629" width="66.602" height="26.641" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M859.3938223938223 523.2702702702703H921.996138996139" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="890.695" y="515.550" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">CENTER</text>
+<text x="1172.645" y="493.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">AUTO GAIN</text>
+<rect x="1139.344" y="498.629" width="66.602" height="26.641" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1141.3436293436293 523.2702702702703H1203.9459459459458" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1172.645" y="515.550" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">ON</text>
+<text x="261.525" y="587.009" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">VOICES</text>
+<circle cx="261.525" cy="611.409" r="16.000" fill="#1d1d1b" />
+<circle cx="261.525" cy="611.409" r="13.400" fill="#3b3933" />
+<circle cx="261.525" cy="611.409" r="11.000" fill="#292823" />
+<rect x="311.255" y="592.761" width="69.266" height="37.297" fill="#302922" stroke="#1d1d1b" stroke-width="1.2"/>
+<rect x="322.142" y="599.474" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="322.142" y="609.553" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="322.142" y="619.632" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="319.709" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="329.282" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="319.709" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="329.282" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="341.679" y="599.474" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="341.679" y="609.553" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="341.679" y="619.632" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="339.246" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="348.819" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="339.246" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="348.819" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="361.215" y="599.474" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="361.215" y="609.553" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="361.215" y="619.632" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="358.782" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="368.355" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="358.782" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="368.355" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<text x="261.525" y="686.469" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">ENTROPY</text>
+<circle cx="261.525" cy="710.869" r="16.000" fill="#1d1d1b" />
+<circle cx="261.525" cy="710.869" r="13.400" fill="#3b3933" />
+<circle cx="261.525" cy="710.869" r="11.000" fill="#292823" />
+<rect x="311.255" y="692.220" width="69.266" height="37.297" fill="#302922" stroke="#1d1d1b" stroke-width="1.2"/>
+<rect x="322.142" y="698.934" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="322.142" y="709.013" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="322.142" y="719.092" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="319.709" y="701.322" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="329.282" y="701.322" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="319.709" y="711.402" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="329.282" y="711.402" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="341.679" y="698.934" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="341.679" y="709.013" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="341.679" y="719.092" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="339.246" y="701.322" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="348.819" y="701.322" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="339.246" y="711.402" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="348.819" y="711.402" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="361.215" y="698.934" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="361.215" y="709.013" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="361.215" y="719.092" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="358.782" y="701.322" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="368.355" y="701.322" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="358.782" y="711.402" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="368.355" y="711.402" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<text x="514.614" y="587.009" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">WIDTH</text>
+<circle cx="514.614" cy="611.409" r="16.000" fill="#1d1d1b" />
+<circle cx="514.614" cy="611.409" r="13.400" fill="#3b3933" />
+<circle cx="514.614" cy="611.409" r="11.000" fill="#292823" />
+<rect x="564.344" y="592.761" width="69.266" height="37.297" fill="#302922" stroke="#1d1d1b" stroke-width="1.2"/>
+<rect x="575.231" y="599.474" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="575.231" y="609.553" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="575.231" y="619.632" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="572.798" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="582.371" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="572.798" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="582.371" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="594.768" y="599.474" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="594.768" y="609.553" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="594.768" y="619.632" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="592.334" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="601.907" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="592.334" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="601.907" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="614.304" y="599.474" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="614.304" y="609.553" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="614.304" y="619.632" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="611.871" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="621.444" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="611.871" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="621.444" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<text x="705.541" y="587.009" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">INNER</text>
+<circle cx="705.541" cy="611.409" r="16.000" fill="#1d1d1b" />
+<circle cx="705.541" cy="611.409" r="13.400" fill="#3b3933" />
+<circle cx="705.541" cy="611.409" r="11.000" fill="#292823" />
+<rect x="755.270" y="592.761" width="69.266" height="37.297" fill="#302922" stroke="#1d1d1b" stroke-width="1.2"/>
+<rect x="766.158" y="599.474" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="766.158" y="609.553" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="766.158" y="619.632" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="763.724" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="773.297" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="763.724" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="773.297" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="785.694" y="599.474" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="785.694" y="609.553" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="785.694" y="619.632" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="783.261" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="792.834" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="783.261" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="792.834" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="805.231" y="599.474" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="805.231" y="609.553" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="805.231" y="619.632" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="802.798" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="812.371" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="802.798" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="812.371" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<text x="896.467" y="587.009" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">DETUNE</text>
+<circle cx="896.467" cy="611.409" r="16.000" fill="#1d1d1b" />
+<circle cx="896.467" cy="611.409" r="13.400" fill="#3b3933" />
+<circle cx="896.467" cy="611.409" r="11.000" fill="#292823" />
+<rect x="946.197" y="592.761" width="69.266" height="37.297" fill="#302922" stroke="#1d1d1b" stroke-width="1.2"/>
+<rect x="957.084" y="599.474" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="957.084" y="609.553" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="957.084" y="619.632" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="954.651" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="964.224" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="954.651" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="964.224" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="976.621" y="599.474" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="976.621" y="609.553" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="976.621" y="619.632" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="974.188" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="983.761" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="974.188" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="983.761" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="996.158" y="599.474" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="996.158" y="609.553" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="996.158" y="619.632" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="993.724" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1003.297" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="993.724" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1003.297" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1222.375" y="493.301" width="69.266" height="37.297" fill="#302922" stroke="#1d1d1b" stroke-width="1.2"/>
+<rect x="1233.262" y="500.015" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1233.262" y="510.094" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1233.262" y="520.173" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1230.829" y="502.403" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1240.402" y="502.403" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1230.829" y="512.483" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1240.402" y="512.483" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1252.798" y="500.015" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1252.798" y="510.094" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1252.798" y="520.173" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1250.365" y="502.403" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1259.938" y="502.403" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1250.365" y="512.483" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1259.938" y="512.483" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1272.335" y="500.015" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1272.335" y="510.094" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1272.335" y="520.173" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1269.902" y="502.403" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1279.475" y="502.403" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1269.902" y="512.483" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1279.475" y="512.483" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<text x="1172.645" y="587.009" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">DRIVE</text>
+<circle cx="1172.645" cy="611.409" r="16.000" fill="#1d1d1b" />
+<circle cx="1172.645" cy="611.409" r="13.400" fill="#3b3933" />
+<circle cx="1172.645" cy="611.409" r="11.000" fill="#292823" />
+<rect x="1222.375" y="592.761" width="69.266" height="37.297" fill="#302922" stroke="#1d1d1b" stroke-width="1.2"/>
+<rect x="1233.262" y="599.474" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1233.262" y="609.553" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1233.262" y="619.632" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1230.829" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1240.402" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1230.829" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1240.402" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1252.798" y="599.474" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1252.798" y="609.553" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1252.798" y="619.632" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1250.365" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1259.938" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1250.365" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1259.938" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1272.335" y="599.474" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1272.335" y="609.553" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1272.335" y="619.632" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1269.902" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1279.475" y="601.863" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1269.902" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1279.475" y="611.942" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<text x="1172.645" y="686.469" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">LEVEL</text>
+<circle cx="1172.645" cy="710.869" r="16.000" fill="#1d1d1b" />
+<circle cx="1172.645" cy="710.869" r="13.400" fill="#3b3933" />
+<circle cx="1172.645" cy="710.869" r="11.000" fill="#292823" />
+<rect x="1222.375" y="692.220" width="69.266" height="37.297" fill="#302922" stroke="#1d1d1b" stroke-width="1.2"/>
+<rect x="1233.262" y="698.934" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1233.262" y="709.013" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1233.262" y="719.092" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1230.829" y="701.322" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1240.402" y="701.322" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1230.829" y="711.402" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1240.402" y="711.402" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1252.798" y="698.934" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1252.798" y="709.013" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1252.798" y="719.092" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1250.365" y="701.322" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1259.938" y="701.322" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1250.365" y="711.402" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1259.938" y="711.402" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1272.335" y="698.934" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1272.335" y="709.013" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1272.335" y="719.092" width="8.419" height="3.712" fill="#edac58" opacity=".05"/>
+<rect x="1269.902" y="701.322" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1279.475" y="701.322" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1269.902" y="711.402" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="1279.475" y="711.402" width="3.712" height="9.014" fill="#edac58" opacity=".05"/>
+<rect x="470.212" y="683.340" width="545.251" height="55.058" fill="#302922" stroke="#1d1d1b" stroke-width="1.2"/>
+<text x="742.838" y="671.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">VOICE FIELD</text>
+<path d="M1365 786l12 -12 M1369 786l8 -8 M1373 786l4 -4" fill="none" stroke="#1d1d1b" stroke-width="1.2" />
+</g>
+</svg>

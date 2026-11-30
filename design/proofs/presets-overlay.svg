@@ -1,0 +1,588 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="788" viewBox="0 0 1380 788" role="img">
+<title>CA-72 De Stijl Grid — open presets drawer 2D proof</title>
+<desc>Plugin upper and rail with an open preset drawer covering the lower page. INIT is sample live text in the overlay only.</desc>
+<g id="upper">
+<rect x="0.000" y="0.000" width="1380.000" height="411.000" fill="#f4f1e8" />
+<path d="M9 0V411 M1371 0V411" fill="none" stroke="#c4c1b7" stroke-width="1.2" />
+<path d="M9 60H1371" fill="none" stroke="#1d1d1b" stroke-width="3" />
+<text x="24.000" y="39.000" font-family="Arial,sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="#1d1d1b">CA-72</text>
+<rect x="665.000" y="190.000" width="337.000" height="38.000" fill="#d84b3b" />
+<rect x="1209.000" y="70.000" width="153.000" height="27.000" fill="#f1cd47" />
+<path d="M490 70V384" fill="none" stroke="#c4c1b7" stroke-width="1.2" />
+<path d="M660 70V384" fill="none" stroke="#c4c1b7" stroke-width="1.2" />
+<path d="M1018 70V384" fill="none" stroke="#c4c1b7" stroke-width="1.2" />
+<path d="M1202 70V384" fill="none" stroke="#c4c1b7" stroke-width="1.2" />
+<text x="25.000" y="80.680" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1d1d1b">SOURCES</text>
+<text x="505.000" y="80.680" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1d1d1b">MIXER</text>
+<text x="678.000" y="80.680" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1d1d1b">FILTER</text>
+<text x="1037.000" y="80.680" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1d1d1b">AMPLIFIER</text>
+<text x="1220.000" y="87.680" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" fill="#1d1d1b">OUTPUT</text>
+<text x="27.000" y="119.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">OSC 1</text>
+<path d="M67 139H642" fill="none" stroke="#1d1d1b" stroke-width="3.2" />
+<path d="M391 124V135" fill="none" stroke="#1d1d1b" stroke-width="1.5" />
+<polygon points="391,138 388,133 394,133" fill="#1d1d1b"/>
+<text x="27.000" y="178.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">OSC 2</text>
+<path d="M67 198H642" fill="none" stroke="#1d1d1b" stroke-width="3.2" />
+<path d="M391 183V194" fill="none" stroke="#1d1d1b" stroke-width="1.5" />
+<polygon points="391,197 388,192 394,192" fill="#1d1d1b"/>
+<text x="27.000" y="237.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">OSC 3</text>
+<path d="M67 257H642" fill="none" stroke="#1d1d1b" stroke-width="3.2" />
+<path d="M391 242V253" fill="none" stroke="#1d1d1b" stroke-width="1.5" />
+<polygon points="391,256 388,251 394,251" fill="#1d1d1b"/>
+<text x="27.000" y="296.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">NOISE</text>
+<path d="M76 316H642" fill="none" stroke="#1d1d1b" stroke-width="3.2" />
+<text x="27.000" y="355.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">EXT INPUT</text>
+<path d="M116 375H642" fill="none" stroke="#1d1d1b" stroke-width="3.2" />
+<text x="125.000" y="355.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="start" fill="#1d1d1b">PREAMP</text>
+<path d="M642 139V375 M642 210H1360" fill="none" stroke="#1d1d1b" stroke-width="4.8" />
+<path d="M665 210H1002" fill="none" stroke="#1d1d1b" stroke-width="7.5" />
+<polygon points="1362,210 1351,204 1351,216" fill="#1d1d1b"/>
+<text x="833.000" y="202.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#1d1d1b">CUTOFF SWEEP</text>
+<text x="681.000" y="221.880" font-family="Arial,sans-serif" font-size="8" font-weight="700" text-anchor="start" fill="#1d1d1b">LOW</text>
+<text x="985.000" y="221.880" font-family="Arial,sans-serif" font-size="8" font-weight="700" text-anchor="end" fill="#1d1d1b">HIGH</text>
+<text x="1060.000" y="222.240" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#1d1d1b">VCA</text>
+<text x="1279.000" y="222.240" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#1d1d1b">MAIN OUT</text>
+<path d="M731 232V220" fill="none" stroke="#1d1d1b" stroke-width="1.6" />
+<polygon points="731,213 727,221 735,221" fill="#1d1d1b"/>
+<path d="M821 232V220" fill="none" stroke="#1d1d1b" stroke-width="1.6" />
+<polygon points="821,213 817,221 825,221" fill="#1d1d1b"/>
+<path d="M927 232V220" fill="none" stroke="#1d1d1b" stroke-width="1.6" />
+<polygon points="927,213 923,221 931,221" fill="#1d1d1b"/>
+<path d="M997 346V220" fill="none" stroke="#1d1d1b" stroke-width="1.6" />
+<polygon points="997,213 993,221 1001,221" fill="#1d1d1b"/>
+<path d="M1113 291V220" fill="none" stroke="#1d1d1b" stroke-width="1.6" />
+<polygon points="1113,213 1109,221 1117,221" fill="#1d1d1b"/>
+<path d="M1145 185H1174V210" fill="none" stroke="#1d1d1b" stroke-width="2.6" />
+<text x="1097.000" y="187.880" font-family="Arial,sans-serif" font-size="8" font-weight="700" text-anchor="middle" fill="#1d1d1b">REFERENCE TONE</text>
+<text x="830.000" y="301.320" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#1d1d1b">FILTER CONTOUR</text>
+<text x="1114.000" y="302.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="middle" fill="#1d1d1b">LOUDNESS CONTOUR</text>
+<path d="M355 266V256 M967 346H997 M1189 210V286H1207V346H1240V400H119V375" fill="none" stroke="#1d1d1b" stroke-width="2.1" />
+<polygon points="355,257 351,265 359,265" fill="#1d1d1b"/>
+<polygon points="119,375 115,383 123,383" fill="#1d1d1b"/>
+<text x="667.000" y="395.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">EXTERNAL PREAMP  ←  FEEDBACK RETURN</text>
+<g id="osc1_range">
+<title>OSCILLATOR-1 RANGE</title>
+<circle cx="135.000" cy="116.000" r="14.000" fill="#1d1d1b" />
+<circle cx="135.000" cy="116.000" r="11.400" fill="#3b3933" />
+<circle cx="135.000" cy="116.000" r="9.000" fill="#292823" />
+<path d="M124 116h22" fill="none" stroke="#7a766c" stroke-width="1.2" />
+<text x="135.000" y="95.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">RANGE</text>
+</g>
+<g id="osc1_waveform">
+<title>OSCILLATOR-1 WAVEFORM</title>
+<circle cx="302.000" cy="116.000" r="14.000" fill="#1d1d1b" />
+<circle cx="302.000" cy="116.000" r="11.400" fill="#3b3933" />
+<circle cx="302.000" cy="116.000" r="9.000" fill="#292823" />
+<path d="M291 116h22" fill="none" stroke="#7a766c" stroke-width="1.2" />
+<text x="302.000" y="95.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">WAVEFORM</text>
+</g>
+<g id="osc1_shape_mod">
+<title>OSCILLATOR-1 MOD</title>
+<rect x="375.000" y="110.000" width="32.000" height="12.000" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M377.0 120.0H405.0" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="391.000" y="95.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">SHAPE MOD</text>
+</g>
+<g id="osc1_volume">
+<title>OSCILLATOR-1 VOLUME</title>
+<circle cx="531.000" cy="116.000" r="16.000" fill="#1d1d1b" />
+<circle cx="531.000" cy="116.000" r="13.400" fill="#3b3933" />
+<circle cx="531.000" cy="116.000" r="11.000" fill="#292823" />
+<text x="531.000" y="95.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">LEVEL</text>
+</g>
+<g id="osc1_on">
+<title>OSCILLATOR-1 ON</title>
+<rect x="583.523" y="107.400" width="40.954" height="17.201" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M585.523166023166 122.6003861003861H622.476833976834" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="604.000" y="95.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">ON</text>
+</g>
+<g id="osc2_range">
+<title>OSCILLATOR-2 RANGE</title>
+<circle cx="135.000" cy="175.000" r="14.000" fill="#1d1d1b" />
+<circle cx="135.000" cy="175.000" r="11.400" fill="#3b3933" />
+<circle cx="135.000" cy="175.000" r="9.000" fill="#292823" />
+<path d="M124 175h22" fill="none" stroke="#7a766c" stroke-width="1.2" />
+<text x="135.000" y="154.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">RANGE</text>
+</g>
+<g id="osc2_waveform">
+<title>OSCILLATOR-2 WAVEFORM</title>
+<circle cx="302.000" cy="175.000" r="14.000" fill="#1d1d1b" />
+<circle cx="302.000" cy="175.000" r="11.400" fill="#3b3933" />
+<circle cx="302.000" cy="175.000" r="9.000" fill="#292823" />
+<path d="M291 175h22" fill="none" stroke="#7a766c" stroke-width="1.2" />
+<text x="302.000" y="154.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">WAVEFORM</text>
+</g>
+<g id="osc2_shape_mod">
+<title>OSCILLATOR-2 MOD</title>
+<rect x="375.000" y="169.000" width="32.000" height="12.000" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M377.0 179.0H405.0" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="391.000" y="154.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">SHAPE MOD</text>
+</g>
+<g id="osc2_volume">
+<title>OSCILLATOR-2 VOLUME</title>
+<circle cx="531.000" cy="175.000" r="16.000" fill="#1d1d1b" />
+<circle cx="531.000" cy="175.000" r="13.400" fill="#3b3933" />
+<circle cx="531.000" cy="175.000" r="11.000" fill="#292823" />
+<text x="531.000" y="154.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">LEVEL</text>
+</g>
+<g id="osc2_on">
+<title>OSCILLATOR-2 ON</title>
+<rect x="583.523" y="166.400" width="40.954" height="17.201" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M585.523166023166 181.6003861003861H622.476833976834" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="604.000" y="154.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">ON</text>
+</g>
+<g id="osc2_frequency">
+<title>OSCILLATOR-2 FREQUENCY</title>
+<circle cx="200.000" cy="175.000" r="18.000" fill="#1d1d1b" />
+<circle cx="200.000" cy="175.000" r="15.400" fill="#3b3933" />
+<circle cx="200.000" cy="175.000" r="13.000" fill="#292823" />
+<text x="200.000" y="154.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">FREQUENCY</text>
+</g>
+<g id="osc2_timed">
+<title>OSCILLATOR-2 TIMED</title>
+<rect x="443.000" y="169.000" width="32.000" height="12.000" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M445.0 179.0H473.0" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="459.000" y="154.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">TIMED</text>
+</g>
+<g id="osc3_range">
+<title>OSCILLATOR-3 RANGE</title>
+<circle cx="135.000" cy="234.000" r="14.000" fill="#1d1d1b" />
+<circle cx="135.000" cy="234.000" r="11.400" fill="#3b3933" />
+<circle cx="135.000" cy="234.000" r="9.000" fill="#292823" />
+<path d="M124 234h22" fill="none" stroke="#7a766c" stroke-width="1.2" />
+<text x="135.000" y="213.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">RANGE</text>
+</g>
+<g id="osc3_waveform">
+<title>OSCILLATOR-3 WAVEFORM</title>
+<circle cx="302.000" cy="234.000" r="14.000" fill="#1d1d1b" />
+<circle cx="302.000" cy="234.000" r="11.400" fill="#3b3933" />
+<circle cx="302.000" cy="234.000" r="9.000" fill="#292823" />
+<path d="M291 234h22" fill="none" stroke="#7a766c" stroke-width="1.2" />
+<text x="302.000" y="213.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">WAVEFORM</text>
+</g>
+<g id="osc3_shape_mod">
+<title>OSCILLATOR-3 MOD</title>
+<rect x="375.000" y="228.000" width="32.000" height="12.000" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M377.0 238.0H405.0" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="391.000" y="213.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">SHAPE MOD</text>
+</g>
+<g id="osc3_volume">
+<title>OSCILLATOR-3 VOLUME</title>
+<circle cx="531.000" cy="234.000" r="16.000" fill="#1d1d1b" />
+<circle cx="531.000" cy="234.000" r="13.400" fill="#3b3933" />
+<circle cx="531.000" cy="234.000" r="11.000" fill="#292823" />
+<text x="531.000" y="213.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">LEVEL</text>
+</g>
+<g id="osc3_on">
+<title>OSCILLATOR-3 ON</title>
+<rect x="583.523" y="225.400" width="40.954" height="17.201" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M585.523166023166 240.6003861003861H622.476833976834" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="604.000" y="213.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">ON</text>
+</g>
+<g id="osc3_frequency">
+<title>OSCILLATOR-3 FREQUENCY</title>
+<circle cx="231.000" cy="234.000" r="18.000" fill="#1d1d1b" />
+<circle cx="231.000" cy="234.000" r="15.400" fill="#3b3933" />
+<circle cx="231.000" cy="234.000" r="13.000" fill="#292823" />
+<text x="231.000" y="213.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">FREQUENCY</text>
+</g>
+<g id="osc3_timed">
+<title>OSCILLATOR-3 TIMED</title>
+<rect x="443.000" y="228.000" width="32.000" height="12.000" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M445.0 238.0H473.0" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="459.000" y="213.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">TIMED</text>
+</g>
+<g id="osc3_control">
+<title>OSC. 3 CONTROL</title>
+<rect x="346.290" y="264.857" width="17.421" height="44.286" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M348.2895752895753 307.14285714285717H361.7104247104247" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="376.000" y="290.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">OSC 3 CONTROL</text>
+</g>
+<g id="noise_type">
+<title>NOISE (WHITE or PINK)</title>
+<rect x="173.732" y="264.191" width="12.537" height="45.618" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M175.73166023166024 307.8088803088803H184.26833976833976" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="201.000" y="290.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">WHITE / PINK</text>
+</g>
+<g id="noise_volume">
+<title>NOISE VOLUME</title>
+<circle cx="531.000" cy="293.000" r="16.000" fill="#1d1d1b" />
+<circle cx="531.000" cy="293.000" r="13.400" fill="#3b3933" />
+<circle cx="531.000" cy="293.000" r="11.000" fill="#292823" />
+<text x="531.000" y="272.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">LEVEL</text>
+</g>
+<g id="noise_on">
+<title>NOISE ON</title>
+<rect x="583.523" y="284.400" width="40.954" height="17.201" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M585.523166023166 299.6003861003861H622.476833976834" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="604.000" y="275.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">ON</text>
+</g>
+<g id="ext_volume">
+<title>EXTERNAL INPUT VOLUME</title>
+<circle cx="531.000" cy="352.000" r="16.000" fill="#1d1d1b" />
+<circle cx="531.000" cy="352.000" r="13.400" fill="#3b3933" />
+<circle cx="531.000" cy="352.000" r="11.000" fill="#292823" />
+<text x="531.000" y="331.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">LEVEL</text>
+</g>
+<g id="ext_on">
+<title>EXTERNAL INPUT ON</title>
+<rect x="583.523" y="343.400" width="40.954" height="17.201" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M585.523166023166 358.6003861003861H622.476833976834" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="604.000" y="331.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">ON</text>
+</g>
+<g id="overload">
+<title>OVERLOAD</title>
+<circle cx="457.000" cy="352.000" r="7.000" fill="#1d1d1b" />
+<circle cx="457.000" cy="352.000" r="4.600" fill="#6a5140" />
+<text x="457.000" y="331.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">OVERLOAD</text>
+</g>
+<g id="osc_mod">
+<title>OSCILLATOR MODULATION</title>
+<rect x="281.523" y="342.400" width="40.954" height="17.201" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M283.523166023166 357.6003861003861H320.476833976834" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="302.000" y="330.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">OSC MODULATION</text>
+</g>
+<g id="mod_mix">
+<title>MODULATION MIX</title>
+<circle cx="391.000" cy="351.000" r="16.000" fill="#1d1d1b" />
+<circle cx="391.000" cy="351.000" r="13.400" fill="#3b3933" />
+<circle cx="391.000" cy="351.000" r="11.000" fill="#292823" />
+<text x="391.000" y="330.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">MOD MIX</text>
+</g>
+<g id="filter_mode">
+<title>FILTER MODE (LO, BAND, STEEP HIGH or NOTCH)</title>
+<circle cx="722.000" cy="118.000" r="14.000" fill="#1d1d1b" />
+<circle cx="722.000" cy="118.000" r="11.400" fill="#3b3933" />
+<circle cx="722.000" cy="118.000" r="9.000" fill="#292823" />
+<path d="M711 118h22" fill="none" stroke="#7a766c" stroke-width="1.2" />
+<text x="722.000" y="97.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">FILTER MODE</text>
+</g>
+<g id="filter_poles">
+<title>FILTER POLES (1 to 4)</title>
+<circle cx="809.000" cy="118.000" r="14.000" fill="#1d1d1b" />
+<circle cx="809.000" cy="118.000" r="11.400" fill="#3b3933" />
+<circle cx="809.000" cy="118.000" r="9.000" fill="#292823" />
+<path d="M798 118h22" fill="none" stroke="#7a766c" stroke-width="1.2" />
+<text x="809.000" y="97.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">POLES</text>
+</g>
+<g id="cutoff">
+<title>CUTOFF FREQUENCY</title>
+<circle cx="785.000" cy="168.000" r="16.000" fill="#1d1d1b" />
+<circle cx="785.000" cy="168.000" r="13.400" fill="#3b3933" />
+<circle cx="785.000" cy="168.000" r="11.000" fill="#292823" />
+<text x="785.000" y="147.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">CUTOFF</text>
+</g>
+<g id="emphasis">
+<title>EMPHASIS</title>
+<circle cx="941.000" cy="168.000" r="16.000" fill="#1d1d1b" />
+<circle cx="941.000" cy="168.000" r="13.400" fill="#3b3933" />
+<circle cx="941.000" cy="168.000" r="11.000" fill="#292823" />
+<text x="941.000" y="147.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">EMPHASIS</text>
+</g>
+<g id="keyboard_control_1">
+<title>KEYBOARD CONTROL 1</title>
+<rect x="710.523" y="253.844" width="40.954" height="16.313" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M712.523166023166 268.15637065637065H749.476833976834" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="731.000" y="241.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">KEY TRACK 1</text>
+</g>
+<g id="keyboard_control_2">
+<title>KEYBOARD CONTROL 2</title>
+<rect x="800.523" y="253.844" width="40.954" height="16.313" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M802.523166023166 268.15637065637065H839.476833976834" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="821.000" y="241.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">KEY TRACK 2</text>
+</g>
+<g id="filter_mod">
+<title>FILTER MODULATION</title>
+<rect x="906.523" y="253.400" width="40.954" height="17.201" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M908.523166023166 268.6003861003861H945.476833976834" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="927.000" y="241.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">FILTER MOD</text>
+</g>
+<g id="filter_attack">
+<title>FILTER CONTOUR ATTACK TIME</title>
+<circle cx="719.000" cy="346.000" r="16.000" fill="#1d1d1b" />
+<circle cx="719.000" cy="346.000" r="13.400" fill="#3b3933" />
+<circle cx="719.000" cy="346.000" r="11.000" fill="#292823" />
+<text x="719.000" y="325.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">ATTACK</text>
+</g>
+<g id="filter_decay">
+<title>FILTER CONTOUR DECAY TIME</title>
+<circle cx="796.000" cy="346.000" r="16.000" fill="#1d1d1b" />
+<circle cx="796.000" cy="346.000" r="13.400" fill="#3b3933" />
+<circle cx="796.000" cy="346.000" r="11.000" fill="#292823" />
+<text x="796.000" y="325.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">DECAY</text>
+</g>
+<g id="filter_sustain">
+<title>FILTER CONTOUR SUSTAIN LEVEL</title>
+<circle cx="873.000" cy="346.000" r="16.000" fill="#1d1d1b" />
+<circle cx="873.000" cy="346.000" r="13.400" fill="#3b3933" />
+<circle cx="873.000" cy="346.000" r="11.000" fill="#292823" />
+<text x="873.000" y="325.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">SUSTAIN</text>
+</g>
+<g id="contour_amount">
+<title>AMOUNT OF CONTOUR</title>
+<circle cx="950.000" cy="346.000" r="16.000" fill="#1d1d1b" />
+<circle cx="950.000" cy="346.000" r="13.400" fill="#3b3933" />
+<circle cx="950.000" cy="346.000" r="11.000" fill="#292823" />
+<text x="950.000" y="325.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">AMOUNT</text>
+</g>
+<g id="loudness_attack">
+<title>LOUDNESS CONTOUR ATTACK TIME</title>
+<circle cx="1054.000" cy="346.000" r="16.000" fill="#1d1d1b" />
+<circle cx="1054.000" cy="346.000" r="13.400" fill="#3b3933" />
+<circle cx="1054.000" cy="346.000" r="11.000" fill="#292823" />
+<text x="1054.000" y="325.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">ATTACK</text>
+</g>
+<g id="loudness_decay">
+<title>LOUDNESS CONTOUR DECAY TIME</title>
+<circle cx="1113.000" cy="346.000" r="16.000" fill="#1d1d1b" />
+<circle cx="1113.000" cy="346.000" r="13.400" fill="#3b3933" />
+<circle cx="1113.000" cy="346.000" r="11.000" fill="#292823" />
+<text x="1113.000" y="325.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">DECAY</text>
+</g>
+<g id="loudness_sustain">
+<title>LOUDNESS CONTOUR SUSTAIN LEVEL</title>
+<circle cx="1172.000" cy="346.000" r="16.000" fill="#1d1d1b" />
+<circle cx="1172.000" cy="346.000" r="13.400" fill="#3b3933" />
+<circle cx="1172.000" cy="346.000" r="11.000" fill="#292823" />
+<text x="1172.000" y="325.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">SUSTAIN</text>
+</g>
+<g id="a440">
+<title>A-440</title>
+<rect x="1091.635" y="152.400" width="42.730" height="17.201" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1093.6351351351352 167.6003861003861H1132.3648648648648" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1113.000" y="140.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">A-440</text>
+</g>
+<g id="feedback">
+<title>FEEDBACK (the phones&#x27; VOLUME: the output into EXTERNAL INPUT)</title>
+<circle cx="1240.000" cy="346.000" r="16.000" fill="#1d1d1b" />
+<circle cx="1240.000" cy="346.000" r="13.400" fill="#3b3933" />
+<circle cx="1240.000" cy="346.000" r="11.000" fill="#292823" />
+<text x="1240.000" y="325.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">FEEDBACK</text>
+</g>
+<g id="volume">
+<title>MAIN OUTPUT VOLUME</title>
+<circle cx="1240.000" cy="164.000" r="16.000" fill="#1d1d1b" />
+<circle cx="1240.000" cy="164.000" r="13.400" fill="#3b3933" />
+<circle cx="1240.000" cy="164.000" r="11.000" fill="#292823" />
+<text x="1240.000" y="143.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">VOLUME</text>
+</g>
+<g id="main_output">
+<title>MAIN OUTPUT</title>
+<rect x="1304.079" y="155.844" width="41.842" height="16.313" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1306.0791505791506 170.15637065637065H1343.9208494208494" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1325.000" y="143.600" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">MAIN OUTPUT</text>
+</g>
+<g id="tune">
+<title>TUNE</title>
+<circle cx="665.000" cy="31.000" r="16.000" fill="#1d1d1b" />
+<circle cx="665.000" cy="31.000" r="13.400" fill="#3b3933" />
+<circle cx="665.000" cy="31.000" r="11.000" fill="#292823" />
+<text x="690.000" y="34.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">TUNE</text>
+</g>
+<g id="glide">
+<title>GLIDE</title>
+<circle cx="785.000" cy="31.000" r="16.000" fill="#1d1d1b" />
+<circle cx="785.000" cy="31.000" r="13.400" fill="#3b3933" />
+<circle cx="785.000" cy="31.000" r="11.000" fill="#292823" />
+<text x="810.000" y="34.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">GLIDE</text>
+</g>
+<g id="quality_indicator">
+<title>QUALITY INDICATOR</title>
+<rect x="938.500" y="18.000" width="51.000" height="26.000" fill="#302922" stroke="#1d1d1b" stroke-width="1.2"/>
+</g>
+<g id="quality">
+<title>QUALITY (ULTRA, HI or LO)</title>
+<circle cx="1035.000" cy="31.000" r="10.000" fill="#1d1d1b" />
+<circle cx="1035.000" cy="31.000" r="5.000" fill="#a8a7a1" />
+<text x="1056.000" y="34.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">QUALITY</text>
+</g>
+<g id="power">
+<title>Power</title>
+<rect x="1232.000" y="16.500" width="16.000" height="29.000" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1234.0 43.5H1246.0" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1261.000" y="34.960" font-family="Arial,sans-serif" font-size="11" font-weight="700" text-anchor="start" fill="#1d1d1b">POWER</text>
+</g>
+<g id="power_lamp">
+<title>POWER LAMP</title>
+<circle cx="1325.000" cy="31.000" r="7.000" fill="#1d1d1b" />
+<circle cx="1325.000" cy="31.000" r="4.600" fill="#6a5140" />
+</g>
+</g>
+<g id="rail">
+<rect x="0.000" y="411.000" width="1380.000" height="51.000" fill="#d8d4c9" />
+<path d="M0 411H1380 M0 461H1380" fill="none" stroke="#1d1d1b" stroke-width="2" />
+<rect x="116.332" y="424.035" width="746.834" height="22.201" fill="#302922" stroke="#1d1d1b" stroke-width="1.2"/>
+<g id="rail-macro">
+<title>Macro</title>
+<rect x="21.757" y="421.371" width="38.185" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M23.756756756756758 446.89961389961394H57.942084942084946" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="40.849" y="438.375" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="#1d1d1b">MACRO</text>
+</g>
+<g id="rail-star">
+<title>Star</title>
+<rect x="66.158" y="421.371" width="38.185" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M68.15830115830116 446.89961389961394H102.34362934362935" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="85.251" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">☆</text>
+</g>
+<g id="rail-prev">
+<title>Prev</title>
+<rect x="872.490" y="421.371" width="38.185" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M874.4903474903475 446.89961389961394H908.6756756756757" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="891.583" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">◀</text>
+</g>
+<g id="rail-next">
+<title>Next</title>
+<rect x="916.892" y="421.371" width="38.185" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M918.8918918918919 446.89961389961394H953.0772200772201" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="935.985" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">▶</text>
+</g>
+<g id="rail-save">
+<title>Save</title>
+<rect x="962.181" y="421.371" width="75.483" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M964.1814671814672 446.89961389961394H1035.6640926640925" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="999.923" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">SAVE</text>
+</g>
+<g id="rail-panel">
+<title>Panel</title>
+<rect x="1043.880" y="421.371" width="38.185" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1045.8803088803088 446.89961389961394H1080.065637065637" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1062.973" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">PANEL</text>
+</g>
+<g id="rail-global">
+<title>Global</title>
+<rect x="1088.282" y="421.371" width="46.178" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1090.2818532818533 446.89961389961394H1132.4594594594596" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1111.371" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">GLOBAL</text>
+</g>
+<g id="rail-keyboard">
+<title>Keyboard</title>
+<rect x="1140.676" y="421.371" width="38.185" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1142.6756756756756 446.89961389961394H1176.8610038610038" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1159.768" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">KEYS</text>
+</g>
+<g id="rail-lfo">
+<title>Lfo</title>
+<rect x="1185.077" y="421.371" width="38.185" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1187.07722007722 446.89961389961394H1221.2625482625483" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1204.170" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">LFO</text>
+</g>
+<g id="rail-arp">
+<title>Arp</title>
+<rect x="1229.479" y="421.371" width="38.185" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1231.4787644787646 446.89961389961394H1265.6640926640928" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1248.571" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">ARP</text>
+</g>
+<g id="rail-mpe">
+<title>Mpe</title>
+<rect x="1273.880" y="421.371" width="38.185" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1275.8803088803088 446.89961389961394H1310.065637065637" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1292.973" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">EXP</text>
+</g>
+<g id="rail-settings">
+<title>Settings</title>
+<rect x="1318.282" y="421.371" width="38.185" height="27.529" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1320.2818532818533 446.89961389961394H1354.4671814671815" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1337.375" y="438.735" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">⚙</text>
+</g>
+</g>
+<g id="presets-overlay">
+<rect x="0.000" y="462.000" width="1380.000" height="326.000" fill="#eae6db" />
+<path d="M0 462H1380" fill="none" stroke="#1d1d1b" stroke-width="3" />
+<rect x="27.973" y="484.865" width="305.039" height="20.869" fill="#302922" stroke="#1d1d1b" stroke-width="1.2"/>
+<rect x="27.973" y="511.062" width="305.039" height="265.077" fill="#302922" stroke="#1d1d1b" stroke-width="1.2"/>
+<rect x="361.429" y="484.865" width="655.367" height="291.274" fill="#302922" stroke="#1d1d1b" stroke-width="1.2"/>
+<rect x="1045.212" y="570.560" width="301.042" height="205.579" fill="#302922" stroke="#1d1d1b" stroke-width="1.2"/>
+<text x="27.973" y="480.305" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="start" fill="#1d1d1b">FIND</text>
+<text x="361.429" y="480.305" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="start" fill="#1d1d1b">PRESETS</text>
+<text x="1045.212" y="480.305" font-family="Arial,sans-serif" font-size="12" font-weight="700" text-anchor="start" fill="#1d1d1b">PRESET</text>
+<rect x="446.917" y="465.320" width="83.000" height="16.000" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M448.91698841698843 479.3204633204633H527.9169884169885" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="488.417" y="476.920" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">ALL</text>
+<rect x="544.600" y="465.320" width="83.000" height="16.000" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M546.6003861003861 479.3204633204633H625.6003861003861" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="586.100" y="476.920" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">FACTORY</text>
+<rect x="642.284" y="465.320" width="83.000" height="16.000" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M644.2837837837837 479.3204633204633H723.2837837837837" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="683.784" y="476.920" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">MINE</text>
+<rect x="739.967" y="465.320" width="83.000" height="16.000" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M741.9671814671815 479.3204633204633H820.9671814671815" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="781.467" y="476.920" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">FAVORITES</text>
+<rect x="1038.996" y="492.635" width="72.819" height="27.085" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1040.996138996139 517.7200772200772H1109.8146718146718" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1075.405" y="509.778" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">RENAME</text>
+<rect x="1119.363" y="492.635" width="72.819" height="27.085" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1121.3629343629343 517.7200772200772H1190.181467181467" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1155.772" y="509.778" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">TAGS</text>
+<rect x="1199.730" y="492.635" width="72.819" height="27.085" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1201.7297297297298 517.7200772200772H1270.5482625482625" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1236.139" y="509.778" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">DELETE</text>
+<rect x="1280.097" y="492.635" width="72.819" height="27.085" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1282.096525096525 517.7200772200772H1350.9150579150578" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1316.506" y="509.778" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">REVERT</text>
+<rect x="1038.996" y="536.149" width="72.819" height="27.085" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1040.996138996139 561.2335907335906H1109.8146718146718" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1075.405" y="553.291" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">SAVE AS</text>
+<rect x="1119.363" y="536.149" width="72.819" height="27.085" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1121.3629343629343 561.2335907335906H1190.181467181467" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1155.772" y="553.291" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">RESTORE</text>
+<rect x="1199.730" y="536.149" width="72.819" height="27.085" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1201.7297297297298 561.2335907335906H1270.5482625482625" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1236.139" y="553.291" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">MIDI LEARN</text>
+<rect x="1280.097" y="536.149" width="72.819" height="27.085" fill="#e5e1d6" stroke="#1d1d1b" stroke-width="1"/>
+<path d="M1282.096525096525 561.2335907335906H1350.9150579150578" fill="none" stroke="#c4c1b7" stroke-width="0.8" />
+<text x="1316.506" y="553.291" font-family="Arial,sans-serif" font-size="10" font-weight="700" text-anchor="middle" fill="#1d1d1b">CLOSE</text>
+<g id="preset-glyph-sample">
+<title>Example preset list row drawn with source dot-matrix glyphs</title>
+<circle cx="373.417" cy="498.185" r="0.570" fill="#edac58" />
+<circle cx="375.193" cy="498.185" r="0.570" fill="#edac58" />
+<circle cx="376.969" cy="498.185" r="0.570" fill="#edac58" />
+<circle cx="375.193" cy="499.961" r="0.570" fill="#edac58" />
+<circle cx="375.193" cy="501.737" r="0.570" fill="#edac58" />
+<circle cx="375.193" cy="503.514" r="0.570" fill="#edac58" />
+<circle cx="375.193" cy="505.290" r="0.570" fill="#edac58" />
+<circle cx="375.193" cy="507.066" r="0.570" fill="#edac58" />
+<circle cx="373.417" cy="508.842" r="0.570" fill="#edac58" />
+<circle cx="375.193" cy="508.842" r="0.570" fill="#edac58" />
+<circle cx="376.969" cy="508.842" r="0.570" fill="#edac58" />
+<circle cx="382.297" cy="498.185" r="0.570" fill="#edac58" />
+<circle cx="389.402" cy="498.185" r="0.570" fill="#edac58" />
+<circle cx="382.297" cy="499.961" r="0.570" fill="#edac58" />
+<circle cx="389.402" cy="499.961" r="0.570" fill="#edac58" />
+<circle cx="382.297" cy="501.737" r="0.570" fill="#edac58" />
+<circle cx="384.073" cy="501.737" r="0.570" fill="#edac58" />
+<circle cx="389.402" cy="501.737" r="0.570" fill="#edac58" />
+<circle cx="382.297" cy="503.514" r="0.570" fill="#edac58" />
+<circle cx="385.849" cy="503.514" r="0.570" fill="#edac58" />
+<circle cx="389.402" cy="503.514" r="0.570" fill="#edac58" />
+<circle cx="382.297" cy="505.290" r="0.570" fill="#edac58" />
+<circle cx="387.625" cy="505.290" r="0.570" fill="#edac58" />
+<circle cx="389.402" cy="505.290" r="0.570" fill="#edac58" />
+<circle cx="382.297" cy="507.066" r="0.570" fill="#edac58" />
+<circle cx="389.402" cy="507.066" r="0.570" fill="#edac58" />
+<circle cx="382.297" cy="508.842" r="0.570" fill="#edac58" />
+<circle cx="389.402" cy="508.842" r="0.570" fill="#edac58" />
+<circle cx="394.730" cy="498.185" r="0.570" fill="#edac58" />
+<circle cx="396.506" cy="498.185" r="0.570" fill="#edac58" />
+<circle cx="398.282" cy="498.185" r="0.570" fill="#edac58" />
+<circle cx="396.506" cy="499.961" r="0.570" fill="#edac58" />
+<circle cx="396.506" cy="501.737" r="0.570" fill="#edac58" />
+<circle cx="396.506" cy="503.514" r="0.570" fill="#edac58" />
+<circle cx="396.506" cy="505.290" r="0.570" fill="#edac58" />
+<circle cx="396.506" cy="507.066" r="0.570" fill="#edac58" />
+<circle cx="394.730" cy="508.842" r="0.570" fill="#edac58" />
+<circle cx="396.506" cy="508.842" r="0.570" fill="#edac58" />
+<circle cx="398.282" cy="508.842" r="0.570" fill="#edac58" />
+<circle cx="403.610" cy="498.185" r="0.570" fill="#edac58" />
+<circle cx="405.386" cy="498.185" r="0.570" fill="#edac58" />
+<circle cx="407.162" cy="498.185" r="0.570" fill="#edac58" />
+<circle cx="408.938" cy="498.185" r="0.570" fill="#edac58" />
+<circle cx="410.714" cy="498.185" r="0.570" fill="#edac58" />
+<circle cx="407.162" cy="499.961" r="0.570" fill="#edac58" />
+<circle cx="407.162" cy="501.737" r="0.570" fill="#edac58" />
+<circle cx="407.162" cy="503.514" r="0.570" fill="#edac58" />
+<circle cx="407.162" cy="505.290" r="0.570" fill="#edac58" />
+<circle cx="407.162" cy="507.066" r="0.570" fill="#edac58" />
+<circle cx="407.162" cy="508.842" r="0.570" fill="#edac58" />
+</g>
+<path d="M1365 786l12 -12 M1369 786l8 -8 M1373 786l4 -4" fill="none" stroke="#1d1d1b" stroke-width="1.2" />
+</g>
+</svg>
