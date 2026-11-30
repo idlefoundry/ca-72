@@ -117,9 +117,11 @@ def move_inventory(snapshot):
             place(c, *c["pos"], (-75, -34, 75, 34))
         elif control_id == "note_priority":
             place(c, 255, 1111, (-60, -44, 64, 48))
+        elif re.fullmatch(r"lfo[1-4]_mode", control_id):
+            place(c, *c["pos"], (-60, -44, 64, 48))
         elif re.fullmatch(r"lfo[1-4]_mono", control_id):
             x, y = c["pos"]
-            place(c, x - 11, y + 11)
+            place(c, x - 11, y + 18)
         elif re.fullmatch(r"lfo[1-4]_level", control_id):
             place(c, *c["pos"], (-30, -30, 30, 30))
         elif surface == "macro":
@@ -128,6 +130,9 @@ def move_inventory(snapshot):
                 place(c, x, y - 7)
             elif c["kind"] == "jack":
                 place(c, x, y + 4)
+            else:
+                l, t, r, b = c["hit"]
+                place(c, x, y + 4, (l-x-4, t-y-4, r-x+4, b-y+4))
         elif surface == "standalone":
             x = 3108 - DESK_PLATE[0] - 261
             y = DESK_PLATE[1] + 130 - SHIFT + 41

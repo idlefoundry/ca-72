@@ -2070,7 +2070,7 @@ surface = "lfo"
 element = "lfo1_mode"
 states = ["lfo1_mode: Free", "lfo1_mode: Retrig", "lfo1_mode: Env"]
 pos = [936.75, 1152.0]
-hit = [892.3333333333334, 1123.0, 981.1666666666666, 1181.0]
+hit = [876.75, 1108.0, 1000.75, 1200.0]
 
 [[controls]]
 id = "lfo1_mono"
@@ -2080,8 +2080,8 @@ param = ["lfo1_mono"]
 surface = "lfo"
 element = "lfo1_mono"
 states = ["released", "pressed", "lfo1_mono: Off", "lfo1_mono: On"]
-pos = [873.75, 1225.0]
-hit = [837.75, 1207.0, 942.75, 1243.0]
+pos = [873.75, 1232.0]
+hit = [837.75, 1214.0, 942.75, 1250.0]
 
 [[controls]]
 id = "lfo1_on"
@@ -2224,7 +2224,7 @@ surface = "lfo"
 element = "lfo2_mode"
 states = ["lfo2_mode: Free", "lfo2_mode: Retrig", "lfo2_mode: Env"]
 pos = [1614.25, 1152.0]
-hit = [1569.8333333333333, 1123.0, 1658.6666666666667, 1181.0]
+hit = [1554.25, 1108.0, 1678.25, 1200.0]
 
 [[controls]]
 id = "lfo2_mono"
@@ -2234,8 +2234,8 @@ param = ["lfo2_mono"]
 surface = "lfo"
 element = "lfo2_mono"
 states = ["released", "pressed", "lfo2_mono: Off", "lfo2_mono: On"]
-pos = [1551.25, 1225.0]
-hit = [1515.25, 1207.0, 1620.25, 1243.0]
+pos = [1551.25, 1232.0]
+hit = [1515.25, 1214.0, 1620.25, 1250.0]
 
 [[controls]]
 id = "lfo2_on"
@@ -2378,7 +2378,7 @@ surface = "lfo"
 element = "lfo3_mode"
 states = ["lfo3_mode: Free", "lfo3_mode: Retrig", "lfo3_mode: Env"]
 pos = [2291.75, 1152.0]
-hit = [2247.3333333333335, 1123.0, 2336.1666666666665, 1181.0]
+hit = [2231.75, 1108.0, 2355.75, 1200.0]
 
 [[controls]]
 id = "lfo3_mono"
@@ -2388,8 +2388,8 @@ param = ["lfo3_mono"]
 surface = "lfo"
 element = "lfo3_mono"
 states = ["released", "pressed", "lfo3_mono: Off", "lfo3_mono: On"]
-pos = [2228.75, 1225.0]
-hit = [2192.75, 1207.0, 2297.75, 1243.0]
+pos = [2228.75, 1232.0]
+hit = [2192.75, 1214.0, 2297.75, 1250.0]
 
 [[controls]]
 id = "lfo3_on"
@@ -2532,7 +2532,7 @@ surface = "lfo"
 element = "lfo4_mode"
 states = ["lfo4_mode: Free", "lfo4_mode: Retrig", "lfo4_mode: Env"]
 pos = [2969.25, 1152.0]
-hit = [2924.8333333333335, 1123.0, 3013.6666666666665, 1181.0]
+hit = [2909.25, 1108.0, 3033.25, 1200.0]
 
 [[controls]]
 id = "lfo4_mono"
@@ -2542,8 +2542,8 @@ param = ["lfo4_mono"]
 surface = "lfo"
 element = "lfo4_mono"
 states = ["released", "pressed", "lfo4_mono: Off", "lfo4_mono: On"]
-pos = [2906.25, 1225.0]
-hit = [2870.25, 1207.0, 2975.25, 1243.0]
+pos = [2906.25, 1232.0]
+hit = [2870.25, 1214.0, 2975.25, 1250.0]
 
 [[controls]]
 id = "lfo4_on"
@@ -2674,8 +2674,8 @@ param = []
 surface = "macro"
 element = "macro1/name"
 states = ["blank", "live", "editing", "invalid"]
-pos = [102.0, 1091.0]
-hit = [28.0, 1077.0, 176.0, 1105.0]
+pos = [102.0, 1095.0]
+hit = [24.0, 1077.0, 180.0, 1113.0]
 
 [[controls]]
 id = "macro2"
@@ -2707,8 +2707,8 @@ param = []
 surface = "macro"
 element = "macro2/name"
 states = ["blank", "live", "editing", "invalid"]
-pos = [274.0, 1091.0]
-hit = [200.0, 1077.0, 348.0, 1105.0]
+pos = [274.0, 1095.0]
+hit = [196.0, 1077.0, 352.0, 1113.0]
 
 [[controls]]
 id = "macro3"
@@ -2740,8 +2740,8 @@ param = []
 surface = "macro"
 element = "macro3/name"
 states = ["blank", "live", "editing", "invalid"]
-pos = [102.0, 1321.0]
-hit = [28.0, 1307.0, 176.0, 1335.0]
+pos = [102.0, 1325.0]
+hit = [24.0, 1307.0, 180.0, 1343.0]
 
 [[controls]]
 id = "macro4"
@@ -2773,8 +2773,8 @@ param = []
 surface = "macro"
 element = "macro4/name"
 states = ["blank", "live", "editing", "invalid"]
-pos = [274.0, 1321.0]
-hit = [200.0, 1307.0, 348.0, 1335.0]
+pos = [274.0, 1325.0]
+hit = [196.0, 1307.0, 352.0, 1343.0]
 
 [[controls]]
 id = "macro5"
@@ -2806,8 +2806,8 @@ param = []
 surface = "macro"
 element = "macro5/name"
 states = ["blank", "live", "editing", "invalid"]
-pos = [102.0, 1551.0]
-hit = [28.0, 1537.0, 176.0, 1565.0]
+pos = [102.0, 1555.0]
+hit = [24.0, 1537.0, 180.0, 1573.0]
 
 [[controls]]
 id = "macro6"
@@ -2839,8 +2839,8 @@ param = []
 surface = "macro"
 element = "macro6/name"
 states = ["blank", "live", "editing", "invalid"]
-pos = [274.0, 1551.0]
-hit = [200.0, 1537.0, 348.0, 1565.0]
+pos = [274.0, 1555.0]
+hit = [196.0, 1537.0, 352.0, 1573.0]
 
 [[controls]]
 id = "main_output"

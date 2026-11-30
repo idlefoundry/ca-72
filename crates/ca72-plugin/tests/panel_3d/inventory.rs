@@ -435,10 +435,11 @@ fn keys_and_modulation(inv: &mut Inventory) {
     );
     for n in 0..macros::MACROS {
         let prefix = format!("macro{}", n + 1);
+        let (x, y, w, h) = macros::name_at(n);
         inv.screen(
             "macro",
             &format!("{prefix}.name"),
-            macros::name_at(n),
+            (x - 4.0, y - 4.0, w + 8.0, h + 8.0),
             VALUE,
         );
         inv.add(

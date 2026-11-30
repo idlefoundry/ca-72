@@ -291,8 +291,10 @@ def part(d, c, glyphs, value=None, state="neutral", at=None, caption=None):
                "#61472b" if state == "selected" else "url(#body)", 5)
         if kind == "toggle":
             d.circle(x, y, 16, "#211b14", "#82674d", 2)
-            ty = -24 if state == "live" else -10
-            d.add(f'<path d="M{x} {y+7} V{y+ty}" stroke="#b5a788" stroke-width="13" stroke-linecap="round"/>')
+            travel = -24 if state == "live" else -10
+            horizontal = control_id == "note_priority" or c["surface"] == "lfo"
+            lever = f"M{x+7} {y} H{x+travel}" if horizontal else f"M{x} {y+7} V{y+travel}"
+            d.add(f'<path d="{lever}" stroke="#b5a788" stroke-width="13" stroke-linecap="round"/>')
         if label in ("★", "‹", "›"):
             if label == "★":
                 pts = [(x + math.sin(i * math.pi / 5) * (13 if i % 2 == 0 else 5),
