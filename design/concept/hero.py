@@ -8,8 +8,8 @@ import bpy
 from mathutils import Vector
 
 from draw import (
-    DESIGN, HEIGHT, PANEL_FOOT, WIDTH, drawing_top, inputs, line, print_layers, save, svg,
-    text, white_key_shapes,
+    ACTIVE, DESIGN, DOTS, HEIGHT, PANEL_FOOT, RED_SWITCHES, WIDTH, drawing_top,
+    inputs, line, performance_label, print_layers, save, svg, text, velocity_label, white_key_shapes,
 )
 
 sys.path.insert(0, str(DESIGN.parent / "tools/panel-3d"))
@@ -108,18 +108,40 @@ def face_material(base, head, mask, glyphs, top, mast_bottom):
     links.new(fissure.outputs["Result"], paint_bump.inputs["Height"])
     engraving = nodes.new("ShaderNodeBump")
     engraving.invert = True
-    engraving.inputs["Distance"].default_value = .00036
-    engraving.inputs["Strength"].default_value = .55
+    engraving.inputs["Distance"].default_value = .00054
+    engraving.inputs["Strength"].default_value = .87
     links.new(image(glyphs).outputs["Alpha"], engraving.inputs["Height"])
     links.new(paint_bump.outputs["Normal"], engraving.inputs["Normal"])
     links.new(engraving.outputs["Normal"], shader.inputs["Normal"])
 
 
+def display_shader(path, emission):
+    glass = material(f"Live artwork · {path.stem}", "#231b13", .53)
+    nodes, links = glass.node_tree.nodes, glass.node_tree.links
+    source = nodes.new("ShaderNodeTexImage")
+    source.image = bpy.data.images.load(str(path), check_existing=True)
+    alpha = source.outputs["Alpha"]
+    if path.stem.startswith("display-"):
+        alpha_curve = nodes.new("ShaderNodeMath")
+        alpha_curve.operation = "POWER"
+        alpha_curve.inputs[1].default_value = 1.45
+        links.new(alpha, alpha_curve.inputs[0])
+        alpha = alpha_curve.outputs[0]
+    shader = nodes.get("Principled BSDF")
+    links.new(alpha, shader.inputs["Alpha"])
+    links.new(source.outputs["Color"], shader.inputs["Base Color"])
+    links.new(source.outputs["Color"], shader.inputs["Emission Color"])
+    shader.inputs["Emission Strength"].default_value = emission
+    return glass
+
+
 class Panel:
-    def __init__(self, top, mats, key_shapes):
+    def __init__(self, top, mats, key_shapes, artwork):
         self.middle = (HEIGHT + top) * .5
         self.mats = mats
         self.key_shapes = key_shapes
+        self.artwork = artwork
+        self.rockers = {}
 
     def xy(self, x, y):
         return ((x - WIDTH / 2) * SCALE, (self.middle - y) * SCALE)
@@ -242,10 +264,26 @@ class Panel:
 
     def switch(self, name, x, y, w, h):
         self.cuboid(f"{name}.recess", x, y, w * .91, h * .86, FACE_Z, .0035, "base")
-        cap = self.cuboid(name, x, y, w * .76, h * .68, FACE_Z + .003, .0057, "phenolic")
-        cap.rotation_euler.y = .055 if w > h else 0
-        cap.rotation_euler.x = .08 if h > w else 0
-        self.cuboid(f"{name}.index", x, y, min(w * .27, 26), 3, FACE_Z + .0088, .0003, "ink", .0001)
+        cap = self.cuboid(name, x, y, w * .73, h * .66, FACE_Z + .003, .006, "phenolic")
+        lens_w, lens_h = (w * .25, h * .23) if w > h else (w * .31, h * .19)
+        lens = self.cuboid(f"{name}.lens", x, y, lens_w, lens_h, FACE_Z + .009, .0014, "button_off")
+        lens.parent = cap
+        lens.location -= cap.location
+        lens.location.x += w * .19 * SCALE if w > h else 0
+        lens.location.y += h * .19 * SCALE if h > w else 0
+        self.rockers[name] = (cap, lens, w > h)
+        self.set_switch(name, name in ACTIVE)
+
+    def set_switch(self, name, active):
+        cap, lens, horizontal = self.rockers[name]
+        angle = .14 if active else -.14
+        cap.rotation_euler.y = angle if horizontal else 0
+        cap.rotation_euler.x = -angle if not horizontal else 0
+        cap.location.z = FACE_Z + (.0053 if active else .0060)
+        material_name = "button_off"
+        if active:
+            material_name = "button_red" if name in RED_SWITCHES else "button_lit"
+        lens.data.materials[0] = self.mats[material_name]
 
     def lamp_button(self, name, x, y, w, h, lit):
         self.cuboid(f"{name}.frame", x, y, w * .98, h * .97, FACE_Z, .0044, "base")
@@ -253,9 +291,30 @@ class Panel:
         lens = "button_lit" if lit else "button_off"
         self.cuboid(name, x, y, w * .73, h * .65, FACE_Z + .006, .0029, lens, .0009)
 
-    def glass(self, name, x, y, w, h):
+    def glass(self, name, x, y, w, h, art=None):
         self.cuboid(f"{name}.bezel", x, y, w, h, FACE_Z, .0036, "base")
-        self.cuboid(name, x, y, w - 12, h - 9, FACE_Z + .0033, .0013, "glass")
+        self.cuboid(name, x, y, w - 8, h - 6, FACE_Z + .0033, .0013, "glass")
+        if art is None:
+            return
+        art_w, art_h = (min(w - 12, 625), h - 7) if art == "display-preset" else (w - 10, h - 7)
+        if art.startswith("quality-"):
+            art_w = art_h
+        if art == "display-preset":
+            x += (art_w - w) / 2 + 12
+        px, py = self.xy(x, y)
+        bpy.ops.mesh.primitive_plane_add(size=1, location=(px, py, FACE_Z + .0047))
+        artwork = bpy.context.object
+        artwork.name = f"{name}.art"
+        artwork.scale = (art_w * SCALE, art_h * SCALE, 1)
+        artwork.data.materials.append(display_shader(self.artwork / f"{art}.png", .35 if art.startswith("quality-") else 1.65))
+
+    def grip(self, name, x, y):
+        for index in range(3):
+            ridge = self.cuboid(f"{name}.{index}", x + 7 + 8 * index, y + 8,
+                               3.8, 27, FACE_Z, .002, "guard", .00026)
+            ridge.rotation_euler.z = -.62
+        scene_object = bpy.data.objects.new(name, None)
+        bpy.context.collection.objects.link(scene_object)
 
     def wheel(self, name, x, y, w, h):
         self.cuboid(f"{name}.recess", x, y, w, h, FACE_Z, .005, "base")
@@ -272,7 +331,7 @@ class Panel:
         if kind in {"knob", "selector"}:
             self.round_control(name, x, y, min(w, h) * .41, kind == "selector")
         elif c["id"] == "quality_indicator":
-            self.glass(name, x, y, w * .94, h * .86)
+            self.glass(name, x, y, w * .94, h * .95, "quality-hi")
         elif kind == "lamp":
             shade = "amber" if c["id"] == "power_lamp" else "overload"
             self.jewel(name, x, y, min(w, h) * .37, shade)
@@ -286,18 +345,20 @@ class Panel:
             self.switch(name, x, y, w, h)
 
     def lower(self, c):
-        if c["surface"] not in {"rail", "wheels", "keys"}:
+        if c["surface"] not in {"rail", "wheels", "keys", "window"}:
             return
         x, y = c["pos"]
         x0, y0, x1, y1 = c["hit"]
         w, h = x1 - x0, y1 - y0
         name, kind = c["element"], c["kind"]
-        if kind == "white_key":
+        if c["id"] == "resize_grip":
+            self.grip(name, x, y)
+        elif kind == "white_key":
             self.natural_key(name, self.key_shapes[c["id"]])
         elif kind == "black_key":
             self.cuboid(name, x, (y0 + y1) / 2, w, h, FACE_Z + .003, .015, "phenolic", .0012)
         elif kind == "display":
-            self.glass(name, x, y, w, h)
+            self.glass(name, x, y, w, h, f"display-{DOTS[c['id']]}" if c["id"] in DOTS else None)
         elif kind == "wheel":
             self.wheel(name, x, y, w, h)
         elif kind == "jack":
@@ -324,7 +385,7 @@ def main():
     ink = print_layers(layout, controls)
     ink.extend([line(30, PANEL_FOOT + 1, WIDTH - 30, PANEL_FOOT + 1, 4),
                 line(30, 1034, WIDTH - 30, 1034, 3),
-                text(193, 1063, "PERFORMANCE", 25)])
+                text(110, 1078, "PERFORMANCE", 22), velocity_label()])
     for c in controls:
         x, y = c["pos"]
         if c["surface"] == "rail" and c["id"] != "rail.name":
@@ -332,36 +393,44 @@ def main():
             ink.append(text(x, y + 43, word, min(19, (c["hit"][2] - c["hit"][0]) / 5)))
         if c["surface"] == "wheels":
             if c["kind"] == "wheel":
-                ink.append(text(x, c["hit"][3] + 18, c["label"].split(" ")[0], 18))
+                ink.append(text(x, c["hit"][3] + 18, performance_label(c), 23))
             elif c["kind"] in {"toggle", "switch"}:
-                label = c["label"].split(" (")[0]
+                label = performance_label(c)
                 ink.append(text(x, c["hit"][3] + 17, label, 20))
-    save(args.output, "hero-ink", svg(HEIGHT - top, ink, top), 6216)
     captions = [mark for mark in ink if mark.startswith("<text")]
+    cut_edges = []
+    for caption in captions:
+        shadow = caption.replace("fill=", 'stroke-width="2.4" stroke="#18262d" fill=')
+        rim = caption.replace("fill=", 'stroke-width="1.0" stroke="#938c78" fill=')
+        cut_edges.extend([f'<g transform="translate(0 -1.8)">{shadow}</g>',
+                          f'<g transform="translate(0 1.1)">{rim}</g>'])
+    save(args.output, "hero-ink", svg(HEIGHT - top, [*cut_edges, *ink], top), 6216)
     save(args.output, "hero-engraving", svg(HEIGHT - top, captions, top), 6216)
 
     scene, backend = studio_rig.reset_scene(samples=args.samples)
-    if backend == "CPU":
-        raise SystemExit("The concept render requires an available OptiX or CUDA GPU.")
+    if backend != "OPTIX":
+        raise SystemExit(f"The Omarchy concept batch requires OptiX, got {backend}.")
     mats = {
-        "enamel": material("Baked grey-blue crackle enamel", "#3d5466", .78),
-        "cabinet": material("Baked grey-blue apron", "#3d5466", .78, grain=.00006),
+        "enamel": material("Baked grey-blue crackle enamel", "#434f58", .78),
+        "cabinet": material("Baked grey-blue apron", "#434f58", .78, grain=.00006),
         "base": material("Blackened chassis steel", "#161c1e", .62, .45),
-        "phenolic": material("Matte graphite phenolic", "#263743", .64, grain=.00004),
+        "phenolic": material("Matte graphite phenolic", "#252927", .86, grain=.00008),
         "dial": material("Graphite dial insert", "#252c2c", .67, .07),
         "alloy": material("Satin anodized alloy", "#9ba7a8", .36, .72),
         "guard": material("Blackened work-hardened toggle guard", "#3f474a", .48, .66),
         "glass": material("Smoked amber glass", "#3a2c24", .30, .10),
         "button_off": material("Unlit smoked amber lens", "#584631", .42),
-        "button_lit": material("Lit amber pushbutton lens", "#e0aa47", .38, emission=.31),
-        "amber": material("Short amber jewel", "#bd6227", .37, emission=.42),
+        "button_lit": material("Lit amber pushbutton lens", "#e0aa47", .40, emission=.38),
+        "button_red": material("Lit rust-red lens", "#b8573a", .42, emission=.52),
+        "amber": material("Signal-red power jewel", "#a34f3a", .40, emission=.34),
         "overload": material("Dark red jewel", "#632a22", .43),
         "ink": material("Ivory inlay", "#ede5d1", .69),
         "keys": material("Ivory key caps", "#d8d0b7", .47),
     }
     face_material(mats["enamel"], "#25343e", args.output / "hero-ink.png",
                   args.output / "hero-engraving.png", top, top + layout["panel"]["wood"])
-    panel = Panel(top, mats, white_key_shapes(args.output))
+    mats["phenolic"].node_tree.nodes.get("Principled BSDF").inputs["Specular IOR Level"].default_value = .13
+    panel = Panel(top, mats, white_key_shapes(args.output), args.output / "native-art")
     mid = (HEIGHT + top) * .5
     panel.cabinet(top)
     px, py = panel.xy(WIDTH / 2, mid)
@@ -381,19 +450,25 @@ def main():
         else:
             panel.lower(control)
 
-    visible = {"upper", "keys", "rail", "wheels"}
+    visible = {"upper", "keys", "rail", "wheels", "window"}
     missing = [c["element"] for c in controls
                if c["surface"] in visible and c["element"] not in scene.objects]
     if missing:
         raise RuntimeError(f"Representative hero objects are missing: {missing}")
     studio_rig.setup_studio_lights(scene)
     tube = scene.objects["KeySoftbox"]
-    tube.data.energy = 5.5
-    tube.data.size = .94
-    tube.data.size_y = .079
-    tube.data.color = (.89, .96, 1.0)
-    scene.objects["FillSoftbox"].data.energy = 1.4
-    scene.objects["RimStrip"].data.color = (.88, .97, 1.0)
+    tube.location = (0, .24, .67)
+    tube.rotation_euler = (Vector((0, 0, 0)) - tube.location).to_track_quat("-Z", "Y").to_euler()
+    tube.data.energy = 9
+    tube.data.size = 1.52
+    tube.data.size_y = .098
+    tube.data.color = (.95, .98, 1.0)
+    fill = scene.objects["FillSoftbox"]
+    fill.location = (0, -.29, .57)
+    fill.rotation_euler = (Vector((0, 0, 0)) - fill.location).to_track_quat("-Z", "Y").to_euler()
+    fill.data.energy = 1.9
+    fill.data.size = 1.34
+    scene.objects["RimStrip"].data.color = (.94, .98, 1.0)
     width = args.width
     height = round(width * (HEIGHT - top) / WIDTH)
     camera = studio_rig.make_ortho_cam(scene, 0, 0, width, height, width / (WIDTH * SCALE))
@@ -401,6 +476,21 @@ def main():
     print(f"{backend}, {width} x {height}, {args.samples} samples, "
           f"{sum(c['surface'] in visible for c in controls)} named hero parts", flush=True)
     bpy.ops.render.render(write_still=True)
+
+    # One physical rocker, twice, with identical camera, rig and crop.
+    switch = next(c for c in controls if c["id"] == "osc1_on")
+    x, y = switch["pos"]
+    scene.render.use_border = scene.render.use_crop_to_border = True
+    scene.render.border_min_x, scene.render.border_max_x = (x - 100) / WIDTH, (x + 105) / WIDTH
+    scene.render.border_min_y = 1 - (y + 89 - top) / (HEIGHT - top)
+    scene.render.border_max_y = 1 - (y - 56 - top) / (HEIGHT - top)
+    for enabled in (True, False):
+        panel.set_switch("osc1_on", enabled)
+        suffix = "on" if enabled else "off"
+        scene.render.filepath = str(args.output / f"switch-osc1-{suffix}.png")
+        bpy.ops.render.render(write_still=True)
+    panel.set_switch("osc1_on", True)
+    scene.render.use_border = scene.render.use_crop_to_border = False
 
     # Supplemental profile evidence. The primary camera above stays face-on.
     scene.render.resolution_x = 1920

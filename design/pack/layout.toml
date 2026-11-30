@@ -11,7 +11,7 @@ wood = 90
 power = [2950, 908]
 lamp = [3030, 908]
 overload = [1375, 729]
-ultra = [2773, 908]
+ultra = [2770, 911]
 plate = [2530, -85]
 phones = [2923, 440, 32]
 screws = [[30, -45, 8], [3078, -45, 8], [30, 988, 8], [3078, 988, 8]]
@@ -78,31 +78,31 @@ on = "top"
 
 [[control]]
 param = "osc2_timed"
-at = [180, 489]
+at = [271, 489]
 
 [[control]]
 param = "osc3_timed"
-at = [180, 684]
+at = [271, 684]
 
 [[control]]
 param = "osc1_shape_mod"
-at = [665, 294]
+at = [553, 294]
 
 [[control]]
 param = "osc2_shape_mod"
-at = [665, 489]
+at = [553, 489]
 
 [[control]]
 param = "osc3_shape_mod"
-at = [665, 684]
+at = [553, 684]
 
 [[control]]
 param = "osc1_volume"
-at = [1020, 174]
+at = [1020, 187]
 
 [[control]]
 param = "osc1_on"
-at = [1211, 174]
+at = [1211, 187]
 size = [108, 50]
 colour = "blue"
 on = "right"
@@ -531,40 +531,20 @@ from = [2175, 360]
 to = [2557, 360]
 width = 2
 
-[[line]]
-from = [1321, 174]
-to = [1417, 174]
-width = 2
 
-[[line]]
-from = [1331, 534]
-to = [1417, 534]
-width = 2
 
 [[line]]
 from = [2670, 345]
 to = [3020, 345]
 width = 2
 
-[[line]]
-from = [1570, 910]
-to = [2400, 910]
-width = 2
 
 [[text]]
 at = [244, 906]
 text = "OPERATIONS"
 size = 38
 
-[[text]]
-at = [1984, 883]
-text = "ENGINE STATUS"
-size = 29
 
-[[text]]
-at = [1984, 950]
-text = "LO / HI / ULTRA"
-size = 23
 
 [[text]]
 at = [78, 202]
@@ -582,8 +562,8 @@ text = "OSC 3"
 size = 22
 
 [[text]]
-at = [1355, 200]
-text = "RETURN"
+at = [1359, 360]
+text = "OUTPUT RETURN"
 size = 21
 
 [[text]]
@@ -632,17 +612,17 @@ text = "MOD MIX"
 size = 23
 
 [[text]]
-at = [180, 268]
+at = [180, 275]
 text = "RANGE"
 size = 23
 
 [[text]]
-at = [180, 463]
+at = [180, 470]
 text = "RANGE"
 size = 23
 
 [[text]]
-at = [180, 658]
+at = [180, 665]
 text = "RANGE"
 size = 23
 
@@ -657,62 +637,62 @@ text = "FREQUENCY"
 size = 23
 
 [[text]]
-at = [665, 268]
+at = [665, 275]
 text = "WAVEFORM"
 size = 23
 
 [[text]]
-at = [665, 463]
+at = [665, 470]
 text = "WAVEFORM"
 size = 23
 
 [[text]]
-at = [665, 658]
+at = [665, 665]
 text = "WAVEFORM"
 size = 23
 
 [[text]]
-at = [435, 816]
+at = [314, 752]
 text = "OSC 3 KEY FOLLOW"
 size = 21
 
 [[text]]
-at = [245, 490]
+at = [335, 490]
 text = "TIMED"
 size = 18
 
 [[text]]
-at = [245, 685]
+at = [335, 685]
 text = "TIMED"
 size = 18
 
 [[text]]
-at = [730, 295]
+at = [618, 295]
 text = "MOD"
 size = 18
 
 [[text]]
-at = [730, 490]
+at = [618, 490]
 text = "MOD"
 size = 18
 
 [[text]]
-at = [730, 685]
+at = [618, 685]
 text = "MOD"
 size = 18
 
 [[text]]
-at = [920, 174]
+at = [910, 187]
 text = "OSC 1"
 size = 23
 
 [[text]]
-at = [1211, 221]
+at = [1211, 234]
 text = "IN"
 size = 23
 
 [[text]]
-at = [920, 738]
+at = [910, 738]
 text = "EXT"
 size = 23
 
@@ -722,7 +702,7 @@ text = "IN"
 size = 23
 
 [[text]]
-at = [920, 315]
+at = [910, 315]
 text = "OSC 2"
 size = 23
 
@@ -732,7 +712,7 @@ text = "IN"
 size = 23
 
 [[text]]
-at = [920, 597]
+at = [910, 597]
 text = "NOISE"
 size = 23
 
@@ -742,7 +722,7 @@ text = "IN"
 size = 23
 
 [[text]]
-at = [920, 456]
+at = [910, 456]
 text = "OSC 3"
 size = 23
 
@@ -752,7 +732,7 @@ text = "IN"
 size = 23
 
 [[text]]
-at = [725, 811]
+at = [652, 750]
 text = "NOISE COLOUR"
 size = 21
 
@@ -847,11 +827,71 @@ text = "FEEDBACK"
 size = 23
 
 [[text]]
-at = [2615, 987]
-text = "QUALITY"
+at = [2615, 979]
+text = "MODE"
 size = 23
 
 [[text]]
-at = [1064, 807]
-text = "CHANNEL LEVEL"
+at = [1020, 801]
+text = "LEVEL"
 size = 21
+
+[[line]]
+from = [3050, 110]
+to = [3050, 848]
+width = 3
+
+[[line]]
+from = [3050, 848]
+to = [1465, 848]
+width = 3
+
+[[line]]
+from = [1465, 848]
+to = [1465, 659]
+width = 3
+
+[[line]]
+from = [1465, 659]
+to = [1305, 659]
+width = 3
+
+[[line]]
+from = [1305, 659]
+to = [1305, 738]
+width = 3
+
+[[line]]
+from = [1305, 738]
+to = [1285, 738]
+width = 3
+
+[[line]]
+from = [1296, 728]
+to = [1285, 738]
+width = 3
+
+[[line]]
+from = [1296, 748]
+to = [1285, 738]
+width = 3
+
+[[text]]
+at = [2314, 208]
+text = "VCA"
+size = 29
+
+[[text]]
+at = [2314, 248]
+text = "LOUDNESS CONTROL"
+size = 22
+
+[[text]]
+at = [2780, 979]
+text = "QUALITY STATUS"
+size = 22
+
+[[text]]
+at = [2080, 877]
+text = "OUTPUT FEEDBACK RETURN"
+size = 24

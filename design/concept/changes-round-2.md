@@ -1,0 +1,30 @@
+# Flight Director ’65 concept round two
+
+Round two responds to the Opus 5.5 findings at `c8b31ab1fe0e66580b686e2d30f515fe435b4efb`. Evidence is in `/home/idlewile/plugin-ui-renders/ca-72/flight-director-65/concept-2/`. The [replay guide](replay.md) lists the commands and evidence groups. The independent verdict is pending.
+
+| Finding | Change and evidence |
+| --- | --- |
+| D01 · Dial spacing | Shortened scales to 204° and moved them close to the knob bodies. Moved the first MIXER row off the bus, kept channel names left of their scales and put LEVEL below the last dial. See the 1380 px full proof, `crop-source.png` and `crop-mixer.png`. |
+| D02 · Lamp and border clearance | Moved TIMED and MOD laterally away from the dial captions. Moved OSC 3 KEY FOLLOW and NOISE COLOUR beside their switches and off the bottom rule. See `crop-source.png` and `default/layout-proof.png`. |
+| D03 · QUALITY | Exported the original worn-skin hamster, amber lamp and Tesla coil from CA-72’s renderer. Trimmed the stock enamel outside the ring, put HI in the modeled status window and placed MODE and QUALITY STATUS beside their hardware. See `quality-states.png`, `crop-quality.png` and `layout-quality-menu.png`. |
+| D04 · Display glyphs | Reused CA-72’s dot matrix for NIGHT WATCH, F2–C6 and 120 BPM and its segmented digits for sample GLOBAL and ARP values. The hero shows the name and range on modeled glass. See `crop-displays.png`, `layout-global.png`, `layout-arp.png`, `layout-standalone.png` and `native-art/`. |
+| D05 · Profile transfer | Preserved the round-one profile. The new `console-profile.png` explicitly accompanies the hero. It shows the 9.5° cabinet with the same scene and rig, using a different camera position and framing. |
+| D06 · Divergent inspection file | Generated the default-width inspection set directly from the same SVGs as the larger proofs. The old inspection image stays with round one. The new `default/` set and `inspection-contact.png` use the final source. |
+| D07 · Lower proof labels | Shortened LFO legends and centered the text inside buttons. Added real scope and modulation display content. MACRO names sit in separate glass above each knob. FX pin legends sit inside the pin strip. NOTE PRIORITY fits inside the performance column, and PITCH and MOD run below the wheels, separate from the velocity lamps. See `default/layout-{lfo,macro,fx-pins,arp,global}.png` and `crop-performance.png`. |
+| D08 · Contextual overlays | Replaced inventory grids with the editor’s interaction forms. The presets panel includes favorites, tags, save/edit and delete. FX has a chooser and a separate parameter list. Settings and nested menus open off the rail or control. Modulation shows the cable, ring and depth field. Notices include release notes, preset update status and standalone audio errors. Standalone audio settings use device fields and action buttons. See all proof paths and default-width copies in `evidence-index.tsv`. |
+| D09 · Visible switch states | Added amber or rust-red windows on active rockers, cap travel and opposite tilt in the two positions. `switch-osc1-on.png` and `switch-osc1-off.png` show the same physical switch at 1:1 with fixed framing and lights. `same-switch.png` shows ON first. |
+| D10 · Fluorescent falloff | Centered and widened the fluorescent strip and centered the fill. Six same-coordinate patches across the upper band reduced the sampled span from 27.9 to 9.7 greyscale points. See `layout-audit.txt`. |
+| D11 · Palette | Desaturated the enamel pigment under the cool rig, warmed the legends, strengthened the amber paint and applied the brief’s muted red to the power jewel. See `crop-quality.png` and `crop-engraving.png`. |
+| D12 · Phenolic sheen | Darker graphite skirt pigment, roughness 0.86 and lower dielectric specular. See `crop-mixer.png`. |
+| D13 · Engraving | Increased the recessed bump and added opposed edge tints around the ivory inlay. The painted bus stays outside the engraving mask. See `crop-engraving.png` at 1:1. |
+| D14 · Space, grip and return | Identified the VCA above the loudness envelope, drew the return from OUTPUT to EXT, labelled VELOCITY, modeled the three resize ridges and supplied `layout-collapsed.png`. The open portion of OUTPUT gives the socket and return line room. See `layout-proof.png`, `crop-performance.png` and `crop-resize.png`. |
+| D15 · Rail order | Updated the brief to reflect the existing rail order. MACRO sits above the performance column it replaces. The drawers follow ARP, FX, EXP order. |
+| D16 · MACRO hit overlap | Moved six knob regions up 14 units. The 18 MACRO rectangles have no overlapping pairs, with a minimum separation of 2 units. Bindings and hit sizes are preserved. See `layout-audit.txt` and `layout-macro.png`. |
+
+## Source and visual checks
+
+The filled source check reports 449 controls. The 139 parameter controls carry 155 host parameters and 310 controls have no host binding. Missing, duplicate, extra and unmapped counts are all zero. The empty manifest exits 101 with 449 missing ids. The live comparison matches all fields except the six documented MACRO coordinate changes. `check_pack` loaded the pack and both the inventory and native artwork exporter passed Clippy with warnings denied. Round-one evidence passed its original checksum list.
+
+The concept contains 28 flat proofs at the default 1380 px editor width, a native 3840 × 2409 OptiX hero, a separate same-rig cabinet profile and 1:1 crops. The painted route reads **oscillators and noise → mixer → filter → amplifier → output**. The filter and loudness envelopes sit under their stages. The powder-blue return runs from output to EXT in the mixer.
+
+At this gate, §1 covers the source mapping, the concept surfaces, the native hero, the checks and the theme branch. §4 source verification comes from the live code and arrangement. The hero checks 132 named scene objects on its visible surfaces. The change table links the visual evidence for §6. Complete state exports, per-page Cycles art, themed interaction and performance belong to the full build, after the independent concept verdict.

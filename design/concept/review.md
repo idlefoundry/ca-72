@@ -1,4 +1,6 @@
-# Flight Director ’65 concept review
+# Flight Director ’65 concept review, round one
+
+For the revised concept, see the [round-two change list](changes-round-2.md).
 
 This is an original themed CA-72 concept for the preview. Every editor and standalone surface is listed in the [surface register](../surfaces.md). The primary evidence is one head-on Cycles study with a separate angle to show the sloped cabinet, a checked skin-pack geometry, flat proofs for the other surfaces and a live-source control manifest. The independent critic owns the stage verdict.
 

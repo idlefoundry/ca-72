@@ -2652,8 +2652,8 @@ param = ["macro1"]
 surface = "macro"
 element = "macro1"
 states = ["macro1: minimum", "macro1: interpolated", "macro1: maximum"]
-pos = [102.0, 1183.0]
-hit = [40.0, 1121.0, 164.0, 1245.0]
+pos = [102.0, 1169.0]
+hit = [40.0, 1107.0, 164.0, 1231.0]
 
 [[controls]]
 id = "macro1.jack"
@@ -2685,8 +2685,8 @@ param = ["macro2"]
 surface = "macro"
 element = "macro2"
 states = ["macro2: minimum", "macro2: interpolated", "macro2: maximum"]
-pos = [274.0, 1183.0]
-hit = [212.0, 1121.0, 336.0, 1245.0]
+pos = [274.0, 1169.0]
+hit = [212.0, 1107.0, 336.0, 1231.0]
 
 [[controls]]
 id = "macro2.jack"
@@ -2718,8 +2718,8 @@ param = ["macro3"]
 surface = "macro"
 element = "macro3"
 states = ["macro3: minimum", "macro3: interpolated", "macro3: maximum"]
-pos = [102.0, 1413.0]
-hit = [40.0, 1351.0, 164.0, 1475.0]
+pos = [102.0, 1399.0]
+hit = [40.0, 1337.0, 164.0, 1461.0]
 
 [[controls]]
 id = "macro3.jack"
@@ -2751,8 +2751,8 @@ param = ["macro4"]
 surface = "macro"
 element = "macro4"
 states = ["macro4: minimum", "macro4: interpolated", "macro4: maximum"]
-pos = [274.0, 1413.0]
-hit = [212.0, 1351.0, 336.0, 1475.0]
+pos = [274.0, 1399.0]
+hit = [212.0, 1337.0, 336.0, 1461.0]
 
 [[controls]]
 id = "macro4.jack"
@@ -2784,8 +2784,8 @@ param = ["macro5"]
 surface = "macro"
 element = "macro5"
 states = ["macro5: minimum", "macro5: interpolated", "macro5: maximum"]
-pos = [102.0, 1643.0]
-hit = [40.0, 1581.0, 164.0, 1705.0]
+pos = [102.0, 1629.0]
+hit = [40.0, 1567.0, 164.0, 1691.0]
 
 [[controls]]
 id = "macro5.jack"
@@ -2817,8 +2817,8 @@ param = ["macro6"]
 surface = "macro"
 element = "macro6"
 states = ["macro6: minimum", "macro6: interpolated", "macro6: maximum"]
-pos = [274.0, 1643.0]
-hit = [212.0, 1581.0, 336.0, 1705.0]
+pos = [274.0, 1629.0]
+hit = [212.0, 1567.0, 336.0, 1691.0]
 
 [[controls]]
 id = "macro6.jack"
@@ -3301,8 +3301,8 @@ param = ["osc1_on"]
 surface = "upper"
 element = "osc1_on"
 states = ["released", "pressed", "osc1_on: Off", "osc1_on: On"]
-pos = [1211.0, 89.0]
-hit = [1153.0, 60.0, 1269.0, 118.0]
+pos = [1211.0, 102.0]
+hit = [1153.0, 73.0, 1269.0, 131.0]
 
 [[controls]]
 id = "osc1_range"
@@ -3323,8 +3323,8 @@ param = ["osc1_shape_mod", "osc1_shape_mod_dir"]
 surface = "upper"
 element = "osc1_shape_mod"
 states = ["released", "pressed", "osc1_shape_mod: Off", "osc1_shape_mod: On", "osc1_shape_mod_dir: Clockwise", "osc1_shape_mod_dir: Anticlockwise", "osc1_shape_mod_dir: Both Ways"]
-pos = [665.0, 209.0]
-hit = [629.0, 191.0, 734.0, 227.0]
+pos = [553.0, 209.0]
+hit = [517.0, 191.0, 622.0, 227.0]
 
 [[controls]]
 id = "osc1_shape_mode"
@@ -3345,8 +3345,8 @@ param = ["osc1_volume"]
 surface = "upper"
 element = "osc1_volume"
 states = ["osc1_volume: minimum", "osc1_volume: interpolated", "osc1_volume: maximum"]
-pos = [1020.0, 89.0]
-hit = [958.0, 27.0, 1082.0, 151.0]
+pos = [1020.0, 102.0]
+hit = [958.0, 40.0, 1082.0, 164.0]
 
 [[controls]]
 id = "osc1_waveform"
@@ -3400,8 +3400,8 @@ param = ["osc2_shape_mod", "osc2_shape_mod_dir"]
 surface = "upper"
 element = "osc2_shape_mod"
 states = ["released", "pressed", "osc2_shape_mod: Off", "osc2_shape_mod: On", "osc2_shape_mod_dir: Clockwise", "osc2_shape_mod_dir: Anticlockwise", "osc2_shape_mod_dir: Both Ways"]
-pos = [665.0, 404.0]
-hit = [629.0, 386.0, 734.0, 422.0]
+pos = [553.0, 404.0]
+hit = [517.0, 386.0, 622.0, 422.0]
 
 [[controls]]
 id = "osc2_shape_mode"
@@ -3422,8 +3422,8 @@ param = ["osc2_timed"]
 surface = "upper"
 element = "osc2_timed"
 states = ["released", "pressed", "osc2_timed: Off", "osc2_timed: On"]
-pos = [180.0, 404.0]
-hit = [144.0, 386.0, 249.0, 422.0]
+pos = [271.0, 404.0]
+hit = [235.0, 386.0, 340.0, 422.0]
 
 [[controls]]
 id = "osc2_volume"
@@ -3499,8 +3499,8 @@ param = ["osc3_shape_mod", "osc3_shape_mod_dir"]
 surface = "upper"
 element = "osc3_shape_mod"
 states = ["released", "pressed", "osc3_shape_mod: Off", "osc3_shape_mod: On", "osc3_shape_mod_dir: Clockwise", "osc3_shape_mod_dir: Anticlockwise", "osc3_shape_mod_dir: Both Ways"]
-pos = [665.0, 599.0]
-hit = [629.0, 581.0, 734.0, 617.0]
+pos = [553.0, 599.0]
+hit = [517.0, 581.0, 622.0, 617.0]
 
 [[controls]]
 id = "osc3_shape_mode"
@@ -3521,8 +3521,8 @@ param = ["osc3_timed"]
 surface = "upper"
 element = "osc3_timed"
 states = ["released", "pressed", "osc3_timed: Off", "osc3_timed: On"]
-pos = [180.0, 599.0]
-hit = [144.0, 581.0, 249.0, 617.0]
+pos = [271.0, 599.0]
+hit = [235.0, 581.0, 340.0, 617.0]
 
 [[controls]]
 id = "osc3_volume"
@@ -3983,8 +3983,8 @@ param = []
 surface = "upper"
 element = "quality_indicator"
 states = ["hidden", "LO hamster", "HI lamp", "ULTRA coil"]
-pos = [2773.0, 823.0]
-hit = [2715.0, 775.0, 2831.0, 871.0]
+pos = [2770.0, 826.0]
+hit = [2712.0, 778.0, 2828.0, 874.0]
 
 [[controls]]
 id = "rail.arp"
