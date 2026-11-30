@@ -640,10 +640,13 @@ def lower(s, page, variant=""):
         ident = c["id"]
         state, value = "", ""
         if page == "global":
-            if ident in ("global.voice_mode.poly", "global.stereo_mode.scatter", "global.placement.even"):
+            voice_mode = "mono" if variant == "global-inert" else "poly"
+            if ident in (f"global.voice_mode.{voice_mode}", "global.stereo_mode.scatter", "global.placement.even"):
                 state = "selected"
             if ident == "global.voices":
-                value = "4"
+                value = "" if variant == "global-inert" else "4"
+            if ident == "voices" and variant == "global-inert":
+                state = "disabled"
             elif c["kind"] == "display" and ident not in ("global.voice_field","global.detune"):
                 value = "0"
             if ident == "double":
@@ -907,6 +910,21 @@ def overlays(s, variant):
         ])
 
 
+def startup_error():
+    # Standalone opens this separate window after the audio runtime stops.
+    # Map its logical 720-unit viewport to the sheet width for its dedicated proof.
+    s = Sheet()
+    k = W/720
+    h = 210
+    s.add(rect(0,0,W,round(k*h),"url(#ebony)"))
+    s.label("CA-72 could not finish",32*k,45*k,26*k,IVORY,"left")
+    s.label("The selected audio output is unavailable.",32*k,84*k,18*k,IVORY,"left")
+    s.label("Choose an available output device and reopen CA-72.",32*k,108*k,18*k,IVORY,"left")
+    cap(s,620*k,(h-39)*k,136*k,38*k,"CLOSE",size=17*k)
+    s.mark("notices.standalone_error","notices.standalone_error_close")
+    return s,round(k*h)
+
+
 def study():
     s = Sheet()
     s.add(rect(0,0,W,1130,"url(#sun)"), rect(0,0,W,112,"url(#maple)"))
@@ -945,9 +963,9 @@ def instrument(page="global", view="", is_standalone=False, compact=False):
         standalone(s,"typing" if page == "keys" else "")
     if not compact and not static:
         lower(s,"macro" if view=="macro" else "wheels")
-        lower(s,page,"travel" if view=="key-travel" else "")
+        lower(s,page,"travel" if view=="key-travel" else view)
         if view=="key-travel":
-            for label,x in (("B3 DEPRESSED",840),("C♯4 DEPRESSED",2230)):
+            for label,x in (("B3 DEPRESSED",840),("C#4 DEPRESSED",2230)):
                 s.label(label,x,1075,23)
         if view in ("arp","fx","fx-pins","fx-effects","fx-params"):
             group = "fx_pins" if view in ("fx-pins","fx-params") else ("arp" if view=="arp" else "fx")
@@ -1009,9 +1027,10 @@ def main():
         (args.output/sub).mkdir(parents=True,exist_ok=True)
     sheets = {"hero":(instrument("keys","hero"),H), "static-upper":(instrument(view="static",compact=True),RAIL),
               "parts":(study(),1130), "compact-panel":(instrument(compact=True),RAIL),
-              "standalone-compact":(instrument(is_standalone=True,compact=True),RAIL)}
+              "standalone-compact":(instrument(is_standalone=True,compact=True),RAIL),
+              "standalone-error-window":startup_error()}
     for page, view, stand, compact in (
-        ("global","global",False,False),("keys","key-travel",False,False),("lfo","lfo",False,False),
+        ("global","global",False,False),("global","global-inert",False,False),("keys","key-travel",False,False),("lfo","lfo",False,False),
         ("exp","exp",False,False),("global","macro",False,False),("global","arp",False,False),
         ("global","fx",True,False),("global","fx-pins",True,False),("global","fx-effects",True,False),
         ("global","fx-params",True,False),("global","presets",False,False),
