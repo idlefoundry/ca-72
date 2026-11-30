@@ -1,0 +1,54 @@
+id	chamber	drawing_x	drawing_y	kind	source_hit_at_center	snapshot_parameter_ids
+quality_indicator	service	3023	222	lamp	indicator	none
+filter_poles	filter	1907	290	selector	r60 + Legend boxes ±18 × ±14	filter_poles
+osc1_range	oscillators	617	293	selector	r60 + Legend boxes ±18 × ±14	osc1_range
+osc1_waveform	oscillators	1021	293	selector	r60 + Legend boxes ±18 × ±14	osc1_waveform,osc1_shape
+main_output	output	2853	295	switch	rect ±59 × ±28	main_output
+volume	output	2680	297	knob	r62	volume
+osc1_volume	mixer	1220	300	knob	r62	osc1_volume
+osc1_on	mixer	1419	300	switch	rect ±58 × ±29	osc1_on
+cutoff	filter	2081	300	knob	r62	cutoff
+emphasis	filter	2281	300	knob	r62	emphasis
+contour_amount	filter	2483	300	knob	r62	contour_amount
+osc1_shape_mod	oscillators	1021	377	button	KEY_HIT [-36,-18,+69,+18]	osc1_shape_mod,osc1_shape_mod_dir
+quality	service	3023	396	toggle	TOGGLE_HIT [-58,-64,+28,+64]	quality
+osc_mod	performance	444	399	switch	rect ±58 × ±29	osc_mod
+tune	performance	229	403	knob	r62	tune
+ext_on	mixer	1419	404	switch	rect ±58 × ±29	ext_on
+ext_volume	mixer	1621	404	knob	r62	ext_volume
+overload	mixer	1764	404	lamp	indicator	none
+filter_mode	filter	1907	452	selector	r60 + Legend boxes ±18 × ±14	filter_shape
+filter_attack	filter	2080	488	knob	r62	filter_attack
+filter_decay	filter	2281	488	knob	r62	filter_decay
+filter_sustain	filter	2483	488	knob	r62	filter_sustain
+osc2_range	oscillators	617	500	selector	r60 + Legend boxes ±18 × ±14	osc2_range
+osc2_waveform	oscillators	1021	500	selector	r60 + Legend boxes ±18 × ±14	osc2_waveform,osc2_shape
+osc2_frequency	oscillators	820	503	knob	r73	osc2_frequency,osc2_division
+a440	output	2682	505	switch	rect ±60 × ±29	a440
+osc2_volume	mixer	1220	507	knob	r62	osc2_volume
+osc2_on	mixer	1419	507	switch	rect ±58 × ±29	osc2_on
+power_lamp	service	3023	556	lamp	indicator	none
+osc2_timed	oscillators	617	584	button	KEY_HIT [-36,-18,+69,+18]	osc2_timed
+osc2_shape_mod	oscillators	1021	584	button	KEY_HIT [-36,-18,+69,+18]	osc2_shape_mod,osc2_shape_mod_dir
+filter_mod	filter	1907	593	switch	rect ±58 × ±29	filter_mod
+glide	performance	126	610	knob	r62	glide
+mod_mix	performance	332	610	knob	r62	mod_mix
+noise_on	mixer	1419	611	switch	rect ±58 × ±29	noise_on
+noise_volume	mixer	1621	611	knob	r62	noise_volume
+noise_type	mixer	1766	611	switch	rect ±26 × ±61	noise_type
+keyboard_control_1	filter	1907	688	switch	rect ±58 × ±28	keyboard_control_1
+osc3_range	oscillators	617	706	selector	r60 + Legend boxes ±18 × ±14	osc3_range
+osc3_waveform	oscillators	1021	706	selector	r60 + Legend boxes ±18 × ±14	osc3_waveform,osc3_shape
+loudness_attack	amplifier	2080	709	knob	r62	loudness_attack
+loudness_decay	amplifier	2281	709	knob	r62	loudness_decay
+loudness_sustain	amplifier	2483	709	knob	r62	loudness_sustain
+feedback	output	2680	710	knob	r62	feedback
+power	service	3023	710	switch	POWER_BOUNDS [-26,-64,+26,+64]	power
+osc3_frequency	oscillators	820	711	knob	r73	osc3_frequency,osc3_division
+phones	output	2855	711	jack	inert	none
+osc3_volume	mixer	1220	713	knob	r62	osc3_volume
+osc3_on	mixer	1419	713	switch	rect ±58 × ±29	osc3_on
+osc3_control	oscillators	480	715	switch	rect ±31.5 × ±59.5	osc3_control
+keyboard_control_2	filter	1907	788	switch	rect ±58 × ±28	keyboard_control_2
+osc3_timed	oscillators	617	790	button	KEY_HIT [-36,-18,+69,+18]	osc3_timed
+osc3_shape_mod	oscillators	1021	790	button	KEY_HIT [-36,-18,+69,+18]	osc3_shape_mod,osc3_shape_mod_dir
