@@ -172,6 +172,16 @@ pub struct Dialog {
 }
 
 impl Dialog {
+    #[cfg(all(test, feature = "native-preview"))]
+    pub(crate) fn replay_focus(&self) -> (usize, Option<(usize, usize, MenuLayout)>) {
+        (
+            self.focus,
+            self.menu
+                .as_ref()
+                .map(|menu| (menu.row, menu.highlighted, menu.layout())),
+        )
+    }
+
     fn new(app: Arc<AppHandle>) -> Self {
         let snapshot = app.snapshot();
         Self {
@@ -815,8 +825,16 @@ impl Dialog {
     }
 
     pub fn draw(&self, onto: &mut Pixmap, scale: f64) {
+        self.draw_svg(onto, scale, self.svg());
+    }
+
+    #[cfg(feature = "native-preview")]
+    pub fn draw_native(&self, onto: &mut Pixmap, scale: f64, look: &ca72_panel::Look) {
+        self.draw_svg(onto, scale, look.native_popup_palette(self.svg()));
+    }
+
+    fn draw_svg(&self, onto: &mut Pixmap, scale: f64, svg: String) {
         let fonts = Fonts::new();
-        let svg = self.svg();
         let options = resvg::usvg::Options {
             fontdb: fonts.database(),
             ..Default::default()

@@ -303,6 +303,8 @@ pub struct DrawerScene {
 /// What the bar shows.
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct BarScene {
+    #[cfg(feature = "native-preview")]
+    pub held: Option<BarTarget>,
     /// The preset's name ("NO PRESET" when none).
     pub name: String,
     /// The preset is in the library (else the name is the last one set, gone since).
@@ -806,6 +808,8 @@ mod png {
             strip.render(
                 &crate::strip::StripScene {
                     bar: BarScene {
+                        #[cfg(feature = "native-preview")]
+                        held: None,
                         keyboard: false,
                         name: name.into(),
                         found: true,
@@ -1105,6 +1109,8 @@ mod png {
         strip.render(
             &crate::strip::StripScene {
                 bar: BarScene {
+                    #[cfg(feature = "native-preview")]
+                    held: None,
                     keyboard: false,
                     name: "Undertow Growl".into(),
                     found: true,

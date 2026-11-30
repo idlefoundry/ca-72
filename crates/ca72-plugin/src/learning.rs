@@ -495,6 +495,56 @@ impl Learning {
         self.open.as_ref().map(|o| &o.menu)
     }
 
+    #[cfg(all(test, feature = "native-preview"))]
+    pub(crate) fn replay_rows(
+        &self,
+        fonts: &Fonts,
+    ) -> Vec<(usize, Item, String, [f64; 4], bool, Pressed)> {
+        let Some(open) = &self.open else {
+            return Vec::new();
+        };
+        open.items
+            .iter()
+            .copied()
+            .enumerate()
+            .filter_map(|(i, item)| {
+                if item == Item::Head {
+                    return None;
+                }
+                let at = open.menu.item_at(i);
+                assert_eq!(open.menu.hit(fonts, at.0, at.1), Some(Some(i)));
+                let (w, _) = open.menu.extent(fonts);
+                let edge = |mut outside: f64| {
+                    let mut inside = at.0;
+                    for _ in 0..24 {
+                        let middle = (inside + outside) / 2.0;
+                        if open.menu.hit(fonts, middle, at.1) == Some(Some(i)) {
+                            inside = middle;
+                        } else {
+                            outside = middle;
+                        }
+                    }
+                    inside
+                };
+                let rect = [
+                    edge(open.menu.x - 1.0),
+                    at.1 - open.menu.size,
+                    edge(open.menu.x + w + 1.0),
+                    at.1 + open.menu.size,
+                ];
+                let (name, enabled) = &open.menu.items[i];
+                let mut probe = Self {
+                    open: Some(open.clone()),
+                    ..Self::default()
+                };
+                let map = MidiMap::default();
+                let action = probe.press(fonts, &map, at);
+                assert_eq!(probe.menu_open(), !enabled, "{name}");
+                Some((i, item, name.clone(), rect, *enabled, action))
+            })
+            .collect()
+    }
+
     /// Keep a floating menu inside the editor's current viewport, including its compact view.
     pub fn fit_menu(&mut self, fonts: &Fonts, area: [f64; 4]) {
         if let Some(open) = &mut self.open {

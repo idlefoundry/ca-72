@@ -277,6 +277,8 @@ pub struct Renderer {
 /// glass, its lamps' colour and a drawing over its case (the built-in ones where it gives none).
 #[derive(Clone, Default)]
 struct Dressing {
+    #[cfg(feature = "native-preview")]
+    native: Option<std::sync::Arc<crate::native_preview::Hardware>>,
     wood: Option<Pixmap>,
     /// The case in the face's picture (tiled as the strip's face) rather than wood's.
     face: Option<Pixmap>,
@@ -327,6 +329,8 @@ impl Renderer {
             look.pictures.get(name).and_then(|p| p.picture(size))
         };
         self.dressing = Dressing {
+            #[cfg(feature = "native-preview")]
+            native: look.native.clone(),
             wood: pack("walnut"),
             face: look.keyboard_face.then(|| {
                 let face = pack("face").unwrap_or_else(crate::skin::face_picture);
@@ -372,6 +376,22 @@ impl Renderer {
     }
 
     pub fn over(&mut self, destination: &mut Pixmap, scene: &Scene, clip: [i32; 4]) {
+        #[cfg(feature = "native-preview")]
+        let native = self.dressing.native.is_some();
+        #[cfg(not(feature = "native-preview"))]
+        let native = false;
+        #[cfg(feature = "native-preview")]
+        let dressed;
+        #[cfg(feature = "native-preview")]
+        let scene = if native {
+            dressed = Scene {
+                skin: Skin::Worn,
+                ..scene.clone()
+            };
+            &dressed
+        } else {
+            scene
+        };
         if scene.skin == Skin::Worn && self.white.is_none() {
             let dressing = &self.dressing;
             let materials = self
@@ -388,7 +408,7 @@ impl Renderer {
             let rebuilt = self.base.as_ref().is_none_or(|(was, _)| *was != still);
             if rebuilt {
                 self.frame.fill(resvg::tiny_skia::Color::TRANSPARENT);
-                if scene.skin == Skin::Worn {
+                if scene.skin == Skin::Worn && !native {
                     self.materials
                         .as_ref()
                         .expect("worn materials loaded")
@@ -418,7 +438,13 @@ impl Renderer {
                         }
                     }
                 }
-                let body = drawing(&still, &self.fonts);
+                if native {
+                    self.materials
+                        .as_ref()
+                        .expect("native cap materials loaded")
+                        .draw_header(&mut self.frame, self.scale);
+                }
+                let body = drawing(&still, &self.fonts, !native);
                 let document = art::document(
                     [
                         0.0,
@@ -448,7 +474,7 @@ impl Renderer {
             } else {
                 self.frame.fill(resvg::tiny_skia::Color::TRANSPARENT);
                 {
-                    let body = drawing(scene, &self.fonts);
+                    let body = drawing(scene, &self.fonts, true);
                     let document = art::document(
                         [
                             0.0,
@@ -561,6 +587,14 @@ impl Renderer {
                     continue;
                 }
                 let held = scene.held[usize::from(note) / 64] & (1 << (note % 64)) != 0;
+                #[cfg(feature = "native-preview")]
+                if let Some(native) = &self.dressing.native
+                    && let Some((x, y, key)) =
+                        native.key(relative, held, s, (art::PANEL_H * s).round() as i32)
+                {
+                    crate::render::put(&mut patch, &key, (x - x0, y - y0), 1.0);
+                    continue;
+                }
                 let key = match (dark, held) {
                     (true, true) => self.black_pressed.as_ref(),
                     (false, true) => self.white_pressed.as_ref(),
@@ -612,7 +646,7 @@ impl Renderer {
     }
 }
 
-fn drawing(scene: &Scene, fonts: &Fonts) -> String {
+fn drawing(scene: &Scene, fonts: &Fonts, paint_case: bool) -> String {
     let mut out = String::from(
         "<defs><linearGradient id='keyface' x2='0' y2='1'><stop stop-color='#252523'/><stop offset='1' stop-color='#181918'/></linearGradient><linearGradient id='ivory' x2='.2' y2='1'><stop stop-color='#ccc8b6'/><stop offset='.2' stop-color='#e1dcc8'/><stop offset='1' stop-color='#c9c2af'/></linearGradient><linearGradient id='blackkey' x2='1' y2='1'><stop stop-color='#434441'/><stop offset='.3' stop-color='#242623'/><stop offset='1' stop-color='#101210'/></linearGradient><linearGradient id='keycap' x2='0' y2='1'><stop stop-color='#514e47'/><stop offset='.35' stop-color='#393833'/><stop offset='1' stop-color='#242522'/></linearGradient></defs>",
     );
@@ -622,18 +656,24 @@ fn drawing(scene: &Scene, fonts: &Fonts) -> String {
     let button_y = HEADER - BUTTON_H / 2.0;
     let text_y = |text: &str, size| fonts.baseline_for_centre(text, size, Weight::Regular, HEADER);
     let octave_y = text_y("OCTAVE", 28.0);
-    out += &format!(
-        "<g font-family='{FAMILY}'><rect x='{}' y='{}' width='{}' height='{}' fill='{}'/><path d='M 371 1041 V 1769' stroke='#c2bdab' stroke-width='2'/><text x='{}' y='{octave_y}' font-size='28' text-anchor='middle' fill='#d9d2c0'>OCTAVE</text>",
-        AREA[0],
-        AREA[1],
-        AREA[2] - AREA[0],
-        AREA[3] - AREA[1],
-        if scene.skin == Skin::Worn {
+    out += &format!("<g font-family='{FAMILY}'>");
+    if paint_case {
+        let fill = if scene.skin == Skin::Worn {
             "none"
         } else {
             "url(#keyboard-wood)"
-        },
-        crate::strip::CV,
+        };
+        out += &format!(
+            "<rect x='{}' y='{}' width='{}' height='{}' fill='{fill}'/><path d='M 371 1041 V 1769' stroke='#c2bdab' stroke-width='2'/>",
+            AREA[0],
+            AREA[1],
+            AREA[2] - AREA[0],
+            AREA[3] - AREA[1]
+        );
+    }
+    out += &format!(
+        "<text x='{}' y='{octave_y}' font-size='28' text-anchor='middle' fill='#d9d2c0'>OCTAVE</text>",
+        crate::strip::CV
     );
     for (x, w, label, target) in OCTAVE_BUTTONS {
         let fill = if scene.skin == Skin::Worn {
@@ -660,9 +700,11 @@ fn drawing(scene: &Scene, fonts: &Fonts) -> String {
             "#d9d2c0"
         );
     }
-    out += &format!(
-        "<rect x='402' y='{KEYBED_TOP}' width='2648' height='632' fill='#0c100e' rx='7' stroke='#241d15' stroke-width='6'/>"
-    );
+    if paint_case {
+        out += &format!(
+            "<rect x='402' y='{KEYBED_TOP}' width='2648' height='632' fill='#0c100e' rx='7' stroke='#241d15' stroke-width='6'/>"
+        );
+    }
     if scene.skin == Skin::Drawn {
         for dark in [false, true] {
             for relative in 0..KEYS {
@@ -782,6 +824,10 @@ impl Materials {
                 Transform::from_row(along, 0.0, 0.0, across, 0.0, -260.0 * across),
             ),
         }
+        self.draw_header(frame, s);
+    }
+
+    fn draw_header(&self, frame: &mut Pixmap, s: f64) {
         for (x, w, _, _) in OCTAVE_BUTTONS {
             let cap = plugin_kit_materials::widened(&self.button, w / BUTTON_H);
             plugin_kit_materials::sprite(frame, &cap, s, (x, HEADER - art::PANEL_H), (w, BUTTON_H));
@@ -836,8 +882,8 @@ mod tests {
         };
         assert_eq!(damage(Some(&was), Some(&now)), vec![AREA]);
         let fonts = Fonts::new();
-        assert!(drawing(&was, &fonts).contains("A = C3 · Z / X OCTAVE"));
-        assert!(drawing(&now, &fonts).contains("A = C4 · Z / X OCTAVE"));
+        assert!(drawing(&was, &fonts, true).contains("A = C3 · Z / X OCTAVE"));
+        assert!(drawing(&now, &fonts, true).contains("A = C4 · Z / X OCTAVE"));
     }
 
     #[test]

@@ -13,6 +13,8 @@ pub mod keyboard;
 pub mod learn;
 pub mod look;
 pub mod modulation;
+#[cfg(feature = "native-preview")]
+mod native_preview;
 pub mod notes;
 pub mod panel3d;
 pub mod presets;

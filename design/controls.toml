@@ -202,6 +202,17 @@ pos = [1620.0, 225.0]
 hit = [1558.0, 163.0, 1682.0, 287.0]
 
 [[controls]]
+id = "decay_jack"
+label = "DECAY JACK"
+kind = "jack"
+param = []
+surface = "wheels"
+element = "decay_jack"
+states = ["inactive"]
+pos = [88.0, 1348.0]
+hit = [66.0, 1326.0, 110.0, 1370.0]
+
+[[controls]]
 id = "decay_on"
 label = "DECAY"
 kind = "switch"
@@ -1245,6 +1256,17 @@ element = "glide"
 states = ["glide: minimum", "glide: interpolated", "glide: maximum"]
 pos = [340.0, 780.0]
 hit = [278.0, 718.0, 402.0, 842.0]
+
+[[controls]]
+id = "glide_jack"
+label = "GLIDE JACK"
+kind = "jack"
+param = []
+surface = "wheels"
+element = "glide_jack"
+states = ["inactive"]
+pos = [88.0, 1268.0]
+hit = [66.0, 1246.0, 110.0, 1290.0]
 
 [[controls]]
 id = "glide_on"
@@ -3575,8 +3597,8 @@ param = []
 surface = "upper"
 element = "overload"
 states = ["off", "dim", "mid", "bright"]
-pos = [1225.0, 688.0]
-hit = [1195.0, 658.0, 1255.0, 718.0]
+pos = [1237.0, 691.0]
+hit = [1207.0, 661.0, 1267.0, 721.0]
 
 [[controls]]
 id = "phones"

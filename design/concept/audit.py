@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 import tomllib
 
-from PIL import Image, ImageChops, ImageDraw, ImageStat
+from PIL import Image, ImageChops, ImageStat
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(sys.argv[1])
@@ -193,6 +193,13 @@ def clearance_at_both_sizes():
             for obstacle,b in obstacles.items():
                 require(surface,state,name,obstacle,closest(a,b),(a[3]-a[1])/2)
 
+        def rounded_well_margin(rect, well):
+            l,t,r,b,radius = well
+            x0,y0,x1,y1 = rect
+            dx = max(l+radius-x0,x1-r+radius)
+            dy = max(t+radius-y0,y1-b+radius)
+            return radius-hypot(max(0,dx),max(0,dy))-min(max(dx,dy),0)
+
         for width in (3840,1380):
             factor = width/3840
             with Image.open(OUT/"static-print.png") as print_layer:
@@ -203,6 +210,12 @@ def clearance_at_both_sizes():
             bottom = from_drawing((geometry["lower_flat_edge"],))[0]
             top = from_drawing((geometry["upper_flat_edge"],))[0]
             fixtures = {key:from_drawing(rect) for key,rect in geometry["fixtures"].items()}
+            for word in ("GLIDE","DECAY"):
+                stem = word.lower()
+                text_clearance("wheels","inactive",word,caption_boxes["left hand"][word],{
+                    "passive socket":from_drawing(controls[stem+"_jack"]["hit"]),
+                    "active rocker":from_drawing(controls[stem+"_on"]["hit"]),
+                })
             for surface,states in geometry["states"].items():
                 for state,parts in states.items():
                     body = {key:from_drawing(data["body"]) for key,data in parts.items()}
@@ -216,12 +229,15 @@ def clearance_at_both_sizes():
                             a = caption_boxes["mixer caps"][word]
                             text_clearance(surface,state,word,a,{"overload lens":body["overload"]})
                         l,t,r,b = body["overload"]
-                        guard = max(1,round(4*factor))
-                        mask = Image.new("L",(r-l+2*guard,b-t+2*guard))
-                        ImageDraw.Draw(mask).ellipse((0,0,mask.width-1,mask.height-1),fill=255)
-                        neighbours = ink.crop((l-guard,t-guard,r+guard,b+guard))
-                        clashes = ImageChops.multiply(mask,neighbours).point(lambda v:255 if v>=96 else 0)
-                        require(surface,state,"overload bezel","other print pixels",0 if clashes.getbbox() else guard,guard)
+                        search = round(48*factor)
+                        left,top_ink = l-search,t-search
+                        neighbours = ink.crop((left,top_ink,r+search,b+search))
+                        cx,cy = (l+r)/2-left,(t+b)/2-top_ink
+                        radius = max(r-l,b-t)/2
+                        gap = min(hypot(x-cx,y-cy)-radius
+                                  for y in range(neighbours.height) for x in range(neighbours.width)
+                                  if neighbours.getpixel((x,y))>=96)
+                        require(surface,state,"overload bezel","nearest print pixel",gap,10*factor)
                     if surface == "standalone":
                         for word,key in (("TYPING","typing"),("MIDI","midi"),("PANIC","panic")):
                             a = caption_boxes["transport"][word]
@@ -253,6 +269,10 @@ def clearance_at_both_sizes():
                                 require(surface,state,key,"ink within its cap",
                                         min(l-left,t-top_of_cap,right-r,bottom_of_cap-b),2*factor)
                     if surface == "macro":
+                        for key,data in parts.items():
+                            if key.endswith(".name"):
+                                margin = rounded_well_margin(data["body"],geometry["macro_well"])
+                                require(surface,state,key,"flat well margin",margin*width/3108,4*width/3108)
                         proof_path = "plates/macro.png" if width == 3840 else "default/macro.png"
                         with Image.open(OUT/proof_path) as proof:
                             proof = proof.convert("L")

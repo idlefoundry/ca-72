@@ -21,6 +21,7 @@ DRAW_WIDTH, DRAW_HEIGHT = 3108, 1775
 SCALE = 0.680 / DRAW_WIDTH
 RAIL_Y = 925
 LOWER_EDGE = 1768
+MACRO_WELL = (18, 1057, 360, LOWER_EDGE, 28)
 WIDTH = 3840
 HEIGHT = round(WIDTH * DRAW_HEIGHT / DRAW_WIDTH)
 SVG = "{http://www.w3.org/2000/svg}"
@@ -28,6 +29,7 @@ SCENE_MAP = tomllib.loads((ROOT / "design/controls.toml").read_text())["controls
 RECIPES = tomllib.loads((ROOT / "design/materials.toml").read_text())
 KEYS = ET.parse(ROOT / "design/drawings/keys.svg").getroot()
 BY_ID = {entry["id"]: entry for entry in SCENE_MAP}
+CABINET_ONLY = "--native-cabinet-only" in sys.argv
 
 
 def world(x, y, z=0.0):
@@ -242,9 +244,14 @@ def control_layers(name, x, y, w, h, kind):
             body.rotation_euler.y = 0 if vertical else radians(6)
         return (body,)
     if kind == "jack":
-        r = min(w, h)*.35
+        passive = name in {"glide_jack", "decay_jack"}
+        r = min(w,h)*(.5 if passive else .35)
+        if passive:
+            turned(name+".nut",x,y,[(r*.76,0),(r,0),(r,.00066),(r*.91,.0012),
+                   (r*.76,.0012)], socket_nickel,6,closed=True)
+            r *= .69
         turned(name + ".bezel", x, y, [(r*.45,0),(r,0),(r,.0012),(r*.83,.0021),
-               (r*.45,.0021)], muted_nickel if name=="phones" else nickel, 48, closed=True)
+               (r*.45,.0021)], socket_nickel if passive else muted_nickel if name=="phones" else nickel, 48, closed=True)
         return (turned(name, x, y, [(0,-.00015),(r*.47,-.00015),(r*.47,.00032),(0,.00032)], rail),)
     if kind == "lamp":
         if name == "quality_indicator":
@@ -259,9 +266,12 @@ def control_layers(name, x, y, w, h, kind):
     if kind == "wheel":
         block(name + ".well", x,y,w-4,h-5,.003,.0001,rail,.0009)
         body = block(name,x,y,w*.76,h*.76,.007,.0026,dark,.0016)
+        bpy.context.view_layer.update()
         for offset in range(-int(h*.32),int(h*.33),18):
-            rib(name + ".flute", [(x-w*.30,y+offset),(x+w*.30,y+offset)],3.2,
-                material=phenolic_cap,z=.00615)
+            flute = rib(name + ".flute", [(x-w*.30,y+offset),(x+w*.30,y+offset)],3.2,
+                        material=phenolic_cap,z=.00615)
+            flute.parent = body
+            flute.matrix_parent_inverse = body.matrix_world.inverted()
         return (body,)
     raise ValueError((name,kind))
 
@@ -338,6 +348,8 @@ def case_parts():
 
 
 def render(path, region=None, samples=24):
+    if CABINET_ONLY and path != "tmp/cabinet.png":
+        return
     scene.cycles.samples = samples
     scene.render.use_border = region is not None
     scene.render.use_crop_to_border = region is not None
@@ -417,6 +429,7 @@ nickel = finish("Satin nickel", n["base"], n["roughness"], n["metallic"],
                 grain=((900,6500,4900),"#a89b95","#c2b7ad"), bump=n["brush_bump_mm"]/1000)
 nickel.node_tree.nodes.get("Principled BSDF").inputs["Anisotropic"].default_value = n["anisotropy"]
 muted_nickel = finish("Muted nickel", "#92858a", .48, .94)
+socket_nickel = finish("Dormant socket · smoked nickel", "#57484c", .61, .78)
 dark = finish("Knob and sharp · filled phenolic", k["dark_base"], .55, specular=.16)
 phenolic_cap = finish("Control crown · burgundy phenolic", "#452330", .58, specular=.14)
 ivory_key = finish("Cream key", k["cream_base"], .52, specular=.23)
@@ -549,6 +562,7 @@ rotor.rotation_euler.z = 0
 
 show(phone_parts, True)
 render("dormant-phones.png", (2838,361,2998,518))
+render("passive-left-jacks.png", (46,1236,196,1380), samples=28)
 show(phone_parts, True)
 
 scene.render.resolution_x = 1380
@@ -569,6 +583,10 @@ alternate_assemblies = {}
 for page in ("global","lfo","macro","exp","arp","fx","fx_pins"):
     before = set(bpy.data.objects)
     page_parts = {}
+    if page == "macro":
+        l,t,r,b,radius = MACRO_WELL
+        moulding("MACRO phenolic well",(l+r)/2,(t+b)/2,r-l,b-t,radius,
+                 [(0,-.0012),(0,.00005),(3,.00021)],rail)
     if page in {"arp","fx","fx_pins"}:
         depth = {"arp":265,"fx":170,"fx_pins":370}[page]
         block(f"{page} drawer",1726,1041+depth/2,2704,depth,.003,.00035,rail,.0008)
@@ -585,6 +603,7 @@ for page in ("global","lfo","macro","exp","arp","fx","fx_pins"):
 for page,objects in alternates.items():
     if page=="macro":
         show(wheel_objects,False)
+        show((bpy.data.objects["Left hand well"],),False)
         region = (0,1041,370,1775)
     elif page in {"arp","fx","fx_pins"}:
         show(keyboard_objects,False)
@@ -597,7 +616,8 @@ for page,objects in alternates.items():
         show([o for o in alternates["fx"] if o.name != "fx drawer"],True)
     render(f"cycles-page-{page}.png",region, samples=24)
     if page in {"global","lfo","macro","exp"}:
-        entries = [e for e in SCENE_MAP if e["surface"]==page and e["hit"][3]>1530]
+        entries = [e for e in SCENE_MAP if e["surface"]==page and
+                   (e["hit"][3]>1530 or (page=="macro" and e["kind"]=="display"))]
         capture_group(entries,"released",alternate_assemblies[page])
     if page=="lfo":
         caps = [bpy.data.objects[e["element"]] for e in entries
@@ -610,6 +630,18 @@ for page,objects in alternates.items():
     show(alternates["fx"],False)
     show(keyboard_objects,True)
     show(wheel_objects,True)
+    show((bpy.data.objects["Left hand well"],),True)
+
+if "--native" in sys.argv or CABINET_ONLY:
+    sys.path.insert(0,str(ROOT / "design/full"))
+    from render_assets import export_native
+
+    static = set(bpy.data.objects) - plug_rail_objects - set().union(*alternates.values())
+    export_native(OUT,scene,SCENE_MAP,assembly,fixtures,keys,static,
+                  alternate_assemblies["macro"],alternates["macro"],render,nice_cap=travel_pose,
+                  cabinet_only=CABINET_ONLY)
+    if CABINET_ONLY:
+        sys.exit(0)
 
 fixture_geometry = {o.name: bounds((o,)) for o in bpy.data.objects
                     if o.name.startswith(("nickel screw","screw slot","expanded grip notch"))}
@@ -619,6 +651,7 @@ assert len([key for key in fixture_geometry if key.startswith("nickel screw")]) 
     "lower_flat_edge": LOWER_EDGE-3,
     "upper_flat_edge": 473-887/2+3,
     "fixtures": fixture_geometry,
+    "macro_well": [MACRO_WELL[0]+3, MACRO_WELL[1]+3, MACRO_WELL[2]-3, MACRO_WELL[3]-3, MACRO_WELL[4]-3],
     "states": clearance_geometry,
 },indent=2,sort_keys=True) + "\n")
 

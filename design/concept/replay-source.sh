@@ -30,6 +30,8 @@ original = len(tomllib.loads(source)["controls"])
 for name, id in (
     ("refresh", "standalone_settings.refresh"),
     ("ultra-dismiss", "notices.ultra_first_use_dismiss"),
+    ("glide-jack", "glide_jack"),
+    ("decay-jack", "decay_jack"),
 ):
     slices = [entry for entry in data if f'\nid = "{id}"\n' not in entry]
     assert len(data) == len(slices) + 1
@@ -48,12 +50,15 @@ negative_gate() {
 }
 negative_gate empty
 rg "$counts missing" "$out/checks/completeness-empty.log"
-for sample in refresh ultra-dismiss; do
+for sample in refresh ultra-dismiss glide-jack decay-jack; do
   negative_gate "without-$sample"
   rg '1 missing, 0 duplicate, 0 extra, 0 unmapped' "$out/checks/completeness-without-$sample.log"
 done
 rg 'missing: \["standalone_settings\.refresh"\]' "$out/checks/completeness-without-refresh.log"
 rg 'missing: \["notices\.ultra_first_use_dismiss"\]' "$out/checks/completeness-without-ultra-dismiss.log"
+
+rg 'missing: \["glide_jack"\]' "$out/checks/completeness-without-glide-jack.log"
+rg 'missing: \["decay_jack"\]' "$out/checks/completeness-without-decay-jack.log"
 
 mkdir -p "$out/source-layout"
 export CA72_ULTRA_EVIDENCE="$out/source-layout/ultra-first-use.json"

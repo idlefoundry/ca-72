@@ -5,7 +5,7 @@ controls = 8
 [fixtures]
 power = [2918, 620]
 lamp = [3028, 620]
-overload = [1225, 558]
+overload = [1237, 561]
 ultra = [2690, 489]
 phones = [2918, 305, 34]
 plate = [1632, -103]

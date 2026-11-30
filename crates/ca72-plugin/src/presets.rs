@@ -679,6 +679,8 @@ impl Browser {
             .unwrap_or_default();
         let changed = changed || (!fx.locked && fx.differs);
         self.bar = BarScene {
+            #[cfg(feature = "native-preview")]
+            held: self.bar.held,
             fx_locked: fx.locked,
             preset_fx: fx.held.is_some(),
             name: entry.map_or(current.clone(), |e| e.sound.name.clone()),

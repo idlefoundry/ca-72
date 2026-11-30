@@ -1246,6 +1246,8 @@ impl Editor for Ca72Editor {
             0 => self.fitted(),
             w => clamp_width(w),
         };
+        #[cfg(feature = "native-preview")]
+        let width = native_preview_width().unwrap_or(width);
         let preference = self.params.editor_panel.load(Ordering::Relaxed);
         let expanded = if !self.open.load(Ordering::Acquire) {
             preference
@@ -1489,6 +1491,10 @@ fn installed() -> Vec<Installed> {
 /// built-in look (the pack's base, kept with it). A pack missing or refused changes nothing
 /// but the look: the sound, presets, automation and the session are not the look's.
 fn chosen_look(settings: &Settings, installed: &[Installed]) -> Look {
+    #[cfg(feature = "native-preview")]
+    if let Some(look) = native_preview_look() {
+        return look;
+    }
     settings
         .pack
         .and_then(|id| {
@@ -1499,6 +1505,31 @@ fn chosen_look(settings: &Settings, installed: &[Installed]) -> Look {
                 .cloned()
         })
         .unwrap_or_else(|| Look::of(settings.skin))
+}
+
+#[cfg(feature = "native-preview")]
+fn native_preview_look() -> Option<Look> {
+    static LOOK: std::sync::OnceLock<Option<Look>> = std::sync::OnceLock::new();
+    LOOK.get_or_init(|| {
+        let layout = std::env::var_os("CA72_NATIVE_LAYOUT")?;
+        let art = std::env::var_os("CA72_NATIVE_ART").expect("CA72_NATIVE_ART is required");
+        let look =
+            Look::open(std::path::Path::new(&layout)).unwrap_or_else(|report| panic!("{report}"));
+        Some(
+            look.with_native_assets(std::path::Path::new(&art))
+                .expect("native preview assets"),
+        )
+    })
+    .clone()
+}
+
+#[cfg(feature = "native-preview")]
+fn native_preview_width() -> Option<u32> {
+    std::env::var("CA72_NATIVE_WIDTH")
+        .ok()?
+        .parse::<u32>()
+        .ok()
+        .filter(|w| matches!(w, 1380 | 3840))
 }
 
 struct Editing {
@@ -2096,6 +2127,13 @@ impl Editing {
         let size = self.renderer.text_size() * MENU_TEXT;
         // The packs installed now (one may have been added since the editor opened).
         self.installed = installed();
+        #[cfg(feature = "native-preview")]
+        if let Some(look) = native_preview_look() {
+            self.installed.push(Installed {
+                name: look.menu_name(),
+                look: Some(look),
+            });
+        }
         let packs: Vec<(String, bool)> = self
             .installed
             .iter()
@@ -5367,11 +5405,12 @@ impl Editing {
             .as_ref()
             .is_some_and(|c| (c.width(), c.height()) == (self.physical_width, height));
         let lower_moving = lower_moved || lower_shut || self.lower.sliding();
+        let native = native_preview_paint(&self.renderer);
         self.damage = (kept
             && !(drawer
                 || shut
                 || lower_moving
-                || self.renderer.floating()
+                || (self.renderer.floating() && !native)
                 || self.standalone_dialog_open()
                 || self.whats_new.is_some()))
         .then(|| {
@@ -5447,6 +5486,9 @@ impl Editing {
         if let Some(dialog) = &self.standalone_dialog
             && let Some(frame) = &mut self.composed
         {
+            #[cfg(feature = "native-preview")]
+            dialog.draw_native(frame, self.renderer.scale(), self.renderer.look());
+            #[cfg(not(feature = "native-preview"))]
             dialog.draw(frame, self.renderer.scale());
         }
         if let Some(notes) = &mut self.whats_new
@@ -5471,7 +5513,19 @@ impl Editing {
             MouseEvent::ButtonPressed {
                 button: MouseButton::Left,
                 modifiers,
-            } => self.press(modifiers),
+            } => {
+                #[cfg(feature = "native-preview")]
+                if self.renderer.look().uses_native_assets()
+                    && !self.standalone_dialog_open()
+                    && self.whats_new.is_none()
+                    && !self.ultra_note
+                    && self.knob_entry.is_none()
+                    && !self.learning.menu_open()
+                {
+                    self.browser.bar.held = self.on_rail(self.in_drawing(self.pointer));
+                }
+                self.press(modifiers);
+            }
             MouseEvent::ButtonPressed {
                 button: MouseButton::Right,
                 ..
@@ -5479,7 +5533,13 @@ impl Editing {
             MouseEvent::ButtonReleased {
                 button: MouseButton::Left,
                 ..
-            } => self.released(),
+            } => {
+                #[cfg(feature = "native-preview")]
+                {
+                    self.browser.bar.held = None;
+                }
+                self.released();
+            }
             MouseEvent::WheelScrolled { delta, modifiers } => self.scrolled(delta, modifiers),
             MouseEvent::CursorLeft => {
                 self.playing.drag(None);
@@ -5541,6 +5601,7 @@ fn compose(
         (lower_ui::LEFT * s).round() as i32,
         (lower_ui::RIGHT * s).round() as i32,
     );
+    let native = native_preview_paint(renderer);
     for &[x0, y0, x1, y1] in places {
         paste(c, frame, 0, [x0, y0, x1, y1]);
         paste(c, strip, top, [x0, y0, x1, y1]);
@@ -5591,6 +5652,10 @@ fn compose(
         }
         // A dragged assignment's cord and the hover pop-up over everything but what floats.
         mods.lay_over(c, [x0, y0, x1, y1]);
+        #[cfg(feature = "native-preview")]
+        if native {
+            renderer.draw_floating_in(c, [x0, y0, x1, y1]);
+        }
     }
     // Logical height is rounded before the host applies DPI scaling. If that adds a row
     // beyond the artwork, extend its last row rather than leave an unpainted viewport edge.
@@ -5609,9 +5674,16 @@ fn compose(
         paste(c, strip, top, grip);
         ca72_panel::render::compact_grip(c, s);
     }
-    if places == [all] && renderer.floating() {
+    if !native && places == [all] && renderer.floating() {
         renderer.draw_floating(c);
     }
+}
+
+fn native_preview_paint(_renderer: &Renderer) -> bool {
+    #[cfg(feature = "native-preview")]
+    return _renderer.look().uses_native_assets();
+    #[cfg(not(feature = "native-preview"))]
+    false
 }
 
 /// A frame laid at a place of the window's (its top left corner, its right and bottom, in the
@@ -7143,12 +7215,23 @@ pub(crate) mod window {
         whole: bool,
     }
 
+    fn surface_error(_error: softbuffer::SoftBufferError) {
+        #[cfg(feature = "native-preview")]
+        if std::env::var_os("CA72_NATIVE_LAYOUT").is_some() {
+            eprintln!("Streamline Broadcast surface: {_error}");
+        }
+    }
+
     impl Surface {
         pub fn new(window: &baseview::Window<'_>, size: (u32, u32)) -> Self {
             let inner = target(window).and_then(|t| {
                 guarded(|| {
-                    let context = softbuffer::Context::new(t.clone()).ok()?;
-                    let surface = softbuffer::Surface::new(&context, t).ok()?;
+                    let context = softbuffer::Context::new(t.clone())
+                        .map_err(surface_error)
+                        .ok()?;
+                    let surface = softbuffer::Surface::new(&context, t)
+                        .map_err(surface_error)
+                        .ok()?;
                     Some((context, surface))
                 })
                 .flatten()
@@ -7344,6 +7427,8 @@ fn power_switched(on: bool, power: bool, bypass: bool) -> (Option<bool>, Option<
 }
 #[cfg(test)]
 mod tests {
+    #[cfg(all(target_os = "linux", feature = "native-preview"))]
+    include!("editor/native_preview_replay.rs");
     mod fx_pins;
     mod readability;
     use std::sync::Mutex;

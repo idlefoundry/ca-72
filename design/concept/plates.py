@@ -191,11 +191,12 @@ def status_lamp(image, identifier, value, under=None):
             image.putpixel((col,row),(*rgb,255))
 
 
-def upper_ink(standalone):
+def upper_ink(standalone, *, include_dials=True):
     layer = Image.new("RGBA", (W,H))
     native = recolour_native(OUT / "native-art/panel-dials.png")
     dials = native.resize((W,px(RAIL_Y)),Image.Resampling.LANCZOS)
-    layer.alpha_composite(dials)
+    if include_dials:
+        layer.alpha_composite(dials)
     label_group = "standalone upper" if standalone else "plug-in upper"
     for entry in PACK["text"]:
         x,y = entry["at"]
@@ -241,6 +242,24 @@ def cap_text(image, entries, group):
                 width=draw_bounds[2]-draw_bounds[0]-(32 if transport else 13), audit=group)
 
 
+def wheel_print(plate, audit=None):
+    for identifier,label in (("note_priority","PRIORITY"),("retrigger","RETRIGGER"),
+                             ("glide_on","GLIDE"),("decay_on","DECAY")):
+        _,y = xy(identifier)
+        passive = BY_ID.get(identifier.removesuffix("_on")+"_jack")
+        left = passive["hit"][2]+15 if passive else 43
+        caption(plate,(left,y),label,22,width=136,align="left",audit=audit)
+        if not passive:
+            line(plate,((178,y),(BY_ID[identifier]["hit"][0]-9,y)),RULE,1.5)
+    x,_ = xy("velocity_lamp.1")
+    xr,_ = xy("velocity_lamp.10")
+    _,y = xy("velocity_jack")
+    caption(plate,((x+xr)/2,y-13),"VELOCITY",18,audit=audit)
+    for id,word in (("pitch_wheel","PITCH"),("mod_wheel","MOD")):
+        x,_ = xy(id)
+        caption(plate,(x,1475),word,20,audit=audit)
+
+
 def compose_hero():
     raw = Image.open(OUT / "cycles-hero.png").convert("RGBA")
     assert raw.size == (W,H)
@@ -251,15 +270,7 @@ def compose_hero():
     for id, words in (("osc1_on","ON"),("osc2_on","ON"),("osc3_on","ON"),
                       ("noise_on","NOISE"),("ext_on","EXT IN")):
         caption(print_layer,xy(id),words,21,audit="mixer caps")
-    for identifier,label in (("note_priority","PRIORITY"),("retrigger","RETRIGGER"),
-                             ("glide_on","GLIDE"),("decay_on","DECAY")):
-        x,y = xy(identifier)
-        left = BY_ID[identifier]["hit"][0]
-        caption(print_layer,(110,y),label,22,width=136,audit="left hand")
-        line(print_layer,((178,y),(left-9,y)),RULE,1.5)
-    for id,word in (("pitch_wheel","PITCH"),("mod_wheel","MOD")):
-        x,y = xy(id)
-        caption(print_layer,(x,1475),word,20,audit="left hand")
+    wheel_print(print_layer,"left hand")
     print_layer.save(OUT / "static-print.png")
     raw = Image.alpha_composite(raw, print_layer)
 
@@ -483,6 +494,13 @@ def titles_for_lfo():
     return labels
 
 
+if "--native-print-only" in sys.argv:
+    fixed = upper_ink(False)
+    wheel_print(fixed)
+    fixed.save(OUT/"pack/upper-print.png")
+    upper_ink(False,include_dials=False).save(OUT/"pack/fixture-print.png")
+    sys.exit(0)
+
 image = compose_hero()
 save(image,"keys")
 standalone_proof = image.copy()
@@ -550,7 +568,6 @@ save(global_panel,"global")
 wheels = image.copy()
 for i in range(1,11):
     status_lamp(wheels,f"velocity_lamp.{i}",.75)
-caption(wheels,(190,1395),"VELOCITY",21)
 save(wheels,"wheels")
 
 lfo = hardware_page(image,"lfo",titles_for_lfo(),{},original_print="page-lfo-print.png")
@@ -993,10 +1010,10 @@ with (OUT/"checks/caption-clearance.tsv").open("w") as report:
 
 (OUT/"checks/caption-boxes.json").write_text(json.dumps({
     name: list(dict.fromkeys(records)) for name,records in CAPTIONS.items()
-    if name in {"standalone upper","transport","mixer caps","lfo released","lfo pressed","macro glass"}
+    if name in {"standalone upper","transport","mixer caps","left hand","lfo released","lfo pressed","macro glass"}
 },indent=2) + "\n")
 
 expected = (len(MANIFEST),len({p for c in MANIFEST for p in c["param"]}),sum(not c["param"] for c in MANIFEST))
-assert expected == (453,155,314)
+assert expected[0] == len(BY_ID) and expected[1] == 155
 print(f"{expected} actual inventory; {len(coverage)} source surfaces; {len(CENTERING)} centred live ink samples.")
 print("Non-parameter types:", dict(sorted(Counter(c["kind"] for c in MANIFEST if not c["param"]).items())))

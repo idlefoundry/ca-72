@@ -249,6 +249,20 @@ fn panel_3d_manifest_covers_the_live_editor() {
         .expect("write ULTRA note evidence");
     }
 
+    for (id, (x, y, r)) in ca72_panel::art::passive_left_jacks() {
+        for (dx, dy) in [(0.0, 0.0), (-r, 0.0), (r, 0.0), (0.0, -r), (0.0, r)] {
+            assert_eq!(
+                interact::hit(&letters, &arrangement, x + dx, y + dy),
+                None,
+                "{id}"
+            );
+            assert!(
+                !ca72_panel::strip::velocity::hit_jack(x + dx, y + dy),
+                "{id}"
+            );
+        }
+    }
+
     let expected = inventory::read(&arrangement);
     assert!(check(&expected, &expected).is_ok());
     let mut fixtures = BTreeMap::new();

@@ -1,6 +1,10 @@
 # Surface inventory
 
-The native round-two census has **453 placements** across the same 25 surfaces.
+The full-preview source census has **455 placements** across 25 surfaces. It adds the
+passive GLIDE and DECAY sockets drawn by `art::column` beside the active rockers. Both
+are visible on the wheel bay and disappear when the MACRO shelf replaces it. They have
+one inactive state, no host parameter, and no input target. The final concept census
+recorded 453 placements.
 The [round-two proof index](concept/changes-round-2.md) and
 [replay guide](concept/replay.md) report the current concept. The table below
 preserves the overnight snapshot counts and what that first drawing pass covered.
@@ -18,7 +22,7 @@ below refers to this drawing pass. All surfaces still need native proofs.
 | Upper shell and instrument | 53 | `arrangement.rs`, `interact.rs`, `render.rs`, official `layout.toml`. Selector legends and detents, wave shapes/continuous modes, timed frequency and keys, switches and POWER. LO hamster, HI shutter, ULTRA lamp, overload brightness, dormant PHONES. | New placement |
 | Compact window and resize | 1 | `editor.rs::height_in/hit`, `art::GRIP`. Distinct compact and expanded grip, aspect/zoom/window presets. | Both drawn |
 | Preset rail | 14 | `strip.rs::Rail`, `strip::worn`. Plug-in and standalone FX variants, panel and page keys, preset name, favourite, previous/next, save, settings, off/glow/lit caps. | Both drawn from rail arrays |
-| Wheel bay | 17 | `art.rs`, `interact.rs`. Pitch return/live bend, mod wheel, glide/decay/retrigger, note-priority three throws, velocity jack and ten lamps. | Footprint |
+| Wheel bay | 17 | `art.rs`, `interact.rs`. Pitch return/live bend, mod wheel, glide/decay/retrigger, note-priority three throws, passive GLIDE and DECAY sockets, and the active Velocity jack and lamps. | Footprint |
 | GLOBAL | 24 | `strip.rs::Bank/Readout`. Mono/poly/unison, stereo mode and placement, voice-field plot, auto gain, typed and live field states. | Footprint |
 | KEYS | 47 | `keyboard.rs`. 44 keys, two octave keys and range glass, source key offsets, pressed, sounding, typing and MIDI states. | Full bed and travel study |
 | LFO | 48 | `strip/lfo.rs`, `editor/lfo_page.rs`. Four scopes and modulation targets, jacks, phase/fade/level, sync/phase/polarity/mode, waveshape/orb, tempo divisions. | Footprint |
