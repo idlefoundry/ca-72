@@ -20,15 +20,14 @@ Small amber lamps and colored fixture rings provide the accents.
 ## Audio main line
 
 ```text
-OSCILLATORS ──▶ MIXER ──▶ LADDER FILTER ──▶ LOUDNESS AMP ──▶ MAIN OUTPUT ──▶ HOST OUT
-           noise ↗  ↑      ↑ filter contour       ↑ loudness contour       ╰─ FX → DEVICE OUT
-             ext in │      └─ dashed control routes                             (standalone)
-           preamp ←─┴──── internal feedback from voice amp, before main volume
+OSCILLATORS ──▶ MIXER ──▶ LADDER FILTER ──▶ LOUDNESS AMP ──▶ MAIN OUTPUT ──┬─▶ HOST OUT
+         noise ↗  ↑       ↑ filter contour        ↑ loudness contour     ╰─▶ FX ──▶ DEVICE OUT
+   ext in → preamp│                                      ↑ A-440              (standalone)
+             ↑    ╰─ external channel                    │
+             ╰──────────── internal feedback from voice amp
 ```
 
-The diagram above shows the optional standalone effects downstream of the synth
-output. The proof will show HOST OUT and standalone FX → DEVICE OUT as alternate
-destinations. The mixer sums three oscillator channels, noise and external
+The mixer sums three oscillator channels, noise and external
 audio through its preamp. The filter station is a single ladder with the visible
 LO, BAND, STEEP HIGH and NOTCH responses and 1–4 poles. A-440 feeds the amp at its
 existing injection point. The voice amp supplies the internal return to the
@@ -38,7 +37,7 @@ standalone effects. The sources are `voice.rs` (`AudioPart::tick`,
 `vcf.rs` (`mix`), and the plugin's `engine.rs` and `lib.rs`.
 
 Retain the dim PHONES fixture, the real macro and velocity assignment targets
-and the external sidechain input. Color their existing washer or collar where
+and the LFO outputs. Route external audio through the sidechain input. Color their existing washer or collar where
 applicable. Use a painted input branch for the host sidechain and dashed lines
 for the control routes to pitch, cutoff and contours. Draw the feedback return
 in a distinct thin solid stroke. No IF-20 jack field or serial HP/LP stages are
