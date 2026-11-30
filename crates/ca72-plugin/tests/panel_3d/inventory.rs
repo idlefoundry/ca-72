@@ -304,10 +304,16 @@ fn rail_and_global(inv: &mut Inventory) {
             states,
         );
     }
+    let (x, _, w, _) = strip::Rail::Effects.name();
     inv.screen(
         "rail",
         "rail.name",
-        strip::Rail::Effects.name(),
+        (
+            x,
+            strip::RAIL_Y - strip::KEY_H / 2.0 - 6.0,
+            w,
+            strip::KEY_H + 12.0,
+        ),
         &["blank", "named", "dirty", "browser_open"],
     );
     for bank in strip::Bank::ALL {

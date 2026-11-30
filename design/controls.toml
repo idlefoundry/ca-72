@@ -4104,7 +4104,7 @@ surface = "rail"
 element = "rail/name"
 states = ["blank", "named", "dirty", "browser_open"]
 pos = [1053.0, 980.0]
-hit = [262.0, 955.0, 1844.0, 1005.0]
+hit = [262.0, 943.0, 1844.0, 1017.0]
 
 [[controls]]
 id = "rail.next"

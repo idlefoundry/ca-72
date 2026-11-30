@@ -108,6 +108,9 @@ def source_manifest(stock):
         item = lookup[f"rail.{target}"]
         assert item["hit"] == [x - w/2, 949, x + w/2, 1011]
         item["hit"] = [x - w/2 - 4, 943.0, x + w/2 + 4, 1017.0]
+    name_screen = lookup["rail.name"]
+    assert name_screen["hit"] == [262,955,1844,1005]
+    name_screen["hit"] = [262.0,943.0,1844.0,1017.0]
     art = source(PANEL / "art.rs")
     assert "art::LH_X + 20.0, PANEL_H + 78.0" in rail
     lhs = int(re.search(r"const LH_X: f64 = ([0-9]+)", art)[1])
@@ -129,7 +132,7 @@ def source_manifest(stock):
     assert "self.playing.key(k, allowed)" in editor and "dialog.key(k)" in editor
     assert 'pub const MAPPING: &str = "awsedftgyhujkolp;";' in source(PANEL / "keyboard.rs")
     print("ULTRA dismissal consumes [0,3108) × [0,1775) expanded, [0,3108) × [0,1041) collapsed")
-    print("Stock deltas: expand 13 rail key bounds to hit extents; record two source-visible inert GLIDE/DECAY jacks")
+    print("Stock deltas: expand the 13 rail key and name bounds to hit extents; record two source-visible inert GLIDE/DECAY jacks")
     return data
 
 
