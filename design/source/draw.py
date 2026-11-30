@@ -221,8 +221,11 @@ def title_parts(d, stock=False):
         "M2163 144 V497 Q2163 514 2184 516 C2231 522 2231 582 2184 590 Q2163 590 2163 608 V755",
         "M2614 144 V402 Q2614 416 2632 420 C2686 424 2686 481 2632 487 Q2614 490 2614 505 V755",
     ]
+    d.add('<defs><clipPath id="enamel-edge"><rect x="15" y="144" width="3078" '
+          'height="611" rx="14"/></clipPath></defs><g clip-path="url(#enamel-edge)">')
     for segment, color in reversed(list(zip(join, [OCHRE, CORAL, BLUE, "#BCD8D1"]))):
         d.add(path(segment + " H15 V144 Z", fill=color, stroke="none"))
+    d.add("</g>", rect((15, 144, 3093, 755), "none", INK, 4, 14))
     for segment in join:
         d.add(path(segment, width=4))
     d.add(rect((15, 755, 3093, 910), PAPER, INK, 4, 12))
@@ -235,8 +238,9 @@ def title_parts(d, stock=False):
     for i, y in ((2, 525), (3, 690)):
         d.label(f"OSC {i}", 53, y, 23)
     # The physical feedback tap is the voice's output, ahead of the optional host effect chain.
-    d.add(path("M2568 209 V231 H1460 V472 H1428 M1437 463 l-9 9 9 9",
-               stroke="#344C56", width=3, extra='stroke-dasharray="8 10"'))
+    d.add(path("M2568 209 V231 H1460 V472 H1428",
+               stroke="#344C56", width=3, extra='stroke-dasharray="8 10"'),
+          path("M1437 463 l-9 9 9 9", stroke="#344C56", width=3))
     d.add(rect((2180, 216, 2495, 244), CELADON, radius=8))
     d.label("VOICE OUT FEEDBACK", 2338, 230, 20)
 
@@ -386,11 +390,12 @@ def screenshot_control(d, row, *, live=True, active=False, continuous=False, lab
                 d.label("LAST", x, y - 33, 19)
                 d.label("LOW", x - 38, y + 36, 19)
                 d.label("HIGH", x + 38, y + 36, 19)
+            elif identity == "noise_type":
+                d.label("WHITE", x, y - 70, 19)
+                d.label("PINK", x, y + 72, 19)
+                d.label(caption, x, y + 104, 22)
             else:
                 d.label(caption.upper(), x, base, 22, limit=168)
-            if identity == "noise_type":
-                d.label("WHITE", x, y - 70, 19)
-                d.label("PINK", x + 54, y + 37, 19)
         elif label and (live or identity not in CONDITIONAL):
             if identity in ("rail.star", "rail.prev", "rail.next") and live:
                 glyph = {"rail.star": "HOLLOW", "rail.prev": "UP", "rail.next": "DOWN"}[identity]
