@@ -202,6 +202,17 @@ pos = [1515.0, 380.0]
 hit = [1453.0, 318.0, 1577.0, 442.0]
 
 [[controls]]
+id = "decay_jack"
+label = "DECAY JACK"
+kind = "jack"
+param = []
+surface = "wheels"
+element = "decay_jack"
+states = ["inactive"]
+pos = [88.0, 1348.0]
+hit = [66.0, 1326.0, 110.0, 1370.0]
+
+[[controls]]
 id = "decay_on"
 label = "DECAY"
 kind = "switch"
@@ -1245,6 +1256,17 @@ element = "glide"
 states = ["glide: minimum", "glide: interpolated", "glide: maximum"]
 pos = [2880.0, 575.0]
 hit = [2818.0, 513.0, 2942.0, 637.0]
+
+[[controls]]
+id = "glide_jack"
+label = "GLIDE JACK"
+kind = "jack"
+param = []
+surface = "wheels"
+element = "glide_jack"
+states = ["inactive"]
+pos = [88.0, 1268.0]
+hit = [66.0, 1246.0, 110.0, 1290.0]
 
 [[controls]]
 id = "glide_on"
@@ -3260,13 +3282,13 @@ pos = [310.0, 1253.0]
 hit = [91.0, 1220.0, 529.0, 1286.0]
 
 [[controls]]
-id = "notices.ultra_notice_dismiss"
-label = "ULTRA · HIGH FIDELITY"
-kind = "action"
+id = "notices.ultra_first_use_dismiss"
+label = "CLICK TO CLOSE"
+kind = "dismiss"
 param = []
 surface = "notices"
-element = "notices/ultra_notice_dismiss"
-states = ["shown expanded", "shown compact", "dismissed and read persisted"]
+element = "notices/ultra_first_use_dismiss"
+states = ["hidden", "first_use_whole_core", "first_use_split_voice", "dismissed"]
 pos = [1554.0, 887.5]
 hit = [0.0, 0.0, 3108.0, 1775.0]
 

@@ -179,6 +179,20 @@ fn panel_3d_manifest_covers_the_live_editor() {
         );
     }
 
+    for (id, (x, y, r)) in ca72_panel::art::passive_left_jacks() {
+        for (dx, dy) in [(0.0, 0.0), (-r, 0.0), (r, 0.0), (0.0, -r), (0.0, r)] {
+            assert_eq!(
+                interact::hit(&letters, &arrangement, x + dx, y + dy),
+                None,
+                "{id}"
+            );
+            assert!(
+                !ca72_panel::strip::velocity::hit_jack(x + dx, y + dy),
+                "{id}"
+            );
+        }
+    }
+
     let expected = inventory::read(&arrangement);
     assert!(check(&expected, &expected).is_ok());
     let mut fixtures = BTreeMap::new();
@@ -248,7 +262,7 @@ fn standalone_action_omission_and_extended_underside_are_rejected() {
 fn ultra_notice_omission_and_visible_box_target_are_rejected() {
     let expected = inventory::read(&Arrangement::official());
     let encoded = toml::to_string(&expected).expect("serialize inventory");
-    let id = "notices.ultra_notice_dismiss";
+    let id = "notices.ultra_first_use_dismiss";
     let mut missing: Manifest = toml::from_str(&encoded).expect("manifest");
     missing.controls.retain(|c| c.id != id);
     let error = check(&expected, &missing).expect_err("omitted ULTRA action must fail");

@@ -16,7 +16,7 @@ from fontTools.ttLib import TTFont
 from fontTools.svgLib.path import parse_path
 from PIL import Image
 
-from replay import BASE, DESIGN, ROOT, git, load
+from replay import DESIGN, ROOT, load
 
 W = 3108
 FULL = 1775
@@ -440,10 +440,6 @@ def lower(drawing, surface, assets):
                 x,y = fixture["x"],fixture["y"]+925
                 drawing.add(circle(x,y,5,"#4f575b","#131a21"),
                             path(f"M{x-3} {y+1}l6 -2",stroke="#282b2d",width=1.5))
-            if fixture.get("param") in ("glide_jack","decay_jack"):
-                x,y = fixture["x"],fixture["y"]+925
-                hardware(drawing,dict(id=fixture["param"],kind="jack",label="",surface=surface,
-                                      pos=[x,y],hit=[x-28,y-28,x+28,y+28]),assets=assets)
     for row in SURFACES[surface]:
         if surface in ("arp", "exp", "global") and row["kind"] == "display":
             l,t,r,b = row["hit"]
@@ -579,32 +575,10 @@ def generate(args):
         save("audio-midi-"+state,drawing,("standalone_settings",))
     for page in (1,2):
         drawing = base(True)
+        lower(drawing,"wheels",assets)
         keys(drawing,source,assets)
-        overlay = (out / "native-dialog" / "refresh-focus.svg").read_text()
-        overlay = overlay.replace("#1f2228","#24323d").replace("#4a4640","#ae904d")
-        overlay = overlay.replace('y="1110" width="2310" height="78" rx="8" fill="#3a3022"',
-                                  'y="1110" width="2310" height="78" rx="8" fill="#15171b"')
-        overlay = overlay.replace('y="390" width="2310" height="78" rx="8" fill="#15171b"',
-                                  'y="390" width="2310" height="78" rx="8" fill="#3a3022"')
-        overlay = overlay.replace("System default (unavailable)","System default")
-        overlay = re.sub(r'<text[^>]*>No audio output is available[^<]*</text>',"",overlay)
+        overlay = (out / "native-dialog" / f"device-page-{page}.svg").read_text()
         drawing.add(image(uri("image/svg+xml",overlay.encode()),0,0,W,FULL))
-        # The source menu is anchored to the lower edge of the Output Device row.
-        # Both examples use ten visible choices and the same source footer extent.
-        left, top, right = 895, 480, 2705
-        drawing.add(rect(left,top,right,top+10*64+72,"#223340",BRASS,8))
-        for i in range(10):
-            y = top+i*64
-            number = (page-1)*10+i
-            if i == 0:
-                drawing.add(rect(left+2,y+2,right-2,y+62,"#3a4c50",BRASS))
-            drawing.text(f"OUTPUT DEVICE {number:02}" if number else "SYSTEM DEFAULT",
-                         left+210,y+32,22)
-        mid = (left+right)/2
-        y = top+10*64
-        drawing.add(path(f"M{left} {y}H{right}M{mid} {y}v72",stroke=BRASS))
-        drawing.text("PREVIOUS PAGE",(left+mid)/2,y+36,21)
-        drawing.text("NEXT PAGE",(mid+right)/2,y+36,21)
         save(f"audio-midi-device-page-{page}",drawing,("standalone_settings",))
 
     for state in ("split","whole","dismissed"):
@@ -615,11 +589,6 @@ def generate(args):
             keys(drawing,source,assets)
         if state != "dismissed":
             overlay = (out / "native-dialog" / f"ultra-notice-{state}.svg").read_text()
-            prior = re.search(r"^ultra = \[(.+?), (.+?)\]",git("show",f"{BASE}:design/pack/layout.toml"),re.M)
-            current = MANIFEST["quality_indicator"]["pos"]
-            dx,dy = current[0]-float(prior[1]),current[1]-(130+float(prior[2]))
-            overlay = overlay.replace("</defs>","</defs>"+f"<g transform='translate({dx} {dy})'>")
-            overlay = overlay.replace("</svg>","</g></svg>")
             drawing.add(image(uri("image/svg+xml",overlay.encode()),0,0,W,FULL))
         save("ultra-"+state,drawing,("notices",),(0,0,W,COMPACT if compact else FULL))
 

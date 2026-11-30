@@ -11044,6 +11044,11 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         for expanded in [true, false] {
             let (mut e, host, params) = editing_at_hi();
+            if let Some(pack) = std::env::var_os("CA72_3D_PACK") {
+                let look = Look::open(std::path::Path::new(&pack))
+                    .unwrap_or_else(|report| panic!("{report}"));
+                e.renderer = Renderer::with_pack(look, Lettering::Standard, 1.0, 1.0);
+            }
             let state = directory
                 .path()
                 .join(if expanded { "expanded" } else { "compact" });
@@ -11088,6 +11093,50 @@ mod tests {
                 let body = format!("<g transform='translate({x} {y})'>{}</g>", layer.body);
                 let svg = art::document(view, view[2] as u32, view[3] as u32, &body);
                 std::fs::write(out.join(format!("ultra-notice-{label}.svg")), svg).unwrap();
+            }
+        }
+    }
+
+    #[test]
+    fn passive_sockets_do_not_dispatch_editor_actions() {
+        for make_editor in [editing as fn() -> _, editing_standalone] {
+            let (mut editor, host, params) = make_editor();
+            if let Some(pack) = std::env::var_os("CA72_3D_PACK") {
+                let look = Look::open(std::path::Path::new(&pack))
+                    .unwrap_or_else(|report| panic!("{report}"));
+                editor.renderer = Renderer::with_pack(look, Lettering::Standard, 1.0, 1.0);
+            }
+            let phones = editor
+                .renderer
+                .arrangement()
+                .phones
+                .expect("PHONES fixture");
+            for page in [
+                Some(BarTarget::Global),
+                Some(BarTarget::Keyboard),
+                Some(BarTarget::Lfo),
+                Some(BarTarget::Mpe),
+                None,
+            ] {
+                let expanded = page.is_some();
+                params.editor_expanded.store(expanded, Ordering::Relaxed);
+                if let Some(page) = page {
+                    editor.show_lower_page(page);
+                }
+                for (id, (x, y, _)) in
+                    ca72_panel::art::passive_left_jacks().chain([("phones", phones)])
+                {
+                    assert!(editor.hit(x, y).is_none(), "{id}, page={page:?}");
+                    let point = at(&editor, (x, y));
+                    go(&mut editor, point);
+                    host.take();
+                    press(&mut editor);
+                    release(&mut editor);
+                    assert!(host.take().is_empty(), "{id}");
+                    assert!(editor.mod_scene.cord.is_none(), "{id}");
+                    right_click(&mut editor, point);
+                    assert!(!editor.learning.menu_open(), "{id}");
+                }
             }
         }
     }

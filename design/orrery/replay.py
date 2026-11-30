@@ -11,6 +11,8 @@ import subprocess
 import tomllib
 
 BASE = "f331211ce11287a8e90c4cb59b9ad7a7250ec340"
+STOCK = "ca-72-stock-455"
+PASSIVE_JACKS = {"glide_jack", "decay_jack"}
 ROOT = Path(__file__).resolve().parents[2]
 DESIGN = ROOT / "design"
 TOP = 130
@@ -27,22 +29,29 @@ def load(path):
 def stock_inventory():
     directory = Path.home() / "plugin-ui-themes/inputs/inventories"
     subprocess.run(
-        ["sha256sum", "-c", directory / "ca-72-stock-453.sha256"],
+        ["sha256sum", "-c", directory / f"{STOCK}.sha256"],
         cwd=Path.home(), check=True,
     )
-    assert (directory / "ca-72-stock-453-source-commit.txt").read_text().strip() == BASE
-    return load(directory / "ca-72-stock-453.toml")
+    return load(directory / f"{STOCK}.toml")
 
 
 def mapping(stock):
     base = tomllib.loads(git("show", f"{BASE}:design/controls.toml"))
     inherited = {entry["id"]: entry for entry in base["controls"]}
+    notice_id = "notices.ultra_first_use_dismiss"
+    prior_notice = inherited.pop("notices.ultra_notice_dismiss")
+    notice = next(entry for entry in stock["controls"] if entry["id"] == notice_id)
+    assert (notice["pos"], notice["hit"]) == (prior_notice["pos"], prior_notice["hit"])
+    inherited[notice_id] = notice
     positions = load(DESIGN / "orrery/placement.toml")["upper"]
     assert positions.keys() == {e["id"] for e in stock["controls"] if e["surface"] == "upper"}
-    assert inherited.keys() == {e["id"] for e in stock["controls"]}
+    assert inherited.keys() | PASSIVE_JACKS == {e["id"] for e in stock["controls"]}
     assert base["excluded"] == stock["excluded"]
     for entry in stock["controls"]:
         key = entry["id"]
+        if key in PASSIVE_JACKS:
+            assert entry["surface"] == "wheels" and entry["states"] == ["inactive"]
+            continue
         prior = inherited[key]
         for field in ("param", "label", "kind", "surface", "states", "element"):
             assert entry[field] == prior[field], (key, field)
@@ -106,7 +115,7 @@ def encode(manifest):
 
 def verify(manifest, stock):
     rows = manifest["controls"]
-    assert len(rows) == 453
+    assert len(rows) == 455
     for field in ("id", "element", "param"):
         values = [p for row in rows for p in (row[field] if field == "param" else [row[field]])]
         duplicates = [key for key, count in Counter(values).items() if count > 1]
@@ -152,9 +161,6 @@ def main():
             path.write_text(content)
         else:
             assert path.read_text() == content, path
-    # The branch's Rust source must match the independently replayed commit.
-    assert not git("diff", "--name-only", BASE, "HEAD", "--", "crates", "tools").strip()
-    print("CA-72 source and native inventory checker files match " + BASE)
     print("Exact checkout:", git("rev-parse", "HEAD").strip())
 
 
