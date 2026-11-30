@@ -79,22 +79,23 @@ with (out/"checks/loom-clearance.tsv").open("w") as stream:
         print(f"{width}\t{count}\t{ink_overlap}",file=stream)
         assert count == ink_overlap == 0, (width,count,ink_overlap)
 results = []
-passive = [by_id[name] for name in ("glide_jack", "decay_jack")]
-with (out / "checks/passive-sockets.tsv").open("w") as stream:
+sockets = [by_id[name] for name in ("glide_jack", "decay_jack", "velocity_jack")]
+with (out / "checks/performance-sockets.tsv").open("w") as stream:
     writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
     writer.writerow(("id", "width", "centre_x", "centre_y", "model_changed_pixels",
-                     "visible_views", "macro_masks_socket"))
+                     "visible_views", "macro_masks_socket", "installed_state"))
     for width in panel_widths:
         plates = out / "replay" / str(width)
         with Image.open(plates / "keys.png") as first:
             size = first.size
         with Image.open(pack / "face.png") as rendered, Image.open(
-            out / "checks/face-without-passive-sockets.png"
+            out / "checks/face-without-performance-sockets.png"
         ) as empty:
             rendered = rendered.convert("RGB").resize(size, Image.Resampling.LANCZOS)
             empty = empty.convert("RGB").resize(size, Image.Resampling.LANCZOS)
-        for c in passive:
-            assert c["param"] == [] and c["states"] == ["inactive"], c
+        for c in sockets:
+            state = "open" if c["id"] == "velocity_jack" else "inactive"
+            assert c["param"] == [] and state in c["states"], c
             x, y = (round(n * width / 3108) for n in c["pos"])
             r = max(3, round(6 * width / 3108))
             rect = (x - r, y - r, x + r + 1, y + r + 1)
@@ -113,7 +114,7 @@ with (out / "checks/passive-sockets.tsv").open("w") as stream:
                     image.convert("RGB").crop(rect), socket
                 ).convert("L").histogram()
                 assert sum(difference[10:]) >= r * r, (c["id"], width, "macro revealed socket")
-            writer.writerow((c["id"], width, x, y, sum(counts[5:]), ",".join(visible), True))
+            writer.writerow((c["id"], width, x, y, sum(counts[5:]), ",".join(visible), True, state))
 
 for width in panel_widths:
     plates = out/"replay"/str(width)
@@ -170,7 +171,12 @@ with Image.open(out/"replay/3840/keys.png") as native:
     crop(native,"loom-and-poles",(1730,390,2605,980))
     crop(native,"preset-glass",(319,936,2430,1015))
 with Image.open(out/"studio.png") as studio:
-    crop(studio,"brass-walnut-iron",(12,17,1068,502))
+    material = studio.crop((12,17,1068,502))
+    column = studio.crop((14,1490,290,1770))
+    proof = Image.new("RGB", (material.width + column.width, material.height), "#23211f")
+    proof.paste(material,(0,0))
+    proof.paste(column,(material.width,0))
+    proof.save(crop_dir/"brass-walnut-iron.png")
 with Image.open(out/"replay/3840/standalone-settings.png") as dialog:
     crop(dialog,"audio-midi-refresh",(443,1800,1135,1990))
 with Image.open(out/"replay/3840/keys.png") as released:

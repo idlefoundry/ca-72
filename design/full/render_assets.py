@@ -36,7 +36,7 @@ def export(out, scene, entries, positions, switches, keys, corner, rail, hosted,
     face_hidden.update(obj for parts in hardware.values() for obj in parts)
     face_hidden.update(obj for obj in bpy.data.objects if "_shape_mod.seat" in obj.name)
     # The live editor draws these fixtures, their engraved marks and the product's active ink.
-    live_fixtures = ("keyboard_range", "octave_up", "octave_down", "velocity_jack", "velocity_lamp/")
+    live_fixtures = ("keyboard_range", "octave_up", "octave_down", "velocity_lamp/")
     face_hidden.update(obj for obj in bpy.data.objects
                        if any(obj.name == name or obj.name.startswith(name + ".") or
                               (name.endswith(("/", ".")) and obj.name.startswith(name)) for name in live_fixtures))
@@ -45,15 +45,17 @@ def export(out, scene, entries, positions, switches, keys, corner, rail, hosted,
     face_objects = objects - face_hidden - cloth
     show(face_objects)
     render("pack/face.png", samples=48)
-    passive_sockets = {obj for obj in face_objects
-                       if obj.name.split(".")[0] in {"glide_jack", "decay_jack"}}
-    assert len(passive_sockets) == 4
-    show(face_objects - passive_sockets)
-    render("checks/face-without-passive-sockets.png", samples=48)
+    sockets = {obj for obj in face_objects
+               if obj.name.split(".")[0] in {"glide_jack", "decay_jack", "velocity_jack"}
+               and not obj.name.endswith(".legend")}
+    assert len(sockets) == 6
+    show(face_objects - sockets)
+    render("checks/face-without-performance-sockets.png", samples=48)
     # The stock MACRO plate replaces the entire performance column. Its substrate
     # keeps the same iron and lighting without printing inactive hardware through.
     performance = ("left hand", "pitch_wheel", "mod_wheel", "glide_on",
-                   "decay_on", "retrigger", "note_priority", "glide_jack", "decay_jack")
+                   "decay_on", "retrigger", "note_priority", "glide_jack", "decay_jack",
+                   "velocity_jack")
     show({obj for obj in face_objects if not any(
         obj.name == name or obj.name.startswith(name + ".") for name in performance
     )})

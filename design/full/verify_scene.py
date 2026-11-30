@@ -25,6 +25,7 @@ passive = {
     c["element"]: c for c in entries
     if c["surface"] == "wheels" and c["kind"] == "jack" and c["states"] == ["inactive"]
 }
+velocity = {"velocity_jack": next(c for c in entries if c["id"] == "velocity_jack")}
 models = {obj.name: obj for obj in bpy.data.objects if obj.type in {"MESH", "CURVE"}}
 
 
@@ -38,7 +39,7 @@ def validated_rows(pack, model):
     if set(registered) != set(physical):
         raise ValueError(f"atlas list missing {sorted(set(physical) - set(registered))}"
                          f" and extra {sorted(set(registered) - set(physical))}")
-    missing = (set(physical) | set(passive)) - model.keys()
+    missing = (set(physical) | set(passive) | set(velocity)) - model.keys()
     if missing:
         raise ValueError(f"scene missing {sorted(missing)}")
     for name, control in registered.items():
@@ -55,7 +56,7 @@ def validated_rows(pack, model):
         if any(abs(a - b * 3840 / 3108) > .01 for a, b in zip(control["pos"], (x, y))):
             raise ValueError(f"registered centre does not match the themed layout for {name}")
         yield name, model[name].type, sprite["file"], sprite["frames"]
-    for name, control in passive.items():
+    for name, control in (passive | velocity).items():
         assert control["param"] == []
         yield name, model[name].type, "face.png", 1
 
@@ -90,4 +91,5 @@ with (out / "checks/scene-negative.tsv").open("w") as report:
     absent_sprite = deepcopy(manifest)
     del absent_sprite["sprites"][absent_sprite["controls"][0]["sprite"]]
     print("omitted sprite", rejected(absent_sprite, models, "no named sprite"), sep="\t", file=report)
-print(f"{len(physical)} moving bodies and {len(passive)} passive sockets in {len(bpy.data.objects)} scene objects")
+print(f"{len(physical)} moving bodies, {len(passive)} passive sockets and the Velocity jack "
+      f"in {len(bpy.data.objects)} scene objects")

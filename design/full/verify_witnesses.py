@@ -9,6 +9,8 @@ from pathlib import Path
 import sys
 import tomllib
 
+from PIL import Image, ImageChops
+
 
 parser = argparse.ArgumentParser()
 parser.add_argument("folder", type=Path)
@@ -42,6 +44,16 @@ def passed(name):
 def record(ident, file, number, **fields):
     assert ident in rows, f"evidence references unknown source role {ident}"
     rows[ident]["evidence"].append({"receipt": str(file.relative_to(out)), "line": number, **fields})
+
+
+def local_change(first, second, source, width):
+    # Only fixed source geometry reaches this function. Contextual rows use the
+    # live, source-owned bounds written by each Rust replay.
+    box = tuple(round(n * width / 3108) for n in source["hit"])
+    with Image.open(first) as a, Image.open(second) as b:
+        assert a.width == b.width == width
+        pixels = ImageChops.difference(a.convert("RGB").crop(box), b.convert("RGB").crop(box))
+        return sum(pixels.convert("L").histogram()[3:])
 
 
 scene = out / "checks/scene-states.tsv"
@@ -132,20 +144,36 @@ for width in widths:
                            before=float(item["before"]), after=float(item["after"]),
                            binding=item["binding"], place=item["place"],
                            pixels=int(item["changed_pixels"]))
+        for ident, first, second, state in [
+            ("power_lamp", "power-off", "power-on", "off/on"),
+            ("quality_indicator", "quality-lo", "quality-hi", "LO/HI"),
+            ("quality_indicator", "quality-hi", "quality-ultra", "HI/ULTRA"),
+            ("keyboard_range", "octave_down", "octave_up", "octave changed"),
+            ("rail.macro", "keys", "rail-held", "released/held"),
+            ("standalone.typing", "standalone", "standalone.typing", "off/active"),
+            ("standalone.midi", "standalone", "standalone.midi", "off/active"),
+            ("standalone.panic", "standalone", "standalone-panic-held", "released/held"),
+        ]:
+            old, new = folder / f"{first}.png", folder / f"{second}.png"
+            delta = local_change(old, new, by_id[ident], width)
+            if delta:
+                record(ident, new, None, kind="local-frame-pair", width=width,
+                       before=str(old.relative_to(out)), state=state, pixels=delta,
+                       bounds=by_id[ident]["hit"])
 
-    passive = out / "checks/passive-sockets.tsv"
-    if passive.is_file() and passed("native-interactions"):
-        for number, item in enumerate(read(passive), 2):
+    sockets = out / "checks/performance-sockets.tsv"
+    if sockets.is_file() and passed("native-interactions"):
+        for number, item in enumerate(read(sockets), 2):
             if int(item["width"]) == width:
                 assert int(item["model_changed_pixels"]) > 0
-                record(item["id"], passive, number, kind="passive-render", width=width,
-                       state="inactive", pixels=int(item["model_changed_pixels"]),
+                record(item["id"], sockets, number, kind="socket-render", width=width,
+                       state=item["installed_state"], pixels=int(item["model_changed_pixels"]),
                        visible=item["visible_views"], masked_by_macro=True)
 
 for width in widths:
     measured = lambda ev: ev["width"] == width and (
-        ev["kind"] in {"native-pose", "passive-render", "linear-meter", "selector-pixels",
-                       "control-pixels"} or
+        ev["kind"] in {"native-pose", "socket-render", "linear-meter", "selector-pixels",
+                       "control-pixels", "local-frame-pair"} or
         ev["kind"] == "runtime" and ev["pixels"] > 0
     )
     acted = lambda ev: ev["width"] == width and (

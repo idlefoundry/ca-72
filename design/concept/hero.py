@@ -456,6 +456,9 @@ def lower_console():
                             (6, .002), (6, .001), (0, .001)], blued, segments=12)
         turned(name + ".well", x, y, [(0, .0011), (5.7, .0011), (5.7, .0014), (0, .0014)], gasket)
     gland("velocity_jack", *positions["velocity_jack"], 11)
+    meter_x = (positions["velocity_lamp.1"][0] + positions["velocity_lamp.10"][0]) / 2
+    type_on_face("velocity_jack.legend", "VELOCITY", meter_x,
+                 positions["velocity_jack"][1] - 5.5, 9.2)
     for i in range(1,11):
         x, y = positions[f"velocity_lamp.{i}"]
         block(f"velocity_lamp/{i}", x, y, 5, 5, .0025, .0012, amber_glass, .0004)

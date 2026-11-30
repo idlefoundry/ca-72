@@ -1412,6 +1412,9 @@ fn pneumatic_drawer_witness() {
             keyed(&mut e, Key::Delete);
             keyed(&mut e, Key::Backspace);
         }
+        for c in "Singing Drift".chars() {
+            assert!(keyed(&mut e, Key::Character(c.to_string())));
+        }
         e.draw();
         let index = row_of(&e, "Singing Drift");
         let xy = presets_ui::row_centre(&e.browser.drawer, index).unwrap();

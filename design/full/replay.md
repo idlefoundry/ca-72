@@ -98,8 +98,8 @@ the source Refresh button.
 The native cabinet and its fixed circuit loom are separate images. Dynamic source cables,
 QUALITY, panel indications and display ink are drawn by the preview at runtime.
 The locked render also emits a MACRO substrate from the same rig and a cabinet pass with
-the two passive sockets hidden. The latter is the pixel comparison baseline. Check source
-press, release and scroll on both sockets before crediting the named static models.
+all three performance sockets hidden. The latter is the pixel comparison baseline. Check
+source press, release and scroll on both passive sockets and a live Velocity patch.
 
 For a second theme, reuse the integration commit identified in the freeze's
 `integration-commit.txt` together with the inventory contracts already present on the branch.
