@@ -94,7 +94,7 @@ text = "ON"
 at = [1198, 867, 18]
 [[legend]]
 text = "EXTERNAL INPUT"
-at = [1310, 713, 18]
+at = [1272, 713, 18]
 [[legend]]
 text = "ON"
 at = [1510, 867, 18]
@@ -136,7 +136,7 @@ text = "KEY CONTROL 1"
 at = [1740, 845, 17]
 [[legend]]
 text = "KEY CONTROL 2"
-at = [1915, 861, 17]
+at = [1948, 866, 17]
 [[legend]]
 text = "LOUDNESS CONTOUR"
 at = [2288, 269, 18]

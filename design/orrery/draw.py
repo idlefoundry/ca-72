@@ -9,6 +9,7 @@ import json
 from math import cos, hypot, radians, sin
 from pathlib import Path
 import re
+import subprocess
 
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -118,6 +119,7 @@ class Drawing:
     def __init__(self):
         self.layers = []
         self.captions = []
+        self.native = None
 
     def add(self, *elements):
         self.layers.extend(elements)
@@ -403,8 +405,19 @@ def rail(drawing, assets, standalone, selected=None, *, live=True, compact=False
             elif key == "name":
                 l,t,r,b = row["hit"]
                 row = dict(row,hit=[l,t,r+100,b])
-        hardware(drawing, row, assets=assets, lit=(key == selected),
-                 live="display-preset.png" if key == "name" and live else None)
+        if drawing.native:
+            l,t,r,b = row["hit"]
+            if key == "name" and live:
+                fit_asset(drawing, assets / "display-preset.png", (l+8,t+6,r-8,b-6), 34)
+            elif key == selected:
+                x,y = row["pos"]
+                half = (r-l)/2-7
+                drawing.add(path(f"M{x-half} {y+25}h{2*half}", stroke=BRASS, width=2))
+        else:
+            hardware(drawing, row, assets=assets, lit=(key == selected),
+                     live="display-preset.png" if key == "name" and live else None)
+    if drawing.native:
+        return
     entry = MANIFEST["resize_grip"]
     if compact:
         entry = dict(entry, pos=[W-22,COMPACT-22], hit=[W-44,COMPACT-44,W,COMPACT])
@@ -412,6 +425,10 @@ def rail(drawing, assets, standalone, selected=None, *, live=True, compact=False
 
 
 def keys(drawing, source, assets, depressed=()):
+    if drawing.native:
+        l,t,r,b = MANIFEST["keyboard_range"]["hit"]
+        fit_asset(drawing, assets / "display-range.png", (l+6,t+3,r-6,b-3), 21)
+        return
     data = json.loads((source / "page-keys.json").read_text())
     for kind in ("white_key", "black_key"):
         entries = [row for row in data["controls"] if row["kind"] == kind]
@@ -434,6 +451,8 @@ def keys(drawing, source, assets, depressed=()):
 
 def lower(drawing, surface, assets):
     if surface == "wheels":
+        if drawing.native:
+            return
         stock = json.loads((assets.parent / "source-layout/lower.json").read_text())
         for fixture in stock["controls"]:
             if fixture["kind"] == "screw":
@@ -488,18 +507,35 @@ def generate(args):
     out = args.out
     source = out / "source-layout"
     assets = out / "native-art"
-    for directory in ("default","4k","crops","checks"):
+    outputs = (("plates-default",1380),("plates-4k",3840)) if args.native else (("default",1380),("4k",3840))
+    for directory in (*(name for name,_ in outputs),"crops","checks"):
         (out / directory).mkdir(exist_ok=True)
     views = {}
 
     def save(name,drawing,coverage=(),view=(0,0,W,FULL)):
-        for folder,width in (("default",1380),("4k",3840)):
-            svg = out / folder / f"{name}.svg"
-            svg.write_text(drawing.vector(width,round(width*view[3]/view[2]),view))
+        for folder,width in outputs:
+            path_out = out / folder / name
+            height = round(width*view[3]/view[2])
+            if args.native:
+                layers = drawing.layers
+                if drawing.native:
+                    native_folder = "native-4k" if width == 3840 else "native-default"
+                    photo = out / native_folder / f"{drawing.native}.png"
+                    photo_height = COMPACT if drawing.native.endswith("-compact") else FULL
+                    drawing.layers = [image(uri("image/png", photo.read_bytes()), 0,0,W,photo_height), *layers]
+                vector = drawing.vector(width,height,view)
+                drawing.layers = layers
+                subprocess.run(["rsvg-convert", "-o", str(path_out.with_suffix(".png"))],
+                               input=vector.encode(), check=True)
+            else:
+                path_out.with_suffix(".svg").write_text(drawing.vector(width,height,view))
         assert name not in views
         views[name] = coverage
 
     blank = face()
+    if args.native:
+        blank = Drawing()
+        blank.native = "static-face"
     save("static-plate", blank)
     unlit = with_upper(face(), assets)
     rail(unlit, assets, True, live=False)
@@ -509,20 +545,42 @@ def generate(args):
     hero_upper = with_upper(face(),assets,quality="hi")
     raw = list(hero_upper.layers)
 
-    def base(standalone=True,active="keys",compact=False):
+    def base(standalone=True,active="keys",compact=False,*,keybed=True,quality="hi",frame=None):
         drawing = Drawing()
-        drawing.add(*raw)
+        if args.native:
+            view = "compact" if compact else "keys" if keybed else "console"
+            drawing.native = frame or f"{'standalone' if standalone else 'hosted'}-{view}"
+            continuous = frame == "oscillators-continuous"
+            timed = frame == "oscillators-low-range"
+            for row in SURFACES["upper"]:
+                ident = row["id"]
+                if ident.endswith(("_waveform","_frequency")):
+                    dial(drawing,row,continuous=continuous and ident.endswith("_waveform"),
+                         timed=timed and ident.endswith("_frequency"))
+            x,y = MANIFEST["quality_indicator"]["pos"]
+            if quality:
+                fit_asset(drawing, assets/f"quality-{quality}.png", (x-41,y-41,x+41,y+41))
+        elif quality == "hi":
+            drawing.add(*raw)
+        else:
+            with_upper(drawing,assets,quality=quality)
         rail(drawing,assets,standalone,active,compact=compact)
         if standalone:
-            corner(drawing,assets)
+            if args.native:
+                fit_asset(drawing, assets/"display-tempo.png", MANIFEST["standalone.tempo"]["hit"], 28)
+            else:
+                corner(drawing,assets)
         return drawing
 
     for surface in ("keys","global","lfo","exp","macro","arp","fx","fx_pins","presets","wheels"):
         standalone = surface in ("fx", "fx_pins", "keys")
         active = {"fx_pins":"fx", "macro":"keys", "wheels":"keys"}.get(surface,surface)
-        drawing = base(standalone, active)
+        keybed = surface in ("keys","wheels","macro","arp","fx","fx_pins")
+        drawing = base(standalone, active, keybed=keybed)
+        if args.native and surface == "macro":
+            drawing.add(rect(21,COMPACT+7,378,FULL-20,"#202b35","#796444",20))
         lower(drawing,"macro" if surface == "macro" else "wheels",assets)
-        if surface in ("keys","wheels","macro","arp","fx","fx_pins"):
+        if keybed:
             keys(drawing,source,assets)
         if surface in ("arp","fx","fx_pins","presets"):
             left = 396 if surface != "presets" else 38
@@ -552,7 +610,7 @@ def generate(args):
         "notices":("NOTICES",460,570,1770,2),
     }
     for surface, recipe in popup_layout.items():
-        drawing = base(surface == "fx_browser")
+        drawing = base(surface == "fx_browser",keybed=surface not in ("preset_list","preset_edit","midi_list","lfo_menu"))
         lower(drawing,"wheels",assets)
         if surface in ("preset_list","preset_edit","midi_list"):
             drawing.add(rect(35,1042,3070,1742,"#263745",BRASS))
@@ -582,9 +640,8 @@ def generate(args):
         save(f"audio-midi-device-page-{page}",drawing,("standalone_settings",))
 
     for state in ("split","whole","dismissed"):
-        drawing = with_upper(face(),assets,quality="ultra")
         compact = state == "whole"
-        rail(drawing,assets,False,"panel" if compact else "keys",compact=compact)
+        drawing = base(False,"panel" if compact else "keys",compact=compact,quality="ultra")
         if not compact:
             keys(drawing,source,assets)
         if state != "dismissed":
@@ -596,12 +653,19 @@ def generate(args):
     for state in ("stepped","continuous","low-range"):
         drawing = with_upper(face(),assets,continuous=state == "continuous", timed=state == "low-range",
                              quality="lo" if state == "low-range" else "hi")
+        legend_views[state] = drawing.captions
+        if args.native:
+            frame = "standalone-keys" if state == "stepped" else "oscillators-"+state
+            drawing = base(frame=frame,quality="lo" if state == "low-range" else "hi")
         # The studies put the same switch/key fixtures in the source-defined state views.
         save("oscillators-"+state,drawing,("upper",),(18,130,1278,790))
-        legend_views[state] = drawing.captions
 
     for pressed in (False,True):
-        drawing = base(True)
+        drawing = Drawing() if args.native else base(True)
+        if args.native:
+            drawing.add(*raw)
+            rail(drawing,assets,True,"keys")
+            corner(drawing,assets)
         keys(drawing,source,assets,depressed=("F2","F#2") if pressed else ())
         drawing.text("F2 AND F SHARP 2 · DEPRESSED" if pressed else
                      "F2 AND F SHARP 2 · RELEASED",2120,1075,22)
@@ -654,7 +718,7 @@ def generate(args):
             represented = [name for name,coverage in views.items() if surface in coverage]
             assert represented,surface
             print(surface,len(rows),", ".join(represented),sep="\t",file=file)
-    print(f"{len(views)} vector views at 3840 and 1380 px")
+    print(f"{len(views)} {'concept plates' if args.native else 'vector views'} at 3840 and 1380 px")
     print(f"{len(hero_upper.captions)} upper legend and glyph boxes clear by at least half the smaller ink height")
     return views
 
@@ -662,6 +726,7 @@ def generate(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--native", action="store_true", help="composite over the Cycles assembly")
     args = parser.parse_args()
     generate(args)
 

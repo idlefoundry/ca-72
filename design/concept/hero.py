@@ -377,7 +377,7 @@ def draw_console():
     return moving
 
 
-def rail_console(hosted):
+def rail_console(hosted, cap_finish=None, caption_ink=None):
     preexisting = set(bpy.data.objects)
     caps = {}
     if hosted:
@@ -396,10 +396,10 @@ def rail_console(hosted):
         ident = names.get(source, source)
         words = {"star":"FAV","prev":"<","next":">","settings":"SET"}.get(ident, ident.upper())
         name = prefix + ident
-        cap = block(name, x, 490, width, 29, .0030, .0015, brass, .0008)
+        cap = block(name, x, 490, width, 29, .0030, .0015, cap_finish or brass, .0008)
         caps[ident] = cap
         caption = type_on_face(name + ".caption", words, x, 490, 12.4, .00312,
-                               ink=black_ink, center=True, limit=width-8)
+                               ink=caption_ink or black_ink, center=True, limit=width-8)
         bpy.context.view_layer.update()
         caption.parent = cap
         caption.matrix_parent_inverse = cap.matrix_world.inverted()

@@ -8,6 +8,7 @@ import sys
 import xml.etree.ElementTree as ET
 
 import bpy
+from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "concept"))
 import hero as rig
@@ -77,13 +78,13 @@ def caption_on_cap(cap, label, x, y, z, size, width):
 
 def build_face(out):
     texture = out / "materials/face-ink.png"
-    steel = rig.finish("orrery.steel.blued", "#202c38", .48, .30, grain=(
-        (750, 2600, 900), "#202c38", "#34495a"), bump=.000023)
+    steel = rig.finish("orrery.steel.blued", "#202c38", .48, .70, grain=(
+        (750, 2600, 900), "#111923", "#263747"), bump=.000012)
     velvet = rig.finish("orrery.velvet.ring", "#482b36", .90, grain=(
         (4900, 4900, 2000), "#291c28", "#573741"), bump=.000024)
     rig.finish("Orrery socket steel", "#888883", .47, .78)
     rig.finish("Orrery socket steel.dim", "#514f49", .55, .55)
-    rig.blued = steel
+    rig.blued = rig.finish("orrery.steel.blackened", "#161b22", .52, .73)
     painted = painted_face(steel, texture)
     rig.block("continuous steel casting", 777, 443.75, 1554, 887.5, .020, -.010, painted, .0024)
     for x in (7.5, 1546.5):
@@ -136,6 +137,18 @@ def build_face(out):
         rig.mark("badge rivet", x, 32.5, .00255)
 
 
+def upright(name, x, y, w, h):
+    rig.block(name+".seat", x,y,w,h,.002,.00085,rig.brass,.0012)
+    rig.block(name+".slot", x,y,w-4,h-5,.0014,.00185,rig.gasket,.0011)
+    stem = rig.block(name+".stem", x,y,w*.26,h*.70,.003,.0025,rig.blued,.0006)
+    radius = min(w*.28, 9)
+    cap = rig.turned(name, x,y, [(0,.004),(radius,.004),(radius,.0057),
+                     (radius-1,.0063),(0,.0063)], rig.cap_brass)
+    stem.parent = cap
+    stem.matrix_parent_inverse = cap.matrix_world.inverted()
+    return cap
+
+
 def upper():
     moving, conditionals, caps = set(), {}, {}
     for row in rig.SCENE_MAP:
@@ -147,13 +160,14 @@ def upper():
         w,h = (r-l)/2, (b-t)/2
         before = set(bpy.data.objects)
         if kind in ("knob", "selector"):
-            radius = min(w,h) * .215
+            radius = min(w,h) * .41
             if name in ("filter_mode", "filter_poles"):
                 radius *= .81
             rig.knob(name, x, y, radius, selector=kind=="selector")
             moving.update(set(bpy.data.objects) - before)
         elif kind in ("button", "switch", "toggle"):
-            cap = rig.rocker(name, x, y, w-5, h-5, vertical=h>w)
+            cap = (upright(name,x,y,w-7,h-7) if name in {"power","quality"}
+                   else rig.rocker(name, x, y, w-5, h-5, vertical=h>w))
             caps[name] = cap
             if name.endswith(("_timed", "_shape_mod")):
                 caption_on_cap(cap, "TIMED" if name.endswith("_timed") else "MOD",
@@ -161,7 +175,7 @@ def upper():
                 conditionals[name] = set(bpy.data.objects) - before
             moving.update({cap, *cap.children})
         elif name == "quality_indicator":
-            rig.window(name, x, y, w-7, h-7)
+            rig.gland(name, x, y, 24)
         elif kind == "lamp":
             radius = min(w,h)*.31
             rig.gland(name, x, y, radius+2)
@@ -232,6 +246,32 @@ def grip(y):
     return set(bpy.data.objects)-before
 
 
+def check_scene(out):
+    modeled = {"upper", "keys", "rail", "standalone", "window", "wheels"}
+    with (out/"checks/native-scene.tsv").open("w") as file:
+        lines = csv.writer(file, delimiter="\t", lineterminator="\n")
+        lines.writerow(["surface", "id", "scene element"])
+        for row in rig.SCENE_MAP:
+            if row["surface"] in modeled:
+                assert row["element"] in bpy.data.objects, row
+                lines.writerow([row["surface"], row["id"], row["element"]])
+
+    bpy.context.view_layer.update()
+    with (out/"checks/native-captions.tsv").open("w") as file:
+        lines = csv.writer(file, delimiter="\t", lineterminator="\n")
+        lines.writerow(["part", "caption", "ink midpoint error px at 3840", "ink height px at 3840"])
+        for obj in bpy.data.objects:
+            if obj.type != "FONT" or not obj.parent:
+                continue
+            pixels_per_meter = rig.WIDTH / .680
+            bounds = [(obj.matrix_world @ Vector(corner)).y for corner in obj.bound_box]
+            error = abs((min(bounds)+max(bounds))/2-obj.parent.matrix_world.translation.y)
+            error *= pixels_per_meter
+            lines.writerow([obj.parent.name, obj.data.body, round(error,3),
+                            round((max(bounds)-min(bounds))*pixels_per_meter,3)])
+            assert error <= 1.0, (obj.name, error)
+
+
 def main(out):
     rig.setup(out)
     build_face(out)
@@ -240,8 +280,8 @@ def main(out):
     before = set(bpy.data.objects)
     build_wheels()
     wheels = set(bpy.data.objects)-before
-    standalone, _ = rig.rail_console(False)
-    hosted, _ = rig.rail_console(True)
+    standalone, _ = rig.rail_console(False, rig.blued, rig.ivory)
+    hosted, _ = rig.rail_console(True, rig.blued, rig.ivory)
     corner = set()
     for row in rig.SCENE_MAP:
         if row["surface"] != "standalone":
@@ -254,17 +294,20 @@ def main(out):
         if row["kind"] == "display":
             rig.window(name,x,y,w,h)
         else:
-            cap = rig.block(name,x,y,w,h,.003,.0015,rig.brass)
+            cap = rig.block(name,x,y,w,h,.003,.0015,rig.blued)
             if not name.endswith("/typing"):
-                caption_on_cap(cap, row["label"], x,y,.0031,12,w-4)
+                obj = rig.type_on_face(name+".caption", row["label"], x,y,12,.0031,
+                                       center=True,limit=w-4)
+                obj.parent = cap
+                obj.matrix_parent_inverse = cap.matrix_world.inverted()
             else:
                 # Source icon relative to the centre of the Typing key.
                 for dy in (-3,0):
                     for dx in (-6,-3,0,3,6):
-                        dot = rig.block(name+".key",x+dx,y+dy,1.2,1.2,.00015,.0031,rig.black_ink)
+                        dot = rig.block(name+".key",x+dx,y+dy,1.2,1.2,.00015,.0031,rig.ivory)
                         dot.parent = cap
                         dot.matrix_parent_inverse = cap.matrix_world.inverted()
-                rig.tube(name+".space", [(x-4,y+3,.0032),(x+4,y+3,.0032)], .47, rig.black_ink)
+                rig.tube(name+".space", [(x-4,y+3,.0032),(x+4,y+3,.0032)], .47, rig.ivory)
         corner.update(set(bpy.data.objects)-before)
     grip_full, grip_compact = grip(879), grip(515)
     conditional = set().union(*conditionals.values())
@@ -288,9 +331,15 @@ def main(out):
     pair("static-face", samples=24)
     rig.hide(hidden_static-conditional, False)
     pair("standalone-keys", samples=44)
+    rig.hide(key_group, True)
+    pair("standalone-console", samples=30)
+    rig.hide(key_group, False)
     rig.hide(standalone | corner, True)
     rig.hide(hosted, False)
     pair("hosted-keys", samples=36)
+    rig.hide(key_group, True)
+    pair("hosted-console", samples=30)
+    rig.hide(key_group, False)
 
     rig.hide(key_group | wheels | grip_full, True)
     rig.hide(grip_compact, False)
@@ -319,23 +368,16 @@ def main(out):
         rig.render(f"native-crops/{name}.png", entry, samples=44)
     for pressed in (False, True):
         if pressed:
-            keys[46].rotation_euler.x = .068
-            keys[47].rotation_euler.x = .034
+            keys[41].rotation_euler.x = .068
+            keys[42].rotation_euler.x = .034
             caps["osc1_on"].rotation_euler.y *= -1
         state = "depressed" if pressed else "released"
-        rig.render(f"native-crops/key-travel-{state}.png", (317,566,585,875), samples=42)
+        rig.render(f"native-crops/key-travel-{state}.png", (197,549,442,873), samples=42)
         x,y = rig.positions["osc1_on"]
         rig.render(f"native-crops/rocker-travel-{state}.png", (x-35,y-23,x+35,y+23), samples=42)
-    keys[46].rotation_euler.x = keys[47].rotation_euler.x = 0
+    keys[41].rotation_euler.x = keys[42].rotation_euler.x = 0
     caps["osc1_on"].rotation_euler.y *= -1
-    modeled = {"upper", "keys", "rail", "standalone", "window", "wheels"}
-    with (out/"checks/native-scene.tsv").open("w") as file:
-        lines = csv.writer(file, delimiter="\t", lineterminator="\n")
-        lines.writerow(["surface", "id", "scene element"])
-        for row in rig.SCENE_MAP:
-            if row["surface"] in modeled:
-                assert row["element"] in bpy.data.objects, row
-                lines.writerow([row["surface"], row["id"], row["element"]])
+    check_scene(out)
     rig.scene.render.use_border = rig.scene.render.use_crop_to_border = False
     rig.scene.render.filepath = "//native-4k/standalone-keys.png"
     bpy.ops.file.pack_all()
