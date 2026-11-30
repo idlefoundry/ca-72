@@ -1,0 +1,71 @@
+{
+  "calibration": {
+    "tune": [170, 140, "TUNE"],
+    "glide": [373, 140, "GLIDE"]
+  },
+  "modulation": {
+    "mod_mix": [590, 140, "MOD MIX"],
+    "osc_mod": [781, 140, "OSC MOD"]
+  },
+  "sources": {
+    "osc1_range": [224, 449, "RANGE"],
+    "osc1_waveform": [682, 449, "WAVE"],
+    "osc1_shape_mod": [563, 529, "MOD"],
+    "osc2_range": [224, 632, "RANGE"],
+    "osc2_frequency": [454, 632, "FREQ"],
+    "osc2_waveform": [682, 632, "WAVE"],
+    "osc2_timed": [310, 712, "TIMED"],
+    "osc2_shape_mod": [563, 712, "MOD"],
+    "osc3_range": [224, 815, "RANGE"],
+    "osc3_frequency": [454, 815, "FREQ"],
+    "osc3_waveform": [682, 815, "WAVE"],
+    "osc3_timed": [310, 894, "TIMED"],
+    "osc3_shape_mod": [563, 894, "MOD"],
+    "osc3_control": [82, 811, "KEY CTRL"]
+  },
+  "mixer": {
+    "osc1_volume": [993, 350, ""],
+    "osc1_on": [1142, 350, "ON"],
+    "osc2_volume": [993, 475, ""],
+    "osc2_on": [1142, 475, "ON"],
+    "osc3_volume": [993, 600, ""],
+    "osc3_on": [1142, 600, "ON"],
+    "noise_volume": [993, 725, ""],
+    "noise_on": [1142, 725, "ON"],
+    "noise_type": [1273, 725, "NOISE TYPE"],
+    "ext_volume": [993, 850, ""],
+    "ext_on": [1142, 850, "ON"],
+    "feedback": [1274, 538, "FEEDBACK"],
+    "overload": [1273, 850, "OVERLOAD"]
+  },
+  "filter": {
+    "cutoff": [1489, 335, "CUTOFF"],
+    "emphasis": [1693, 335, "EMPHASIS"],
+    "contour_amount": [1897, 335, "CONTOUR"],
+    "filter_mode": [1489, 541, "MODE"],
+    "filter_poles": [1693, 541, "POLES"],
+    "filter_mod": [1897, 541, "FILTER MOD"],
+    "keyboard_control_1": [1791, 645, "KEY CTRL 1"],
+    "keyboard_control_2": [1922, 645, "KEY CTRL 2"],
+    "filter_attack": [1489, 807, "ATTACK"],
+    "filter_decay": [1693, 807, "DECAY"],
+    "filter_sustain": [1897, 807, "SUSTAIN"]
+  },
+  "amp": {
+    "loudness_attack": [2128, 335, "ATTACK"],
+    "loudness_decay": [2277, 335, "DECAY"],
+    "loudness_sustain": [2426, 335, "SUSTAIN"],
+    "a440": [2277, 582, "A-440"]
+  },
+  "output": {
+    "volume": [2684, 274, "VOLUME"],
+    "main_output": [2894, 274, "MAIN OUT"],
+    "phones": [2956, 456, "PHONES"]
+  },
+  "system": {
+    "quality": [2655, 715, "QUALITY"],
+    "quality_indicator": [2809, 707, "INDICATOR"],
+    "power": [2972, 707, "POWER"],
+    "power_lamp": [2972, 842, ""]
+  }
+}

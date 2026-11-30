@@ -1,0 +1,31 @@
+Planning snapshot: 449 entries, 155 unique mapped parameter IDs, 310 parameter-free entries, 3 exclusions
+Entries by surface: arp=15, exp=16, fx=9, fx_browser=19, fx_pins=48, global=24, keys=47, lfo=48, lfo_menu=8, macro=18, midi_list=7, modulation_overlay=16, notices=8, parameter_menu=5, preset_edit=7, preset_list=6, presets=15, rail=14, settings=19, settings_submenu=10, standalone=4, standalone_settings=15, upper=53, wheels=17, window=1
+Static checks PASS: snapshot IDs, unique scene names, state lists, upper bounds and overlap, rail variants and overlap, key counts, source dot and segment definitions
+Live source replay, scene/export checks and runtime interaction remain pending.
+Clean regeneration reproduced placement.json and all 23 SVGs byte for byte.
+Default and 3,840-wide SVG share identical artwork and viewBox.
+96 upper captions clear one half of the larger glyph box height.
+Rasterized arp.svg at 1380 × 377.
+Rasterized compact.svg at 1380 × 462.
+Rasterized default-3840-vector.svg at 3840 × 2193.
+Rasterized default.svg at 1380 × 788.
+Rasterized dormant.svg at 1380 × 266.
+Rasterized exp.svg at 1380 × 377.
+Rasterized fx-pins.svg at 1380 × 377.
+Rasterized fx.svg at 1380 × 377.
+Rasterized keys.svg at 1380 × 377.
+Rasterized lfo.svg at 1380 × 377.
+Rasterized macro.svg at 1380 × 377.
+Rasterized overlay-effects.svg at 1380 × 221.
+Rasterized overlay-library.svg at 1380 × 532.
+Rasterized overlay-parameter.svg at 1380 × 442.
+Rasterized overlay-settings-open.svg at 1380 × 788.
+Rasterized overlay-settings.svg at 1380 × 523.
+Rasterized parts.svg at 1380 × 480.
+Rasterized preset-display-state.svg at 1380 × 377.
+Rasterized presets.svg at 1380 × 377.
+Rasterized rails.svg at 1380 × 147.
+Rasterized source-placement.svg at 1380 × 848.
+Rasterized standalone-corner.svg at 1380 × 462.
+Rasterized upper-plate.svg at 1380 × 411.
+SVG verification PASS. Native render and live source replay pending.
