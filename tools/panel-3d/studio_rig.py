@@ -12,6 +12,7 @@ Key design principles to avoid the "shiny CG plastic" look while making real met
 """
 
 import math
+import sys
 import bpy
 from mathutils import Vector
 
@@ -30,7 +31,8 @@ def hex_to_lin(hx: str):
 def configure_cycles_device(scene):
     scene.render.engine = "CYCLES"
     prefs = bpy.context.preferences.addons["cycles"].preferences
-    for backend in ("OPTIX", "CUDA"):
+    backends = ("METAL",) if sys.platform == "darwin" else ("OPTIX", "CUDA")
+    for backend in backends:
         try:
             prefs.compute_device_type = backend
             prefs.refresh_devices()

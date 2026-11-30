@@ -56,11 +56,12 @@ as provisional so the canonical inventory can supply stable IDs, exact hit geome
 requirements. Keep the lower bay deep enough for the real keyboard and the densest visible
 drawer state. A section may use a painted rule or a recess instead of a raised plate.
 
-This package stops at the brief, source survey and annotated 2D layout. Once the canonical
-inventory lands, reconcile the draft with the original hit areas, build the manifest and run
-the §4 checks. The concept gate also requires a hero render and independent review. Reserve
-orthographic Cycles work for omarchy and use the existing panel crate, `tools/panel-3d` studio
-rig and plugin-kit compositor.
+The checked concept uses the panel crate's 3108-unit width and 1380 px default editor width.
+The three tracks bend into the mixer within the upper section, with auxiliary inlets beneath
+the oscillator feed. The marble marks the main output and the standalone FX chain occupies the
+existing drawer. The first concept renders use Metal Cycles on the authorized Mac with the
+shared studio rig. See [the replay](concept/replay.md) and [the surface proof map](surfaces.md#concept-evidence).
+The full preview is gated on independent concept approval.
 
 ## Mood references
 

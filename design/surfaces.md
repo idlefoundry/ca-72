@@ -67,3 +67,28 @@ lower drawers and EXP. The browser can momentarily force the expanded height.
 - Standalone effects process the synth output after its meters. Keep the terminal marble on
   the synth face and the optional post-synth chain in its lower drawer.
   [Audio process source](../crates/ca72-plugin/src/lib.rs#L1159)
+
+## Concept evidence
+
+The [draft sheet](layout-draft.svg) documents the initial geometry. These files cover the
+checked concept layout. Each `layout-*` has a 1380 px companion in `default/`.
+The layout proofs use representative values and UI states.
+
+| Surface | Concept evidence |
+| --- | --- |
+| Upper panel, performance wheels, resize | `cycles-hero.png`, `default-hero.png`, `console-profile.png` |
+| POWER, QUALITY, dormant PHONES | Hero and `study-quality-{lo,hi,ultra}.png`, `quality-states.png`, `study-dormant-phones.png` |
+| Standalone tempo, typing, MIDI and panic | Hero and `layout-standalone.png` |
+| Preset and page rail, compact frame | `layout-proof.png`, `layout-collapsed.png` |
+| KEYS | `layout-proof.png`, `study-key-released.png`, `study-key-depressed.png` |
+| GLOBAL | `layout-global.png`, `study-seven-segment.png` |
+| LFO and its context menu | `layout-lfo.png`, `layout-lfo-menu.png`, `layout-lfo-waveform.png` |
+| MACRO | `layout-macro.png` |
+| EXP | `layout-exp.png` |
+| ARP | `layout-arp.png` |
+| Standalone FX and catalog | `layout-fx.png`, `layout-fx-pins.png`, `layout-fx-browser.png`, `layout-fx-parameters.png` |
+| Preset browser and edit, delete and update | `layout-presets.png`, `layout-preset-edit.png`, `layout-preset-delete.png`, `layout-update-notice.png` |
+| MIDI bindings | `layout-midi-list.png` |
+| Settings and submenus | `layout-settings.png`, `layout-settings-submenu.png`, `layout-wheel-source.png`, `layout-window-size.png`, `layout-quality-menu.png` |
+| Control context menus and modulation | `layout-parameter-menu.png`, `layout-waveform-menu.png`, `layout-modulation.png` |
+| Standalone settings, notices and error | `layout-standalone-settings.png`, `layout-notices.png`, `layout-standalone-error.png` |

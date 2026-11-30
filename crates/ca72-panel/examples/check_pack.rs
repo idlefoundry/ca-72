@@ -35,6 +35,10 @@ fn main() {
         });
         args.drain(i..=(i + 1).min(args.len() - 1));
     }
+    let metrics = args.iter().position(|a| a == "--metrics");
+    if let Some(i) = metrics {
+        args.remove(i);
+    }
     let mut scale = 0.5;
     if let Some(i) = args.iter().position(|a| a == "--scale") {
         scale = match args.get(i + 1).and_then(|s| s.parse::<f64>().ok()) {
@@ -48,7 +52,7 @@ fn main() {
     }
     let Some(dir) = args.first() else {
         eprintln!(
-            "check_pack <folder or .ifskin> [preview.png] [--scale <pixels a unit>] \
+            "check_pack <folder or .ifskin> [preview.png] [--metrics] [--scale <pixels a unit>] \
              [--trust <key-id>:<public-key>]"
         );
         std::process::exit(2);
@@ -92,7 +96,19 @@ fn main() {
             ""
         }
     );
-    let Some(out) = args.get(1) else { return };
+    let Some(out) = args.get(1) else {
+        if metrics.is_some() {
+            for lettering in [Lettering::Standard, Lettering::Large] {
+                let ((w, h, param), (size, text)) = smallest(&look.arrangement, lettering, scale);
+                let ((ow, oh, _), (osize, _)) =
+                    smallest(&Arrangement::official(), lettering, scale);
+                println!(
+                    "{lettering:?} print at {scale:.6} px/unit: smallest target {w:.1} x {h:.1} px ({param}), smallest label {size:.1} px ({text}); stock {ow:.1} x {oh:.1} px, label {osize:.1} px"
+                );
+            }
+        }
+        return;
+    };
     let scene = Scene {
         values: [0.5; CONTROLS.len()],
         ..Scene::default()
