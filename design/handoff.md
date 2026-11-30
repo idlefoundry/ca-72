@@ -18,7 +18,7 @@ bash design/replay.sh "$out"
 (cd "$out" && sha256sum -c SHA256SUMS)
 ```
 
-For a repeat, provide a fresh destination. The replay can take the checksummed `plugin-kit-materials.rs` as its second argument for an offline run. The raw file, exact component hashes, generated control manifest, source declaration audit, overlay drawings and all SVG and PNG proofs are in the checksum list. Full elevations use 3108 × 1970 drawing units, collapsed elevations 3108 × 1170. Output widths are 3840, 1380 and 860 for SVG. PNG proofs use 3840 and 1380. The drawing replay compares placement and paths at both widths, audits caption ink extents and non-overlap, and records the image dimensions. The report includes same-coordinate crops for the selector panel and lower performance bay.
+For a repeat, provide a fresh destination. The replay can take the checksummed `plugin-kit-materials.rs` as its second argument for an offline run. For another drawing round, the optional third argument accepts an earlier checksum-verified review directory and reuses only PNGs whose entire SVG input is byte-identical. The raw file, exact component hashes, generated control manifest, source declaration audit, overlay drawings and all SVG and PNG proofs are in the checksum list. Full elevations use 3108 × 1970 drawing units, collapsed elevations 3108 × 1170. Output widths are 3840, 1380 and 860 for SVG. PNG proofs use 3840 and 1380. The drawing replay compares placement and paths at both widths, audits caption ink extents and non-overlap, and records the image dimensions. The report includes same-coordinate crops for the selector panel and lower performance bay.
 
 ## §1 and §4
 

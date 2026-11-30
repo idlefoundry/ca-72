@@ -1085,8 +1085,9 @@ def main():
     d.legend("DIMMED JACK / NO ACTION",1554, 469, 27)
     proof(d,"14-dormant-phones")
 
-    for index, (surface, title) in enumerate(STUDY_TITLES.items(), 15):
-        d = make_panel(rows, None, surface.startswith(("standalone","fx")))
+    for index, surface in enumerate(STUDY_TITLES, 15):
+        standalone = surface.startswith(("standalone","fx")) or surface == "settings"
+        d = make_panel(rows, None, standalone)
         # Reframe the exact compact face to accept the lower drawer study.
         d.height = FULL
         original = d.svg
@@ -1114,6 +1115,16 @@ def main():
                     overlay_row(d,row)
         d.legend("REPRESENTATIVE OVERLAY", 1554, 1940, 22, fill=GREEN)
         proof(d, f"{index:02d}-{surface.replace('_','-')}",False)
+    d = make_panel(rows, "global")
+    # The hosted menu applies no standalone options. Paint the proof over the lower bay.
+    d.visible.clear()
+    study_back(d,"settings")
+    standalone_settings = {"audio_midi","agents_allow","agents_off","agent_status","agent_setup"}
+    for id, row in rows.items():
+        if row["surface"] == "settings" and id.split(".",1)[1] not in standalone_settings:
+            overlay_row(d,row)
+    d.legend("REPRESENTATIVE HOSTED SETTINGS", 1554, 1940, 22, fill=GREEN)
+    proof(d,"19-settings-hosted",False)
     assert set(rows) <= visible, sorted(set(rows)-visible)
     print(f"Coverage: {len(rows)} canonical placements, {len(set(rows)-visible)} without evidence. "
           f"{sum(not r['param'] for r in rows.values())} placements owning no parameter.")

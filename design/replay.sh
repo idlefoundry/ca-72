@@ -11,7 +11,7 @@ export LC_ALL=C
 export MAGICK_THREAD_LIMIT=1
 
 (cd "$HOME" && sha256sum -c "$inputs/overnight-checksums.sha256") > "$out/overnight-replay.log"
-if [[ $# == 2 ]]; then
+if [[ $# -ge 2 ]]; then
     cp -- "$2" "$out/plugin-kit-materials.rs"
 else
     gh api -H 'Accept: application/vnd.github.raw+json' \
@@ -31,8 +31,17 @@ python3 -B design/draw.py \
     --plugin-kit-source "$out/plugin-kit-materials.rs" \
     --out "$out" > "$out/source-replay.log"
 
+previous=${3:-}
+if [[ -n $previous ]]; then
+    (cd "$previous" && sha256sum -c SHA256SUMS > /dev/null)
+fi
 for svg in "$out"/*-default.svg "$out"/*-4k.svg; do
-    rsvg-convert "$svg" -o "${svg%.svg}.png"
+    image=${svg%.svg}.png
+    if [[ -n $previous ]] && cmp -s "$svg" "$previous/${svg##*/}"; then
+        cp -- "$previous/${image##*/}" "$image"
+    else
+        rsvg-convert "$svg" -o "$image"
+    fi
 done
 for variant in default 4k; do
     img="$out/01-host-global-$variant.png"
