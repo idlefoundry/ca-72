@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3108 925" width="3108" height="925">
+  <title>Streamline Broadcast phenolic shell and converging signal ribs</title>
+  <rect width="3108" height="925" rx="42" fill="#572634"/>
+  <rect x="15" y="15" width="3078" height="895" rx="32" fill="#40202a" stroke="#b8ada6" stroke-width="3"/>
+  <g fill="none" stroke="#b8ada6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M1278 225 H1320 C1403 225 1393 123 1500 123
+             M1278 410 H1310 C1440 410 1410 123 1500 123
+             M1278 595 H1300 C1480 595 1435 123 1500 123" stroke-width="8"/>
+    <path d="M1500 123H3035" stroke-width="18"/>
+    <path d="M1258 691 H1320 C1460 691 1415 565 1453 528" stroke="#896b70" stroke-width="4"/>
+  </g>
+</svg>

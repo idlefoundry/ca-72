@@ -1,0 +1,37 @@
+format = 1
+id = "org.ca72.concept.streamline-broadcast"
+name = "Streamline Broadcast"
+version = "0.1.0"
+plugin = "ca-72"
+summary = "Burgundy phenolic, cream dial print and nickel audio ribs."
+license = "GPL-3.0-or-later"
+license_files = ["LICENSE.txt"]
+
+[[creators]]
+name = "Idle Foundry Ltd."
+role = "layout and drawing"
+
+[[assets]]
+path = "layout.toml"
+origin = "original"
+author = "Idle Foundry Ltd."
+
+[[assets]]
+path = "art/panel.svg"
+origin = "original"
+author = "Idle Foundry Ltd."
+
+[look]
+base = "classic"
+layout = "layout.toml"
+art = "art/panel.svg"
+keyboard_case = "face"
+ticks_and_titles = "quiet"
+
+[look.colours]
+lamp = "#ff8c3a"
+drops = "#f5e5c5"
+tab_print = "#f5e5c5"
+key_print = "#f5e5c5"
+wheel = "#b8ada6"
+velocity = "#ff8c3a"

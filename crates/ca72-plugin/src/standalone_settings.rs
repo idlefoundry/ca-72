@@ -12,11 +12,6 @@ use plugin_kit_standalone::{
     AppHandle, ApplyReceipt, Config, DeviceId, Phase, Snapshot, negotiate,
 };
 
-use crate::standalone_settings_layout::{
-    Action, BACKEND_BASELINE, BUTTON_HEIGHT, BUTTON_Y, FOCUS_COUNT, HEIGHT, NEXT_X, ROW_H, ROW_Y,
-    ROWS, SETTINGS, STATUS_BASELINE, TEMPO_ROW, VALUE_X, WIDTH, X, Y, menu_rectangle,
-};
-
 static REQUESTED: AtomicBool = AtomicBool::new(false);
 
 pub fn available() -> bool {
@@ -82,6 +77,15 @@ impl Default for Alerts {
     }
 }
 
+use crate::standalone_dialog::{
+    self as geometry, Action, FOCUS_COUNT, HEIGHT, MENU_LIMIT, MENU_ROW_H, MenuHit, MenuLayout,
+    NEXT_X, ROW_H, ROWS as ROW_DEFINITIONS, STATUS_Y, VALUE_X, WIDTH, X, Y,
+};
+
+const ROWS: usize = ROW_DEFINITIONS.len();
+/// The row of TEMPO: the arpeggiator's where no host gives one, applied at once (not a device
+/// setting: nothing to restart), kept for the computer by the editor.
+const TEMPO_ROW: usize = 8;
 /// TEMPO's choices in its list: every 5 from 40 to 240 (the arrow keys step it by 1).
 const TEMPO_LIST: (u16, u16, u16) = (40, 240, 5);
 
@@ -107,10 +111,10 @@ struct SelectionMenu {
 }
 impl SelectionMenu {
     fn visible(&self) -> usize {
-        self.options.len().saturating_sub(self.top).min(10)
+        self.options.len().saturating_sub(self.top).min(MENU_LIMIT)
     }
-    fn rectangle(&self) -> [f64; 4] {
-        menu_rectangle(self.row, self.visible())
+    fn layout(&self) -> MenuLayout {
+        MenuLayout::new(self.row, self.visible())
     }
     fn move_by(&mut self, offset: i32) {
         self.highlighted =
@@ -118,8 +122,8 @@ impl SelectionMenu {
         if self.highlighted < self.top {
             self.top = self.highlighted;
         }
-        if self.highlighted >= self.top + 10 {
-            self.top = self.highlighted - 9;
+        if self.highlighted >= self.top + MENU_LIMIT {
+            self.top = self.highlighted - (MENU_LIMIT - 1);
         }
     }
 }
@@ -689,41 +693,40 @@ impl Dialog {
         }
     }
 
-    /// Pointer coordinates are the panel's drawing units. All presses in this
-    /// overlay are consumed by the editor, including outside the dialog's box.
+    /// Pointer coordinates use the panel's drawing units, including inside the overlay.
     pub fn press(&mut self, x: f64, y: f64) -> bool {
-        if let Some(menu) = &self.menu {
-            let [left, top, width, height] = menu.rectangle();
-            if (left..left + width).contains(&x) && (top..top + height).contains(&y) {
-                let index = ((y - top) / 64.0) as usize;
-                if index < menu.visible() {
-                    let chosen = menu.options[menu.top + index].1.clone();
-                    let multiple = matches!(chosen, Choice::Midi(_));
-                    self.choose(chosen);
+        if let Some(menu) = &mut self.menu {
+            match menu.layout().hit(x, y) {
+                Some(MenuHit::Choice(index)) => {
+                    let choice = menu.options[menu.top + index].1.clone();
+                    let multiple = matches!(choice, Choice::Midi(_));
+                    self.choose(choice);
                     if !multiple {
                         self.menu = None;
                     }
-                } else if let Some(menu) = &mut self.menu {
-                    let direction = if x < left + width / 2.0 { -10 } else { 10 };
-                    menu.move_by(direction);
+                }
+                Some(hit @ (MenuHit::Previous | MenuHit::Next)) => {
+                    let size = MENU_LIMIT as i32;
+                    menu.move_by(if hit == MenuHit::Previous {
+                        -size
+                    } else {
+                        size
+                    });
                     self.changed = true;
                 }
-            } else {
-                self.menu = None;
-                self.changed = true;
+                None => {
+                    self.menu = None;
+                    self.changed = true;
+                }
             }
             return false;
         }
-        if (BUTTON_Y..BUTTON_Y + BUTTON_HEIGHT).contains(&y) {
-            return Action::ALL
-                .into_iter()
-                .find(|action| action.x().contains(&x))
-                .is_some_and(|action| self.activate(action));
+        if let Some(action) = Action::at(x, y) {
+            return self.activate(action);
         }
-        if (ROW_Y..ROW_Y + ROW_H * ROWS as f64).contains(&y) && (X..X + WIDTH).contains(&x) {
-            let row = ((y - ROW_Y) / ROW_H) as usize;
+        if let Some((row, open_value)) = geometry::row_at(x, y) {
             self.focus = row;
-            if x >= VALUE_X - 30.0 {
+            if open_value {
                 self.open_menu(row);
             } else {
                 self.changed = true;
@@ -749,7 +752,7 @@ impl Dialog {
                 }
                 Key::End => {
                     menu.highlighted = menu.options.len() - 1;
-                    menu.top = menu.highlighted.saturating_sub(9);
+                    menu.top = menu.highlighted.saturating_sub(MENU_LIMIT - 1);
                 }
                 Key::Enter => {
                     let chosen = menu.options[menu.highlighted].1.clone();
@@ -848,7 +851,7 @@ impl Dialog {
         text(
             &mut svg,
             X + 55.0,
-            BACKEND_BASELINE,
+            Y + 153.0,
             31.0,
             &format!(
                 "{} · Click a value to choose; Tab selects a setting; Enter opens its list",
@@ -900,7 +903,7 @@ impl Dialog {
                 self.draft.midi_inputs.join(", ")
             )
         };
-        let values: [String; ROWS] = [
+        let values = [
             output,
             channels(self.draft.output_channels),
             input,
@@ -917,8 +920,8 @@ impl Dialog {
                 .map_or_else(|| "ALL".to_owned(), |channel| channel.to_string()),
             format!("{} BPM (the arpeggiator's; applied at once)", self.tempo),
         ];
-        for (row, ((_, label), value)) in SETTINGS.iter().zip(values.iter()).enumerate() {
-            let y = ROW_Y + row as f64 * ROW_H;
+        for (row, ((_, label), value)) in ROW_DEFINITIONS.into_iter().zip(values).enumerate() {
+            let y = geometry::row_bounds(row)[1];
             let fill = if self.focus == row {
                 "#3a3022"
             } else {
@@ -937,7 +940,7 @@ impl Dialog {
                 VALUE_X,
                 y + 51.0,
                 33.0,
-                &ellipsize(value, 75),
+                &ellipsize(&value, 75),
                 "#ebe6d8",
             );
             let _ = write!(
@@ -947,7 +950,7 @@ impl Dialog {
                 y + 31.0
             );
         }
-        let status_y = STATUS_BASELINE;
+        let status_y = STATUS_Y;
         let phase = match self.snapshot.phase {
             Phase::Stopped => "STOPPED",
             Phase::Starting => "STARTING",
@@ -1033,18 +1036,17 @@ impl Dialog {
             "External input is adapted to the output clock. Changing settings briefly interrupts sound.",
             "#a6a5a1",
         );
-        let changed = self.has_changes();
         for (button, action) in Action::ALL.into_iter().enumerate() {
-            let span = action.x();
-            let x = span.start;
-            let width = span.end - span.start;
-            let label = action.label(changed);
-            let enabled = !matches!(action, Action::ApplyDone)
-                || !changed
+            let [x, top, right, bottom] = action.bounds();
+            let width = right - x;
+            let height = bottom - top;
+            let label = action.label(self.has_changes());
+            let enabled = action != Action::ApplyDone
+                || !self.has_changes()
                 || (self.submitted.is_none() && self.validation().is_ok());
             let _ = write!(
                 svg,
-                r##"<rect x="{x}" y="{BUTTON_Y}" width="{width}" height="{BUTTON_HEIGHT}" rx="8" fill="{}" stroke="{}" stroke-width="3"/>"##,
+                r##"<rect x="{x}" y="{top}" width="{width}" height="{height}" rx="8" fill="{}" stroke="{}" stroke-width="3"/>"##,
                 if enabled { "#3a3022" } else { "#15171b" },
                 if self.focus == button + ROWS {
                     "#f0a030"
@@ -1055,14 +1057,16 @@ impl Dialog {
             text(
                 &mut svg,
                 x + 44.0,
-                BUTTON_Y + 51.0,
+                top + 51.0,
                 35.0,
                 label,
                 if enabled { "#f0a030" } else { "#707174" },
             );
         }
         if let Some(menu) = &self.menu {
-            let [left, top, width, height] = menu.rectangle();
+            let layout = menu.layout();
+            let [left, top, right, bottom] = layout.bounds;
+            let (width, height) = (right - left, bottom - top);
             let _ = write!(
                 svg,
                 r##"<rect x="{left}" y="{top}" width="{width}" height="{height}" rx="8" fill="#1f2228" stroke="#82715c" stroke-width="4"/>"##
@@ -1074,11 +1078,11 @@ impl Dialog {
                 .take(menu.visible())
                 .enumerate()
             {
-                let y = top + visible as f64 * 64.0;
+                let y = layout.choice(visible)[1];
                 if menu.top + visible == menu.highlighted {
                     let _ = write!(
                         svg,
-                        r##"<rect x="{}" y="{y}" width="{}" height="64" fill="#3a3022"/>"##,
+                        r##"<rect x="{}" y="{y}" width="{}" height="{MENU_ROW_H}" fill="#3a3022"/>"##,
                         left + 4.0,
                         width - 8.0
                     );
@@ -1100,15 +1104,26 @@ impl Dialog {
                     "#ebe6d8",
                 );
             }
-            let footer_y = top + menu.visible() as f64 * 64.0 + 44.0;
-            let footer = if menu.options.len() > 10 {
-                "↑ Previous page                                Next page ↓"
-            } else if menu.row == 6 {
-                "Click to select inputs; click outside to finish"
+            let footer_y = layout.page(true)[1] + 44.0;
+            if menu.options.len() > MENU_LIMIT {
+                for (previous, label) in [(true, "↑ Previous page"), (false, "Next page ↓")] {
+                    text(
+                        &mut svg,
+                        layout.page(previous)[0] + 30.0,
+                        footer_y,
+                        27.0,
+                        label,
+                        "#a6a5a1",
+                    );
+                }
             } else {
-                "↑ ↓ move   ·   Enter selects   ·   Escape closes"
-            };
-            text(&mut svg, left + 30.0, footer_y, 27.0, footer, "#a6a5a1");
+                let help = if menu.row == 6 {
+                    "Click to select inputs; click outside to finish"
+                } else {
+                    "↑ ↓ move   ·   Enter selects   ·   Escape closes"
+                };
+                text(&mut svg, left + 30.0, footer_y, 27.0, help, "#a6a5a1");
+            }
         }
         svg.push_str("</g></svg>");
         svg
@@ -1166,6 +1181,7 @@ fn text(svg: &mut String, x: f64, y: f64, size: f64, value: &str, color: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::standalone_dialog::{BUTTON_Y, ROW_Y};
     use plugin_kit_standalone::{
         AppOptions, AudioBlock, AudioProcessor, DeviceInfo, ProcessConfig, StreamCapability,
     };
@@ -1196,6 +1212,70 @@ mod tests {
     }
 
     #[test]
+    fn refresh_dispatches_from_its_face_and_keyboard_only() {
+        let directory = tempfile::tempdir().expect("test state folder");
+        let runtime = plugin_kit_standalone::spawn(
+            Box::new(Noop),
+            None,
+            AppOptions {
+                app_id: "ca72-settings-refresh-test".into(),
+                state_dir: directory.path().to_owned(),
+                device_access: false,
+            },
+        )
+        .expect("test host without devices");
+        runtime.wait_ready(Duration::from_secs(2)).expect("ready");
+        let mut dialog = Dialog::new(runtime.handle());
+        let [left, top, right, bottom] = Action::Refresh.bounds();
+        let middle = (left + right) / 2.0;
+        let sentinel = "unchanged";
+        dialog.local_error = Some(sentinel.into());
+        assert!(!dialog.press(middle, bottom + 0.25));
+        assert_eq!(dialog.local_error.as_deref(), Some(sentinel));
+        assert!(!dialog.press(middle, (top + bottom) / 2.0));
+        assert_ne!(dialog.local_error.as_deref(), Some(sentinel));
+        dialog.local_error = Some(sentinel.into());
+        dialog.focus = ROWS;
+        assert!(!dialog.key(&KeyboardEvent {
+            key: Key::Enter,
+            ..Default::default()
+        }));
+        assert_ne!(dialog.local_error.as_deref(), Some(sentinel));
+
+        dialog.open_menu(TEMPO_ROW);
+        let menu = dialog.menu.as_ref().expect("tempo menu");
+        let highlighted = menu.highlighted;
+        for previous in [false, true] {
+            let menu = dialog.menu.as_ref().expect("menu still open");
+            let [l, t, r, b] = menu.layout().page(previous);
+            assert!(!dialog.press((l + r) / 2.0, (t + b) / 2.0));
+            let expected = if previous {
+                highlighted
+            } else {
+                highlighted + MENU_LIMIT
+            };
+            assert_eq!(
+                dialog.menu.as_ref().expect("paged menu").highlighted,
+                expected
+            );
+        }
+        dialog.menu = None;
+
+        if let Some(out) = std::env::var_os("CA72_DIALOG_EVIDENCE") {
+            let out = std::path::PathBuf::from(out);
+            std::fs::create_dir_all(&out).expect("dialog evidence folder");
+            dialog.local_error = None;
+            std::fs::write(out.join("refresh-focus.svg"), dialog.svg()).expect("done state");
+            dialog.open_menu(TEMPO_ROW);
+            std::fs::write(out.join("tempo-list.svg"), dialog.svg()).expect("menu state");
+            dialog.menu = None;
+            dialog.local_error = Some("Audio device is unavailable".into());
+            dialog.draft.buffer_frames += 1;
+            std::fs::write(out.join("apply-error.svg"), dialog.svg()).expect("error state");
+        }
+    }
+
+    #[test]
     fn done_closes_without_applying_and_only_changed_settings_show_apply() {
         let directory = tempfile::tempdir().expect("test state folder");
         let mut runtime = plugin_kit_standalone::spawn(
@@ -1223,7 +1303,7 @@ mod tests {
         assert!(dialog.svg().contains(">DONE</text>"));
         assert!(!dialog.svg().contains(">APPLY</text>"));
         assert!(dialog.press(X + WIDTH - 200.0, BUTTON_Y + 30.0));
-        dialog.focus = ROWS + 2;
+        dialog.focus = FOCUS_COUNT - 1;
         assert!(dialog.key(&KeyboardEvent {
             key: Key::Enter,
             ..Default::default()
@@ -1606,7 +1686,7 @@ mod tests {
         assert!(!dialog.press(VALUE_X + 20.0, ROW_Y + 20.0));
         let menu = dialog.menu.as_ref().expect("explicit output dropdown");
         assert!(menu.options[1].0.contains("Virtual & interface"));
-        let [left, top, _, _] = menu.rectangle();
+        let [left, top, _, _] = menu.layout().bounds;
         dialog.press(left + 100.0, top + 64.0 + 20.0);
         assert!(dialog.menu.is_none());
         assert_eq!(dialog.draft.output, Some(id.clone()));
@@ -1619,7 +1699,8 @@ mod tests {
             .menu
             .as_ref()
             .expect("multi MIDI dropdown")
-            .rectangle();
+            .layout()
+            .bounds;
         let index = dialog
             .menu
             .as_ref()
