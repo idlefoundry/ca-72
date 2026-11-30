@@ -192,7 +192,7 @@ def hull(d):
     d.text(2708.5, 85, "IDLE FOUNDRY", 15, YELLOW)
 
 
-def section(d, l, r, label, y=151):
+def section(d, l, r, label, y=147):
     d.box([l, y-20, r, y+20], "url(#yellow)", "#8f6829", 8)
     d.text((l+r)/2, y, label, 26, "#211912")
 
@@ -212,16 +212,16 @@ def routes(d):
     section(d, 1851, 2542, "FILTER")
     section(d, 2600, 2943, "OUTPUT")
     # The engraved signal path sits above the hardware. Loudness and feedback use the foot.
-    tube(d, "M1084 151H1147")
-    tube(d, "M1799 151H1844")
-    tube(d, "M1827 213V820Q1827 851 1856 851H2138")
-    tube(d, "M2375 851H2540Q2570 851 2570 821V151H2593")
+    tube(d, "M1084 147H1147")
+    tube(d, "M1799 147H1844")
+    tube(d, "M1853 171H1843Q1827 171 1827 187V820Q1827 851 1856 851H2138")
+    tube(d, "M2375 851H2540Q2570 851 2570 821V147H2593")
     section(d, 2148, 2365, "LOUDNESS", 851)
     for y in (300, 507, 713):
         tube(d, f"M1109 {y}H1143")
     # The internal feedback tap is upstream of MAIN. Keep this return visually distinct.
-    d.path("M2374 875V882H1504Q1488 882 1488 866V410H1517", "#252019", 9)
-    d.path("M2374 875V882H1504Q1488 882 1488 866V410H1517", "#ae784f", 4,
+    d.path("M2375 851V882H1504Q1488 882 1488 866V410H1517", "#252019", 9)
+    d.path("M2375 851V882H1504Q1488 882 1488 866V410H1517", "#ae784f", 4,
            extra='stroke-dasharray="10 8" marker-end="url(#downstream)"')
     d.text(1930, 900, "VOICE OUTPUT RETURN TO EXT", 21, "#ebbd91")
     d.text(1642, 231, "EXT / NOISE", 21, YELLOW)
@@ -314,6 +314,10 @@ def control(d, row, state="neutral", *, legend=True):
                 mark(d, x, y-113, label, 22)
         elif rid == "filter_mode":
             mark(d, 1982, y+50, label, 20)
+        elif rid in ("cutoff", "volume"):
+            mark(d, x, y-102, label, 22)
+        elif rid.startswith("loudness_"):
+            mark(d, x, b+17, label, 22)
         else:
             mark(d, x, t-13 if kind == "knob" else y-113, label, 22)
     elif kind == "jack":
@@ -893,6 +897,11 @@ def main():
         d.add('<g clip-path="url(#lower-drawer)">')
         deck(d,rows,font,page,live=True,pins=pins,drawer=True,pin_offer=offer)
         d.add("</g>")
+        d.add(f'<defs><linearGradient id="drawer-shadow" x2="0%" y2="100%">'
+              '<stop stop-color="#151611" stop-opacity=".9"/>'
+              '<stop offset="1" stop-color="#151611" stop-opacity="0"/>'
+              '</linearGradient></defs>')
+        d.box([bounds[0],bounds[3],bounds[2],bounds[3]+18],"url(#drawer-shadow)")
         save(f"05-{page}" + ("-pin-offer" if offer else "-pins" if pins else ""),d)
         if page == "fx" and not offer:
             fx_browser(d,rows,font,parameter=pins)
