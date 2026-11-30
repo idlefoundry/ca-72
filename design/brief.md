@@ -46,13 +46,15 @@ seven-segment digits, waveform symbols and indicator art where they ship.
 | Domes and light keycaps | #FFF3DA | Matte ivory phenolic |
 | Linework and dark keys | #283743 | Deep blue-black ink and satin dark phenolic |
 
-\`\`\`
-oscillators + noise → MIXER → LADDER FILTER → VCA → OUTPUT → optional hosted FX
-               ↑                                        |
-               └────────────────────────────────────────┘
-\`\`\`
+```
+OSCILLATORS + NOISE → MIXER → LADDER FILTER → VCA → MAIN OUTPUT → standalone FX
+                       ↑                       │
+                       └─ EXT INPUT ← FEEDBACK ┘
+```
 
-The inset feed is output feedback to the mixer. Filter and loudness contours
+The dashed return takes each voice's output before the main volume and feeds
+its own external-input preamp. Host side-chain or standalone external audio
+also reaches the mix through EXTERNAL INPUT. Filter and loudness contours
 sit beneath their own stages. Tune, glide, performance and host utilities sit
 outside the audio trace. The preview keeps the source default and compact
 coordinate profiles as the minimum hit-target reference. The detailed surface
