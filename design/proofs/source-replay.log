@@ -1,0 +1,83 @@
+Planning input SHA-256 939e2ffdd0b2f8f2f03bf6dd0ba8b6da6346010f4a365c479f83e1a8e465e35f
+Locked plugin-kit glyph source SHA-256 4c8ec8ecba63156d5a5f38ad41aacf518aa28690b3444228a5367884207a4cb2
+Official layout SHA-256 0a12b386f7caf51bce7194e7f8f65fb6b583d60325e1cd63a5e4e6f8f5f88080
+Upper layout static source comparison: 48 layout controls + 5 fixtures, 0 missing, 0 extra, 0 duplicate
+Source comparison excludes live Params::param_map(), manifest elements and renderer hit testing.
+53 proposed upper core envelopes in bounds with zero positive-area overlap
+449 synchronized planning placements across 25 inventory groups
+  arp: 15
+  exp: 16
+  fx: 9
+  fx_browser: 19
+  fx_pins: 48
+  global: 24
+  keys: 47
+  lfo: 48
+  lfo_menu: 8
+  macro: 18
+  midi_list: 7
+  modulation_overlay: 16
+  notices: 8
+  parameter_menu: 5
+  preset_edit: 7
+  preset_list: 6
+  presets: 15
+  rail: 14
+  settings: 19
+  settings_submenu: 10
+  standalone: 4
+  standalone_settings: 15
+  upper: 53
+  wheels: 17
+  window: 1
+default.svg 1380x788, 99 checked outlines, minimum caption gap 0.60 cap
+Default and 3840-wide vector drawing have identical geometry and layers
+default-3840-vector.svg 3840x2193, 99 checked outlines, minimum caption gap 0.60 cap
+minimum-width.svg 860x491, 99 checked outlines, minimum caption gap 0.60 cap
+compact.svg 1380x462, 75 checked outlines, minimum caption gap 0.60 cap
+compact-standalone.svg 1380x462, 80 checked outlines, minimum caption gap 0.60 cap
+lower-rail-study.svg 1380x271, 25 checked outlines, minimum caption gap 2.78 cap
+upper-envelope-study.svg 1380x411, 67 checked outlines, minimum caption gap 0.60 cap
+lower-global.svg 1380x788, 99 checked outlines, minimum caption gap 0.60 cap
+Keyboard geometry drawn from source at MIDI 41: 26 natural and 18 accidental keys
+lower-keys.svg 1380x788, 85 checked outlines, minimum caption gap 0.60 cap
+lower-lfo.svg 1380x788, 127 checked outlines, minimum caption gap 0.60 cap
+lower-macro.svg 1380x788, 103 checked outlines, minimum caption gap 0.60 cap
+lower-exp.svg 1380x788, 90 checked outlines, minimum caption gap 0.60 cap
+Keyboard geometry drawn from source at MIDI 41: 26 natural and 18 accidental keys
+overlay-arp.svg 1380x788, 94 checked outlines, minimum caption gap 0.60 cap
+overlay-presets-browse.svg 1380x788, 91 checked outlines, minimum caption gap 0.60 cap
+overlay-presets-save.svg 1380x788, 91 checked outlines, minimum caption gap 0.60 cap
+overlay-presets-rename.svg 1380x788, 91 checked outlines, minimum caption gap 0.60 cap
+overlay-presets-tags.svg 1380x788, 91 checked outlines, minimum caption gap 0.60 cap
+overlay-presets-delete.svg 1380x788, 91 checked outlines, minimum caption gap 0.60 cap
+overlay-presets-midi.svg 1380x788, 91 checked outlines, minimum caption gap 0.60 cap
+overlay-fx-chain.svg 1380x788, 100 checked outlines, minimum caption gap 0.60 cap
+overlay-fx-pins.svg 1380x788, 96 checked outlines, minimum caption gap 0.60 cap
+overlay-fx-effects.svg 1380x788, 96 checked outlines, minimum caption gap 0.60 cap
+overlay-fx-parameters.svg 1380x788, 95 checked outlines, minimum caption gap 0.60 cap
+overlay-fx-fault.svg 1380x788, 95 checked outlines, minimum caption gap 0.60 cap
+overlay-settings.svg 1380x788, 106 checked outlines, minimum caption gap 0.60 cap
+overlay-settings-compact.svg 1380x462, 80 checked outlines, minimum caption gap 0.60 cap
+overlay-settings-standalone.svg 1380x788, 112 checked outlines, minimum caption gap 0.60 cap
+overlay-size.svg 1380x788, 104 checked outlines, minimum caption gap 0.60 cap
+overlay-wheel.svg 1380x788, 105 checked outlines, minimum caption gap 0.60 cap
+overlay-wheel-source.svg 1380x788, 102 checked outlines, minimum caption gap 0.60 cap
+overlay-mpe.svg 1380x788, 103 checked outlines, minimum caption gap 0.60 cap
+overlay-oscillator.svg 1380x788, 99 checked outlines, minimum caption gap 0.60 cap
+overlay-lfo.svg 1380x788, 128 checked outlines, minimum caption gap 0.60 cap
+overlay-lfo-routing.svg 1380x788, 129 checked outlines, minimum caption gap 0.60 cap
+overlay-macro.svg 1380x788, 103 checked outlines, minimum caption gap 0.60 cap
+overlay-glide.svg 1380x788, 96 checked outlines, minimum caption gap 0.60 cap
+overlay-quality.svg 1380x788, 99 checked outlines, minimum caption gap 0.60 cap
+overlay-fx-slot.svg 1380x788, 100 checked outlines, minimum caption gap 0.60 cap
+overlay-fx-pin.svg 1380x788, 100 checked outlines, minimum caption gap 0.60 cap
+overlay-entry.svg 1380x788, 99 checked outlines, minimum caption gap 0.60 cap
+overlay-release-notes.svg 1380x788, 88 checked outlines, minimum caption gap 0.60 cap
+overlay-realtime.svg 1380x788, 95 checked outlines, minimum caption gap 0.60 cap
+overlay-audio-midi-clean.svg 1380x788, 21 checked outlines, minimum caption gap 4.75 cap
+overlay-audio-midi-choice.svg 1380x788, 23 checked outlines, minimum caption gap 1.85 cap
+overlay-audio-midi-apply.svg 1380x788, 22 checked outlines, minimum caption gap 4.75 cap
+standalone-error.svg 720x185, 3 checked outlines, minimum caption gap 6.11 cap
+overlay-modulation.svg 1380x788, 104 checked outlines, minimum caption gap 0.60 cap
+parts-and-travel.svg 1380x428, 24 checked outlines, minimum caption gap 0.71 cap
