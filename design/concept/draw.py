@@ -140,9 +140,9 @@ def deck(d):
     d.text("CA-72   EXCHANGE SWITCHBOARD", 1554, 66, 35, IVORY, 804)
 
 
-def station(d, x0, x1, y0, y1, heading, color=BRASS):
+def station(d, x0, x1, y0, y1, heading, color=BRASS, heading_offset=31):
     d.rect(x0, y0, x1 - x0, y1 - y0, "#211f1b", 11, "#7d653f", 2)
-    d.text(heading, (x0 + x1) / 2, y0 + 31, 24, color, x1 - x0 - 34)
+    d.text(heading, (x0 + x1) / 2, y0 + heading_offset, 24, color, x1 - x0 - 34)
 
 
 def labelled_parts(d, ids, glyphs, samples=None):
@@ -258,7 +258,8 @@ def part(d, c, glyphs, value=None, state="neutral", at=None, caption=None):
     start = len(d.svg)
     captions_start = len(d.captions)
     if kind in ("knob", "selector"):
-        r = min(w, h) * .34
+        mixer_bank = control_id in ("osc1_volume", "osc2_volume", "osc3_volume", "noise_volume", "ext_volume")
+        r = min(w, h) * (.30 if mixer_bank else .34)
         for n in range(11 if kind == "knob" else 6):
             total = 10 if kind == "knob" else 5
             a = math.radians(-144 + 288 * n / total)
@@ -274,7 +275,8 @@ def part(d, c, glyphs, value=None, state="neutral", at=None, caption=None):
             d.add(f'<path d="M{x-16} {y-24} l8 12" stroke="{IVORY}" stroke-width="4"/>')
         if label:
             d.text(label, x, y + r + 23, 21, max_width=182)
-        bound = (x-r-2, y-r-2, x+r+5, y+r+6)
+        # Include the tick extent above the next dial when checking caption clearances.
+        bound = (x-r-12, y-r-12, x+r+12, y+r+6)
     elif kind in ("button", "tab", "switch", "toggle"):
         physical_w = min(w * .87, 156) if kind != "toggle" else min(w, 70)
         physical_h = h * (.82 if kind in ("button", "tab") else .65)
@@ -392,7 +394,7 @@ def upper(d, glyphs, standalone=False):
         (2040, 2534, "AMPLIFIER"), (2546, 3038, "OUTPUT"),
     ):
         station(d, x0, x1, 139, 835, title)
-    station(d, 66, 1300, 853, 1033, "PERFORMANCE")
+    station(d, 66, 1300, 853, 1033, "PERFORMANCE", heading_offset=24)
     station(d, 1320, 2224, 853, 1033, "MODULATION ROUTING", SAGE)
     station(d, 2244, 3038, 853, 1033, "STATUS & POWER")
     for left, right in ((780, 821), (1341, 1381), (2014, 2054), (2520, 2560)):
@@ -406,13 +408,13 @@ def upper(d, glyphs, standalone=False):
     for y in (366, 490, 614, 738):
         d.route(f"M1172 {y} H1191", width=2)
     d.route("M1191 242 V214 H1343", arrow=True, width=2.5)
-    d.route("M2102 294 H2171 V445 M2171 468 H2322 V617 M2322 636 H2483", control=True, width=2)
+    d.route("M2106 323 L2173 275 L2270 308 H2455", control=True, width=2)
     d.text("LOUDNESS CONTOUR", 2287, 238, 21, SAGE)
     d.text("FILTER CONTOUR", 1697, 663, 19, SAGE)
     d.route("M1412 663 H1588 M1806 663 H1982", control=True, width=1)
     # Feedback is the voice output fed back into the external input preamp.
     d.route("M2663 500 H2612 V824 H1316 V738 H1307", arrow=True, width=2.2)
-    d.text("VOICE FEEDBACK RETURN", 2155, 804, 18, BRASS)
+    d.text("VOICE FEEDBACK RETURN", 2180, 804, 18, BRASS)
     d.text("VOICE OUT", 2689, 500, 18, BRASS, align="left")
     d.route("M2808 500 H3000 V797", arrow=True, width=3.5)
     d.route("M2700 449 V471 H2915 V408", arrow=True, width=2.5)
@@ -716,8 +718,8 @@ def modulation(glyphs):
     d.add(f'<path d="{path}" fill="none" stroke="#edaca4" stroke-width="3" stroke-dasharray="2 6"/>')
     d.circle(x, y, 12, "url(#brass)", "#583f2c", 3)
     d.circle(tx, ty, 55, "none", "#edaca4", 3)
-    d.rect(1538, 198, 262, 47, "#392b24", 5, "#b67168", 2)
-    d.text("MACRO 2 · +25%", 1669, 221, 19, max_width=234)
+    d.rect(1538, 184, 262, 47, "#392b24", 5, "#b67168", 2)
+    d.text("MACRO 2 · +25%", 1669, 207, 19, max_width=234)
     return d
 
 
