@@ -12,6 +12,11 @@ use plugin_kit_standalone::{
     AppHandle, ApplyReceipt, Config, DeviceId, Phase, Snapshot, negotiate,
 };
 
+use crate::standalone_settings_layout::{
+    Action, BACKEND_BASELINE, BUTTON_HEIGHT, BUTTON_Y, FOCUS_COUNT, HEIGHT, NEXT_X, ROW_H, ROW_Y,
+    ROWS, SETTINGS, STATUS_BASELINE, TEMPO_ROW, VALUE_X, WIDTH, X, Y, menu_rectangle,
+};
+
 static REQUESTED: AtomicBool = AtomicBool::new(false);
 
 pub fn available() -> bool {
@@ -77,20 +82,6 @@ impl Default for Alerts {
     }
 }
 
-const X: f64 = 360.0;
-const Y: f64 = 155.0;
-const WIDTH: f64 = 2380.0;
-const HEIGHT: f64 = 1480.0;
-const ROW_Y: f64 = 390.0;
-const ROW_H: f64 = 90.0;
-const VALUE_X: f64 = X + 560.0;
-const NEXT_X: f64 = X + WIDTH - 100.0;
-const BUTTON_Y: f64 = Y + HEIGHT - 125.0;
-/// The rows: the devices' eight, then TEMPO (decisions.md R-ARP).
-const ROWS: usize = 9;
-/// The row of TEMPO: the arpeggiator's where no host gives one, applied at once (not a device
-/// setting: nothing to restart), kept for the computer by the editor.
-const TEMPO_ROW: usize = 8;
 /// TEMPO's choices in its list: every 5 from 40 to 240 (the arrow keys step it by 1).
 const TEMPO_LIST: (u16, u16, u16) = (40, 240, 5);
 
@@ -119,11 +110,7 @@ impl SelectionMenu {
         self.options.len().saturating_sub(self.top).min(10)
     }
     fn rectangle(&self) -> [f64; 4] {
-        let height = self.visible() as f64 * 64.0 + 72.0;
-        let top = (ROW_Y + self.row as f64 * ROW_H + ROW_H)
-            .min(BUTTON_Y - height - 15.0)
-            .max(Y + 190.0);
-        [VALUE_X - 25.0, top, X + WIDTH - VALUE_X - 10.0, height]
+        menu_rectangle(self.row, self.visible())
     }
     fn move_by(&mut self, offset: i32) {
         self.highlighted =
@@ -690,6 +677,18 @@ impl Dialog {
         self.changed = true;
     }
 
+    fn activate(&mut self, action: Action) -> bool {
+        match action {
+            Action::Refresh => {
+                self.local_error = self.app.refresh().err();
+                self.changed = true;
+                false
+            }
+            Action::Cancel => true,
+            Action::ApplyDone => self.finish_or_apply(),
+        }
+    }
+
     /// Pointer coordinates are the panel's drawing units. All presses in this
     /// overlay are consumed by the editor, including outside the dialog's box.
     pub fn press(&mut self, x: f64, y: f64) -> bool {
@@ -715,18 +714,11 @@ impl Dialog {
             }
             return false;
         }
-        if (BUTTON_Y..BUTTON_Y + 75.0).contains(&y) {
-            if (X + 45.0..X + 330.0).contains(&x) {
-                self.local_error = self.app.refresh().err();
-                self.changed = true;
-            }
-            if (X + WIDTH - 710.0..X + WIDTH - 405.0).contains(&x) {
-                return true;
-            }
-            if (X + WIDTH - 365.0..X + WIDTH - 50.0).contains(&x) {
-                return self.finish_or_apply();
-            }
-            return false;
+        if (BUTTON_Y..BUTTON_Y + BUTTON_HEIGHT).contains(&y) {
+            return Action::ALL
+                .into_iter()
+                .find(|action| action.x().contains(&x))
+                .is_some_and(|action| self.activate(action));
         }
         if (ROW_Y..ROW_Y + ROW_H * ROWS as f64).contains(&y) && (X..X + WIDTH).contains(&x) {
             let row = ((y - ROW_Y) / ROW_H) as usize;
@@ -786,32 +778,33 @@ impl Dialog {
             Key::Tab => {
                 self.focus = (self.focus
                     + if event.modifiers.contains(Modifiers::SHIFT) {
-                        ROWS + 2
+                        FOCUS_COUNT - 1
                     } else {
                         1
                     })
-                    % (ROWS + 3);
+                    % FOCUS_COUNT;
                 self.changed = true;
             }
             Key::ArrowDown => {
-                self.focus = (self.focus + 1) % (ROWS + 3);
+                self.focus = (self.focus + 1) % FOCUS_COUNT;
                 self.changed = true;
             }
             Key::ArrowUp => {
-                self.focus = (self.focus + ROWS + 2) % (ROWS + 3);
+                self.focus = (self.focus + FOCUS_COUNT - 1) % FOCUS_COUNT;
                 self.changed = true;
             }
             Key::ArrowLeft => self.cycle(self.focus, -1),
             Key::ArrowRight => self.cycle(self.focus, 1),
-            Key::Enter => match self.focus {
-                f if f == ROWS => {
-                    self.local_error = self.app.refresh().err();
-                    self.changed = true;
+            Key::Enter => {
+                if let Some(action) = self
+                    .focus
+                    .checked_sub(ROWS)
+                    .and_then(|i| Action::ALL.get(i))
+                {
+                    return self.activate(*action);
                 }
-                f if f == ROWS + 1 => return true,
-                f if f == ROWS + 2 => return self.finish_or_apply(),
-                _ => self.open_menu(self.focus),
-            },
+                self.open_menu(self.focus);
+            }
             Key::Character(ref text) if text == " " => self.open_menu(self.focus),
             _ => {}
         }
@@ -855,7 +848,7 @@ impl Dialog {
         text(
             &mut svg,
             X + 55.0,
-            Y + 153.0,
+            BACKEND_BASELINE,
             31.0,
             &format!(
                 "{} · Click a value to choose; Tab selects a setting; Enter opens its list",
@@ -907,36 +900,24 @@ impl Dialog {
                 self.draft.midi_inputs.join(", ")
             )
         };
-        let rows = [
-            ("OUTPUT DEVICE", output),
-            ("OUTPUT CHANNELS", channels(self.draft.output_channels)),
-            ("EXTERNAL INPUT", input),
-            (
-                "INPUT CHANNELS",
-                if self.draft.input.is_some() {
-                    channels(self.draft.input_channels)
-                } else {
-                    "Input is disabled".to_owned()
-                },
-            ),
-            ("SAMPLE RATE", rate),
-            (
-                "BUFFER REQUEST",
-                format!("{} frames", self.draft.buffer_frames),
-            ),
-            ("MIDI INPUTS", midi),
-            (
-                "MIDI CHANNEL",
-                self.draft
-                    .midi_channel
-                    .map_or_else(|| "ALL".to_owned(), |channel| channel.to_string()),
-            ),
-            (
-                "TEMPO",
-                format!("{} BPM (the arpeggiator's; applied at once)", self.tempo),
-            ),
+        let values: [String; ROWS] = [
+            output,
+            channels(self.draft.output_channels),
+            input,
+            if self.draft.input.is_some() {
+                channels(self.draft.input_channels)
+            } else {
+                "Input is disabled".to_owned()
+            },
+            rate,
+            format!("{} frames", self.draft.buffer_frames),
+            midi,
+            self.draft
+                .midi_channel
+                .map_or_else(|| "ALL".to_owned(), |channel| channel.to_string()),
+            format!("{} BPM (the arpeggiator's; applied at once)", self.tempo),
         ];
-        for (row, (label, value)) in rows.iter().enumerate() {
+        for (row, ((_, label), value)) in SETTINGS.iter().zip(values.iter()).enumerate() {
             let y = ROW_Y + row as f64 * ROW_H;
             let fill = if self.focus == row {
                 "#3a3022"
@@ -966,7 +947,7 @@ impl Dialog {
                 y + 31.0
             );
         }
-        let status_y = ROW_Y + ROW_H * ROWS as f64 + 50.0;
+        let status_y = STATUS_BASELINE;
         let phase = match self.snapshot.phase {
             Phase::Stopped => "STOPPED",
             Phase::Starting => "STARTING",
@@ -1052,22 +1033,18 @@ impl Dialog {
             "External input is adapted to the output clock. Changing settings briefly interrupts sound.",
             "#a6a5a1",
         );
-        for (button, (x, width, label, enabled)) in [
-            (X + 45.0, 285.0, "REFRESH", true),
-            (X + WIDTH - 710.0, 305.0, "CANCEL", true),
-            (
-                X + WIDTH - 365.0,
-                315.0,
-                if self.has_changes() { "APPLY" } else { "DONE" },
-                !self.has_changes() || (self.submitted.is_none() && self.validation().is_ok()),
-            ),
-        ]
-        .into_iter()
-        .enumerate()
-        {
+        let changed = self.has_changes();
+        for (button, action) in Action::ALL.into_iter().enumerate() {
+            let span = action.x();
+            let x = span.start;
+            let width = span.end - span.start;
+            let label = action.label(changed);
+            let enabled = !matches!(action, Action::ApplyDone)
+                || !changed
+                || (self.submitted.is_none() && self.validation().is_ok());
             let _ = write!(
                 svg,
-                r##"<rect x="{x}" y="{BUTTON_Y}" width="{width}" height="75" rx="8" fill="{}" stroke="{}" stroke-width="3"/>"##,
+                r##"<rect x="{x}" y="{BUTTON_Y}" width="{width}" height="{BUTTON_HEIGHT}" rx="8" fill="{}" stroke="{}" stroke-width="3"/>"##,
                 if enabled { "#3a3022" } else { "#15171b" },
                 if self.focus == button + ROWS {
                     "#f0a030"

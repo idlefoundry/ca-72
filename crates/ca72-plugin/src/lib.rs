@@ -37,6 +37,8 @@ pub mod smooth;
 pub mod standalone_error;
 #[cfg(feature = "standalone-production")]
 pub mod standalone_settings;
+#[doc(hidden)]
+pub mod standalone_settings_layout;
 pub mod timed;
 pub mod update;
 pub mod velocity;
