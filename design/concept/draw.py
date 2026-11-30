@@ -210,7 +210,7 @@ def hull(d):
 def section(d, l, r, label, y=151):
     d.box([l, y-20, r, y+20], "url(#yellow)", "#634424", 6)
     d.box([l, y-20, r, y+20], "url(#grain)", radius=6)
-    d.text((l+r)/2, y, label, 26, "#26190f")
+    d.text((l+r)/2, y, label, 26, "#26190f", max_width=r-l-32)
 
 
 def bridge(d, path, stars=(), *, lit=False, returning=False, modulation=False):
@@ -362,8 +362,10 @@ def control(d, row, state="neutral", *, legend=True):
             mark(d, x-10, b+13, "WHITE / PINK", 18)
     elif kind == "toggle":
         d.circle(x, y, 23, "url(#bronze)", "#252017", 3)
-        d.path(f"M{x-2} {y+12}l7 -26", "#d1aa7c", 12)
-        d.circle(x+5, y-14, 7, "#f1cf9f")
+        travels = {"LO": (2, 16), "HI": (3, -5), "ULTRA": (5, -19)}
+        dx, dy = travels.get(state, (5, -14)) if rid == "quality" else (5, -14)
+        d.path(f"M{x} {y}L{x+dx} {y+dy}", "#d1aa7c", 12)
+        d.circle(x+dx, y+dy, 7, "#f1cf9f")
         if rid == "quality" and legend:
             mark(d, x, y-50, "ULTRA", 19)
             mark(d, x-39, y, "HI", 19)
@@ -552,7 +554,7 @@ def helm(rows, font, *, compact=False, standalone=False, effects=False, page="",
         if row["surface"] == "upper" and all_parts:
             if row["geometry"] == "conditional" and not conditional:
                 continue
-            if rid == "quality_indicator":
+            if rid in ("quality_indicator", "quality"):
                 state = quality
             elif rid == "osc3_control" and conditional or rid == "feedback" and not external:
                 state = "inert"
