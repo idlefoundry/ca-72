@@ -711,6 +711,16 @@ impl Renderer {
         #[cfg(feature = "native-preview")]
         if let Some(native) = &self.look.native {
             self.background = native.surface(self.background.width(), self.background.height());
+            let (width, height) = (self.background.width(), self.background.height());
+            let legends = art::document(
+                [0.0, self.top(), art::W, self.drawing_h()],
+                width,
+                height,
+                &art::global_printed(&self.layout, &self.arrangement),
+            );
+            if let Ok(tree) = usvg::Tree::from_str(&legends, &self.options) {
+                resvg::render(&tree, Transform::identity(), &mut self.background.as_mut());
+            }
             self.left_face = Some(
                 native
                     .macro_substrate(self.background.width(), self.left_rect)

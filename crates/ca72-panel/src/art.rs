@@ -1176,6 +1176,14 @@ pub fn strip_printed(layout: &Layout, arrangement: &Arrangement) -> String {
     s.0
 }
 
+/// The GLOBAL page's legends, without the performance column and resize grip.
+#[cfg(feature = "native-preview")]
+pub(crate) fn global_printed(layout: &Layout, arrangement: &Arrangement) -> String {
+    let mut s = Svg(String::new(), layout.lettering);
+    strip_print(&mut s, layout, arrangement);
+    s.0
+}
+
 /// The print alone, as the background has it: the face's and the column's lettering, rules,
 /// dials' marks and selectors' legends, and the grip's lines in the corner.
 pub fn printed(layout: &Layout, arrangement: &Arrangement) -> String {

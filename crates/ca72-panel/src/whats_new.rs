@@ -260,6 +260,21 @@ impl View {
         ]
     }
 
+    /// The text strip's installed bounds in the editor's drawing units.
+    pub fn text_bounds(&self) -> [f64; 4] {
+        let (top, bottom) = self.layout.area;
+        let k = self.layout.k;
+        [STRIP_X, top - PAD * k, STRIP_RIGHT, bottom + DESCENT * k]
+    }
+
+    /// The pointer target around the scrollbar, in the editor's drawing units.
+    pub fn scroll_bounds(&self) -> Option<[f64; 4]> {
+        self.scrolls().then(|| {
+            let ((top, bottom), _) = self.bar();
+            [BAR_X - 30.0, top, BAR_X + BAR_W + 30.0, bottom]
+        })
+    }
+
     /// The scroll bar's track (top, bottom) and its thumb's.
     fn bar(&self) -> ((f64, f64), (f64, f64)) {
         let (k, (first, last)) = (self.layout.k, self.layout.area);
@@ -281,7 +296,10 @@ impl View {
         if (left..left + width).contains(&x) && (top..top + height).contains(&y) {
             return true;
         }
-        if self.scrolls() && (BAR_X - 30.0..BAR_X + BAR_W + 30.0).contains(&x) {
+        if self
+            .scroll_bounds()
+            .is_some_and(|[left, _, right, _]| (left..right).contains(&x))
+        {
             let ((from, to), (thumb, foot)) = self.bar();
             if (from..thumb).contains(&y) {
                 self.page(-1);
@@ -333,13 +351,13 @@ impl View {
         }
         over(onto, &p.dialog, p.origin, &p.spans);
         // The strip's rows from the first line shown's band to the last's, then the thumb.
-        let (k, area) = (self.layout.k, self.layout.area);
+        let k = self.layout.k;
         let lines = &self.layout.lines;
         if let (Some(&(_, from)), Some(&(_, to))) = (
             lines.get(shown.start),
             shown.end.checked_sub(1).and_then(|last| lines.get(last)),
         ) {
-            let top = ((area.0 - PAD * k) * scale).round() as i32;
+            let top = (self.text_bounds()[1] * scale).round() as i32;
             let rows =
                 (from * scale).round() as i32..((to + (PAD + DESCENT) * k) * scale).round() as i32;
             paste_rows(onto, &p.strip, (p.strip_x, top), rows);

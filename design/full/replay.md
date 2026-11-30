@@ -77,7 +77,7 @@ export CA72_PNEUMATIC_LAYOUT="$PWD/design/pack"
 export CA72_PNEUMATIC_ART="$out/pack" CA72_PNEUMATIC_REVIEW="$out/replay"
 build test --locked -j2 -p ca72-panel --features native-preview --lib \
   pneumatic_native_artwork -- --ignored --nocapture > "$out/checks/native-artwork.log" 2>&1
-for name in selector context drawer fx rail audio_midi lower; do
+for name in selector context drawer fx rail notices effect_browser audio_midi lower; do
   build test --locked -j2 -p ca72-plugin --features pneumatic-preview --lib \
     "pneumatic_${name}_witness" -- --ignored --nocapture > "$out/checks/$name.log" 2>&1
 done
@@ -85,6 +85,7 @@ build test --locked -j2 -p ca72-plugin --features pneumatic-preview --lib \
   pneumatic_preview_replay -- --ignored --nocapture > "$out/checks/native-interactions.log" 2>&1
 design/full/capture-window.sh "$out" 1380
 design/full/capture-window.sh "$out" 3840
+bash design/full/capture-startup-error.sh "$out" "$CARGO_TARGET_DIR/debug/examples/pneumatic_preview"
 nice python -B design/full/verify_outputs.py "$out"
 nice python -B design/full/verify_witnesses.py "$out" --require-complete
 ```

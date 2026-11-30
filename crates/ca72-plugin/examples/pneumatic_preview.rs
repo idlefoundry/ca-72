@@ -4,6 +4,25 @@
 use std::path::PathBuf;
 
 fn main() -> Result<(), String> {
+    let mut args = std::env::args().skip(1);
+    match args.next().as_deref() {
+        Some("--startup-error-proof") => {
+            ca72_plugin::standalone_error::show(
+                "Preview fixture: the audio interface could not open its output stream.",
+            );
+            return Ok(());
+        }
+        Some("--startup-error-close-bounds") => {
+            let height = args
+                .next()
+                .and_then(|value| value.parse().ok())
+                .ok_or("expected height")?;
+            let [l, t, r, b] = ca72_plugin::standalone_error::close_bounds(height);
+            println!("{l} {t} {r} {b}");
+            return Ok(());
+        }
+        _ => {}
+    }
     let shared = std::env::var_os("IDLE_FOUNDRY_SHARED")
         .map(PathBuf::from)
         .ok_or("set IDLE_FOUNDRY_SHARED to a private preview directory")?;

@@ -5,6 +5,16 @@ use std::path::{Path, PathBuf};
 
 type Bounds = [f64; 4];
 
+mod notices {
+    use super::*;
+    include!("pneumatic_notices.rs");
+}
+
+mod effect_browser {
+    use super::*;
+    include!("pneumatic_effect_browser.rs");
+}
+
 struct Witness {
     output: BufWriter<std::fs::File>,
     width: u32,
@@ -2023,6 +2033,12 @@ fn pneumatic_lower_witness() {
             } else {
                 assert!(target.is_none(), "{item:?}: {target:?}");
                 let bounds = window_bounds(item.window());
+                assert!(context.automate(params.drive.as_ptr(), 0.));
+                assert!(context.automate(params.auto_gain.as_ptr(), 0.));
+                let before = window_frame(&mut e).clone();
+                assert!(context.automate(params.drive.as_ptr(), 0.7));
+                assert!(context.automate(params.auto_gain.as_ptr(), 1.));
+                let delta = shown_delta(&mut e, &before, bounds);
                 host.take();
                 click(&mut e, p);
                 assert!(e.typing.is_none() && host.take().is_empty());
@@ -2032,11 +2048,68 @@ fn pneumatic_lower_witness() {
                     "read-only",
                     "auto gain display",
                     bounds,
-                    0,
+                    delta,
                     "source readout consumed no input",
                 );
             }
         }
+        for bank in Bank::ALL {
+            for (i, label) in bank.words().iter().enumerate() {
+                let (stem, ptr, want) = match (bank, i) {
+                    (Bank::Mode, 2) => ("voice_mode", params.unison.as_ptr(), 1.),
+                    (Bank::Mode, i) => {
+                        assert!(context.automate(params.unison.as_ptr(), 0.));
+                        ("voice_mode", params.poly.as_ptr(), i as f32)
+                    }
+                    (Bank::Stereo, i) => ("stereo_mode", params.doubled.as_ptr(), i as f32),
+                    (Bank::Placement, i) => ("placement", params.placement.as_ptr(), i as f32),
+                    (Bank::Auto, _) => ("auto_gain", params.auto_gain.as_ptr(), 1.),
+                };
+                let xy = bank.tab(i);
+                let target = StripTarget::Tab(bank, i);
+                let bounds = live_hit_box(xy, |x, y| strip::hit(e.rail, x, y) == Some(target));
+                assert!(context.automate(ptr, 1. - want));
+                let before = window_frame(&mut e).clone();
+                let p = at(&e, xy);
+                host.take();
+                click(&mut e, p);
+                assert!(host.take().contains(&Call::Set(ptr, want)));
+                assert!(context.automate(ptr, want));
+                let delta = shown_delta(&mut e, &before, bounds);
+                book.source(
+                    &format!("global.{stem}.{}", label.to_lowercase()),
+                    "global",
+                    "selected",
+                    "source GLOBAL bank tab",
+                    bounds,
+                    delta,
+                    "the exact host binding changed",
+                );
+            }
+        }
+        let bounds = window_bounds(strip::DISPLAY);
+        assert!(context.automate(params.unison.as_ptr(), 0.));
+        assert!(context.automate(params.poly.as_ptr(), 1.));
+        assert!(context.automate(params.spread.as_ptr(), 0.7));
+        assert!(context.automate(params.doubled.as_ptr(), 0.));
+        e.meters.publish(0., (0., 0.), 0b1011);
+        e.meters.publish_levels(&[0.3; LEVELS], 0.3);
+        e.move_opening(Instant::now() + Duration::from_millis(100), QualityMode::Hi);
+        let before = window_frame(&mut e).clone();
+        let scatter = e.strip_scene.field.clone();
+        assert!(context.automate(params.doubled.as_ptr(), 1.));
+        let area = pixels(&e, bounds);
+        let delta = difference(&before, window_frame(&mut e), area);
+        assert_ne!(e.strip_scene.field, scatter);
+        book.source(
+            "global.voice_field",
+            "global",
+            "double",
+            "source stereo voice display",
+            bounds,
+            delta,
+            "source row only: the voices reorganized after DOUBLE",
+        );
         book.save("global", window_frame(&mut e));
 
         activate_page(&mut e, BarTarget::Mpe);
@@ -2062,6 +2135,38 @@ fn pneumatic_lower_witness() {
                 "source readout accepted keyboard entry",
             );
             assert!(keyed(&mut e, Key::Escape));
+        }
+        let before = window_frame(&mut e).clone();
+        let old_response = e.mpe_scene.response.clone();
+        params.heard.note();
+        e.meters.publish_velocity(Some(0.64));
+        assert!(context.automate(params.velocity_curve.as_ptr(), 1.));
+        params
+            .lfo_patch
+            .assign(Source::Velocity, Destination::Cutoff, 0.25)
+            .unwrap();
+        e.draw();
+        assert_eq!(e.mpe_scene.input, mpe_ui::Input::Mpe);
+        assert!(!e.mpe_scene.last.is_empty());
+        assert!(e.mpe_scene.modulates.1);
+        assert_ne!(e.mpe_scene.response, old_response);
+        for (name, window) in [
+            ("input", mpe_ui::INPUT),
+            ("last", mpe_ui::LAST),
+            ("modulates", mpe_ui::MODULATES),
+            ("response", mpe_ui::RESPONSE),
+        ] {
+            let bounds = window_bounds(window);
+            let delta = shown_delta(&mut e, &before, bounds);
+            book.source(
+                &format!("exp.{name}"),
+                "expression",
+                "live",
+                "source expression display",
+                bounds,
+                delta,
+                "source row only: monitored expression and velocity changed the live display",
+            );
         }
         book.save("expression", window_frame(&mut e));
 
@@ -2159,6 +2264,7 @@ fn pneumatic_lower_witness() {
             );
             let xy = macro_ui::jack_at(n);
             let bounds = live_hit_box(xy, |x, y| macro_ui::hit(x, y) == Some(MacroTarget::Jack(n)));
+            let before = window_frame(&mut e).clone();
             let p = at(&e, xy);
             let goal = at(&e, target);
             go(&mut e, p);
@@ -2166,6 +2272,7 @@ fn pneumatic_lower_witness() {
             go(&mut e, goal);
             e.draw();
             assert_eq!(e.mod_scene.cord.as_ref().map(|c| c.from), Some(xy));
+            let delta = shown_delta(&mut e, &before, bounds);
             release(&mut e);
             assert_eq!(
                 params
@@ -2179,9 +2286,20 @@ fn pneumatic_lower_witness() {
                 "routed",
                 "macro patch jack",
                 bounds,
-                0,
+                delta,
                 "live drag connected the selected macro to cutoff",
             );
+            if n == 0 {
+                book.source(
+                    "modulation_overlay.routing_cable",
+                    "macro",
+                    "dragging",
+                    "source cable at its jack endpoint",
+                    bounds,
+                    delta,
+                    "pointer launched the live cable, and release assigned cutoff",
+                );
+            }
         }
         book.save("macro", window_frame(&mut e));
 

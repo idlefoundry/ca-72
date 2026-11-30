@@ -92,13 +92,21 @@ fn document(lines: &[String], height: f64) -> String {
             88.0 + i as f64 * 24.0
         );
     }
-    let button_y = height - 58.0;
+    let [l, t, r, b] = close_bounds(height);
     let _ = write!(
         svg,
-        "<rect x='552' y='{button_y}' width='136' height='38' rx='5' fill='#3a3022' stroke='#f0a030'/><text x='620' y='{}' text-anchor='middle' font-size='17'>CLOSE</text></g></svg>",
-        button_y + 25.0
+        "<rect x='{l}' y='{t}' width='{}' height='{}' rx='5' fill='#3a3022' stroke='#f0a030'/><text x='{}' y='{}' text-anchor='middle' font-size='17'>CLOSE</text></g></svg>",
+        r - l,
+        b - t,
+        (l + r) / 2.0,
+        t + 25.0
     );
     svg
+}
+
+/// The installed Close button, in the error window's design units.
+pub fn close_bounds(height: f64) -> [f64; 4] {
+    [552.0, height - 58.0, 688.0, height - 20.0]
 }
 
 struct ErrorWindow {
@@ -146,12 +154,7 @@ impl WindowHandler for ErrorWindow {
             Event::Mouse(MouseEvent::ButtonReleased {
                 button: MouseButton::Left,
                 ..
-            }) if (552.0..688.0).contains(&(self.cursor.0 / self.logical_scale))
-                && (self.height - 58.0..self.height - 20.0)
-                    .contains(&(self.cursor.1 / self.logical_scale)) =>
-            {
-                window.close()
-            }
+            }) if self.close_hit() => window.close(),
             Event::Keyboard(key)
                 if key.state == KeyState::Down && matches!(key.key, Key::Escape | Key::Enter) =>
             {
@@ -160,5 +163,13 @@ impl WindowHandler for ErrorWindow {
             _ => return EventStatus::Ignored,
         }
         EventStatus::Captured
+    }
+}
+
+impl ErrorWindow {
+    fn close_hit(&self) -> bool {
+        let [l, t, r, b] = close_bounds(self.height);
+        let (x, y) = self.cursor;
+        (l..r).contains(&(x / self.logical_scale)) && (t..b).contains(&(y / self.logical_scale))
     }
 }

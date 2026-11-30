@@ -414,6 +414,22 @@ fn line_y(k: usize) -> f64 {
     DISPLAY.1 + PAD + LINE * (k as f64 + 0.5)
 }
 
+fn column_x(col: usize) -> f64 {
+    DISPLAY.0 + PAD + col as f64 * 6.0 * LIST_DOT
+}
+
+/// The status ink's reserved part of the effect list header, in panel units.
+pub fn list_status_bounds(list: &FxList) -> [f64; 4] {
+    let (x, y, _, _) = list_rect(list);
+    let centre = y + line_y(0);
+    [
+        x + column_x(LIST_CHARS - 28),
+        centre - LINE / 2.0,
+        x + column_x(LIST_CHARS),
+        centre + LINE / 2.0,
+    ]
+}
+
 /// The grouping words’ first character on FIND’s line, matching mock-up A.
 pub fn order_col(order: FxOrder) -> usize {
     match order {
@@ -1071,12 +1087,7 @@ impl FxRenderer {
         };
         let mut frame = plate.clone();
         let mut cover = vec![0; (frame.width() * frame.height()) as usize];
-        let at = |col: usize, k: usize| {
-            (
-                DISPLAY.0 + PAD + col as f64 * 6.0 * LIST_DOT,
-                line_y(k) - CAP_LIFT - 3.0 * LIST_DOT,
-            )
-        };
+        let at = |col: usize, k: usize| (column_x(col), line_y(k) - CAP_LIFT - 3.0 * LIST_DOT);
         let first = list.query.caret.saturating_sub(FIND_CHARS - 1);
         let mut underlines = Svg::default();
         {

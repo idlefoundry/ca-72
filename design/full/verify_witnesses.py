@@ -62,6 +62,29 @@ for number, row in enumerate(read(scene), 2):
     record(name, scene, number, kind="scene", model=row["model"],
            states=int(row["native_frames"]), asset=row["atlas_or_face"])
 
+# This independently sized app window is a separate native surface.
+error_receipt = out / "checks/startup-error.tsv"
+if error_receipt.is_file():
+    with error_receipt.open() as stream:
+        actions = list(csv.reader(stream, delimiter="\t"))
+    assert [row[0] for row in actions] == ["pointer", "Return", "Escape"]
+    assert actions[0][4] == "inside dismissed, underside kept open"
+    assert all(row[4] == "dismissed" for row in actions[1:])
+    width, height = map(int, actions[0][1:3])
+    bounds = list(map(int, actions[0][3].split(",")))
+    image = out / "window/startup-error.png"
+    with Image.open(image) as frame:
+        assert frame.size == (width, height)
+        scale = width / 720
+        crop = frame.convert("RGB").crop(tuple(round(n * scale) for n in bounds))
+        colors = crop.getcolors(maxcolors=crop.width * crop.height)
+        assert colors is not None and len(colors) > 10, "native CLOSE pixels are absent"
+    record("notices.standalone_error", error_receipt, 1, kind="fixed-native-window",
+           pixels=[width, height], image=str(image.relative_to(out)), state="shown")
+    for number, (key, _, _, _, result) in enumerate(actions, 1):
+        record("notices.standalone_error_close", error_receipt, number, kind="fixed-native-window",
+               bounds=bounds, action=key, outcome=result)
+
 families = {
     "source-menus": "context",
     "audio-midi": "audio_midi",
@@ -69,6 +92,8 @@ families = {
     "fx": "fx",
     "lower": "lower",
     "rail": "rail",
+    "notices": "notices",
+    "effect-browser": "effect_browser",
 }
 widths = [1380, 3840]
 metrics = {}

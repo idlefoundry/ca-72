@@ -2580,6 +2580,11 @@ impl Editing {
         let (ux, uy) = self.renderer.arrangement().ultra;
         note.x = art::COL + ux - 83.0 - w / 2.0;
         note.y = art::TOP + uy - 52.0 + h + size * 0.4;
+        #[cfg(feature = "pneumatic-preview")]
+        if self.renderer.look().uses_native_assets() && !self.expanded() {
+            let bottom = f64::from(self.physical_height()) / self.renderer.scale();
+            note.y = note.y.min(bottom - 12.0 + size * (0.4 - 0.25));
+        }
         note
     }
 
@@ -5034,6 +5039,21 @@ impl Editing {
         let text = self.realtime.warning.as_ref()?.tip.clone();
         let b = art::tip_bounds(self.renderer.fonts(), &text, self.renderer.text_size());
         let (px, py) = art::tempo_key_at(self.renderer.arrangement(), art::TempoKey::LAST);
+        #[cfg(feature = "pneumatic-preview")]
+        if self.renderer.look().uses_native_assets() {
+            // The Pneumatic walnut already seats its standalone keys at the right.
+            // Keep the warning in the wide central gap before the tempo glass.
+            let (tempo, _, _, _) = art::tempo_window(self.renderer.arrangement().plate_at());
+            let centre = art::W / 2.0;
+            let space = 2.0 * (tempo - 12.0 - centre);
+            let words = if b[2] - b[0] > space {
+                text.replacen(" · ", "\n", 1)
+            } else {
+                text
+            };
+            let b = art::tip_bounds(self.renderer.fonts(), &words, self.renderer.text_size());
+            return Some((words, centre, py - (b[1] + b[3]) / 2.0));
+        }
         let left = px + art::TEMPO_KEY.0 / 2.0 + 12.0;
         Some((text, left - b[0], py - (b[1] + b[3]) / 2.0))
     }
