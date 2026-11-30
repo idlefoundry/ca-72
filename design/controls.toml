@@ -11,8 +11,8 @@ param = ["a440"]
 surface = "upper"
 element = "a440"
 states = ["released", "pressed", "a440: Off", "a440: On"]
-pos = [2386.0, 588.0]
-hit = [2326.0, 559.0, 2446.0, 617.0]
+pos = [2376.0, 545.0]
+hit = [2316.0, 516.0, 2436.0, 574.0]
 
 [[controls]]
 id = "arp.down"
@@ -187,8 +187,8 @@ param = ["contour_amount"]
 surface = "upper"
 element = "contour_amount"
 states = ["contour_amount: minimum", "contour_amount: interpolated", "contour_amount: maximum"]
-pos = [1958.0, 394.0]
-hit = [1896.0, 332.0, 2020.0, 456.0]
+pos = [1880.0, 380.0]
+hit = [1818.0, 318.0, 1942.0, 442.0]
 
 [[controls]]
 id = "cutoff"
@@ -198,8 +198,8 @@ param = ["cutoff"]
 surface = "upper"
 element = "cutoff"
 states = ["cutoff: minimum", "cutoff: interpolated", "cutoff: maximum"]
-pos = [1550.0, 394.0]
-hit = [1488.0, 332.0, 1612.0, 456.0]
+pos = [1515.0, 380.0]
+hit = [1453.0, 318.0, 1577.0, 442.0]
 
 [[controls]]
 id = "decay_on"
@@ -242,8 +242,8 @@ param = ["emphasis"]
 surface = "upper"
 element = "emphasis"
 states = ["emphasis: minimum", "emphasis: interpolated", "emphasis: maximum"]
-pos = [1754.0, 394.0]
-hit = [1692.0, 332.0, 1816.0, 456.0]
+pos = [1695.0, 360.0]
+hit = [1633.0, 298.0, 1757.0, 422.0]
 
 [[controls]]
 id = "entropy"
@@ -308,8 +308,8 @@ param = ["ext_on"]
 surface = "upper"
 element = "ext_on"
 states = ["released", "pressed", "ext_on: Off", "ext_on: On"]
-pos = [1320.0, 538.0]
-hit = [1262.0, 509.0, 1378.0, 567.0]
+pos = [1510.0, 826.0]
+hit = [1452.0, 797.0, 1568.0, 855.0]
 
 [[controls]]
 id = "ext_volume"
@@ -319,8 +319,8 @@ param = ["ext_volume"]
 surface = "upper"
 element = "ext_volume"
 states = ["ext_volume: minimum", "ext_volume: interpolated", "ext_volume: maximum"]
-pos = [1320.0, 418.0]
-hit = [1258.0, 356.0, 1382.0, 480.0]
+pos = [1340.0, 838.0]
+hit = [1278.0, 776.0, 1402.0, 900.0]
 
 [[controls]]
 id = "feedback"
@@ -330,8 +330,8 @@ param = ["feedback"]
 surface = "upper"
 element = "feedback"
 states = ["feedback: minimum", "feedback: interpolated", "feedback: maximum"]
-pos = [1331.0, 674.0]
-hit = [1269.0, 612.0, 1393.0, 736.0]
+pos = [2376.0, 754.0]
+hit = [2314.0, 692.0, 2438.0, 816.0]
 
 [[controls]]
 id = "filter_attack"
@@ -341,8 +341,8 @@ param = ["filter_attack"]
 surface = "upper"
 element = "filter_attack"
 states = ["filter_attack: minimum", "filter_attack: interpolated", "filter_attack: maximum"]
-pos = [1548.0, 732.0]
-hit = [1486.0, 670.0, 1610.0, 794.0]
+pos = [1495.0, 693.0]
+hit = [1433.0, 631.0, 1557.0, 755.0]
 
 [[controls]]
 id = "filter_decay"
@@ -352,8 +352,8 @@ param = ["filter_decay"]
 surface = "upper"
 element = "filter_decay"
 states = ["filter_decay: minimum", "filter_decay: interpolated", "filter_decay: maximum"]
-pos = [1754.0, 732.0]
-hit = [1692.0, 670.0, 1816.0, 794.0]
+pos = [1690.0, 675.0]
+hit = [1628.0, 613.0, 1752.0, 737.0]
 
 [[controls]]
 id = "filter_mod"
@@ -363,8 +363,8 @@ param = ["filter_mod"]
 surface = "upper"
 element = "filter_mod"
 states = ["released", "pressed", "filter_mod: Off", "filter_mod: On"]
-pos = [1958.0, 550.0]
-hit = [1900.0, 521.0, 2016.0, 579.0]
+pos = [1900.0, 512.0]
+hit = [1842.0, 483.0, 1958.0, 541.0]
 
 [[controls]]
 id = "filter_mode"
@@ -374,8 +374,8 @@ param = ["filter_shape"]
 surface = "upper"
 element = "filter_mode"
 states = ["filter_shape: LO", "filter_shape: BAND", "filter_shape: STEEP HIGH", "filter_shape: NOTCH"]
-pos = [1550.0, 562.0]
-hit = [1490.0, 502.0, 1610.0, 622.0]
+pos = [1510.0, 550.0]
+hit = [1450.0, 490.0, 1570.0, 610.0]
 
 [[controls]]
 id = "filter_poles"
@@ -385,8 +385,8 @@ param = ["filter_poles"]
 surface = "upper"
 element = "filter_poles"
 states = ["filter_poles: 1", "filter_poles: 2", "filter_poles: 3", "filter_poles: 4"]
-pos = [1754.0, 562.0]
-hit = [1694.0, 502.0, 1814.0, 622.0]
+pos = [1690.0, 528.0]
+hit = [1630.0, 468.0, 1750.0, 588.0]
 
 [[controls]]
 id = "filter_sustain"
@@ -396,8 +396,8 @@ param = ["filter_sustain"]
 surface = "upper"
 element = "filter_sustain"
 states = ["filter_sustain: minimum", "filter_sustain: interpolated", "filter_sustain: maximum"]
-pos = [1960.0, 732.0]
-hit = [1898.0, 670.0, 2022.0, 794.0]
+pos = [1908.0, 666.0]
+hit = [1846.0, 604.0, 1970.0, 728.0]
 
 [[controls]]
 id = "fx.lock"
@@ -1243,8 +1243,8 @@ param = ["glide"]
 surface = "upper"
 element = "glide"
 states = ["glide: minimum", "glide: interpolated", "glide: maximum"]
-pos = [2852.0, 580.0]
-hit = [2790.0, 518.0, 2914.0, 642.0]
+pos = [2880.0, 575.0]
+hit = [2818.0, 513.0, 2942.0, 637.0]
 
 [[controls]]
 id = "glide_on"
@@ -1958,8 +1958,8 @@ param = ["keyboard_control_1"]
 surface = "upper"
 element = "keyboard_control_1"
 states = ["released", "pressed", "keyboard_control_1: Off", "keyboard_control_1: On"]
-pos = [1650.0, 864.0]
-hit = [1592.0, 836.0, 1708.0, 892.0]
+pos = [1722.0, 797.0]
+hit = [1664.0, 769.0, 1780.0, 825.0]
 
 [[controls]]
 id = "keyboard_control_2"
@@ -1969,8 +1969,8 @@ param = ["keyboard_control_2"]
 surface = "upper"
 element = "keyboard_control_2"
 states = ["released", "pressed", "keyboard_control_2: Off", "keyboard_control_2: On"]
-pos = [1858.0, 864.0]
-hit = [1800.0, 836.0, 1916.0, 892.0]
+pos = [1915.0, 810.0]
+hit = [1857.0, 782.0, 1973.0, 838.0]
 
 [[controls]]
 id = "keyboard_range"
@@ -2618,8 +2618,8 @@ param = ["loudness_attack"]
 surface = "upper"
 element = "loudness_attack"
 states = ["loudness_attack: minimum", "loudness_attack: interpolated", "loudness_attack: maximum"]
-pos = [2172.0, 436.0]
-hit = [2110.0, 374.0, 2234.0, 498.0]
+pos = [2155.0, 374.0]
+hit = [2093.0, 312.0, 2217.0, 436.0]
 
 [[controls]]
 id = "loudness_decay"
@@ -2629,8 +2629,8 @@ param = ["loudness_decay"]
 surface = "upper"
 element = "loudness_decay"
 states = ["loudness_decay: minimum", "loudness_decay: interpolated", "loudness_decay: maximum"]
-pos = [2368.0, 436.0]
-hit = [2306.0, 374.0, 2430.0, 498.0]
+pos = [2395.0, 374.0]
+hit = [2333.0, 312.0, 2457.0, 436.0]
 
 [[controls]]
 id = "loudness_sustain"
@@ -2640,8 +2640,8 @@ param = ["loudness_sustain"]
 surface = "upper"
 element = "loudness_sustain"
 states = ["loudness_sustain: minimum", "loudness_sustain: interpolated", "loudness_sustain: maximum"]
-pos = [2210.0, 636.0]
-hit = [2148.0, 574.0, 2272.0, 698.0]
+pos = [2150.0, 566.0]
+hit = [2088.0, 504.0, 2212.0, 628.0]
 
 [[controls]]
 id = "macro1"
@@ -2849,8 +2849,8 @@ param = ["main_output"]
 surface = "upper"
 element = "main_output"
 states = ["released", "pressed", "main_output: Off", "main_output: On"]
-pos = [2852.0, 394.0]
-hit = [2793.0, 366.0, 2911.0, 422.0]
+pos = [2890.0, 362.0]
+hit = [2831.0, 334.0, 2949.0, 390.0]
 
 [[controls]]
 id = "midi_bend_range"
@@ -2948,8 +2948,8 @@ param = ["mod_mix"]
 surface = "upper"
 element = "mod_mix"
 states = ["mod_mix: minimum", "mod_mix: interpolated", "mod_mix: maximum"]
-pos = [270.0, 808.0]
-hit = [208.0, 746.0, 332.0, 870.0]
+pos = [104.0, 556.0]
+hit = [42.0, 494.0, 166.0, 618.0]
 
 [[controls]]
 id = "mod_wheel"
@@ -3146,8 +3146,8 @@ param = ["noise_on"]
 surface = "upper"
 element = "noise_on"
 states = ["released", "pressed", "noise_on: Off", "noise_on: On"]
-pos = [1161.0, 834.0]
-hit = [1103.0, 805.0, 1219.0, 863.0]
+pos = [1198.0, 826.0]
+hit = [1140.0, 797.0, 1256.0, 855.0]
 
 [[controls]]
 id = "noise_type"
@@ -3157,8 +3157,8 @@ param = ["noise_type"]
 surface = "upper"
 element = "noise_type"
 states = ["released", "pressed", "noise_type: White", "noise_type: Pink"]
-pos = [148.0, 832.0]
-hit = [122.0, 771.0, 174.0, 893.0]
+pos = [925.0, 827.0]
+hit = [899.0, 766.0, 951.0, 888.0]
 
 [[controls]]
 id = "noise_volume"
@@ -3168,8 +3168,8 @@ param = ["noise_volume"]
 surface = "upper"
 element = "noise_volume"
 states = ["noise_volume: minimum", "noise_volume: interpolated", "noise_volume: maximum"]
-pos = [1002.0, 834.0]
-hit = [940.0, 772.0, 1064.0, 896.0]
+pos = [1035.0, 824.0]
+hit = [973.0, 762.0, 1097.0, 886.0]
 
 [[controls]]
 id = "note_priority"
@@ -3311,8 +3311,8 @@ param = ["osc1_on"]
 surface = "upper"
 element = "osc1_on"
 states = ["released", "pressed", "osc1_on: Off", "osc1_on: On"]
-pos = [1161.0, 372.0]
-hit = [1103.0, 343.0, 1219.0, 401.0]
+pos = [1153.0, 258.0]
+hit = [1095.0, 229.0, 1211.0, 287.0]
 
 [[controls]]
 id = "osc1_range"
@@ -3322,8 +3322,8 @@ param = ["osc1_range"]
 surface = "upper"
 element = "osc1_range"
 states = ["osc1_range: LO", "osc1_range: 32'", "osc1_range: 16'", "osc1_range: 8'", "osc1_range: 4'", "osc1_range: 2'"]
-pos = [222.0, 396.0]
-hit = [162.0, 336.0, 282.0, 456.0]
+pos = [365.0, 280.0]
+hit = [305.0, 220.0, 425.0, 340.0]
 
 [[controls]]
 id = "osc1_shape_mod"
@@ -3333,8 +3333,8 @@ param = ["osc1_shape_mod", "osc1_shape_mod_dir"]
 surface = "upper"
 element = "osc1_shape_mod"
 states = ["released", "pressed", "osc1_shape_mod: Off", "osc1_shape_mod: On", "osc1_shape_mod_dir: Clockwise", "osc1_shape_mod_dir: Anticlockwise", "osc1_shape_mod_dir: Both Ways"]
-pos = [726.0, 432.0]
-hit = [690.0, 414.0, 795.0, 450.0]
+pos = [760.0, 352.0]
+hit = [724.0, 334.0, 829.0, 370.0]
 
 [[controls]]
 id = "osc1_shape_mode"
@@ -3355,8 +3355,8 @@ param = ["osc1_volume"]
 surface = "upper"
 element = "osc1_volume"
 states = ["osc1_volume: minimum", "osc1_volume: interpolated", "osc1_volume: maximum"]
-pos = [980.0, 372.0]
-hit = [918.0, 310.0, 1042.0, 434.0]
+pos = [988.0, 258.0]
+hit = [926.0, 196.0, 1050.0, 320.0]
 
 [[controls]]
 id = "osc1_waveform"
@@ -3366,8 +3366,8 @@ param = ["osc1_waveform", "osc1_shape"]
 surface = "upper"
 element = "osc1_waveform"
 states = ["osc1_waveform: Triangle", "osc1_waveform: Shark Tooth", "osc1_waveform: Sawtooth", "osc1_waveform: Square", "osc1_waveform: Wide Rectangle", "osc1_waveform: Narrow Rectangle", "osc1_shape: minimum", "osc1_shape: interpolated", "osc1_shape: maximum"]
-pos = [608.0, 396.0]
-hit = [548.0, 336.0, 668.0, 456.0]
+pos = [760.0, 267.0]
+hit = [700.0, 207.0, 820.0, 327.0]
 
 [[controls]]
 id = "osc2_frequency"
@@ -3377,8 +3377,8 @@ param = ["osc2_frequency", "osc2_division"]
 surface = "upper"
 element = "osc2_frequency"
 states = ["osc2_frequency: minimum", "osc2_frequency: interpolated", "osc2_frequency: maximum", "osc2_division: 4 bars", "osc2_division: 2 bars", "osc2_division: 1 bar", "osc2_division: 1/2 dotted", "osc2_division: 1/1 triplet", "osc2_division: 1/2", "osc2_division: 1/4 dotted", "osc2_division: 1/2 triplet", "osc2_division: 1/4", "osc2_division: 1/8 dotted", "osc2_division: 1/4 triplet", "osc2_division: 1/8", "osc2_division: 1/16 dotted", "osc2_division: 1/8 triplet", "osc2_division: 1/16", "osc2_division: 1/32 dotted", "osc2_division: 1/16 triplet", "osc2_division: 1/32"]
-pos = [410.0, 484.0]
-hit = [337.0, 411.0, 483.0, 557.0]
+pos = [446.0, 470.0]
+hit = [373.0, 397.0, 519.0, 543.0]
 
 [[controls]]
 id = "osc2_on"
@@ -3388,8 +3388,8 @@ param = ["osc2_on"]
 surface = "upper"
 element = "osc2_on"
 states = ["released", "pressed", "osc2_on: Off", "osc2_on: On"]
-pos = [1161.0, 520.0]
-hit = [1103.0, 491.0, 1219.0, 549.0]
+pos = [1116.0, 461.0]
+hit = [1058.0, 432.0, 1174.0, 490.0]
 
 [[controls]]
 id = "osc2_range"
@@ -3399,8 +3399,8 @@ param = ["osc2_range"]
 surface = "upper"
 element = "osc2_range"
 states = ["osc2_range: LO", "osc2_range: 32'", "osc2_range: 16'", "osc2_range: 8'", "osc2_range: 4'", "osc2_range: 2'"]
-pos = [222.0, 540.0]
-hit = [162.0, 480.0, 282.0, 600.0]
+pos = [244.0, 468.0]
+hit = [184.0, 408.0, 304.0, 528.0]
 
 [[controls]]
 id = "osc2_shape_mod"
@@ -3410,8 +3410,8 @@ param = ["osc2_shape_mod", "osc2_shape_mod_dir"]
 surface = "upper"
 element = "osc2_shape_mod"
 states = ["released", "pressed", "osc2_shape_mod: Off", "osc2_shape_mod: On", "osc2_shape_mod_dir: Clockwise", "osc2_shape_mod_dir: Anticlockwise", "osc2_shape_mod_dir: Both Ways"]
-pos = [726.0, 576.0]
-hit = [690.0, 558.0, 795.0, 594.0]
+pos = [655.0, 557.0]
+hit = [619.0, 539.0, 724.0, 575.0]
 
 [[controls]]
 id = "osc2_shape_mode"
@@ -3432,8 +3432,8 @@ param = ["osc2_timed"]
 surface = "upper"
 element = "osc2_timed"
 states = ["released", "pressed", "osc2_timed: Off", "osc2_timed: On"]
-pos = [90.0, 588.0]
-hit = [54.0, 570.0, 159.0, 606.0]
+pos = [244.0, 553.0]
+hit = [208.0, 535.0, 313.0, 571.0]
 
 [[controls]]
 id = "osc2_volume"
@@ -3443,8 +3443,8 @@ param = ["osc2_volume"]
 surface = "upper"
 element = "osc2_volume"
 states = ["osc2_volume: minimum", "osc2_volume: interpolated", "osc2_volume: maximum"]
-pos = [1002.0, 520.0]
-hit = [940.0, 458.0, 1064.0, 582.0]
+pos = [948.0, 461.0]
+hit = [886.0, 399.0, 1010.0, 523.0]
 
 [[controls]]
 id = "osc2_waveform"
@@ -3454,8 +3454,8 @@ param = ["osc2_waveform", "osc2_shape"]
 surface = "upper"
 element = "osc2_waveform"
 states = ["osc2_waveform: Triangle", "osc2_waveform: Shark Tooth", "osc2_waveform: Sawtooth", "osc2_waveform: Square", "osc2_waveform: Wide Rectangle", "osc2_waveform: Narrow Rectangle", "osc2_shape: minimum", "osc2_shape: interpolated", "osc2_shape: maximum"]
-pos = [608.0, 540.0]
-hit = [548.0, 480.0, 668.0, 600.0]
+pos = [655.0, 470.0]
+hit = [595.0, 410.0, 715.0, 530.0]
 
 [[controls]]
 id = "osc3_control"
@@ -3465,8 +3465,8 @@ param = ["osc3_control"]
 surface = "upper"
 element = "osc3_control"
 states = ["released", "pressed", "osc3_control: Off", "osc3_control: On"]
-pos = [756.0, 828.0]
-hit = [724.5, 768.5, 787.5, 887.5]
+pos = [112.0, 722.0]
+hit = [80.5, 662.5, 143.5, 781.5]
 
 [[controls]]
 id = "osc3_frequency"
@@ -3476,8 +3476,8 @@ param = ["osc3_frequency", "osc3_division"]
 surface = "upper"
 element = "osc3_frequency"
 states = ["osc3_frequency: minimum", "osc3_frequency: interpolated", "osc3_frequency: maximum", "osc3_division: 4 bars", "osc3_division: 2 bars", "osc3_division: 1 bar", "osc3_division: 1/2 dotted", "osc3_division: 1/1 triplet", "osc3_division: 1/2", "osc3_division: 1/4 dotted", "osc3_division: 1/2 triplet", "osc3_division: 1/4", "osc3_division: 1/8 dotted", "osc3_division: 1/4 triplet", "osc3_division: 1/8", "osc3_division: 1/16 dotted", "osc3_division: 1/8 triplet", "osc3_division: 1/16", "osc3_division: 1/32 dotted", "osc3_division: 1/16 triplet", "osc3_division: 1/32"]
-pos = [410.0, 692.0]
-hit = [337.0, 619.0, 483.0, 765.0]
+pos = [583.0, 680.0]
+hit = [510.0, 607.0, 656.0, 753.0]
 
 [[controls]]
 id = "osc3_on"
@@ -3487,8 +3487,8 @@ param = ["osc3_on"]
 surface = "upper"
 element = "osc3_on"
 states = ["released", "pressed", "osc3_on: Off", "osc3_on: On"]
-pos = [1161.0, 680.0]
-hit = [1103.0, 651.0, 1219.0, 709.0]
+pos = [1155.0, 674.0]
+hit = [1097.0, 645.0, 1213.0, 703.0]
 
 [[controls]]
 id = "osc3_range"
@@ -3498,8 +3498,8 @@ param = ["osc3_range"]
 surface = "upper"
 element = "osc3_range"
 states = ["osc3_range: LO", "osc3_range: 32'", "osc3_range: 16'", "osc3_range: 8'", "osc3_range: 4'", "osc3_range: 2'"]
-pos = [222.0, 684.0]
-hit = [162.0, 624.0, 282.0, 744.0]
+pos = [340.0, 678.0]
+hit = [280.0, 618.0, 400.0, 738.0]
 
 [[controls]]
 id = "osc3_shape_mod"
@@ -3509,8 +3509,8 @@ param = ["osc3_shape_mod", "osc3_shape_mod_dir"]
 surface = "upper"
 element = "osc3_shape_mod"
 states = ["released", "pressed", "osc3_shape_mod: Off", "osc3_shape_mod: On", "osc3_shape_mod_dir: Clockwise", "osc3_shape_mod_dir: Anticlockwise", "osc3_shape_mod_dir: Both Ways"]
-pos = [726.0, 720.0]
-hit = [690.0, 702.0, 795.0, 738.0]
+pos = [790.0, 773.0]
+hit = [754.0, 755.0, 859.0, 791.0]
 
 [[controls]]
 id = "osc3_shape_mode"
@@ -3531,8 +3531,8 @@ param = ["osc3_timed"]
 surface = "upper"
 element = "osc3_timed"
 states = ["released", "pressed", "osc3_timed: Off", "osc3_timed: On"]
-pos = [90.0, 732.0]
-hit = [54.0, 714.0, 159.0, 750.0]
+pos = [340.0, 763.0]
+hit = [304.0, 745.0, 409.0, 781.0]
 
 [[controls]]
 id = "osc3_volume"
@@ -3542,8 +3542,8 @@ param = ["osc3_volume"]
 surface = "upper"
 element = "osc3_volume"
 states = ["osc3_volume: minimum", "osc3_volume: interpolated", "osc3_volume: maximum"]
-pos = [980.0, 680.0]
-hit = [918.0, 618.0, 1042.0, 742.0]
+pos = [994.0, 674.0]
+hit = [932.0, 612.0, 1056.0, 736.0]
 
 [[controls]]
 id = "osc3_waveform"
@@ -3553,8 +3553,8 @@ param = ["osc3_waveform", "osc3_shape"]
 surface = "upper"
 element = "osc3_waveform"
 states = ["osc3_waveform: Triangle", "osc3_waveform: Reverse Sawtooth", "osc3_waveform: Sawtooth", "osc3_waveform: Square", "osc3_waveform: Wide Rectangle", "osc3_waveform: Narrow Rectangle", "osc3_shape: minimum", "osc3_shape: interpolated", "osc3_shape: maximum"]
-pos = [608.0, 684.0]
-hit = [548.0, 624.0, 668.0, 744.0]
+pos = [790.0, 688.0]
+hit = [730.0, 628.0, 850.0, 748.0]
 
 [[controls]]
 id = "osc_mod"
@@ -3564,8 +3564,8 @@ param = ["osc_mod"]
 surface = "upper"
 element = "osc_mod"
 states = ["released", "pressed", "osc_mod: Off", "osc_mod: On"]
-pos = [612.0, 844.0]
-hit = [554.0, 815.0, 670.0, 873.0]
+pos = [134.0, 316.0]
+hit = [76.0, 287.0, 192.0, 345.0]
 
 [[controls]]
 id = "overload"
@@ -3575,8 +3575,8 @@ param = []
 surface = "upper"
 element = "overload"
 states = ["off", "dim", "mid", "bright"]
-pos = [1320.0, 840.0]
-hit = [1290.0, 810.0, 1350.0, 870.0]
+pos = [1625.0, 826.0]
+hit = [1595.0, 796.0, 1655.0, 856.0]
 
 [[controls]]
 id = "phones"
@@ -3586,8 +3586,8 @@ param = []
 surface = "upper"
 element = "phones"
 states = ["inactive"]
-pos = [3010.0, 848.0]
-hit = [2976.0, 814.0, 3044.0, 882.0]
+pos = [2893.0, 797.0]
+hit = [2859.0, 763.0, 2927.0, 831.0]
 
 [[controls]]
 id = "pitch_wheel"
@@ -3608,8 +3608,8 @@ param = ["power"]
 surface = "upper"
 element = "power"
 states = ["released", "pressed", "power: Off", "power: On"]
-pos = [2888.0, 790.0]
-hit = [2862.0, 726.0, 2914.0, 854.0]
+pos = [3002.0, 773.0]
+hit = [2976.0, 709.0, 3028.0, 837.0]
 
 [[controls]]
 id = "power_lamp"
@@ -3619,8 +3619,8 @@ param = []
 surface = "upper"
 element = "power_lamp"
 states = ["off", "dim", "mid", "bright"]
-pos = [3010.0, 740.0]
-hit = [2970.0, 700.0, 3050.0, 780.0]
+pos = [3002.0, 661.0]
+hit = [2962.0, 621.0, 3042.0, 701.0]
 
 [[controls]]
 id = "preset_edit.cancel"
@@ -3982,8 +3982,8 @@ param = ["quality"]
 surface = "upper"
 element = "quality"
 states = ["quality: LO", "quality: HI", "quality: ULTRA"]
-pos = [2606.0, 790.0]
-hit = [2548.0, 726.0, 2634.0, 854.0]
+pos = [2645.0, 778.0]
+hit = [2587.0, 714.0, 2673.0, 842.0]
 
 [[controls]]
 id = "quality_indicator"
@@ -3993,8 +3993,8 @@ param = []
 surface = "upper"
 element = "quality_indicator"
 states = ["hidden", "LO hamster", "HI lamp", "ULTRA coil"]
-pos = [2750.0, 790.0]
-hit = [2692.0, 742.0, 2808.0, 838.0]
+pos = [2798.0, 777.0]
+hit = [2740.0, 729.0, 2856.0, 825.0]
 
 [[controls]]
 id = "rail.arp"
@@ -4796,8 +4796,8 @@ param = ["tune"]
 surface = "upper"
 element = "tune"
 states = ["tune: minimum", "tune: interpolated", "tune: maximum"]
-pos = [2650.0, 580.0]
-hit = [2588.0, 518.0, 2712.0, 642.0]
+pos = [2680.0, 581.0]
+hit = [2618.0, 519.0, 2742.0, 643.0]
 
 [[controls]]
 id = "velocity_curve"
@@ -4983,5 +4983,5 @@ param = ["volume"]
 surface = "upper"
 element = "volume"
 states = ["volume: minimum", "volume: interpolated", "volume: maximum"]
-pos = [2650.0, 394.0]
-hit = [2588.0, 332.0, 2712.0, 456.0]
+pos = [2690.0, 374.0]
+hit = [2628.0, 312.0, 2752.0, 436.0]

@@ -1,0 +1,60 @@
+# Base recipes and local additions. The vector swatches use sRGB.
+base_commit = "f331211ce11287a8e90c4cb59b9ad7a7250ec340"
+rig = "tools/panel-3d/studio_rig.py"
+look = "AgX"
+projection = "flat orthographic"
+
+[materials."pw.brass.satin"]
+color = "#AE904D"
+metallic = 1.0
+roughness = 0.42
+anisotropy = 0.30
+roles = ["orbit and aperture edges", "engraved tags", "audio trace", "turned fluted cap"]
+
+[materials."pw.brass.satin.turned"]
+inherit = "pw.brass.satin"
+roughness_center = 0.41
+grain = "radial"
+
+[materials."pw.glass.clear"]
+ior = 1.46
+roughness = [0.05, 0.12]
+transmission = 1.0
+roles = ["filter aperture", "display windows", "overload lens"]
+
+[materials."pw.engraving.ivory"]
+color = "#F2E4CA"
+dark = "#221A14"
+roughness = 0.65
+
+[materials."pw.cloth.braid"]
+color = "#C59BA2"
+roughness = [0.82, 0.94]
+roles = ["modulation inlay and existing live route only"]
+
+[materials."orrery.steel.blued"]
+color = "#202C38"
+high = "#34495A"
+roughness = [0.44, 0.54]
+coat = 0.0
+grain = "longitudinal"
+roles = ["chassis", "lower bay", "knob skirts"]
+
+[materials."orrery.velvet.ring"]
+color = "#482B36"
+low = "#291C28"
+roughness = 0.9
+coat = 0.0
+roles = ["recessed orbit and filter ring liners", "power and quality bed"]
+
+[parts]
+knob = "pw.knob.fluted"
+selector = "pw.knob.fluted with discrete detent frames"
+rocker = "pw.switch.lever, retaining the source rocker direction"
+quality = "pw.switch.lever upright three detents and existing opening"
+glass = "pw.window.beveled"
+lamp = "pw.lamp.seat with source POWER / OVERLOAD signals"
+legend = "pw.tag.engraved and CA-72 URW Gothic"
+wheel = "stock part and pivots"
+keys = "stock 26 notched whites, 18 offset blacks, hinged travel"
+socket = "stock flush jack; PHONES, GLIDE and DECAY inert"
