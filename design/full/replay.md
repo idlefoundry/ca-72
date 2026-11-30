@@ -11,7 +11,7 @@ a private target and the shared OptiX lock. The commands below leave the theme b
 set -euo pipefail
 out="$HOME/plugin-ui-renders/ca-72/pneumatic-works/full-replay"
 mkdir -p "$out"/{checks,pack,tmp}
-export CARGO_TARGET_DIR="$out/cargo-target" TMPDIR="$out/tmp" RUST_TEST_THREADS=2
+export CARGO_TARGET_DIR="$out/cargo-target" TMPDIR="$out/tmp" RUST_TEST_THREADS=1
 export CA72_3D_PACK="$PWD/design/pack"
 uptime
 cat /proc/pressure/{cpu,memory,io}
@@ -23,8 +23,14 @@ CA72_3D_MANIFEST="$out/checks/empty-controls.toml" \
   nice cargo test --locked -j2 -p ca72-plugin --test panel_3d_inventory \
   panel_3d_manifest_covers_the_live_editor -- --nocapture > "$out/checks/empty.log" 2>&1 || status=$?
 test "$status" -eq 101
-rg '453 missing' "$out/checks/empty.log"
+expected=$(rg -c '^\[\[controls\]\]' design/controls.toml)
+rg "$expected missing" "$out/checks/empty.log"
 nice cargo test --locked -j2 -p ca72-plugin --test panel_3d_inventory -- --nocapture
+env -u CA72_3D_PACK CA72_3D_DUMP=1 nice cargo test --locked -j2 -p ca72-plugin \
+  --test panel_3d_inventory panel_3d_manifest_covers_the_live_editor -- --nocapture \
+  > "$out/checks/stock-census.log"
+sed -n '/BEGIN CA72 MANIFEST/,/END CA72 MANIFEST/{/CA72 MANIFEST/!p}' \
+  "$out/checks/stock-census.log" > "$out/checks/stock-controls.toml"
 nice cargo test --locked -j2 -p ca72-panel --lib
 nice cargo test --locked -j2 -p ca72-plugin --features standalone-production --lib \
   standalone_settings::tests -- --test-threads=1
@@ -69,11 +75,18 @@ nice python -B design/full/pack_assets.py "$out"
 nice "$HOME/tmp-ms20-blender/.venv/bin/python" -B design/full/verify_scene.py "$out"
 export CA72_PNEUMATIC_LAYOUT="$PWD/design/pack"
 export CA72_PNEUMATIC_ART="$out/pack" CA72_PNEUMATIC_REVIEW="$out/replay"
+build test --locked -j2 -p ca72-panel --features native-preview --lib \
+  pneumatic_native_artwork -- --ignored --nocapture > "$out/checks/native-artwork.log" 2>&1
+for name in selector context drawer fx audio_midi lower; do
+  build test --locked -j2 -p ca72-plugin --features pneumatic-preview --lib \
+    "pneumatic_${name}_witness" -- --ignored --nocapture > "$out/checks/$name.log" 2>&1
+done
 build test --locked -j2 -p ca72-plugin --features pneumatic-preview --lib \
-  pneumatic_preview_replay -- --ignored --nocapture
+  pneumatic_preview_replay -- --ignored --nocapture > "$out/checks/native-interactions.log" 2>&1
 design/full/capture-window.sh "$out" 1380
 design/full/capture-window.sh "$out" 3840
 nice python -B design/full/verify_outputs.py "$out"
+nice python -B design/full/verify_witnesses.py "$out" --require-complete
 ```
 
 The native drawer replay enters the same source renderers and input dispatch used in the
@@ -84,6 +97,9 @@ They open Settings and Audio & MIDI with pointer clicks at both viewport widths,
 the source Refresh button.
 The native cabinet and its fixed circuit loom are separate images. Dynamic source cables,
 QUALITY, panel indications and display ink are drawn by the preview at runtime.
+The locked render also emits a MACRO substrate from the same rig and a cabinet pass with
+the two passive sockets hidden. The latter is the pixel comparison baseline. Check source
+press, release and scroll on both sockets before crediting the named static models.
 
 For a second theme, reuse the integration commit identified in the freeze's
 `integration-commit.txt` together with the inventory contracts already present on the branch.

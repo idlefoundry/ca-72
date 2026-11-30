@@ -269,6 +269,15 @@ impl fmt::Debug for StripRenderer {
     }
 }
 
+impl StripRenderer {
+    fn centre_name_ink(&self) -> bool {
+        #[cfg(feature = "native-preview")]
+        return self.native_held.is_some();
+        #[cfg(not(feature = "native-preview"))]
+        false
+    }
+}
+
 /// A readout drawn: what it reads, lit or dark, and the patch of the frame it covers.
 pub(super) struct Reading {
     pub(super) text: String,
@@ -824,7 +833,15 @@ impl StripRenderer {
         // The preset's name, its star and arrow (dots); MIDI Learn's ring round the control it
         // waits for; the favourite's key; the pointer's part.
         if meets(self.name_part(), r) {
-            name(&mut self.frame, s, self.rail, &scene.bar, &self.lamp);
+            let centre_ink = self.centre_name_ink();
+            name(
+                &mut self.frame,
+                s,
+                self.rail,
+                &scene.bar,
+                &self.lamp,
+                centre_ink,
+            );
         }
         if meets(self.signs_part(scene), r) {
             let mut o = Svg::default();
@@ -958,12 +975,14 @@ impl StripRenderer {
             glass(&mut still, &self.glass, s, (x, y - PANEL_H, w, h), 3.0);
         }
         // The name's dots, every one faintly there.
-        let r = DOT * 0.36 * s;
-        let mut unlit = PathBuilder::new();
-        name_dots(s, self.rail, |_, _, _, (px, py)| {
-            unlit.push_circle(px, py, r as f32);
-        });
-        fill(&mut still, unlit, self.lamp.on, 0.06);
+        if !self.centre_name_ink() {
+            let r = DOT * 0.36 * s;
+            let mut unlit = PathBuilder::new();
+            name_dots(s, self.rail, |_, _, _, (px, py)| {
+                unlit.push_circle(px, py, r as f32);
+            });
+            fill(&mut still, unlit, self.lamp.on, 0.06);
+        }
         self.still = Some(Sparse::new(still));
         // The print: the tabs' words and the keys' marks.
         if let Some(mut print) = blank(s) {
@@ -1534,7 +1553,7 @@ fn name_level(b: &BarScene) -> f64 {
 }
 
 /// The preset's name in dots ([`font::glyph`]), lit over the unlit dots (the still's).
-fn name(frame: &mut Pixmap, scale: f64, rail: Rail, b: &BarScene, lamp: &Lamp) {
+fn name(frame: &mut Pixmap, scale: f64, rail: Rail, b: &BarScene, lamp: &Lamp, centre_ink: bool) {
     let (_, places, ..) = name_places(rail);
     let places = if b.preset_fx {
         places.saturating_sub(3)
@@ -1557,14 +1576,33 @@ fn name(frame: &mut Pixmap, scale: f64, rail: Rail, b: &BarScene, lamp: &Lamp) {
     }
     let glyphs: Vec<[u8; 9]> = chars.iter().map(|&c| font::glyph(c)).collect();
     let r = DOT * 0.36 * scale;
+    let shift = if centre_ink {
+        let present = |j| glyphs.iter().any(|g| g[j] != 0);
+        let (first, last) = ((0..9).find(|&j| present(j)), (0..9).rfind(|&j| present(j)));
+        if let (Some(first), Some(last)) = (first, last) {
+            scale * (CAP_LIFT + (3.0 - (first + last) as f64 / 2.0) * DOT)
+        } else {
+            0.0
+        }
+    } else {
+        0.0
+    } as f32;
+    let mut unlit = PathBuilder::new();
     let mut glow = PathBuilder::new();
     let mut core = PathBuilder::new();
     name_dots(scale, rail, |i, j, col, (px, py)| {
+        let py = py + shift;
+        if centre_ink {
+            unlit.push_circle(px, py, r as f32);
+        }
         if glyphs.get(i).is_some_and(|g| g[j] >> (4 - col) & 1 == 1) {
             glow.push_circle(px, py, (r * 2.1) as f32);
             core.push_circle(px, py, r as f32);
         }
     });
+    if centre_ink {
+        fill(frame, unlit, lamp.on, 0.06);
+    }
     if b.preset_fx {
         let (_, _, _, arrow) = name_places(rail);
         let (_, y, _, h) = rail.name();

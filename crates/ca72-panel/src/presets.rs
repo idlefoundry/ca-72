@@ -808,6 +808,8 @@ mod png {
             strip.render(
                 &crate::strip::StripScene {
                     bar: BarScene {
+                        #[cfg(feature = "native-preview")]
+                        held: None,
                         keyboard: false,
                         name: name.into(),
                         found: true,
@@ -1107,6 +1109,8 @@ mod png {
         strip.render(
             &crate::strip::StripScene {
                 bar: BarScene {
+                    #[cfg(feature = "native-preview")]
+                    held: None,
                     keyboard: false,
                     name: "Undertow Growl".into(),
                     found: true,

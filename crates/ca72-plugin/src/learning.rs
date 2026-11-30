@@ -495,6 +495,11 @@ impl Learning {
         self.open.as_ref().map(|o| &o.menu)
     }
 
+    #[cfg(all(test, feature = "pneumatic-preview"))]
+    pub(crate) fn review_items(&self) -> &[Item] {
+        self.open.as_ref().map_or(&[], |open| &open.items)
+    }
+
     /// Keep a floating menu inside the editor's current viewport, including its compact view.
     pub fn fit_menu(&mut self, fonts: &Fonts, area: [f64; 4]) {
         if let Some(open) = &mut self.open {

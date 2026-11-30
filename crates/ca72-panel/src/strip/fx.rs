@@ -463,6 +463,12 @@ pub fn row_centre(list: &FxList, row: usize) -> (f64, f64) {
     )
 }
 
+/// A point on the live FIND row, at a drawn column.
+pub fn find_at(list: &FxList, column: f64) -> (f64, f64) {
+    let (x, y, _, _) = list_rect(list);
+    (x + DISPLAY.0 + PAD + 6.0 * LIST_DOT * column, y + line_y(1))
+}
+
 // ---- Drawing.
 
 struct PinPart {

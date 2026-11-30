@@ -178,6 +178,19 @@ fn panel_3d_manifest_covers_the_live_editor() {
             "{key:?}"
         );
     }
+    for (id, (x, y, r)) in ca72_panel::art::passive_left_jacks() {
+        for (dx, dy) in [(0., 0.), (-r, 0.), (r, 0.), (0., -r), (0., r)] {
+            assert_eq!(
+                interact::hit(&letters, &arrangement, x + dx, y + dy),
+                None,
+                "{id}"
+            );
+            assert!(
+                !ca72_panel::strip::velocity::hit_jack(x + dx, y + dy),
+                "{id}"
+            );
+        }
+    }
 
     let expected = inventory::read(&arrangement);
     assert!(check(&expected, &expected).is_ok());
@@ -213,6 +226,20 @@ fn panel_3d_manifest_covers_the_live_editor() {
                 .collect::<Vec<_>>()
                 .join(" ")
         );
+    }
+}
+
+#[test]
+fn each_passive_left_socket_is_required_and_has_no_binding() {
+    let expected = inventory::read(&Arrangement::official());
+    let encoded = toml::to_string(&expected).unwrap();
+    for (id, _) in ca72_panel::art::passive_left_jacks() {
+        let mut catalog: Manifest = toml::from_str(&encoded).unwrap();
+        let entry = catalog.controls.iter_mut().find(|c| c.id == id).unwrap();
+        assert!(entry.param.is_empty() && entry.states == ["inactive"]);
+        catalog.controls.retain(|c| c.id != id);
+        let error = check(&expected, &catalog).unwrap_err();
+        assert!(error.contains("1 missing") && error.contains(id), "{error}");
     }
 }
 

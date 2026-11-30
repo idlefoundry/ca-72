@@ -449,6 +449,12 @@ def lower_console():
         x, y = positions[name]
         switches[name] = rocker(name, x, y, 43, 21)
         type_on_face(name + ".legend", {"note_priority": "PRIORITY"}.get(name, name.split("_")[0].upper()), x, y+26, 9.2)
+    for name in ("glide_jack", "decay_jack"):
+        x, y = positions[name]
+        # Oxidized inserts for the source editor's dim, inert sockets.
+        turned(name, x, y, [(0, .0001), (11, .0001), (11, .0015), (9, .002),
+                            (6, .002), (6, .001), (0, .001)], blued, segments=12)
+        turned(name + ".well", x, y, [(0, .0011), (5.7, .0011), (5.7, .0014), (0, .0014)], gasket)
     gland("velocity_jack", *positions["velocity_jack"], 11)
     for i in range(1,11):
         x, y = positions[f"velocity_lamp.{i}"]

@@ -233,6 +233,65 @@ impl Dialog {
         self.changed = true;
     }
 
+    #[cfg(all(test, feature = "pneumatic-preview", target_os = "linux"))]
+    pub(crate) fn review_devices(&mut self) {
+        self.review((Default::default(), Default::default()));
+        let id = DeviceId {
+            name: "Fixture interface".into(),
+            input_channels: 4,
+            output_channels: 4,
+        };
+        let capability = plugin_kit_standalone::StreamCapability {
+            channels: 4,
+            min_sample_rate: 44_100,
+            max_sample_rate: 96_000,
+            buffer_range: Some([64, 1024]),
+        };
+        self.snapshot
+            .devices
+            .audio
+            .push(plugin_kit_standalone::DeviceInfo {
+                id,
+                input_configs: vec![capability.clone()],
+                output_configs: vec![capability],
+                sample_rates: vec![44_100, 48_000, 96_000],
+                default_sample_rate: 48_000,
+            });
+        self.snapshot.devices.midi_inputs =
+            (1..=16).map(|n| format!("Fixture MIDI {n:02}")).collect();
+    }
+
+    #[cfg(all(test, feature = "pneumatic-preview", target_os = "linux"))]
+    pub(crate) fn review_menu(&self) -> Option<(MenuLayout, usize, usize)> {
+        self.menu
+            .as_ref()
+            .map(|m| (m.layout(), m.top, m.highlighted))
+    }
+
+    #[cfg(all(test, feature = "pneumatic-preview", target_os = "linux"))]
+    pub(crate) fn review_values(&self) -> (&Config, u16, bool, usize) {
+        (
+            &self.draft,
+            self.tempo,
+            self.submitted.is_some(),
+            self.focus,
+        )
+    }
+
+    #[cfg(all(test, feature = "pneumatic-preview", target_os = "linux"))]
+    pub(crate) fn review_validate(&self) -> Result<(), String> {
+        self.validation()
+    }
+
+    #[cfg(all(test, feature = "pneumatic-preview", target_os = "linux"))]
+    pub(crate) fn review_issue(&mut self, issue: Option<&str>) -> Option<&str> {
+        if let Some(issue) = issue {
+            self.local_error = Some(issue.to_owned());
+            self.changed = true;
+        }
+        self.local_error.as_deref()
+    }
+
     /// TEMPO as this computer has it (the editor's, as it opens the dialog).
     pub fn set_tempo(&mut self, bpm: u16) {
         self.tempo = crate::settings::tempo_within(bpm);
@@ -815,16 +874,17 @@ impl Dialog {
     }
 
     pub fn draw(&self, onto: &mut Pixmap, scale: f64) {
-        self.draw_svg(onto, scale, self.svg());
+        self.draw_svg(onto, scale, self.svg(), &Fonts::new());
     }
 
     #[cfg(feature = "pneumatic-preview")]
     pub fn draw_native(&self, onto: &mut Pixmap, scale: f64, look: &ca72_panel::Look) {
-        self.draw_svg(onto, scale, look.native_popup_palette(self.svg()));
+        let fonts = Fonts::new();
+        let svg = self.svg_art(look.uses_native_assets().then_some(&fonts));
+        self.draw_svg(onto, scale, look.native_popup_palette(svg), &fonts);
     }
 
-    fn draw_svg(&self, onto: &mut Pixmap, scale: f64, svg: String) {
-        let fonts = Fonts::new();
+    fn draw_svg(&self, onto: &mut Pixmap, scale: f64, svg: String, fonts: &Fonts) {
         let options = resvg::usvg::Options {
             fontdb: fonts.database(),
             ..Default::default()
@@ -841,6 +901,15 @@ impl Dialog {
 
     /// Kept public for static visual proof without opening any device/window.
     pub fn svg(&self) -> String {
+        self.svg_art(None)
+    }
+
+    fn svg_art(&self, fonts: Option<&Fonts>) -> String {
+        let baseline = |label: &str, size, centre, stock| {
+            fonts.map_or(stock, |fonts| {
+                fonts.baseline_for_centre(label, size, ca72_panel::fonts::Weight::Regular, centre)
+            })
+        };
         let mut svg = format!(
             r##"<svg xmlns="http://www.w3.org/2000/svg" width="{}" height="{}" viewBox="0 0 {} {}"><rect width="100%" height="100%" fill="#08090b" opacity=".72"/><rect x="{X}" y="{Y}" width="{WIDTH}" height="{HEIGHT}" rx="20" fill="#1f2228" stroke="#4a4640" stroke-width="4"/><g font-family="URW Gothic" fill="#ebe6d8">"##,
             art::W,
@@ -942,13 +1011,22 @@ impl Dialog {
                 WIDTH - 70.0,
                 ROW_H - 12.0
             );
-            text(&mut svg, X + 65.0, y + 51.0, 30.0, label, "#a6a5a1");
+            let centre = y + (ROW_H - 12.0) * 0.5;
+            text(
+                &mut svg,
+                X + 65.0,
+                baseline(label, 30.0, centre, y + 51.0),
+                30.0,
+                label,
+                "#a6a5a1",
+            );
+            let value = ellipsize(&value, 75);
             text(
                 &mut svg,
                 VALUE_X,
-                y + 51.0,
+                baseline(&value, 33.0, centre, y + 51.0),
                 33.0,
-                &ellipsize(&value, 75),
+                &value,
                 "#ebe6d8",
             );
             let _ = write!(
@@ -1065,7 +1143,7 @@ impl Dialog {
             text(
                 &mut svg,
                 x + 44.0,
-                top + 51.0,
+                baseline(label, 35.0, top + height * 0.5, top + 51.0),
                 35.0,
                 label,
                 if enabled { "#f0a030" } else { "#707174" },
@@ -1103,22 +1181,25 @@ impl Dialog {
                         y + 31.0
                     );
                 }
+                let label = ellipsize(label, 95);
                 text(
                     &mut svg,
                     left + 85.0,
-                    y + 45.0,
+                    baseline(&label, 32.0, y + MENU_ROW_H * 0.5, y + 45.0),
                     32.0,
-                    &ellipsize(label, 95),
+                    &label,
                     "#ebe6d8",
                 );
             }
-            let footer_y = layout.page(true)[1] + 44.0;
+            let footer_top = layout.page(true)[1];
+            let footer_y =
+                |label| baseline(label, 27.0, (footer_top + bottom) * 0.5, footer_top + 44.0);
             if menu.options.len() > MENU_LIMIT {
                 for (previous, label) in [(true, "↑ Previous page"), (false, "Next page ↓")] {
                     text(
                         &mut svg,
                         layout.page(previous)[0] + 30.0,
-                        footer_y,
+                        footer_y(label),
                         27.0,
                         label,
                         "#a6a5a1",
@@ -1130,7 +1211,7 @@ impl Dialog {
                 } else {
                     "↑ ↓ move   ·   Enter selects   ·   Escape closes"
                 };
-                text(&mut svg, left + 30.0, footer_y, 27.0, help, "#a6a5a1");
+                text(&mut svg, left + 30.0, footer_y(help), 27.0, help, "#a6a5a1");
             }
         }
         svg.push_str("</g></svg>");

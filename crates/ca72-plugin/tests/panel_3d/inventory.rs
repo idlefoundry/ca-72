@@ -346,6 +346,15 @@ fn rail_and_global(inv: &mut Inventory) {
         strip::DISPLAY,
         &["idle", "scatter", "double"],
     );
+    for (id, (x, y, radius)) in art::passive_left_jacks() {
+        inv.add(
+            "wheels",
+            id,
+            "jack",
+            around((x, y), (2.0 * radius, 2.0 * radius)),
+            &["inactive"],
+        );
+    }
     let radius = (velocity::JACK_R + 10.0) * 2.0;
     inv.add(
         "wheels",

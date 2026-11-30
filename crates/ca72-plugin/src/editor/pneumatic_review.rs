@@ -1,3 +1,7 @@
+mod pneumatic_witness {
+    include!("pneumatic_witness.rs");
+}
+
 /// Replay source-dispatched controls and capture the same renderer used by the preview window.
 #[test]
 #[ignore = "writes Pneumatic Works native review frames"]
@@ -45,6 +49,14 @@ fn pneumatic_preview_replay() {
         std::fs::create_dir_all(&path).unwrap();
         let mut hits = std::fs::File::create(path.join("interactions.tsv")).unwrap();
         writeln!(hits, "id\taction\tobserved").unwrap();
+        let mut control_pixels = std::io::BufWriter::new(
+            std::fs::File::create(path.join("control-pixels.tsv")).unwrap(),
+        );
+        writeln!(
+            control_pixels,
+            "id\tplace\tbinding\tbefore\tafter\tchanged_pixels"
+        )
+        .unwrap();
         let save = |e: &mut Editing, name: &str| {
             window_frame(e)
                 .save_png(path.join(format!("{name}.png")))
@@ -86,6 +98,21 @@ fn pneumatic_preview_replay() {
         }
         assert!(!e.browser.open);
         save(&mut e, "keys");
+        for (id, (x, y, _)) in art::passive_left_jacks() {
+            assert!(e.velocity_shows());
+            assert!(!ca72_panel::strip::velocity::hit_jack(x, y));
+            assert!(e.hit(x, y).is_none(), "{id} acquired a panel role");
+            let p = at(&e, (x, y));
+            host.take();
+            go(&mut e, p);
+            press(&mut e);
+            assert!(e.drag.is_none() && !e.playing.dragging(), "{id}");
+            assert!(e.modulating.patching.is_none(), "{id} initiated a cord");
+            release(&mut e);
+            wheel(&mut e, 1.0);
+            assert!(host.take().is_empty(), "{id} changed an exposed parameter");
+            writeln!(hits, "{id}\tpress, release and scroll\tpassive socket; no parameter, note or patch outcome").unwrap();
+        }
         // Native keyboard interaction, with the renderer's actual default transposition.
         let root_note = e.playing.root;
         for n in 0..keyboard::KEYS {
@@ -136,10 +163,99 @@ fn pneumatic_preview_replay() {
             )
             .unwrap();
         }
+        for (x, _, _, target) in keyboard::OCTAVE_BUTTONS {
+            assert_eq!(
+                keyboard::hit(e.playing.root, x, keyboard::HEADER),
+                Some(target)
+            );
+            let previous = e.playing.root;
+            let p = at(&e, (x, keyboard::HEADER));
+            click(&mut e, p);
+            let direction = if target == keyboard::Target::Up {
+                12
+            } else {
+                -12
+            };
+            assert_eq!(i16::from(e.playing.root) - i16::from(previous), direction);
+            let id = if direction > 0 {
+                "octave_up"
+            } else {
+                "octave_down"
+            };
+            save(&mut e, id);
+            writeln!(
+                hits,
+                "{id}\tcentre click\tlive root changed by {direction} and range glass updated"
+            )
+            .unwrap();
+        }
+        let velocity = ca72_panel::strip::velocity::jack_at();
+        let destination = e.renderer.arrangement().controls
+            [ca72_panel::controls::index("cutoff").unwrap()]
+        .centre();
+        let source = at(&e, velocity);
+        let destination = at(&e, destination);
+        go(&mut e, source);
+        press(&mut e);
+        assert!(e.modulating.patching.is_some());
+        go(&mut e, destination);
+        save(&mut e, "velocity-patching");
+        release(&mut e);
+        assert!(
+            params
+                .lfo_patch
+                .depth(crate::lfo::Source::Velocity, crate::lfo::Target::Cutoff)
+                .is_some()
+        );
+        e.meters.publish_velocity(Some(0.76));
+        e.draw();
+        assert_eq!(e.scene.velocity_lit, 8);
+        save(&mut e, "velocity-lit");
+        writeln!(hits, "velocity_jack\tpress, drag and release\tlive cutoff assignment; editor velocity meter lit eight segments").unwrap();
+        params
+            .lfo_patch
+            .remove(crate::lfo::Source::Velocity, crate::lfo::Target::Cutoff);
         go(&mut e, Point { x: 2.0, y: 2.0 });
         save(&mut e, "standalone");
 
-        let replay_controls = |e: &mut Editing, place: DrawerPlace, hits: &mut std::fs::File| {
+        for (key_name, id) in [
+            (art::TempoKey::Typing, "standalone.typing"),
+            (art::TempoKey::Midi, "standalone.midi"),
+        ] {
+            let p = at(&e, art::tempo_key_at(e.renderer.arrangement(), key_name));
+            click(&mut e, p);
+            assert!(match key_name {
+                art::TempoKey::Typing => e.playing.typing,
+                art::TempoKey::Midi => e.mapping_on(),
+                _ => unreachable!(),
+            });
+            save(&mut e, id);
+            click(&mut e, p);
+            assert!(!e.playing.typing && !e.mapping_on());
+            writeln!(
+                hits,
+                "{id}\tcentre click twice\tactivated and deactivated actual editor mode"
+            )
+            .unwrap();
+        }
+        let (tx, ty, tw, th) = art::tempo_window(e.renderer.arrangement().plate_at());
+        let p = at(&e, (tx + tw / 2.0, ty + th / 2.0));
+        let before = params.tempo();
+        go(&mut e, p);
+        wheel(&mut e, 1.0);
+        assert_ne!(params.tempo(), before);
+        writeln!(
+            hits,
+            "standalone.tempo\tcentre scroll\tlive tempo set to {}",
+            params.tempo()
+        )
+        .unwrap();
+
+        let context =
+            TestProcessContext::<crate::Ca72>::new(params.clone(), 48_000.0, ProcessMode::Realtime);
+        let mut replay_controls = |e: &mut Editing,
+                                   place: DrawerPlace,
+                                   hits: &mut std::fs::File| {
             let controls = e.renderer.arrangement().controls.clone();
             let bindings = params.param_map();
             for (index, c) in controls
@@ -148,7 +264,15 @@ fn pneumatic_preview_replay() {
                 .filter(|(_, c)| c.place == place)
             {
                 let (x, y) = c.centre();
-                if place == DrawerPlace::Panel && e.hit(x, y) != Some(Target::Control(index)) {
+                let found = match place {
+                    DrawerPlace::Macro => ca72_panel::interact::hit_macro(x, y),
+                    DrawerPlace::Lfo => ca72_panel::interact::hit_lfo(e.renderer.layout(), x, y),
+                    DrawerPlace::Arp | DrawerPlace::Mpe => {
+                        ca72_panel::interact::hit_drawer(place, x, y)
+                    }
+                    _ => e.hit(x, y),
+                };
+                if e.off_panel(index) || !e.operable(index) {
                     writeln!(
                         hits,
                         "{}\tcentre\thidden or disabled in this state",
@@ -157,8 +281,25 @@ fn pneumatic_preview_replay() {
                     .unwrap();
                     continue;
                 }
+                assert_eq!(
+                    found,
+                    Some(Target::Control(index)),
+                    "{} source role",
+                    c.param
+                );
                 let p = at(e, (x, y));
                 go(e, p);
+                let id = if c.param == "filter_mode" {
+                    "filter_shape"
+                } else {
+                    c.param
+                };
+                let (_, ptr, _) = bindings.iter().find(|(key, _, _)| key == id).unwrap();
+                // The active editor owns these pointers through the test runner's Arc.
+                let before_value = unsafe { ptr.unmodulated_normalized_value() };
+                let [l, t, r, b] = art::bounds(&c.kind);
+                let surface = pneumatic_witness::pixels(e, [x + l, y + t, x + r, y + b]);
+                let before = window_frame(e).clone_rect(surface).expect(c.param);
                 host.take();
                 let dy = if e.scene.values[index] > 0.5 {
                     40.0
@@ -192,12 +333,51 @@ fn pneumatic_preview_replay() {
                         Some((id, *value))
                     })
                     .collect();
+                assert!(
+                    changed.iter().any(|(actual, _)| *actual == id),
+                    "{}: source input addressed a different parameter or did nothing: {calls:?}",
+                    c.param
+                );
                 writeln!(hits, "{}\t{action}\t{changed:?}", c.param).unwrap();
+                let (binding, actual) = changed
+                    .iter()
+                    .rev()
+                    .find(|(actual, _)| *actual == id)
+                    .unwrap();
+                assert!(context.automate(*ptr, *actual));
+                let after = window_frame(e).clone_rect(surface).expect(c.param);
+                let difference = before
+                    .pixels()
+                    .iter()
+                    .zip(after.pixels())
+                    .filter(|(a, b)| a != b)
+                    .count();
+                writeln!(
+                    control_pixels,
+                    "{}\t{place:?}\t{binding}\t{before_value}\t{actual}\t{difference}",
+                    c.param
+                )
+                .unwrap();
+                assert!(context.automate(*ptr, before_value));
+                e.draw();
             }
         };
         replay_controls(&mut e, DrawerPlace::Panel, &mut hits);
-        let context =
-            TestProcessContext::<crate::Ca72>::new(params.clone(), 48_000.0, ProcessMode::Realtime);
+        let power = e.renderer.arrangement().power_at();
+        assert_eq!(e.hit(power.0, power.1), Some(Target::Power));
+        host.take();
+        let p = at(&e, power);
+        click(&mut e, p);
+        assert!(host.take().contains(&Call::Set(params.power.as_ptr(), 0.0)));
+        assert!(context.automate(params.power.as_ptr(), 0.0));
+        save(&mut e, "power-off");
+        assert!(context.automate(params.power.as_ptr(), 1.0));
+        save(&mut e, "power-on");
+        writeln!(
+            hits,
+            "power\tcentre click\ttracker received the POWER parameter update"
+        )
+        .unwrap();
         for (mode, range2, range3) in [
             (crate::params::WaveMode::Continuous, 0.5, 0.5),
             (crate::params::WaveMode::Stepped, 0.0, 0.0),
@@ -252,13 +432,64 @@ fn pneumatic_preview_replay() {
         save(&mut e, "standalone-panic-held");
         release(&mut e);
         assert!(!e.panic_held);
+        writeln!(
+            hits,
+            "standalone.panic\tpress and release\tpressed feedback drew and released"
+        )
+        .unwrap();
 
         page(&mut e, BarTarget::Global);
+        assert_eq!(e.lower_page(), BarTarget::Global);
+        writeln!(
+            hits,
+            "rail.global\tcentre click\tsource GLOBAL page selected"
+        )
+        .unwrap();
         save(&mut e, "global");
+        for bank in Bank::ALL {
+            let stem = match bank {
+                Bank::Mode => "voice_mode",
+                Bank::Stereo => "stereo_mode",
+                Bank::Placement => "placement",
+                Bank::Auto => "auto_gain",
+            };
+            for (i, label) in bank.words().iter().enumerate() {
+                let (x, y) = bank.tab(i);
+                assert_eq!(strip::hit(e.rail, x, y), Some(StripTarget::Tab(bank, i)));
+                let (ptr, state) = match bank {
+                    Bank::Mode if i == 2 => (params.unison.as_ptr(), 1.0),
+                    Bank::Mode => (params.poly.as_ptr(), i as f32),
+                    Bank::Stereo => (params.doubled.as_ptr(), i as f32),
+                    Bank::Placement => (params.placement.as_ptr(), i as f32),
+                    Bank::Auto => (params.auto_gain.as_ptr(), 1.0),
+                };
+                assert!(context.automate(ptr, 1.0 - state));
+                host.take();
+                let p = at(&e, (x, y));
+                click(&mut e, p);
+                let calls = host.take();
+                assert!(
+                    calls.contains(&Call::Set(ptr, state)),
+                    "{bank:?} {label}: {calls:?}"
+                );
+                assert!(context.automate(ptr, state));
+                writeln!(
+                    hits,
+                    "global.{stem}.{}\tcentre click\tbound host state set to {state}",
+                    label.to_lowercase()
+                )
+                .unwrap();
+            }
+        }
+        assert!(context.automate(params.poly.as_ptr(), 1.0));
+        assert!(context.automate(params.doubled.as_ptr(), 1.0));
+        e.draw();
         replay_controls(&mut e, DrawerPlace::Strip, &mut hits);
         replay_controls(&mut e, DrawerPlace::Column, &mut hits);
         save(&mut e, "wheels");
         page(&mut e, BarTarget::Keyboard);
+        assert!(e.keyboard_shown());
+        writeln!(hits, "rail.keys\tcentre click\tkeyboard page visible").unwrap();
         let m = at(
             &e,
             strip::centre(e.rail, StripTarget::Bar(BarTarget::Macro)),
@@ -268,10 +499,17 @@ fn pneumatic_preview_replay() {
         save(&mut e, "rail-held");
         release(&mut e);
         assert!(e.keyboard_shown() && e.macros_show());
+        writeln!(
+            hits,
+            "rail.macro\tcentre press and release\tmacro column replaced wheels"
+        )
+        .unwrap();
         save(&mut e, "macro");
         replay_controls(&mut e, DrawerPlace::Macro, &mut hits);
         page(&mut e, BarTarget::Macro);
         page(&mut e, BarTarget::Lfo);
+        assert!(e.page_shows());
+        writeln!(hits, "rail.lfo\tcentre click\tsource LFO page visible").unwrap();
         save(&mut e, "lfo");
         replay_controls(&mut e, DrawerPlace::Lfo, &mut hits);
         let jack = at(&e, ca72_panel::strip::lfo::places(0).jack);
@@ -291,10 +529,18 @@ fn pneumatic_preview_replay() {
         save(&mut e, "lfo-menu");
         e.learning.close_menu();
         page(&mut e, BarTarget::Mpe);
+        assert!(e.expression_shows());
+        writeln!(
+            hits,
+            "rail.exp\tcentre click\tsource expression page visible"
+        )
+        .unwrap();
         save(&mut e, "exp");
         replay_controls(&mut e, DrawerPlace::Mpe, &mut hits);
         page(&mut e, BarTarget::Keyboard);
         lower_open(&mut e, Rail::Plugin, BarTarget::Arp);
+        assert!(e.lower.is_open(Lower::Arp));
+        writeln!(hits, "rail.arp\tcentre click\tsource ARP drawer opened").unwrap();
         save(&mut e, "arp");
         replay_controls(&mut e, DrawerPlace::Arp, &mut hits);
         page(&mut e, BarTarget::Arp);
@@ -317,6 +563,12 @@ fn pneumatic_preview_replay() {
         save(&mut e, "preset-edit");
         let (mut e, _, _) = bare_setup(PluginApi::Standalone);
         page(&mut e, BarTarget::Settings);
+        assert!(e.learning.menu_open());
+        writeln!(
+            hits,
+            "rail.settings\tcentre click\tsource settings menu opened"
+        )
+        .unwrap();
         save(&mut e, "settings");
         menu_item(&mut e, "INPUT & TIMBRE…");
         save(&mut e, "settings-submenu");
@@ -386,6 +638,8 @@ fn pneumatic_preview_replay() {
         fx.fit(1.0, width, width);
         fake.parameters(0, &["Mix", "Time", "Feedback"]);
         lower_open(&mut fx, Rail::Effects, BarTarget::Fx);
+        assert!(fx.lower.is_open(Lower::Fx));
+        writeln!(hits, "rail.fx\tcentre click\tsource FX drawer opened").unwrap();
         save(&mut fx, "fx");
         fake.pin(0, 0).expect("assign the review FX Mix pin");
         fx.fx_view.poll(Instant::now() + Duration::from_secs(1));
@@ -397,6 +651,8 @@ fn pneumatic_preview_replay() {
         let (mut hosted, _, _) = bare_setup(PluginApi::Clap);
         save(&mut hosted, "plugin");
         page(&mut hosted, BarTarget::Panel);
+        assert!(!hosted.expanded());
+        writeln!(hits, "rail.panel\tcentre click\tsource viewport collapsed").unwrap();
         save(&mut hosted, "compact");
         for _ in 0..3 {
             hosted.draw();

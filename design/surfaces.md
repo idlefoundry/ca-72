@@ -46,6 +46,11 @@ The synchronized `~/plugin-ui-themes/inputs/inventories/ca-72.toml` matches the 
 
 The live proof check should enumerate `Params::param_map()`, the [117 panel controls](../crates/ca72-panel/src/controls.rs) and the non-parameter hit targets from the source above. Reconcile composite controls, selector legends, keyboard priority and reused dynamic rows with the existing hit dispatch. For example, the snapshot control ID `filter_mode` maps to the visible `filter_shape` parameter. Reconcile its three exclusions with the live editor: host `bypass`, legacy `filter_mode` and automation/preset circuit `lock`. Record each exclusion's reason in the theme manifest. Validate the actual pack with `cargo run -p ca72-panel --example check_pack -- <pack>`, then run the completeness test and include the observed missing, duplicate and unmapped counts.
 
+The full source census includes `glide_jack` and `decay_jack` from
+`art::passive_left_jacks()`. They are dim passive fittings with one inactive state and no
+parameter or input binding. They appear with the performance column, alongside the separate
+GLIDE and DECAY switches and the active Velocity routing jack. MACRO replaces the column.
+
 The proof uses half-scale drawing coordinates. One 3108-unit live drawing maps to 1554 SVG units and to 1380 logical px at the editor's fallback default. Preserve circle radii of 62 units for standard pots, 73 for large pots, 60 for selector centres, and each selector's 36 × 28 clickable legend rect. Preserve rocker dimensions plus 4 units per side, the complete key rectangles and the asymmetric Quality toggle hit and its clickable legends. Reuse the rail's actual hit padding and the keyboard's source polygons. The live arrangement and compositor checks still need to exercise the candidate positions, selector legends, page overlays and compact view with their real input handling.
 
 ## Signal routing in the proof

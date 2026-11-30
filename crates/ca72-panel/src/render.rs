@@ -711,7 +711,11 @@ impl Renderer {
         #[cfg(feature = "native-preview")]
         if let Some(native) = &self.look.native {
             self.background = native.surface(self.background.width(), self.background.height());
-            self.left_face = Some(crop(&self.background, self.left_rect));
+            self.left_face = Some(
+                native
+                    .macro_substrate(self.background.width(), self.left_rect)
+                    .unwrap_or_else(|| crop(&self.background, self.left_rect)),
+            );
             self.keep_dial_surfaces();
             self.arc_surfaces = Some(self.arc_rects.map(|r| crop(&self.background, r)));
             self.glide_surface = Some(crop(&self.background, self.glide_rect));
@@ -1264,10 +1268,20 @@ impl Renderer {
         }
         // The left hand's VELOCITY: its meter (decisions.md R-VELOCITY),
         // in a pack's `velocity` colour where it has one.
-        out.push(crate::strip::velocity::meter(
+        let meter = crate::strip::velocity::meter(
             scene.velocity_lit,
             crate::strip::velocity::colour(&self.look.colours),
-        ));
+        );
+        #[cfg(feature = "native-preview")]
+        let meter = if self.look.native.is_some() {
+            crate::native_preview::velocity_ink(
+                scene.velocity_lit,
+                crate::strip::velocity::colour(&self.look.colours),
+            )
+        } else {
+            meter
+        };
+        out.push(meter);
         // The MIDI map mode's marks (R-MIDI-MAP), floating, under the ring, a tip, a note, a menu.
         let small = self.text_size() * learn::MARK_TEXT;
         out.extend(
@@ -1292,7 +1306,14 @@ impl Renderer {
             out.push(layer);
         }
         if let Some(m) = &scene.menu {
+            #[cfg(not(feature = "native-preview"))]
             let layer = learn::menu(&self.fonts, m);
+            #[cfg(feature = "native-preview")]
+            let layer = if self.look.native.is_some() {
+                learn::menu_centred(&self.fonts, m)
+            } else {
+                learn::menu(&self.fonts, m)
+            };
             #[cfg(feature = "native-preview")]
             let layer = Layer {
                 body: self.look.native_popup_palette(layer.body),
@@ -1346,6 +1367,16 @@ impl Renderer {
     /// A layer's pixels, aligned to the frame's: their place and their image (its body, its
     /// pictures turned in place, then what goes over them).
     fn render_layer(&mut self, layer: &Layer) -> Option<(i32, i32, Pixmap)> {
+        #[cfg(feature = "native-preview")]
+        if let Some(crate::native_preview::Emission::Power) = layer.emission {
+            return crate::native_preview::power_pixels(
+                &self.background,
+                self.scale,
+                self.top_px(),
+                layer.origin,
+                1.0,
+            );
+        }
         let (ox, oy) = layer.origin;
         let b = layer.bounds;
         let s = self.scale;
@@ -1364,6 +1395,10 @@ impl Renderer {
             let doc = art::document(view, w, h, &body);
             let tree = usvg::Tree::from_str(&doc, &self.options).ok()?;
             resvg::render(&tree, Transform::identity(), &mut pixmap.as_mut());
+        }
+        #[cfg(feature = "native-preview")]
+        if let Some(crate::native_preview::Emission::Velocity(lit, color)) = layer.emission {
+            crate::native_preview::velocity_pixels(&mut pixmap, s, (x0, y0), lit, color);
         }
         // A screen: its bezel and glass made once in the layer's place and kept, its dots drawn.
         if let Some(screen) = &layer.screen {

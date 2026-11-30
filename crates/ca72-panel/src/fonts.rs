@@ -130,13 +130,7 @@ impl Fonts {
     }
 
     /// Alphabetic baseline that centres a label's visible glyphs, rather than its em box.
-    pub(crate) fn baseline_for_centre(
-        &self,
-        text: &str,
-        size: f64,
-        weight: Weight,
-        centre: f64,
-    ) -> f64 {
+    pub fn baseline_for_centre(&self, text: &str, size: f64, weight: Weight, centre: f64) -> f64 {
         let face = self.face(weight);
         let mut bottom = i16::MAX;
         let mut top = i16::MIN;

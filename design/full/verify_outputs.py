@@ -17,10 +17,11 @@ by_id = {c["id"]: c for c in controls}
 previous = tomllib.loads(subprocess.check_output(
     ["git","show","f331211ce11287a8e90c4cb59b9ad7a7250ec340:design/controls.toml"], text=True))
 previous = {c["id"]:c for c in previous["controls"]}
-assert set(by_id) == set(previous)
+assert set(by_id) - set(previous) == {"glide_jack", "decay_jack"}
+assert set(previous) <= set(by_id)
 assert sum(c["surface"]=="standalone_settings" for c in controls)==18
-for ident, current in by_id.items():
-    old = previous[ident]
+for ident, old in previous.items():
+    current = by_id[ident]
     assert {k:v for k,v in old.items() if k not in {"hit","pos"}} == {
         k:v for k,v in current.items() if k not in {"hit","pos"}}, ident
     size = lambda e: (e["hit"][2]-e["hit"][0], e["hit"][3]-e["hit"][1])
@@ -78,6 +79,42 @@ with (out/"checks/loom-clearance.tsv").open("w") as stream:
         print(f"{width}\t{count}\t{ink_overlap}",file=stream)
         assert count == ink_overlap == 0, (width,count,ink_overlap)
 results = []
+passive = [by_id[name] for name in ("glide_jack", "decay_jack")]
+with (out / "checks/passive-sockets.tsv").open("w") as stream:
+    writer = csv.writer(stream, delimiter="\t", lineterminator="\n")
+    writer.writerow(("id", "width", "centre_x", "centre_y", "model_changed_pixels",
+                     "visible_views", "macro_masks_socket"))
+    for width in panel_widths:
+        plates = out / "replay" / str(width)
+        with Image.open(plates / "keys.png") as first:
+            size = first.size
+        with Image.open(pack / "face.png") as rendered, Image.open(
+            out / "checks/face-without-passive-sockets.png"
+        ) as empty:
+            rendered = rendered.convert("RGB").resize(size, Image.Resampling.LANCZOS)
+            empty = empty.convert("RGB").resize(size, Image.Resampling.LANCZOS)
+        for c in passive:
+            assert c["param"] == [] and c["states"] == ["inactive"], c
+            x, y = (round(n * width / 3108) for n in c["pos"])
+            r = max(3, round(6 * width / 3108))
+            rect = (x - r, y - r, x + r + 1, y + r + 1)
+            socket = rendered.crop(rect)
+            counts = ImageChops.difference(socket, empty.crop(rect)).convert("L").histogram()
+            assert sum(counts[5:]) > 0, (c["id"], width, "unregistered physical centre")
+            visible = ["keys", "global", "lfo", "exp", "wheels", "arp", "fx"]
+            for view in visible:
+                with Image.open(plates / f"{view}.png") as image:
+                    difference = ImageChops.difference(
+                        image.convert("RGB").crop(rect), socket
+                    ).convert("L").histogram()
+                    assert sum(difference[:10]) >= r * r, (c["id"], width, view)
+            with Image.open(plates / "macro.png") as image:
+                difference = ImageChops.difference(
+                    image.convert("RGB").crop(rect), socket
+                ).convert("L").histogram()
+                assert sum(difference[10:]) >= r * r, (c["id"], width, "macro revealed socket")
+            writer.writerow((c["id"], width, x, y, sum(counts[5:]), ",".join(visible), True))
+
 for width in panel_widths:
     plates = out/"replay"/str(width)
     scene = Image.open(plates/"keys.png").convert("RGB")

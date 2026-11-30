@@ -242,6 +242,21 @@ impl Menu {
         )
     }
 
+    /// The visible rectangle of an item, including its whole clickable row.
+    pub fn item_bounds(&self, fonts: &Fonts, index: usize) -> Option<[f64; 4]> {
+        self.items.get(index)?;
+        let (column, row) = self.place(index);
+        let (width, _) = self.extent(fonts);
+        let (left, right) = self.column_span(column, width);
+        let top = self.row() * (row + 1) as f64;
+        Some([
+            self.x + left,
+            self.y + top,
+            self.x + right,
+            self.y + top + self.row(),
+        ])
+    }
+
     /// What is at (`x`, `y`): `Some(Some(i))` item `i`, `Some(None)` the menu but no item
     /// (its title, its margin), `None` outside it.
     pub fn hit(&self, fonts: &Fonts, x: f64, y: f64) -> Option<Option<usize>> {
@@ -284,6 +299,15 @@ fn choose(from: &[usize], k: usize) -> Vec<Vec<usize>> {
 /// lit, one that cannot be chosen dim; a group's head dim, small, bold and spaced, ruled off
 /// from what is above it, its items set in under it; the current choice marked with a dot.
 pub fn menu(fonts: &Fonts, m: &Menu) -> Layer {
+    menu_art(fonts, m, false)
+}
+
+#[cfg(feature = "native-preview")]
+pub(crate) fn menu_centred(fonts: &Fonts, m: &Menu) -> Layer {
+    menu_art(fonts, m, true)
+}
+
+fn menu_art(fonts: &Fonts, m: &Menu, centre_glyphs: bool) -> Layer {
     let (w, h) = m.extent(fonts);
     let mut s = Svg::default();
     put!(
@@ -295,7 +319,14 @@ pub fn menu(fonts: &Fonts, m: &Menu) -> Layer {
         N(m.size / 10.0)
     );
     let row = m.row();
-    let base = |k: usize| row * k as f64 + row * 0.5 + m.size * 0.36;
+    let baseline = |text: &str, size: f64, weight, top: f64| {
+        let middle = top + row * 0.5;
+        if centre_glyphs {
+            fonts.baseline_for_centre(text, size, weight, middle)
+        } else {
+            middle + size * 0.36
+        }
+    };
     let r = m.size * 0.3;
     put!(
         s,
@@ -321,7 +352,7 @@ pub fn menu(fonts: &Fonts, m: &Menu) -> Layer {
         s,
         "<text x='{}' y='{}' font-size='{}' font-weight='700' letter-spacing='{}' fill='{ACCENT}'>{}</text>",
         N(m.pad()),
-        N(row * 0.5 + ts * 0.36),
+        N(baseline(&m.title, ts, Weight::Bold, 0.0)),
         N(ts),
         N(tsp),
         escape(&m.title)
@@ -361,7 +392,7 @@ pub fn menu(fonts: &Fonts, m: &Menu) -> Layer {
                 s,
                 "<text x='{}' y='{}' font-size='{}' font-weight='700' letter-spacing='{}' fill='{DIM}'>{}</text>",
                 N(lefts[c]),
-                N(top + row * 0.5 + hs * 0.36),
+                N(baseline(label, hs, Weight::Bold, top)),
                 N(hs),
                 N(hsp),
                 escape(label)
@@ -394,7 +425,7 @@ pub fn menu(fonts: &Fonts, m: &Menu) -> Layer {
             s,
             "<text x='{}' y='{}' font-size='{}' fill='{}'>{}</text>",
             N(x),
-            N(base(k + 1)),
+            N(baseline(label, m.size, Weight::Regular, top)),
             N(m.size),
             if *enabled || marked {
                 colour::LEGEND

@@ -1286,14 +1286,20 @@ pub fn screws(arrangement: &Arrangement) -> Vec<(f64, f64, f64)> {
         .collect()
 }
 
-/// The jacks with no parameter (the controller's GLIDE and DECAY, the panel's PHONES): centre,
-/// radius and whether a nut is round it, in the drawing.
+/// The dim GLIDE and DECAY sockets' names, centres and radii.
+pub fn passive_left_jacks() -> impl Iterator<Item = (&'static str, (f64, f64, f64))> {
+    let (x, y) = crate::strip::LEFT_HAND;
+    ["glide_jack", "decay_jack"]
+        .into_iter()
+        .zip(LH_ROWS.map(move |row| (x + LH_JACK, y + row, 22.0)))
+}
+
+/// The hardware sockets: centre, radius and whether a nut is round it, in the drawing.
 pub fn jacks(arrangement: &Arrangement) -> Vec<(f64, f64, f64, bool)> {
-    let (lx, ly) = crate::strip::LEFT_HAND;
-    LH_ROWS
-        .iter()
-        .chain([&LH_VELOCITY])
-        .map(|y| (lx + LH_JACK, ly + y, 22.0, true))
+    let (x, y) = crate::strip::velocity::jack_at();
+    passive_left_jacks()
+        .map(|(_, (x, y, r))| (x, y, r, true))
+        .chain([(x, y, crate::strip::velocity::JACK_R, true)])
         .chain(
             arrangement
                 .phones
@@ -1581,24 +1587,19 @@ fn column(s: &mut Svg, ink: Ink) {
     put!(s, "<g transform='translate({} {})'>", N(lx), N(ly));
     if ink == Ink::All {
         let mountings = column_screws();
-        // The GLIDE and DECAY jacks have no parameter: drawn, dimmed.
-        for y in LH_ROWS {
+        // The GLIDE and DECAY sockets have no input role.
+        for (_, (x, y, radius)) in passive_left_jacks() {
             put!(
                 s,
                 "<g transform='translate({} {})' opacity='0.5'>",
-                N(LH_JACK),
-                N(y)
+                N(x - lx),
+                N(y - ly)
             );
-            jack(s, 22.0, true);
+            jack(s, radius, true);
             s.0.push_str("</g>");
         }
-        // VELOCITY's is the velocity source's (decisions.md R-VELOCITY): drawn whole.
-        put!(
-            s,
-            "<g transform='translate({} {})'>",
-            N(LH_JACK),
-            N(LH_VELOCITY)
-        );
+        let (x, y) = crate::strip::velocity::jack_at();
+        put!(s, "<g transform='translate({} {})'>", N(x - lx), N(y - ly));
         jack(s, crate::strip::velocity::JACK_R, true);
         s.0.push_str("</g>");
         // The switches' and the wheels' mounting screws.
@@ -1887,6 +1888,8 @@ pub struct Layer {
     pub origin: (f64, f64),
     pub bounds: [f64; 4],
     pub body: String,
+    #[cfg(feature = "native-preview")]
+    pub(crate) emission: Option<crate::native_preview::Emission>,
     /// The worn skin's pictures drawn over the body, each about the origin (decisions.md
     /// R44), lights over them, then what does not change drawn once and kept (the lamp's
     /// light on a knob, which does not turn with it), what is drawn by code (QUALITY's

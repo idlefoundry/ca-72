@@ -42,8 +42,22 @@ def export(out, scene, entries, positions, switches, keys, corner, rail, hosted,
                               (name.endswith(("/", ".")) and obj.name.startswith(name)) for name in live_fixtures))
     objects = set(bpy.data.objects)
     cloth = {obj for obj in objects if obj.name.startswith("modulation cloth/")}
-    show(objects - face_hidden - cloth)
+    face_objects = objects - face_hidden - cloth
+    show(face_objects)
     render("pack/face.png", samples=48)
+    passive_sockets = {obj for obj in face_objects
+                       if obj.name.split(".")[0] in {"glide_jack", "decay_jack"}}
+    assert len(passive_sockets) == 4
+    show(face_objects - passive_sockets)
+    render("checks/face-without-passive-sockets.png", samples=48)
+    # The stock MACRO plate replaces the entire performance column. Its substrate
+    # keeps the same iron and lighting without printing inactive hardware through.
+    performance = ("left hand", "pitch_wheel", "mod_wheel", "glide_on",
+                   "decay_on", "retrigger", "note_priority", "glide_jack", "decay_jack")
+    show({obj for obj in face_objects if not any(
+        obj.name == name or obj.name.startswith(name + ".") for name in performance
+    )})
+    render("pack/macro-face.png", samples=48)
     scene.render.film_transparent = True
     scene.render.image_settings.color_mode = "RGBA"
     show(cloth)

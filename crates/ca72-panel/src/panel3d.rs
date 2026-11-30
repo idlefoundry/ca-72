@@ -463,7 +463,7 @@ fn extract_cell_lit(
 }
 
 #[inline]
-fn srgb_to_lin(u: u8) -> f32 {
+pub(crate) fn srgb_to_lin(u: u8) -> f32 {
     let x = f32::from(u) / 255.0;
     if x <= 0.04045 {
         x / 12.92
@@ -473,7 +473,7 @@ fn srgb_to_lin(u: u8) -> f32 {
 }
 
 #[inline]
-fn lin_to_srgb(x: f32) -> u8 {
+pub(crate) fn lin_to_srgb(x: f32) -> u8 {
     let x = x.clamp(0.0, 1.0);
     let s = if x <= 0.003_130_8 {
         x * 12.92
@@ -485,7 +485,7 @@ fn lin_to_srgb(x: f32) -> u8 {
 
 /// Filmic highlight rolloff compressing linear peaks above `0.85` cleanly without hard clipping.
 #[inline]
-fn filmic_rolloff(v: f32) -> f32 {
+pub(crate) fn filmic_rolloff(v: f32) -> f32 {
     if v <= 0.85 {
         v.max(0.0)
     } else {
