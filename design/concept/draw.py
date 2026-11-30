@@ -404,16 +404,16 @@ def upper(d, glyphs, standalone=False):
         d.route(f"M741 {y} H772 V{242 + (i-1)*124} H886", arrow=True, width=2.5)
         if i > 1:
             d.route(f"M92 {y - 59} H739", width=1)
-    d.route("M1172 242 H1191 V738 H1176", width=2)
+    d.route("M1172 242 H1178 V738 H1172", width=2)
     for y in (366, 490, 614, 738):
-        d.route(f"M1172 {y} H1191", width=2)
-    d.route("M1191 242 V214 H1343", arrow=True, width=2.5)
+        d.route(f"M1172 {y} H1178", width=2)
+    d.route("M1178 242 V214 H1343", arrow=True, width=2.5)
     d.route("M2106 323 L2173 275 L2270 308 H2455", control=True, width=2)
     d.text("LOUDNESS CONTOUR", 2287, 238, 21, SAGE)
     d.text("FILTER CONTOUR", 1697, 663, 19, SAGE)
     d.route("M1412 663 H1588 M1806 663 H1982", control=True, width=1)
     # Feedback is the voice output fed back into the external input preamp.
-    d.route("M2663 500 H2612 V824 H1316 V738 H1307", arrow=True, width=2.2)
+    d.route("M2663 500 H2612 V831 H1316 V738 H1307", arrow=True, width=2.2)
     d.text("VOICE FEEDBACK RETURN", 2180, 804, 18, BRASS)
     d.text("VOICE OUT", 2689, 500, 18, BRASS, align="left")
     d.route("M2808 500 H3000 V797", arrow=True, width=3.5)
