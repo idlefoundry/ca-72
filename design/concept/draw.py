@@ -207,7 +207,7 @@ def upper_static(p):
         p.path(f"M1065 {y}H1111", GOLD, 3, extra='marker-end="url(#arrow)"')
         p.path(f"M1248 {y}H1266", GOLD, 3)
         p.path(f"M1399 {y}H1423", GOLD, 3)
-    p.path("M1423 767V239H1920Q1999 239 1999 272", GOLD, 4,
+    p.path("M1423 767V202H1920Q1999 202 1999 272", GOLD, 4,
            extra='marker-end="url(#arrow)"')
     p.path("M1447 417H1423 M1447 754H1423", GOLD, 3)
     for y in (323, 417, 545, 754, 767):
@@ -246,7 +246,7 @@ LABELS = {
     "mod_mix": "MOD MIX", "osc_mod": "OSC MOD", "osc3_control": "OSC 3 CONTROL", "cutoff": "CUTOFF",
     "contour_amount": "CONTOUR AMOUNT", "filter_mode": "FILTER MODE", "filter_poles": "POLES",
     "ext_volume": "EXT INPUT", "ext_on": "EXT INPUT ON", "noise_volume": "NOISE VOLUME",
-    "noise_type": "WHITE / PINK", "noise_on": "NOISE ON", "volume": "VOLUME", "main_output": "MAIN OUT",
+    "noise_volume": "NOISE LEVEL", "noise_on": "NOISE ON", "volume": "VOLUME", "main_output": "MAIN OUT",
     "keyboard_control_1": "KEY CONTROL 1", "keyboard_control_2": "KEY CONTROL 2", "filter_mod": "FILTER MOD",
     "feedback": "FEEDBACK", "osc1_volume": "OSC 1 LEVEL", "osc2_volume": "OSC 2 LEVEL",
     "osc3_volume": "OSC 3 LEVEL", "osc1_on": "ON", "osc2_on": "ON", "osc3_on": "ON",
@@ -409,15 +409,21 @@ def upper_parts(p, mode="hi"):
                 crown(p,x,y,radius,angle if mode != "rest" else None,selector=kind=="selector")
             if cid=="feedback" and mode!="feedback":
                 p.add("</g>")
-            p.caption(label, x, y-radius-17 if cid in ("ext_volume", "noise_volume") else y+98 if cid=="cutoff" else y+radius+22, 24)
+            if cid=="contour_amount":
+                p.caption(label,2054,486,24)
+            else:
+                label_y = y-radius-17 if cid in ("ext_volume","noise_volume") else y+radius+22
+                p.caption(label,x,y+98 if cid=="cutoff" else label_y,24)
         elif kind == "switch":
             size=(r-l-8,b-t-8) if cid != "power" else (46,109)
             if not bare:
                 rocker(p,bounds((x,y),*size),on=cid=="ext_on" and mode=="feedback",
                        vertical=size[1]>size[0])
-            if cid not in ("power",):
-                label_y=y-size[1]/2-16 if cid not in ("osc3_control","noise_type") else y-size[1]/2-14
-                p.caption(label,x,label_y,20)
+            if cid=="noise_type":
+                p.caption("WHITE",x-91,y-27,19)
+                p.caption("PINK",x-91,y+30,19)
+            elif cid!="power":
+                p.caption(label,x,y-size[1]/2-16,20)
             if cid == "power":
                 p.caption("ON",x,y+71,20)
         elif kind=="button":
@@ -1026,7 +1032,7 @@ def render(out, plates):
         ("lfo-balance","03-lfo-balance",(370,1040,1060,1450)),
         ("audio-refresh","20-audio-midi-refresh",(390,1480,715,1604)),
         ("held-keys","08-lo-timed-and-held",(410,1120,940,1735)),
-        ("key-travel","physical-studies",(2478,175,3050,859)),
+        ("key-travel","physical-studies",(2478,174,3070,881)),
     ):
         src=out/"proofs"/f"{view}-3840.png"
         if src.exists():
