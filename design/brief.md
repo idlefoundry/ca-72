@@ -1,50 +1,48 @@
 # Atomic Utility ’58
 
-Themed CA-72 preview for `idlefoundry/ca-72`. This is the base theme for #2 Civil Defense Bunker and #3 After the Fall. Branch `ui3d/ca-72/themed-atomic-utility-58` starts at `origin/main` (`a561a27e`). All CA-72 editor and standalone surfaces are in scope. The first Windows package freezes this brief, a source inventory and an annotated vector layout.
+Themed CA-72 preview for `idlefoundry/ca-72`, with every editor and standalone surface in scope. Branch `ui3d/ca-72/themed-atomic-utility-58` starts at `origin/main` (`a561a27e`). This brief supersedes the speculative brief at `07567f2`. Atomic Utility ’58 is the base for Civil Defense Bunker and After the Fall.
 
-The separate theme entry did not turn up in the checkout, installed skill sources or available thread and Pages search. The working interpretation is a clean 1958 municipal test instrument, halfway between a laboratory bench and an appliance showroom. A wide warm-ivory enamel case frames slate-teal signal bays. Coal phenolic, brushed satin aluminium and one ochre alert color make the hardware feel like it belongs in daily service. Use original silhouettes and graphics. The front has the theme name and functional legends, with no commercial logos, government insignia or borrowed artwork.
+> 1. **Atomic Utility '58** ★(4: S O G N). Cream and teal enamelled steel, Bakelite knobs, chrome Googie trim, needle meters, warm tungsten light. **Flow:** numbered stage bays along a riveted conduit, with a pilot lamp or valve in each bay that lights in signal order. **Best:** CA-72.
 
-## Layout and typing
+The entry matches `themes-50.md` line 26 and `theme-entries.md` line 3 in the supplied local inputs. The face should feel like a late-1950s domestic appliance built around a bench instrument. Use broad cream steel panels, deep teal stove enamel, black-brown fluted Bakelite and slender, swept chrome edges. Keep the spears and bevels on the cabinet and conduit, away from captions. Use low, amber incandescent pilot lamps in individual dark sockets. Reserve the output and mixer area for broad cream-dial needle meters with dark markings and a red headroom arc.
+
+## Signal route
 
 ```text
-OSC 1–3 ───────┐
-Noise ─────────┼──► MIXER ───────► FILTER ───────► AMP ───────► OUTPUT
-External in ───┘      ▲           ▲   ▲           ▲              │
-                        │        Key CV  Filter     Loudness      ├──► Plug-in out
-                        │                contour    contour       └──► Standalone FX → out
-                        └──────── FEEDBACK ◄── per-voice amp output
+                         02 MIXER ───► 03 FILTER ───► 04 AMP ───► 05 OUTPUT
+                        ▲   ▲   ▲           ▲                ▲          ├─ Plug-in out
+01 SOURCES ─────────────┘   │   │      Filter contour  Loudness contour  └─ Standalone FX → out
+(OSC 1–3, NOISE)  External in   │
+                        FEEDBACK RETURN ◄──────────────── Per-voice amp output
 
-           Below: global and performance controls, keys, LFO, macro, expression
-           Rail: preset navigation, ARP, standalone FX, settings, expand
+    SETUP   Tune · Glide · Mod Mix · Osc Mod · A-440 · Quality · Power
+    RAIL    Preset and surface navigation
+    LOWER   Wheels · Global · Keys · LFO · Macro · Expression · ARP · Standalone FX
 ```
 
-Use solid directional rules for audio and dashed rules for control signals. Keep the amber feedback return separate from both. Seat parts on one face with equal left and right rails, and divide stages with printed rules and color inlays. Put the FILTER and LOUDNESS contours directly under their destinations. Keep Tune, Glide, Quality, voice management and the performance wheels outside the audio trace. Keep Main Output and Volume at the output end.
+Print each stage number once on a teal bay header. One continuous riveted chrome conduit with right-pointing seams links five amber pilot positions. Use a short ordered visual onset along the conduit when audio is active, with a bounded display-only decay. Keep the audio path and its timing intact. Input and output meters are proposed preview diagnostics. Specify their actual taps with the orchestrator before wiring them, and keep the stock overload, power and QUALITY behaviors separate. Draw the per-voice feedback return as a distinct reverse arrow to the external input side of the mixer. Use a dashed key-control line and keep the contour rows within their own destination bays. Direction, stage names and labels stay readable with the lamps dark.
 
-Use condensed period lettering only for section titles, including the theme title. Use plain, medium-weight sans serif for control legends, values, buttons, menus and annotations. Retain the CA-72 seven-segment and amber dot-matrix fonts in their original display roles. Give every rotary control, including detented selectors and knobs on secondary pages, a broad ivory index on a dark cap. Center captions by measured glyph bounds at 4K. Preserve each original hit target at the applicable default editor size. The nominal drawing width is 1380 logical px, the current editor fallback. Its normal opening width also depends on usable screen size, aspect and host constraints. Check the actual opening size in a host before accepting legibility.
+## Construction and lettering
 
-## Base material recipes
-
-Colors are sRGB starting swatches. Roughness and microrelief are tuning targets for the shared rig. Preserve one part library, world rig, AgX grade, geometric anchors and texel density across pages and variants.
-
-| Part | Palette and recipe |
+| Part | Starting color and construction |
 | --- | --- |
-| Pressed steel chassis | Ivory baked enamel `#E5DBC3`, satin roughness 0.47–0.55, dielectric, clearcoat 0. Two frequencies of rolled texture with fine grain under 35 µm, broad highlights and a shallow turned edge. |
-| Printed stage fields | Slate teal `#245650` and deep teal `#163A38`, matte roughness 0.53–0.60. Fields share the plate's plane. Silkscreen cream `#FFF2CF` on teal and coal `#172725` on ivory. Start vector textures at 1.4× the native 4K width or above. Restrict the accent ochre `#C38542` to flow return and attention states. |
-| Rotary parts and keys | Coal phenolic `#1E2926`, roughness 0.46–0.55, clearcoat 0, shallow flutes and a molded cream index `#FFF2CF`. Nylon or ivory satin keytops `#F5E8CC`, charcoal sharps `#25302C`. Key and rocker pressed poses travel about the hinge. |
-| Hardware | Bead-brushed aluminium `#A3AAA1`, metallic 1, roughness 0.33–0.41, fine directional grain. Limit narrow highlights to turned rims and fasteners. Keep the face flat under controls. |
-| Windows and lamps | Recessed smoke glass `#182724` with amber emitters `#FFBD62` and dark bezel. Preserve the existing QUALITY motific art where appropriate. Keep display ink, lamp drive and QUALITY animations dynamic, with lit levels composited in linear light. |
+| Cabinet and face | Cream enamelled steel `#E0D3AA`; dielectric satin, roughness 0.48–0.58, clearcoat 0. Symmetric creams at the sides and rolled edges. |
+| Bay fields and rail | Teal `#12646D`, deep teal `#133F46`, cream lettering `#FFF3CF`, dark ink `#282F35`. Fields sit in the same plane as the face. |
+| Knobs and switches | Black-brown Bakelite `#373534`, roughness 0.47–0.57, clearcoat 0. Flutes, softly rounded edges, cream witness indices. Black and cream keytops keep their hinge movement. |
+| Conduit and trim | Chrome `#ADADAB`, metallic 1, roughness 0.20–0.28. Narrow swept Googie tips, stamped joins and paired rivets. Limit polished highlights to metal. |
+| Meters and lamps | Cream paper dials, charcoal needles, red `#9F3C30` headroom, amber `#FFBE67` pilots and warm tungsten key. Keep needle, lamp drive and QUALITY art dynamic. |
 
-Civil Defense Bunker can keep the same recipes and interface hierarchy with olive enamel, ochre hardware accents and modest service wear. After the Fall can start from the same parts with scuffed steel edges, mismatched service replacements and aged enamel. Wear and substitutions stay out of legend and index zones and preserve all pivots, hit targets, caption space and display contrast. These are starting directions for each branch, with no variants created in this package.
+Use bold condensed lettering for the title and stage headings and plain medium sans serif for functional legends. Keep the stock seven-segment digits and amber dot-matrix font in their original roles. Preserve the visible meaning and stock hit extents at a given editor width. Use 1380 logical pixels as the comparison width and verify legibility at the actual preview opening size later. Center glyphs within their measured cap bounds. Use the shared rig at one world-space center with AgX, flat orthographic views and vector silkscreen at 1.4× 4K or higher. Start from the shared knob, rocker, toggle, lamp, jack and key meshes. The needle mechanism, swept trim and riveted conduit require original geometry.
 
 ## Mood references
 
-- Richard Arbib, *Design for Musaphonic Clock Radio in Blue* (1958). Use blue-green and pale control accents and narrow metal detailing. [Cooper Hewitt collection record](https://www.si.edu/object/design-musaphonic-clock-radio-blue%3Achndm_1992-183-5)
-- *Presenting Golden Anniversary Models… 1958 Frigidaire Appliances* (1958). Use appliance-scale color fields and clean, readily wiped surfaces. [The Henry Ford trade catalog](https://www.thehenryford.org/collections/explore/artifact/548566)
-- *Beckman Model DU Spectrophotometer in use at Althouse Research Laboratory* (1951). Use the bench instrument's practical relationship between controls, display and hand reach. [Science History Institute photograph](https://digital.sciencehistory.org/works/dz010q07r)
-- Nuclear Measurements Corp. GS-3CD, early CD V-700 survey meter. Use compact meter framing and direct detent markings as cues for fixture scale and for the later Bunker variant. [ORAU collection photographs](https://www.orau.org/health-physics-museum/collection/civil-defense/cdv-instruments/cdv-700.html)
+- The 1958 Frigidaire catalog sets the scale of the enamel fields and the thin division between finishes. [The Henry Ford collection](https://www.thehenryford.org/collections/explore/artifact/548566)
+- Norms La Cienega supplies the swept roofline and directional pennant rhythm for the chrome channel and its joints. [Los Angeles Conservancy](https://www.laconservancy.org/learn/historic-places/norms-la-cienega/)
+- The Hickok tester supplies the inset meter, legible scale bands and the hierarchy between meter and hand controls. [Smithsonian National Museum of American History](https://www.americanhistory.si.edu/collections/object/nmah_1336495)
+- The Aquamarine Musaphonic radio sketch supplies the color contrast between its case and pale controls. [Cooper Hewitt collection](https://www.si.edu/object/design-musaphonic-clock-radio-blue%3Achndm_1992-183-5)
 
-## Surface scope
+## Surfaces and evidence
 
-Upper panel and fixtures, compact and expanded states, common preset rail, Global, 44-key keyboard and left hand, LFO, Macro, Expression, ARP drawer, preset browser, settings and transient surfaces. Include standalone-only Tempo, FX and device settings, as well as conditional control and display states. The detailed inventory will follow the live editor draw and hit paths.
+Upper face and compact/expanded states, preset rail, Global, wheels, Keys, four LFO banks, Macro, Expression, ARP, preset browser, settings, MIDI list, modulation and entry overlays, notices, resize, standalone controls, standalone device settings, FX rail, pins and FX browser. The surface ledger will track geometry and state evidence for each.
 
-The concept and full-build critic gates follow this package. The layout draft specifies intent for geometry, typography and grouping. The manifest, source/scene/render/interaction checks and real-host default-size legibility check are required in subsequent work.
+The Windows package covers source and flat 2D drafting. Reuse the panel crate and the existing `tools/panel-3d` pipeline. The orchestrator owns the checked skin-pack run and hero render before the independent concept critique. Full 3D production follows the concept PASS.
