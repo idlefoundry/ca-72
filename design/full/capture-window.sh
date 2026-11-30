@@ -8,8 +8,10 @@ export CA72_PNEUMATIC_LAYOUT="$PWD/design/pack"
 export CA72_PNEUMATIC_ART="$out/pack"
 export CA72_PNEUMATIC_WIDTH="$width"
 export CA72_PREVIEW_FX_HELPER="$target/ca72-fx-helper"
-export IDLE_FOUNDRY_SHARED="$out/tmp/window-$width"
-mkdir -p "$IDLE_FOUNDRY_SHARED" "$out/window"
+IDLE_FOUNDRY_SHARED=$(mktemp -d /dev/shm/ca72-pneumatic-preview.XXXXXXXX)
+export IDLE_FOUNDRY_SHARED
+trap 'rm -rf -- "$IDLE_FOUNDRY_SHARED"' EXIT
+mkdir -p "$out/window"
 export target out width
 xvfb-run -a -s '-screen 0 4080x2400x24 -dpi 96' bash <<'CAPTURE'
 set -euo pipefail
@@ -73,7 +75,7 @@ sleep 1
 capture "$out/window/$width-audio-midi-refresh.png"
 xdotool windowfocus "$window" key Escape
 # Let the device-free host process the refresh and the modal close before quitting.
-sleep 2
+sleep 3
 xdotool windowfocus "$window" key ctrl+q
 for attempt in $(seq 1 20); do
     if ! kill -0 "$pid" 2>/dev/null; then

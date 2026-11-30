@@ -81,7 +81,8 @@ compositor. The X11 captures independently verify visible output and pointer dis
 
 ## Review context
 
-The [independent concept record](../critic.md) covers all three Claude Opus 5.5 rounds.
+The independent concept record covers all three Claude Opus 5.5 rounds. It is
+`design/critic.md` in the checkout and `critic-index.md` in the freeze.
 The third round's full report is frozen alongside this build. Its seven notes were addressed
 by separating the mixer scales, seating the fixed cloth at feedthroughs, centering POLES,
 using the actual contextual views, documenting the ULTRA dispatch order, identifying the
@@ -97,7 +98,9 @@ review the existing shared production changes before any future merge.
 Audio & MIDI uses a device-free standalone host so the preview doesn't claim the user's
 devices. The FX replay uses the existing deterministic effect catalog to exercise the real
 drawer and discovery-facing UI. External device enumeration and audio processing are outside
-the evidence from that fixture. A 3840 px capture hit the standalone wrapper's two-second
-shutdown timeout when quitting immediately after Refresh. The replay now closes the dialog
-and waits for the host before quitting. This is a review preview and needs an independent
-full critique on the exact freeze.
+the evidence from that fixture. Two 3840 px captures reached the standalone wrapper's
+two-second shutdown deadline after Refresh. Both produced the full image sequence and left
+no preview process running. The replay uses a private memory-backed state directory, closes
+the dialog and lets the host settle before quitting. This replay exited cleanly at both
+widths. The earlier timeout logs are in `checks/`.
+This is a review preview and needs an independent full critique on the exact freeze.

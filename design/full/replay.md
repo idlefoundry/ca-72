@@ -79,7 +79,7 @@ nice python -B design/full/verify_outputs.py "$out"
 The native drawer replay enters the same source renderers and input dispatch used in the
 window. Its device fixture uses the standalone host with device access disabled. Its FX list
 uses the shipped editor with the existing fake catalog for deterministic entries. The X11
-captures use another private state directory and the real device-free standalone wrapper.
+captures use a temporary memory-backed state directory and the real device-free standalone wrapper.
 They open Settings and Audio & MIDI with pointer clicks at both viewport widths, then press
 the source Refresh button.
 The native cabinet and its fixed circuit loom are separate images. Dynamic source cables,
