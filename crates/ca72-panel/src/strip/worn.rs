@@ -255,6 +255,8 @@ pub struct StripRenderer {
     key_print: String,
     /// The tabs lit from a look's own picture of them lit: no light spilt round them.
     own_lit: bool,
+    #[cfg(feature = "native-preview")]
+    native_held: Option<Pixmap>,
     /// The rail's keys: the plug-ins', or the standalone's with FX (decisions.md R-FX-DRAWER).
     rail: Rail,
 }
@@ -318,6 +320,8 @@ impl StripRenderer {
             tab_print: TAB_PRINT.to_owned(),
             key_print: KEY_PRINT.to_owned(),
             own_lit: false,
+            #[cfg(feature = "native-preview")]
+            native_held: None,
             rail: Rail::Plugin,
         }
     }
@@ -358,6 +362,10 @@ impl StripRenderer {
         };
         self.own_lit = pack("tab-lit").is_some();
         self.button = pack("key").unwrap_or(button);
+        #[cfg(feature = "native-preview")]
+        {
+            self.native_held = pack("key-held");
+        }
         self.glass = pack("glass").unwrap_or_else(|| png(GLASS));
         let hex = |(r, g, b): (u8, u8, u8)| format!("#{r:02x}{g:02x}{b:02x}");
         let c = look.colours;
@@ -827,6 +835,30 @@ impl StripRenderer {
             hovered(&mut o, self.rail, scene.hover);
             svg_over(&self.options, &mut self.frame, s, &o.0);
         }
+        #[cfg(feature = "native-preview")]
+        if let Some((x, width, key)) = self.keys().find(|k| Some(k.2) == scene.bar.held)
+            && meets(self.key_part(key), r)
+            && let Some(held) = &self.native_held
+        {
+            let mut shell = Svg::default();
+            put!(
+                shell,
+                "<rect x='{}' y='{}' width='{}' height='{}' rx='4' fill='#242321'/>",
+                N(x - width / 2.0),
+                N(super::RAIL_Y - PANEL_H - KEY_HEIGHT / 2.0),
+                N(width),
+                N(KEY_HEIGHT)
+            );
+            svg_over(&self.options, &mut self.frame, s, &shell.0);
+            let cap = widened(held, width / KEY_HEIGHT);
+            sprite(
+                &mut self.frame,
+                &cap,
+                s,
+                (x, super::RAIL_Y - PANEL_H),
+                (width, KEY_HEIGHT),
+            );
+        }
         // The print over the caps.
         if let Some(p) = &self.print {
             p.over(&mut self.frame, r);
@@ -840,6 +872,23 @@ impl StripRenderer {
                 KeyLight::Off => 0.0,
             };
             if light > 0.0 && meets(self.key_part(target), r) {
+                #[cfg(feature = "native-preview")]
+                if self.native_held.is_some() {
+                    let mut light_bar = Svg::default();
+                    put!(
+                        light_bar,
+                        "<rect x='{}' y='{}' width='{}' height='7' rx='2' fill='#382517'/><rect x='{}' y='{}' width='{}' height='4.5' rx='2' fill='#ffd495' fill-opacity='{}'/>",
+                        N(x - width * 0.20),
+                        N(super::RAIL_Y - PANEL_H - 23.0),
+                        N(width * 0.40),
+                        N(x - width * 0.16),
+                        N(super::RAIL_Y - PANEL_H - 22.0),
+                        N(width * 0.32),
+                        N(if light > GLOW { 1.0 } else { 0.62 })
+                    );
+                    svg_over(&self.options, &mut self.frame, s, &light_bar.0);
+                    continue;
+                }
                 let mut o = Svg::default();
                 let compact = self.cycles_tab.is_some() && self.rail_key_h < KEY_HEIGHT;
                 let (inset, radius) = if compact { (1.35, 1.9) } else { (0.0, 7.0) };

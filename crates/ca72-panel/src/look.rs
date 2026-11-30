@@ -53,6 +53,8 @@ pub struct Look {
     pub version: String,
     /// Which of the renderer's two ways of drawing the controls it uses.
     pub base: Skin,
+    #[cfg(feature = "native-preview")]
+    pub(crate) native: Option<Arc<crate::native_preview::Hardware>>,
     pub arrangement: Arc<Arrangement>,
     /// Its pictures, where they are not the built-in ones (decoded), and its face picture's
     /// colour (each channel scaled).
@@ -117,6 +119,8 @@ impl Look {
             name: name.into(),
             version: "1.0.0".into(),
             base,
+            #[cfg(feature = "native-preview")]
+            native: None,
             arrangement: Arrangement::official(),
             pictures: Arc::new(Overrides::new()),
             face_tint: None,
@@ -137,6 +141,46 @@ impl Look {
             report: Report::default(),
             signed: None,
         }
+    }
+
+    /// Install the Cycles assets for a development preview of this exact arrangement.
+    #[cfg(feature = "native-preview")]
+    pub fn with_native_assets(mut self, path: &Path) -> Result<Self, String> {
+        self.native = Some(Arc::new(crate::native_preview::Hardware::load(path)?));
+        let pictures = Arc::make_mut(&mut self.pictures);
+        for name in [
+            "key", "key-held", "tab", "tab-lit", "face", "walnut", "knob", "knob-big", "pointer",
+        ] {
+            let bytes = std::fs::read(path.join("materials").join(format!("{name}.png")))
+                .map_err(|error| format!("load native {name}: {error}"))?;
+            pictures.insert(name, skin::Source::Png(Arc::new(bytes)));
+        }
+        self.colours.key_print = Some((45, 31, 20));
+        self.colours.tab_print = Some((45, 31, 20));
+        self.keyboard_face = true;
+        Ok(self)
+    }
+
+    #[cfg(feature = "native-preview")]
+    pub fn uses_native_assets(&self) -> bool {
+        self.native.is_some()
+    }
+
+    #[cfg(feature = "native-preview")]
+    pub fn native_popup_palette(&self, mut art: String) -> String {
+        if self.native.is_some() {
+            for (stock, pneumatic) in [
+                ("#08090b", "#12100d"),
+                ("#1f2228", "#282520"),
+                ("#15171b", "#201913"),
+                ("#4a4640", "#aa8561"),
+                ("#3a3022", "#59462f"),
+                ("#f0a030", "#f1bc78"),
+            ] {
+                art = art.replace(stock, pneumatic);
+            }
+        }
+        art
     }
 
     /// CLASSIC: the panel as drawn.
@@ -630,6 +674,8 @@ impl Look {
             base,
             arrangement,
             pictures: Arc::new(pictures),
+            #[cfg(feature = "native-preview")]
+            native: None,
             face_tint: spec.face_tint,
             caps_turn,
             art,

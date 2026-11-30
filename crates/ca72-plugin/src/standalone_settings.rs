@@ -815,8 +815,16 @@ impl Dialog {
     }
 
     pub fn draw(&self, onto: &mut Pixmap, scale: f64) {
+        self.draw_svg(onto, scale, self.svg());
+    }
+
+    #[cfg(feature = "pneumatic-preview")]
+    pub fn draw_native(&self, onto: &mut Pixmap, scale: f64, look: &ca72_panel::Look) {
+        self.draw_svg(onto, scale, look.native_popup_palette(self.svg()));
+    }
+
+    fn draw_svg(&self, onto: &mut Pixmap, scale: f64, svg: String) {
         let fonts = Fonts::new();
-        let svg = self.svg();
         let options = resvg::usvg::Options {
             fontdb: fonts.database(),
             ..Default::default()

@@ -357,6 +357,8 @@ impl Patch {
 
 /// The overlay's renderer at a scale, its frame beginning at the drawing's row `origin`.
 pub struct ModRenderer {
+    #[cfg(feature = "native-preview")]
+    woven: bool,
     scale: f64,
     origin: i32,
     options: usvg::Options<'static>,
@@ -382,6 +384,8 @@ impl ModRenderer {
     pub fn new(scale: f64) -> Self {
         let fonts = crate::fonts::Fonts::new();
         ModRenderer {
+            #[cfg(feature = "native-preview")]
+            woven: false,
             scale,
             origin: 0,
             options: usvg::Options {
@@ -396,6 +400,17 @@ impl ModRenderer {
             popup: None,
             damages: Vec::new(),
             pending: Vec::new(),
+        }
+    }
+
+    #[cfg(feature = "native-preview")]
+    pub fn set_woven(&mut self, woven: bool) {
+        if self.woven != woven {
+            self.woven = woven;
+            self.pending
+                .extend(self.cord.take().map(|(_, patch)| patch.rect()));
+            self.pending
+                .extend(self.patched.drain(..).map(|(_, patch)| patch.rect()));
         }
     }
 
@@ -818,7 +833,16 @@ impl ModRenderer {
             (14.0 * s) as f32,
         ))?;
         stroke(&mut p, &shadow, [0, 0, 0], 0.25, 14.0 * s, None);
-        stroke(&mut p, &path, [11, 11, 10], 1.0, 10.0 * s, None);
+        #[cfg(feature = "native-preview")]
+        let woven = self.woven;
+        #[cfg(not(feature = "native-preview"))]
+        let woven = false;
+        let jacket = if woven { [75, 54, 43] } else { [11, 11, 10] };
+        stroke(&mut p, &path, jacket, 1.0, 10.0 * s, None);
+        #[cfg(feature = "native-preview")]
+        if woven {
+            braid_stitches(&mut p, [a, c1, c2, e], s);
+        }
         if let Some(hl) = path.clone().transform(Transform::from_translate(
             (-2.0 * s) as f32,
             (-2.0 * s) as f32,
@@ -1002,6 +1026,43 @@ fn arc_path(
         }
     }
     pb.finish()
+}
+
+#[cfg(feature = "native-preview")]
+fn braid_stitches(surface: &mut Pixmap, points: [(f32, f32); 4], scale: f64) {
+    let s = scale as f32;
+    let mut strands = [PathBuilder::new(), PathBuilder::new()];
+    let length: f32 = points
+        .windows(2)
+        .map(|xy| (xy[1].0 - xy[0].0).hypot(xy[1].1 - xy[0].1))
+        .sum();
+    let steps = (length / (8.0 * s)).ceil() as usize;
+    for i in 1..steps {
+        let t = i as f32 / steps as f32;
+        let u = 1.0 - t;
+        let blend = [u * u * u, 3.0 * u * u * t, 3.0 * u * t * t, t * t * t];
+        let x: f32 = points.iter().zip(blend).map(|(p, w)| p.0 * w).sum();
+        let y: f32 = points.iter().zip(blend).map(|(p, w)| p.1 * w).sum();
+        let tangent = |axis: fn((f32, f32)) -> f32| {
+            let d = points.map(axis);
+            (d[1] - d[0]) * u * u + 2.0 * (d[2] - d[1]) * u * t + (d[3] - d[2]) * t * t
+        };
+        let (dx, dy) = (tangent(|p| p.0), tangent(|p| p.1));
+        let norm = dx.hypot(dy);
+        if norm < 0.01 {
+            continue;
+        }
+        let (dx, dy) = (dx / norm * s, dy / norm * s);
+        let skew = if i % 2 == 0 { -1.7 } else { 1.7 };
+        let thread = &mut strands[i % 2];
+        thread.move_to(x - 3.3 * dy - skew * dx, y + 3.3 * dx - skew * dy);
+        thread.line_to(x + 3.3 * dy + skew * dx, y - 3.3 * dx + skew * dy);
+    }
+    for (thread, colour) in strands.into_iter().zip([[187, 157, 118], [136, 106, 80]]) {
+        if let Some(path) = thread.finish() {
+            stroke(surface, &path, colour, 0.86, scale, None);
+        }
+    }
 }
 
 fn stroke(

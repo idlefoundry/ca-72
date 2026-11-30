@@ -255,6 +255,8 @@ impl Default for Scene {
 #[derive(Default)]
 struct Slot {
     layer: Option<Layer>,
+    #[cfg(feature = "native-preview")]
+    native_pose: Option<crate::native_preview::Pose>,
     pixels: Option<(i32, i32, Pixmap)>,
 }
 
@@ -706,6 +708,16 @@ impl Renderer {
         self.glide_background = None;
         self.left_rect = self.left_rect();
         self.left_face = None;
+        #[cfg(feature = "native-preview")]
+        if let Some(native) = &self.look.native {
+            self.background = native.surface(self.background.width(), self.background.height());
+            self.left_face = Some(crop(&self.background, self.left_rect));
+            self.keep_dial_surfaces();
+            self.arc_surfaces = Some(self.arc_rects.map(|r| crop(&self.background, r)));
+            self.glide_surface = Some(crop(&self.background, self.glide_rect));
+            self.frame = self.background.clone();
+            return;
+        }
         if self.skin == Skin::Worn {
             self.draw_worn_background();
             return;
@@ -1203,6 +1215,12 @@ impl Renderer {
             // (The drawn skin's opening is one layer: an empty second keeps the count.)
             out.push(Layer::default());
         }
+        #[cfg(feature = "native-preview")]
+        if self.look.native.is_some() {
+            let base = a.controls.len() + WAVEFORMS.len();
+            out[base + 1] = crate::native_preview::power_ink(at(a.lamp), scene.power);
+            out[base + 2] = crate::native_preview::manometer_ink(at(a.overload), scene.overload);
+        }
         out.push(moved(
             if worn {
                 art::plate_worn()
@@ -1211,6 +1229,10 @@ impl Renderer {
             },
             a.plate_at(),
         ));
+        #[cfg(feature = "native-preview")]
+        if self.look.native.is_some() {
+            *out.last_mut().expect("nameplate layer") = Layer::default();
+        }
         // (Always a layer, none in a plug-in, so that the count stays.)
         out.push(
             scene
@@ -1261,10 +1283,22 @@ impl Renderer {
             out.push(art::tip(&self.fonts, *x, *y, t, self.text_size()));
         }
         if let Some(n) = &scene.note {
-            out.push(learn::note(&self.fonts, n));
+            let layer = learn::note(&self.fonts, n);
+            #[cfg(feature = "native-preview")]
+            let layer = Layer {
+                body: self.look.native_popup_palette(layer.body),
+                ..layer
+            };
+            out.push(layer);
         }
         if let Some(m) = &scene.menu {
-            out.push(learn::menu(&self.fonts, m));
+            let layer = learn::menu(&self.fonts, m);
+            #[cfg(feature = "native-preview")]
+            let layer = Layer {
+                body: self.look.native_popup_palette(layer.body),
+                ..layer
+            };
+            out.push(layer);
         }
         if let Some(entry) = &scene.entry {
             out.push(entry.layer());
@@ -1286,6 +1320,12 @@ impl Renderer {
     /// the drawing's top).
     pub fn paint_control(&mut self, i: usize, v: f64) -> Option<(i32, i32, Pixmap)> {
         let c = *self.arrangement.controls.get(i)?;
+        #[cfg(feature = "native-preview")]
+        if let Some(native) = &self.look.native
+            && let Some(pose) = native.lower_part(&c, v as f32)
+        {
+            return native.paint(pose, self.scale, 0);
+        }
         let layer = if self.skin == Skin::Worn {
             art::control_worn(&c, v, 0.0)
         } else {
@@ -1606,11 +1646,37 @@ impl Renderer {
         }
         self.slots.resize_with(layers.len(), Slot::default);
         for (i, layer) in layers.into_iter().enumerate() {
-            if self.slots[i].layer.as_ref() == Some(&layer) {
+            #[cfg(feature = "native-preview")]
+            let (pose, same_pose) = {
+                let pose = self.look.native.as_ref().and_then(|native| {
+                    if i == self.arrangement.controls.len() + WAVEFORMS.len() {
+                        native.power(scene.power)
+                    } else {
+                        native.pose(self.arrangement.controls.get(i)?, i, scene)
+                    }
+                });
+                (pose, self.slots[i].native_pose == pose)
+            };
+            #[cfg(not(feature = "native-preview"))]
+            let same_pose = true;
+            if same_pose && self.slots[i].layer.as_ref() == Some(&layer) {
                 continue;
             }
             add(&self.slots[i].pixels);
-            self.slots[i].pixels = self.render_layer(&layer);
+            #[cfg(feature = "native-preview")]
+            {
+                self.slots[i].native_pose = pose;
+                self.slots[i].pixels = self
+                    .look
+                    .native
+                    .as_ref()
+                    .and_then(|native| native.paint(pose?, self.scale, self.top_px()))
+                    .or_else(|| self.render_layer(&layer));
+            }
+            #[cfg(not(feature = "native-preview"))]
+            {
+                self.slots[i].pixels = self.render_layer(&layer);
+            }
             add(&self.slots[i].pixels);
             self.slots[i].layer = Some(layer);
             changed = true;
@@ -1748,6 +1814,28 @@ impl Renderer {
                     Transform::identity(),
                     None,
                 );
+            }
+        }
+    }
+
+    /// Reapply the native preview's overlay only where the editor restored the backing pixels.
+    #[cfg(feature = "native-preview")]
+    pub fn draw_floating_in(&self, onto: &mut Pixmap, [left, top, right, bottom]: [i32; 4]) {
+        use resvg::tiny_skia::IntRect;
+        for slot in self.slots.iter().skip(CONTROLS.len() + FIXED) {
+            if let Some((x, y, pixels)) = &slot.pixels {
+                let x0 = left.max(*x);
+                let y0 = top.max(*y);
+                let x1 = right.min(*x + pixels.width() as i32);
+                let y1 = bottom.min(*y + pixels.height() as i32);
+                if x0 >= x1 || y0 >= y1 {
+                    continue;
+                }
+                let rect = IntRect::from_xywh(x0 - x, y0 - y, (x1 - x0) as u32, (y1 - y0) as u32)
+                    .expect("nonempty overlay intersection");
+                if let Some(patch) = pixels.clone_rect(rect) {
+                    put(onto, &patch, (x0, y0), 1.0);
+                }
             }
         }
     }

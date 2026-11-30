@@ -277,6 +277,8 @@ pub struct Renderer {
 /// glass, its lamps' colour and a drawing over its case (the built-in ones where it gives none).
 #[derive(Clone, Default)]
 struct Dressing {
+    #[cfg(feature = "native-preview")]
+    native: Option<std::sync::Arc<crate::native_preview::Hardware>>,
     wood: Option<Pixmap>,
     /// The case in the face's picture (tiled as the strip's face) rather than wood's.
     face: Option<Pixmap>,
@@ -327,6 +329,8 @@ impl Renderer {
             look.pictures.get(name).and_then(|p| p.picture(size))
         };
         self.dressing = Dressing {
+            #[cfg(feature = "native-preview")]
+            native: look.native.clone(),
             wood: pack("walnut"),
             face: look.keyboard_face.then(|| {
                 let face = pack("face").unwrap_or_else(crate::skin::face_picture);
@@ -372,6 +376,18 @@ impl Renderer {
     }
 
     pub fn over(&mut self, destination: &mut Pixmap, scene: &Scene, clip: [i32; 4]) {
+        #[cfg(feature = "native-preview")]
+        let dressed;
+        #[cfg(feature = "native-preview")]
+        let scene = if self.dressing.native.is_some() {
+            dressed = Scene {
+                skin: Skin::Worn,
+                ..scene.clone()
+            };
+            &dressed
+        } else {
+            scene
+        };
         if scene.skin == Skin::Worn && self.white.is_none() {
             let dressing = &self.dressing;
             let materials = self
@@ -561,6 +577,14 @@ impl Renderer {
                     continue;
                 }
                 let held = scene.held[usize::from(note) / 64] & (1 << (note % 64)) != 0;
+                #[cfg(feature = "native-preview")]
+                if let Some(native) = &self.dressing.native
+                    && let Some((x, y, key)) =
+                        native.key(relative, held, s, (art::PANEL_H * s).round() as i32)
+                {
+                    crate::render::put(&mut patch, &key, (x - x0, y - y0), 1.0);
+                    continue;
+                }
                 let key = match (dark, held) {
                     (true, true) => self.black_pressed.as_ref(),
                     (false, true) => self.white_pressed.as_ref(),

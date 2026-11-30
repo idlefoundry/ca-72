@@ -503,6 +503,8 @@ struct ListFrame {
 
 /// The drawer's renderer at the panel's scale.
 pub struct FxRenderer {
+    #[cfg(feature = "native-preview")]
+    pneumatic: bool,
     scale: f64,
     skin: Skin,
     lettering: Lettering,
@@ -530,6 +532,8 @@ impl FxRenderer {
     /// begun now (as the editor opens, so that the drawer's first drop waits for none of it).
     pub fn new(scale: f64, skin: Skin, lettering: Lettering) -> Self {
         let mut r = FxRenderer {
+            #[cfg(feature = "native-preview")]
+            pneumatic: false,
             scale,
             skin,
             lettering,
@@ -552,11 +556,31 @@ impl FxRenderer {
         (self.scale.to_bits(), self.skin, self.lettering)
     }
 
+    #[cfg(feature = "native-preview")]
+    pub fn set_pneumatic(&mut self, show: bool) {
+        if self.pneumatic != show {
+            self.pneumatic = show;
+            self.forget();
+        }
+    }
+
+    fn has_pipe(&self) -> bool {
+        #[cfg(feature = "native-preview")]
+        {
+            self.pneumatic
+        }
+        #[cfg(not(feature = "native-preview"))]
+        {
+            false
+        }
+    }
+
     fn warm(&mut self) {
         let look = self.look();
+        let pipe = self.has_pipe();
         self.warming = std::thread::Builder::new()
             .name("ca72-fx".into())
-            .spawn(move || make_still(look))
+            .spawn(move || make_still(look, pipe))
             .ok();
     }
 
@@ -706,7 +730,7 @@ impl FxRenderer {
         {
             return Arc::new(still);
         }
-        Arc::new(make_still(self.look()))
+        Arc::new(make_still(self.look(), self.has_pipe()))
     }
 
     /// A rectangle of the drawing's units (left, top, right, bottom) as the frame's pixels, every
@@ -1526,7 +1550,7 @@ fn unlit_dots(
 
 /// What never changes for `look`: the plate, the legends worn into it, the screens' bezels, glass
 /// and unlit dots, the unlit tabs; the tabs' words; each slot's small print's words; the shadow.
-fn make_still((scale, skin, lettering): Look) -> Still {
+fn make_still((scale, skin, lettering): Look, pipe: bool) -> Still {
     let s = f64::from_bits(scale);
     let options = lower::lettered();
     let oy = f64::from(top_px(s)) / s;
@@ -1569,6 +1593,39 @@ fn make_still((scale, skin, lettering): Look) -> Still {
         );
     }
     lower::print(&mut plate, s, skin, &options, &print.0);
+    if pipe {
+        let mut flow = Svg::default();
+        let y = TOP + 121.0 - oy;
+        let (left, right) = (LEFT + 19.0, RIGHT - 22.0);
+        for (width, colour) in [(11.0, "#262320"), (6.0, "#716452")] {
+            put!(
+                flow,
+                "<path d='M {left} {y} H {right}' stroke='{colour}' stroke-width='{width}' stroke-linecap='round'/>"
+            );
+        }
+        for slot in 0..SLOTS {
+            let x = middle(slot);
+            put!(
+                flow,
+                "<rect x='{}' y='{}' width='8' height='14' rx='1.5' fill='#ae904d' stroke='#31291e' stroke-width='2'/><path d='M {} {} l 5 4 -5 4' fill='none' stroke='#d3b581' stroke-width='1.8'/>",
+                N(x - 4.0),
+                N(y - 7.0),
+                N(x + 15.0),
+                N(y - 4.0)
+            );
+        }
+        for (x, text) in [(left + 26.0, "IN"), (right - 26.0, "OUT")] {
+            put!(
+                flow,
+                "<rect x='{}' y='{}' width='45' height='21' rx='3' fill='#30271f' stroke='#755536'/><text x='{}' y='{}' text-anchor='middle' font-size='13' font-weight='700' fill='#f1dfbd'>{text}</text>",
+                N(x - 22.5),
+                N(y - 10.5),
+                N(x),
+                N(y + 4.5)
+            );
+        }
+        svg_over(&options, &mut plate, s, &flow.0);
+    }
     // The screens: the rail's name's bezel and glass, every dot faintly there.
     let glass_picture = Pixmap::decode_png(crate::skin::GLASS).expect("a built-in picture decodes");
     let mut bezels = Svg::default();

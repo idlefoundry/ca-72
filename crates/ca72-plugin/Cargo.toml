@@ -17,6 +17,7 @@ assert_process_allocs = ["nih_plug/assert_process_allocs"]
 # The plug-in as an application of its own (nih-plug's standalone host), for trying the
 # editor without a host: `cargo run -p ca72-plugin --example standalone --features standalone`.
 standalone = ["nih_plug/standalone"]
+pneumatic-preview = ["standalone-production", "ca72-panel/native-preview"]
 standalone-production = ["nih_plug/standalone-production", "dep:plugin-kit-standalone", "dep:resvg", "fx-host"]
 # Third-party effects after the synth, in helper processes (docs/fx-host.md): the standalone
 # application's only, never the plug-ins'.
@@ -35,6 +36,10 @@ required-features = ["standalone-production"]
 [[bin]]
 name = "ca72-mcp"
 path = "src/bin/mcp.rs"
+
+[[example]]
+name = "pneumatic_preview"
+required-features = ["pneumatic-preview"]
 
 [[example]]
 name = "standalone"

@@ -303,6 +303,8 @@ pub struct DrawerScene {
 /// What the bar shows.
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct BarScene {
+    #[cfg(feature = "native-preview")]
+    pub held: Option<BarTarget>,
     /// The preset's name ("NO PRESET" when none).
     pub name: String,
     /// The preset is in the library (else the name is the last one set, gone since).
