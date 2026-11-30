@@ -26,7 +26,7 @@
 
 The pinned origin/main base is a561a27e135c699823a4360534b3fca5af26348a. The Legion assignment covers source audit and CPU vector drawings at default, compact and 3840 widths. The orchestrator owns the concept critic and authorizes the next stage.
 
-Use bookmatched golden spruce (#ecc992), flamed maple rails (#965a31), satin ebony (#241b18), dark and pale purfling (#4d3022 and #f7dcab), ink (#2b1912), and stock amber display glyphs on smoked glass. Keep engraved legends plain and preserve the stock dot-matrix and seven-segment glyphs. The tailpiece collects the audio trace and the f-hole marks the filter on a reserved patch of spruce. The concept uses the stock proportions as a minimum working footprint and proposes local moves in the upper panel.
+Use bookmatched golden spruce (#ecc992), flamed maple rails (#965a31), satin ebony (#241b18), dark and pale purfling (#4d3022 and #f7dcab), ink (#2b1912), and stock amber display glyphs on smoked glass. Keep engraved legends plain and preserve the stock dot-matrix and seven-segment glyphs. The tailpiece collects the audio trace and the f-hole marks the filter on a reserved patch of spruce. The concept keeps the stock control centres and footprint so its replacement artwork can inherit the existing hit paths.
 
 `Oscillator 1–3 + noise + external/feedback → mixer → ladder filter → loudness amplifier → output controls → tailpiece`
 
