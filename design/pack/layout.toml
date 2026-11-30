@@ -127,18 +127,18 @@ on = "right"
 
 [[control]]
 param = "noise_volume"
-at = [1002, 716]
+at = [1002, 700]
 
 [[control]]
 param = "noise_on"
-at = [1161, 716]
+at = [1161, 700]
 size = [108, 50]
 colour = "blue"
 on = "right"
 
 [[control]]
 param = "osc3_volume"
-at = [960, 550]
+at = [978, 550]
 
 [[control]]
 param = "osc3_on"
@@ -354,7 +354,7 @@ size = 23
 
 [[text]]
 text = "VOLUME"
-at = [981, 144]
+at = [1055, 142]
 size = 18
 
 [[text]]
@@ -379,7 +379,7 @@ size = 17
 
 [[text]]
 text = "NOISE"
-at = [858, 694]
+at = [858, 678]
 size = 17
 
 [[text]]

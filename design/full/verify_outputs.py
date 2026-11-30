@@ -36,12 +36,24 @@ views = {
     "notices":"ultra-notice", "standalone_settings":"standalone-settings", "fx_browser":"fx-browser",
 }
 assert set(views)=={c["surface"] for c in controls}
+# These comparisons catch a surface capture that accidentally left its preceding view active.
+transitions = (
+    ("keys", "global"), ("global", "lfo"), ("keys", "macro"), ("keys", "exp"),
+    ("keys", "arp"), ("fx", "fx-pins"), ("fx", "fx-browser"),
+    ("keys", "presets"), ("presets", "preset-list"), ("presets", "preset-edit"),
+    ("presets", "midi-list"), ("keys", "settings"), ("settings", "settings-submenu"),
+    ("lfo", "lfo-menu"), ("lfo", "modulation-overlay"), ("keys", "parameter-menu"),
+    ("standalone-settings", "standalone-settings-menu"),
+    ("ultra-notice", "ultra-notice-dismissed"), ("keys", "rail-held"),
+    ("quality-lo", "quality-hi"), ("quality-hi", "quality-ultra"),
+)
 pack = out/"pack"
 manifest = json.loads((pack/"manifest.json").read_text())
 physical = {c["param"] for c in manifest["controls"]}
 panel_widths = (3840, 1380)
 # Fixed cloth is a render layer, and its actual alpha must clear source hits, rails and borders.
 loom = Image.open(pack/"loom.png").getchannel("A")
+source_dial_ink = Image.open(out/"native-art/panel-dials.png").getchannel("A")
 shields = Image.new("L",loom.size)
 draw = ImageDraw.Draw(shields)
 s = 3840/3108
@@ -52,14 +64,19 @@ for border in [(0,0,36,1775),(3072,0,3108,1775),(0,0,3108,130),
                (0,925,3108,1041),(0,1759,3108,1775)]:
     draw.rectangle(tuple(round(v*s) for v in border),fill=255)
 with (out/"checks/loom-clearance.tsv").open("w") as stream:
-    print("width\tnonzero_overlap",file=stream)
+    print("width\tsource_hits_and_frame_overlap\tsource_dial_ink_overlap",file=stream)
     for width in panel_widths:
         size = (width,round(loom.height*width/loom.width))
         alpha = loom.resize(size,Image.Resampling.LANCZOS).point(lambda v:255 if v else 0)
         blocked = shields.resize(size,Image.Resampling.LANCZOS).point(lambda v:255 if v else 0)
         count = ImageChops.multiply(alpha,blocked).histogram()[255]
-        print(f"{width}\t{count}",file=stream)
-        assert count == 0, (width,count)
+        upper_size = (width, round(925 * width / 3108))
+        glyphs = source_dial_ink.resize(upper_size,Image.Resampling.LANCZOS)
+        glyphs = glyphs.point(lambda v:255 if v else 0)
+        upper_cloth = alpha.crop((0,0,*upper_size))
+        ink_overlap = ImageChops.multiply(upper_cloth,glyphs).histogram()[255]
+        print(f"{width}\t{count}\t{ink_overlap}",file=stream)
+        assert count == ink_overlap == 0, (width,count,ink_overlap)
 results = []
 for width in panel_widths:
     plates = out/"replay"/str(width)
@@ -79,6 +96,16 @@ for width in panel_widths:
                 count = sum(delta.histogram()[4:])
                 assert count>0, (surface, name)
                 writer.writerow((surface,name,width,proof.height,count))
+
+    with (out/"checks"/f"view-transitions-{width}.tsv").open("w") as stream:
+        writer = csv.writer(stream,delimiter=chr(9),lineterminator=chr(10))
+        writer.writerow(("before","after","different_pixels"))
+        for before,after in transitions:
+            with Image.open(plates/f"{before}.png") as first, Image.open(plates/f"{after}.png") as second:
+                delta = ImageChops.difference(first.convert("RGB"),second.convert("RGB")).convert("L")
+                count = sum(delta.histogram()[4:])
+                assert count>0, (width,before,after)
+                writer.writerow((before,after,count))
 
     # The center of every atlas state has already been verified in pack_assets.py. Replay the
     # startup physical atlas against genuinely blank pixels at the editor's installed scale.
@@ -133,11 +160,19 @@ for width in panel_widths:
                                  "key_press_release_pixels":len(key_poses)}
     assert len(key_poses) == 44, (width,len(key_poses))
 
+with (out/"checks/placement-mapping.tsv").open("w") as stream:
+    writer = csv.writer(stream,delimiter=chr(9),lineterminator=chr(10))
+    writer.writerow(("id","surface","dedicated_atlas","source_view"))
+    for control in controls:
+        atlas = control["element"] if control["element"] in physical else ""
+        writer.writerow((control["id"],control["surface"],atlas,views[control["surface"]]))
+
 summary = {
     "placements":len(controls),
     "host_parameters":len({p for c in controls for p in c["param"]}),
     "non_parameter_placements":sum(not c["param"] for c in controls),
     "surface_proofs_per_width":len(views),
+    "changed_view_pairs_per_width":len(transitions),
     "physical_atlases":len(physical),
     "physical_atlas_frames":sum(s["frames"] for s in manifest["sprites"].values()),
     "startup_physical_pixel_status":dict(Counter(status for width,ident,status in results)),

@@ -3146,8 +3146,8 @@ param = ["noise_on"]
 surface = "upper"
 element = "noise_on"
 states = ["released", "pressed", "noise_on: Off", "noise_on: On"]
-pos = [1161.0, 846.0]
-hit = [1103.0, 817.0, 1219.0, 875.0]
+pos = [1161.0, 830.0]
+hit = [1103.0, 801.0, 1219.0, 859.0]
 
 [[controls]]
 id = "noise_type"
@@ -3168,8 +3168,8 @@ param = ["noise_volume"]
 surface = "upper"
 element = "noise_volume"
 states = ["noise_volume: minimum", "noise_volume: interpolated", "noise_volume: maximum"]
-pos = [1002.0, 846.0]
-hit = [940.0, 784.0, 1064.0, 908.0]
+pos = [1002.0, 830.0]
+hit = [940.0, 768.0, 1064.0, 892.0]
 
 [[controls]]
 id = "note_priority"
@@ -3542,8 +3542,8 @@ param = ["osc3_volume"]
 surface = "upper"
 element = "osc3_volume"
 states = ["osc3_volume: minimum", "osc3_volume: interpolated", "osc3_volume: maximum"]
-pos = [960.0, 680.0]
-hit = [898.0, 618.0, 1022.0, 742.0]
+pos = [978.0, 680.0]
+hit = [916.0, 618.0, 1040.0, 742.0]
 
 [[controls]]
 id = "osc3_waveform"
