@@ -2,6 +2,8 @@
 
 Pneumatic Works preview inventory from `origin/main` at `a561a27e135c699823a4360534b3fca5af26348a`. Each row is in scope. **Drafted** means the region appears in the [2D proof](layout-proof.svg). **Audited** means the source and states are identified for the next wave. Both statuses describe design work.
 
+The [concept replay](concept/replay.md) maps the current 4K and editor-width plates to these source surfaces.
+
 ## Persistent panel and lower views
 
 | Surface | Reach and states | Editor or panel source | Status |
