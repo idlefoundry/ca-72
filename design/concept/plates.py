@@ -152,6 +152,7 @@ def dot_text(image, at, words, pitch=4.0, align="left", colour=AMBER):
     for c,j in dots:
         cx,cy = x+c*pitch,y+j*pitch
         draw.ellipse(pixel_box((cx-radius,cy-radius,cx+radius,cy+radius)),fill=colour)
+    return pixel_box((x+l*pitch-radius,y+t*pitch-radius,x+r*pitch+radius,y+b*pitch+radius))
 
 
 def inset(rect, n):
@@ -235,7 +236,9 @@ def cap_text(image, entries, group):
         words = {"rail.star":"FAV","rail.prev":"<","rail.next":">","rail.settings":"SET",
                  "octave_up":"+","octave_down":"−"}.get(name,entry["label"].upper())
         draw_bounds = entry["hit"]
-        caption(image, entry["pos"], words, 22, width=draw_bounds[2]-draw_bounds[0]-13, audit=group)
+        transport = entry["surface"] == "standalone"
+        caption(image, entry["pos"], words, 20 if transport else 22,
+                width=draw_bounds[2]-draw_bounds[0]-(32 if transport else 13), audit=group)
 
 
 def compose_hero():
@@ -317,14 +320,17 @@ def selected_rail(image, entry, words):
     l,t,r,b = entry["hit"]
     x,y = entry["pos"]
     tint = Image.new("RGBA",image.size)
-    box(tint,(l+13,y-21,r-13,y+21),(167,90,49,101),radius=7)
-    line(tint,((l+18,y+17),(r-18,y+17)),AMBER,2)
-    caption(tint,(x,y),words,22,AMBER,width=r-l-15)
+    transport = entry.get("surface") == "standalone"
+    half = 17 if transport else 21
+    box(tint,(l+13,y-half,r-13,y+half),(167,90,49,101),radius=7)
+    line(tint,((l+18,y+half-4),(r-18,y+half-4)),AMBER,2)
+    caption(tint,(x,y),words,20 if transport else 22,AMBER,width=r-l-(32 if transport else 15))
     return Image.alpha_composite(image,tint)
 
 
 def save(image, name):
-    which = {"global":"global","keys":"keys","lfo":"lfo","macro":"macro",
+    which = {"global":"global","keys":"keys","lfo":"lfo","lfo-pressed":"lfo","macro":"macro",
+             "mixer-pressed":"keys","transport-pressed":"keys",
              "exp":"exp","arp":"arp","fx":"fx","fx-pins":"fx","settings":"settings"}
     if name in which:
         rail = which[name]
@@ -341,24 +347,29 @@ def panel(image, left):
     return result
 
 
-def native_page(image,surface):
+def paste_render(image, filename, rect):
+    a,b,c,d = pixel_box(rect)
+    tile = Image.open(OUT/filename).convert("RGBA")
+    # Cycles border rounding may differ from source coordinates by one native pixel.
+    assert abs(tile.width-(c-a)) <= 2 and abs(tile.height-(d-b)) <= 2, (filename,tile.size,(c-a,d-b))
+    result = image.copy()
+    result.alpha_composite(tile.resize((c-a,d-b),Image.Resampling.LANCZOS),(a,b))
+    return result
+
+
+def native_page(image,surface, *, pressed=False):
     extents = {
         "macro":(0,BAY_Y,370,1775),
         "arp":(370,BAY_Y,3108,BAY_Y+265),
         "fx":(370,BAY_Y,3108,BAY_Y+170),
         "fx_pins":(370,BAY_Y,3108,BAY_Y+370),
     }
-    a,b,c,d = pixel_box(extents.get(surface,(370,BAY_Y,3108,1775)))
-    tile = Image.open(OUT/f"cycles-page-{surface}.png").convert("RGBA")
-    # Cycles border rounding may differ from source coordinates by one native pixel.
-    assert abs(tile.width-(c-a)) <= 2 and abs(tile.height-(d-b)) <= 2, (surface,tile.size,(c-a,d-b))
-    result = image.copy()
-    result.alpha_composite(tile.resize((c-a,d-b),Image.Resampling.LANCZOS),(a,b))
-    return result
+    filename = f"cycles-page-{surface}{'-pressed' if pressed else ''}.png"
+    return paste_render(image,filename,extents.get(surface,(370,BAY_Y,3108,1775)))
 
 
-def hardware_page(image, surface, shorts, values, *, original_print=None):
-    result = native_page(image,surface)
+def hardware_page(image, surface, shorts, values, *, original_print=None, pressed=False):
+    result = native_page(image,surface,pressed=pressed)
     rows = SURFACES[surface]
     if surface == "fx_pins":
         rows = SURFACES["fx"] + rows
@@ -392,16 +403,44 @@ def hardware_page(image, surface, shorts, values, *, original_print=None):
             selected=key in {"arp.up","arp.on","global.voice_mode.poly",
                              "global.stereo_mode.scatter","global.placement.even","global.auto_gain.on","fx.slot1.on"}
             l,t,r,b = e["hit"]
-            caption(result,(x,y),words,22,AMBER if selected else INK,width=r-l-16)
+            footer_key = surface == "lfo" and key.endswith(("_on","_polarity"))
+            if footer_key:
+                width = 32 if key.endswith("_on") else 60
+                state = "pressed" if pressed else "released"
+                caption(result,(x,y),words,18,AMBER if pressed else INK,width=width,
+                        audit=f"lfo {state}")
+            else:
+                caption(result,(x,y),words,22,AMBER if selected else INK,width=r-l-16)
     if original_print:
         native = recolour_native(OUT / "source-layout" / original_print)
         native = native.resize((W,H-px(RAIL_Y)),Image.Resampling.LANCZOS)
         masks = {"lower-print.png": (370,BAY_Y,3080,1750),
-                 "page-lfo-print.png": (370,BAY_Y,3080,1768),
+                 "page-lfo-print.png": (370,BAY_Y,3080,1748),
                  "page-expression-print.png": (370,BAY_Y,3080,1745)}
         a,b,c,d = pixel_box(masks[original_print])
         tile = native.crop((a,b-px(RAIL_Y),c,d-px(RAIL_Y)))
+        if surface == "lfo":
+            source = json.loads((OUT/"source-layout/footer-hits.json").read_text())
+            for bank in source["lfo"]:
+                x,y,w,h = bank["title"]
+                l,t,r,f = pixel_box((x-3,y-5,x+w+3,y+h+5))
+                region = (l-a,t-b,r-a,f-b)
+                ink = tile.crop(region)
+                bounds = ink.getchannel("A").getbbox()
+                assert bounds
+                glyph = ink.crop(bounds)
+                glyph = glyph.resize((round(glyph.width*.86),round(glyph.height*.86)),
+                                     Image.Resampling.LANCZOS)
+                # Keep the source lettering centred on its existing hit target.
+                tile.paste((0,0,0,0),region)
+                tile.alpha_composite(glyph,(round((l+r-glyph.width)/2)-a,
+                                            round((t+f-glyph.height)/2)-b))
         result.alpha_composite(tile,(a,b))
+        if not pressed:
+            # Save the actual alpha that was composited in the reviewed footer.
+            footer = Image.new("L",(W,px(1775)-px(1698)))
+            footer.paste(tile.getchannel("A"),(a,b-px(1698)))
+            footer.save(OUT/"checks"/f"{surface}-footer-ink.png")
     return result
 
 
@@ -442,18 +481,6 @@ def titles_for_lfo():
             labels[f"lfo{i}_{name}"] = {"timed":"SYNC","polarity":"UNI","mode":""}.get(name,name.upper())
         labels[f"lfo{i}.modulates"] = f"MODULATES  {i if i < 3 else 0}"
     return labels
-
-
-def review_crops(image):
-    for name, rect in [
-        ("mixer-rib-junction",(1150,95,1670,756)),
-        ("transport-and-stage-titles",(235,20,1990,154)),
-        ("quality-power-and-phones",(2543,383,3079,874)),
-        ("wheel-control-labels",(20,1045,360,1450)),
-        ("phenolic-and-nickel-shoulder",(0,0,445,255)),
-        ("continuous-nickel-sill",(33,837,1070,939)),
-    ]:
-        image.crop(pixel_box(rect)).save(OUT / "crops" / f"{name}.png")
 
 
 image = compose_hero()
@@ -501,7 +528,14 @@ def compact_frame(image):
 
 
 save(compact_frame(hosted),"compact")
-review_crops(image)
+
+for part,rect in (("mixer",(1115,542,1440,730)),("transport",(1195,22,1805,108))):
+    region = pixel_box(rect)
+    pose = paste_render(image,f"cycles-{part}-pressed.png",rect)
+    for layer in ("static-print.png","dynamic-ink.png"):
+        art = Image.open(OUT/layer).convert("RGBA").crop(region)
+        pose.alpha_composite(art,region[:2])
+    save(pose,f"{part}-pressed")
 
 global_values = {f"global.{k}":v for k,v in
     [("voices","8"),("entropy","36"),("width","65"),("inner","25"),
@@ -521,17 +555,31 @@ save(wheels,"wheels")
 
 lfo = hardware_page(image,"lfo",titles_for_lfo(),{},original_print="page-lfo-print.png")
 save(lfo,"lfo")
+lfo_pressed = hardware_page(image,"lfo",titles_for_lfo(),{},original_print="page-lfo-print.png",pressed=True)
+save(lfo_pressed,"lfo-pressed")
 macro_panel = native_page(image,"macro")
 for entry in SURFACES["macro"]:
     if entry["kind"] == "display":
-        dot_text(macro_panel,entry["pos"],f"MACRO {entry['id'][5]}",3.5,align="center")
+        bounds = dot_text(macro_panel,entry["pos"],f"MACRO {entry['id'][5]}",3.15,align="center")
+        CAPTIONS["macro glass"].append((entry["id"],bounds))
 save(macro_panel,"macro")
 
 expr_names = {"exp.input":"MPE LOWER","exp.last":"CHANNEL 3","exp.modulates":"MODULATES   2"}
 expr_values = {f"{k}.readout":v for k,v in
     [("pressure_filter","18"),("pressure_mod","25"),("timbre_filter","-12"),
      ("timbre_mod","-0.8"),("velocity_curve","50"),("velocity_floor","10")]}
-save(hardware_page(image,"exp",expr_names,expr_values,original_print="page-expression-print.png"),"exp")
+exp_panel = hardware_page(image,"exp",expr_names,expr_values,original_print="page-expression-print.png")
+save(exp_panel,"exp")
+
+for name,proof,rect in (
+    ("global-footer",global_panel,(390,1595,3085,1775)),
+    ("lfo-footer-pressed",lfo_pressed,(390,1660,3070,1775)),
+    ("expression-footer",exp_panel,(640,1595,2710,1775)),
+    ("macro-bottom-jacks",macro_panel,(19,1512,352,1775)),
+    ("mixer-overload-clearance",image,(1104,553,1444,754)),
+    ("transport-and-stage-titles",image,(990,0,1990,153)),
+):
+    proof.crop(pixel_box(rect)).save(OUT/"crops"/f"{name}.png")
 
 arp_names = {"arp_up_down":"UP/DOWN","arp_rate":"RATE","arp_octaves":"OCTAVES","arp_gate":"GATE","arp_swing":"SWING",
              "arp.up_down":"UP/DOWN"}
@@ -840,9 +888,9 @@ save(dismissed,"ultra-first-use-dismissed")
 
 # Each of the canonical source surfaces appears as its own plate or in an identified composition.
 coverage = {
-    "upper":"keys; compact", "wheels":"wheels", "keys":"keys", "global":"global",
-    "lfo":"lfo", "macro":"macro", "exp":"exp", "arp":"arp", "fx":"fx", "fx_pins":"fx-pins",
-    "rail":"keys; plugin; compact", "window":"keys; compact", "standalone":"standalone",
+    "upper":"keys; compact; mixer-pressed", "wheels":"wheels", "keys":"keys", "global":"global",
+    "lfo":"lfo; lfo-pressed", "macro":"macro", "exp":"exp", "arp":"arp", "fx":"fx", "fx_pins":"fx-pins",
+    "rail":"keys; plugin; compact", "window":"keys; compact", "standalone":"standalone; transport-pressed",
     "presets":"presets", "preset_list":"preset-list; presets", "preset_edit":"preset-edit",
     "midi_list":"midi-list", "settings":"settings; settings-study", "settings_submenu":"settings-submenu",
     "parameter_menu":"parameter-menu; parameter-menu-open", "lfo_menu":"lfo-menu; lfo-menu-open", "modulation_overlay":"modulation-overlay; modulation-routed",
@@ -942,6 +990,11 @@ with (OUT/"checks/caption-clearance.tsv").open("w") as report:
             gap,name,other=min(distances)
             print(f"{group}	{name}	{other}	{gap:.3f}",file=report)
             assert gap >= .5, (group,name,other,gap)
+
+(OUT/"checks/caption-boxes.json").write_text(json.dumps({
+    name: list(dict.fromkeys(records)) for name,records in CAPTIONS.items()
+    if name in {"standalone upper","transport","mixer caps","lfo released","lfo pressed","macro glass"}
+},indent=2) + "\n")
 
 expected = (len(MANIFEST),len({p for c in MANIFEST for p in c["param"]}),sum(not c["param"] for c in MANIFEST))
 assert expected == (453,155,314)

@@ -785,7 +785,12 @@ fn overlays(inv: &mut Inventory, arrangement: &Arrangement) {
         ca72_plugin::editor::FIRST_USE_ULTRA_DISMISS,
         "dismiss",
         rect((left, top, right - left, bottom - top)),
-        &["hidden", "first_use_whole_core", "first_use_split_voice", "dismissed"],
+        &[
+            "hidden",
+            "first_use_whole_core",
+            "first_use_split_voice",
+            "dismissed",
+        ],
     )
     .label = "CLICK TO CLOSE".into();
 }

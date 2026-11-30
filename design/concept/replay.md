@@ -1,8 +1,8 @@
-# Streamline Broadcast · native concept round two
+# Streamline Broadcast · native concept round three
 
 Mode B, CA-72 preview, all source surfaces. The original [brief](../brief.md),
 [material recipes](../materials.toml), and [draft evidence](../verification.md) record
-the design inputs. The [round-two changes](changes-round-2.md), [native layout](../pack/layout.toml) and
+the design inputs. The [round-three changes](changes-round-3.md), [native layout](../pack/layout.toml) and
 [live manifest](../controls.toml) supersede the draft coordinates for this review.
 This stage is ready for an independent concept verdict once the committed evidence
 is frozen. The instrument's full runtime preview is the following stage.
@@ -67,12 +67,8 @@ out="$HOME/plugin-ui-renders/ca-72/streamline-broadcast/replay"
 mkdir -p "$out/checks" "$out/tmp"
 export CARGO_TARGET_DIR="$out/cargo-target" TMPDIR="$out/tmp"
 bash design/concept/replay-source.sh "$out"
-nice cargo test --locked -j2 -p ca72-plugin --lib \
-  ultra_first_use_dismiss_consumes_press_on_both_window_sizes
-CA72_DIALOG_EVIDENCE="$out/source-layout/dialog" nice cargo test --locked -j2 \
-  -p ca72-plugin --features standalone-production --lib standalone_settings::tests \
-  -- --test-threads=1
-nice cargo test --locked -j2 -p ca72-panel --lib
+bash design/concept/replay-transitions.sh "$out"
+nice cargo test --locked -j2 -p ca72-panel --lib -- --test-threads=2
 nice cargo clippy --locked -j2 -p ca72-plugin --features standalone-production \
   --test panel_3d_inventory -- -D warnings
 nice cargo clippy --locked -j2 -p ca72-panel --example export_concept_art -- -D warnings
@@ -80,6 +76,7 @@ nice cargo clippy --locked -j2 -p ca72-panel --example export_concept_art -- -D 
 flock --verbose "$HOME/plugin-ui-themes/shared/omarchy-cycles.lock" bash -c '
   set -e
   uptime
+  cat /proc/pressure/{cpu,memory,io}
   free -h
   df -h "$1"
   nvidia-smi --query-gpu=utilization.gpu,memory.used,memory.total --format=csv
@@ -91,7 +88,7 @@ nice python -B design/concept/plates.py "$out"
 nice python -B design/concept/audit.py "$out"
 ```
 
-The folder `~/plugin-ui-renders/ca-72/streamline-broadcast/concept-2` contains the
+The folder `~/plugin-ui-renders/ca-72/streamline-broadcast/concept-3` contains the
 builder's files, including `concept-commit.txt`, `concept.sha256` and the file index.
 Run `sha256sum -c concept.sha256` from that folder to check the exact set.
 
@@ -105,31 +102,32 @@ Run `sha256sum -c concept.sha256` from that folder to check the exact set.
 | Six 1:1 crops | `crops/` |
 | Travel and fixture state exemplars | `travel-switch.png`, `travel-button.png`, `travel-keys.png`, `travel-panic.png`, `travel-navigation.png`, `rotary-states.png`, `selector-states.png`, `toggle-states.png`, `lamp-states.png`, `quality-states.png`, `conditional-controls.png`, `conditional-bank-labelled.png`, `conditional-bank-default.png`, `dormant-phones.png` |
 | Source glyphs and runtime layout | `native-art/`, `source-layout/`, `default-pack.png` |
-| Source and geometry checks | `checks/source-replay.log`, `checks/completeness-*.log`, `checks/live-inventory.log`, `checks/upper-pixels.tsv`, `checks/scene-elements.tsv`, `checks/lighting.tsv` |
+| Source and geometry checks | `checks/source-replay.log`, `checks/final-inventory.log`, `checks/completeness-*.log`, `checks/live-inventory.log`, `checks/inventory-delta.txt`, `checks/upper-pixels.tsv`, `checks/scene-elements.tsv`, `checks/lighting.tsv` |
 | Glyph and travel checks | `checks/caption-clearance.tsv`, `checks/dot-centering.tsv`, `checks/travel.tsv` |
+| Footer and pressed-state clearance | `source-layout/footer-hits.json`, `checks/physical-clearance.json`, `checks/*-footer-ink.png`, `checks/neighbour-clearance.tsv`, `checks/source-transitions.log` |
 
 ## Concept checklist
 
-| §6 | Evidence and next stage |
-|---|---|
-| 1 Materials | Burgundy filled phenolic and nickel are separate textured PBR materials. The shared-rig render uses subdued dielectric specular, zero coat, and anisotropy on nickel. Review the shoulder, mixer junction and knobs at 1:1. |
-| 2 References | The four original sources in the brief inform the wrap, case, dial and plating. The shape and routing are original. |
-| 3 Atlas borders | Runtime atlases and shadow calibration follow concept approval. |
-| 4 Shadow and print | Geometry and caption crops checked against the compiled pack. Final atlas shadows will need the same check. |
-| 5 One rig | Both native rail variants and all physical pages share one scene, camera and light rig. The lighting log samples across stage boundaries. |
-| 6 Dynamic layers | Blank face has blank glass and unlit lenses. Caption ink and live amber states are separate. PHONES is fitted but dormant in the full and static scenes, with a separate part crop. |
-| 7 Rotary and select | Continuous rotary and four filter detents are physical studies. Runtime drag and interpolation follow concept approval. |
-| 8 Lamps | Four brightness exemplars use the compact linear-light overlay. LO/HI/ULTRA reuse the source QUALITY art. |
-| 9 States | Physical switch, button, two key types, Panic and navigation show travel. Active page caps, conditional keys, settings and chooser examples have separate plates. Full atlas state matrix follows approval. |
-| 10 Captions | Glyph bounds centre the cream ink on each marked cap. Native art supplies dot-matrix, seven-segment, wave shapes and timed scales. Check the actual 1380 px frame alongside the 4K image. |
-| 11 Proportions | Stock control hit dimensions; matching rounded left and right shell margins and trim. |
-| 12 Geometry | The converging ribs and shallow locating surfaces are part of the shell design. Inspection shares the orthographic rig. |
-| 13 Resolution | Native 3840-wide Cycles views and a direct 1380-wide hero. Default companion plates use the stock width. |
-| 14 Lower bay | Cycles hardware for KEYS, GLOBAL, LFO, MACRO, EXP, ARP and FX/pins. Overlay state illustrations preserve the source hierarchy. |
-| 15 Hosted app | Preview concept. Live host integration belongs to an editor target. |
-| 16 Performance | Interactive 4K behaviour follows approval. |
-| 17 DSP flow | Three oscillator ribs converge at the mixer, including its auxiliary noise and external inputs. The common rib crosses FILTER, AMPLIFIER and MAIN OUTPUT. A-440 enters at the amplifier. Feedback returns via the preamp control. Standalone FX follow the synth output. Modulation is visible only in its live routing proof. |
-| 18 Completeness | Compiled manifest replay plus all three negative checks. The render audit validates physical scene names, bounds and native registration. Full compositor hit and interaction replay follows approval. |
+| §6 | Builder verdict | Evidence |
+|---|---|---|
+| 1 Materials | Pass | Filled phenolic and nickel retain distinct highlights at 1:1 on the shoulder, mixer junction and knob studies. |
+| 2 References | Pass | The four sources in the brief inform the case, dial and plating. The shape and routing are original. |
+| 3 Atlas borders | Full build | Runtime atlases and shadow calibration follow concept approval. |
+| 4 Shadow and print | Pass | Checked the lettering and shadows at native and stock width. Final atlas shadows need the same check. |
+| 5 One rig | Pass | Both rail variants and all physical pages use the same camera, lights and colour settings. The lighting log measures stage boundaries. |
+| 6 Dynamic layers | Pass | Blank glass, unlit lenses and a fitted dormant PHONES jack on the static face. Caption ink, live amber values and cables are separate. |
+| 7 Rotary and select | Pass | Continuous rotary and four selector detents are visible in physical studies. Runtime drag and interpolation follow approval. |
+| 8 Lamps | Pass | Four brightness exemplars use a linear-light overlay. LO/HI/ULTRA reuse the source QUALITY art. |
+| 9 States | Pass | Travel proofs cover the switch, button, natural and sharp keys, PANIC and navigation. LFO, mixer and transport have full-panel press studies at both widths. |
+| 10 Captions | Pass | Checked glyph centring and the footer, mixer and transport clearances at both widths. Source art supplies dot-matrix, seven-segment and waveform glyphs. |
+| 11 Proportions | Pass | Measured stock hit dimensions and inspected the rolled shell and matching left/right margins. |
+| 12 Geometry | Pass | The lower return clears the footer. The MACRO hit regions and nearby fixture footprints were checked at both widths. |
+| 13 Resolution | Pass | Native 3840-wide Cycles views, direct 1380-wide hero and stock-width companion plates. |
+| 14 Lower bay | Pass | Inspected hardware for KEYS, GLOBAL, LFO, MACRO, EXP, ARP and FX/pins, with source-shaped overlays. |
+| 15 Hosted app | N/A | Preview target. |
+| 16 Performance | Full build | Interactive 4K timing follows approval. |
+| 17 DSP flow | Pass | Three oscillator ribs and separate noise and external inputs converge at the mixer. One common rib crosses FILTER, AMPLIFIER and OUTPUT. A-440 enters at the amplifier. Feedback returns via the preamp control. Standalone FX follow synth output. |
+| 18 Completeness | Pass | The compiled source replay and three negative checks pass. The concept audit verifies scene names, affected bounds and native registration. |
 
 The independent concept pass, exported production atlases, live interaction, performance,
 host builds and final release review are outside this frozen concept. Use the replay
@@ -137,27 +135,26 @@ and check logs to distinguish this stage's verified items from the remaining ful
 
 ## §4 verification
 
-| Check | Round-two result |
+| Check | Round-three result |
 |---|---|
 | §4.1 Source inventory | The source replay walks `Params::param_map()`, loads the panel arrangement, and reads the editor inventories. The Audio & MIDI rows and paging hit regions follow the production dialog. The ULTRA notice follows the editor's click-consuming branch. |
 | §4.2 Manifest | The live dump matches `design/controls.toml` byte for byte. There are 453 distinct placement IDs across 25 surfaces. |
 | §4.3 Source check | The filled manifest passes with zero missing, duplicate, extra or unmapped IDs. The empty, REFRESH-only omission and ULTRA-only omission cases each fail with their expected IDs or count. |
 | §4.3 Scene check | The concept audit finds 313 named Blender elements and accounts for 140 compositor placements. Exported per-state atlases and their manifest are full-build checks. |
-| §4.3 Render check | Stock upper sizes and hit centres pass source replay. The audit checks 44 moving centres, the five conditional centres, PHONES, the shared output rib and stock-width registration. Per-control overlap and compositor hit testing are full-build checks. |
-| §4.3 Interaction check | Source tests exercise REFRESH by mouse and keyboard, both paging directions, and ULTRA dismissal over POWER in both window sizes. The live all-control interaction replay follows concept approval. |
+| §4.3 Render check | Stock upper sizes and hit centres pass source replay. The audit checks 44 moving centres, the five conditional centres, PHONES, the shared output rib and stock-width registration. Footer glyph masks and projected clearances cover the affected neighbours in both press poses. The full-build replay covers every compositor hit. |
+| §4.3 Interaction check | Stock source tests exercise LFO ON through its title or cap, UNI, MACRO patching, standalone transport, REFRESH by mouse and keyboard, both paging directions, and ULTRA dismissal over POWER in both window sizes. The live all-control interaction replay follows concept approval. |
 
 ## Builder verification
 
 - The half-cap-height check passed for the measured caption groups. The source title geometry, stage captions and visible controls were also checked where the standalone transport meets the mixer and filter.
   The measured live-ink samples centre within 0.5 native pixel.
-- The 36 paired proofs cover all 25 manifest surfaces. The scene audit resolves 313 physical
+- The 39 paired proofs cover all 25 manifest surfaces. The scene audit resolves 313 physical
   names in Blender and identifies 140 compositor entries. The upper pixel check observes
   all 44 normal moving controls where drawn. The bank study shows both TIMED dials
   and all three MOD selectors. The conditional centre check compares each location
   with the hidden base state. The direct 1380 px render registers within one
   pixel of the scaled 4K frame at every tested centre.
 - Panel library tests passed 129 with nine ignored. The feature-enabled standalone dialog
-  suite passed seven in a serial replay. Earlier runs recorded intermittent fake-host
-  shutdown timeouts and remain under `tmp/diagnostics`. The isolated MIDI test and the final full
-  dialog suite passed. Clippy passed for the inventory with the production standalone
+  suite passed seven in a serial replay. The six targeted editor transition tests and the
+  first-use ULTRA test passed separately. Clippy passed for the inventory with the production standalone
   feature and for the source-art exporter, with warnings treated as errors.

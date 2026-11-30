@@ -5,10 +5,10 @@ controls = 8
 [fixtures]
 power = [2918, 620]
 lamp = [3028, 620]
-overload = [1215, 556]
+overload = [1225, 558]
 ultra = [2690, 489]
 phones = [2918, 305, 34]
-plate = [1632, -113]
+plate = [1632, -103]
 screws = [[99, -78, 7], [3009, -78, 7]]
 
 [[control]]
@@ -338,7 +338,7 @@ size = 26
 
 [[text]]
 text = "OVERLOAD"
-at = [1215, 513]
+at = [1200, 519]
 size = 22
 
 [[text]]

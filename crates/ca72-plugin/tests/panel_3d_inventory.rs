@@ -125,6 +125,42 @@ fn panel_3d_manifest_covers_the_live_editor() {
         None => Arrangement::official(),
     };
     let letters = Layout::measure_in(&Fonts::default(), Lettering::Standard, &arrangement);
+    if let Some(path) = std::env::var_os("CA72_FOOTER_EVIDENCE") {
+        use ca72_panel::controls::lfo_index;
+        use ca72_panel::strip::{lfo, macros};
+        use serde_json::json;
+
+        let lfos = (0..4)
+            .map(|n| {
+                let p = lfo::places(n);
+                let title = lfo::LfoTarget::Title(n);
+                let (x, y) = lfo::target_centre(title);
+                assert_eq!(lfo::hit(x, y), Some(title));
+                for (part, (x, y)) in [(8, p.on), (7, p.polarity)] {
+                    assert_eq!(
+                        interact::hit_lfo(&letters, x, y),
+                        Some(Target::Control(lfo_index(n, part)))
+                    );
+                }
+                json!({"title": lfo::title(n), "on": p.on, "polarity": p.polarity})
+            })
+            .collect::<Vec<_>>();
+        let macro_jacks = (4..6)
+            .map(|n| {
+                let (x, y) = macros::jack_at(n);
+                let radius = macros::COLLAR + 2.0;
+                assert_eq!(macros::hit(x, y), Some(macros::MacroTarget::Jack(n)));
+                assert_eq!(macros::hit(x, y + radius + 0.25), None);
+                json!({"number": n + 1, "centre": [x, y], "radius": radius})
+            })
+            .collect::<Vec<_>>();
+        let evidence = json!({"lfo": lfos, "macro_jacks": macro_jacks});
+        std::fs::write(
+            path,
+            serde_json::to_string_pretty(&evidence).expect("footer geometry JSON"),
+        )
+        .expect("write footer geometry evidence");
+    }
     let official = Arrangement::official();
     for (i, control) in arrangement.controls.iter().enumerate() {
         if control.place != Place::Panel {

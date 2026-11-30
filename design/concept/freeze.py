@@ -24,9 +24,16 @@ must_exist = (
     "conditional-bank-labelled.png", "conditional-bank-default.png",
     "source-layout/ultra-first-use.json", "plates/ultra-first-use.png",
     "default/ultra-first-use-compact.png",
+    "source-layout/footer-hits.json", "checks/source-transitions.log",
+    "checks/physical-clearance.json", "checks/neighbour-clearance.tsv",
+    "checks/global-footer-ink.png", "checks/lfo-footer-ink.png", "checks/exp-footer-ink.png",
+    "plates/lfo-pressed.png", "default/lfo-pressed.png",
+    "plates/mixer-pressed.png", "default/mixer-pressed.png",
+    "plates/transport-pressed.png", "default/transport-pressed.png",
 )
 for relative in must_exist:
     assert (OUT/relative).stat().st_size, relative
+assert 3<=len(list((OUT/"crops").glob("*.png")))<=6
 
 files = [p for p in sorted(OUT.iterdir()) if p.is_file() and
          p.suffix in {".png",".blend",".txt"}]

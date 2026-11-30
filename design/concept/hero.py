@@ -20,6 +20,7 @@ OUT = Path(sys.argv[-1])
 DRAW_WIDTH, DRAW_HEIGHT = 3108, 1775
 SCALE = 0.680 / DRAW_WIDTH
 RAIL_Y = 925
+LOWER_EDGE = 1768
 WIDTH = 3840
 HEIGHT = round(WIDTH * DRAW_HEIGHT / DRAW_WIDTH)
 SVG = "{http://www.w3.org/2000/svg}"
@@ -146,19 +147,19 @@ def draw_stationary():
               (33,-.0012),(43,-.0008)], shell)
     moulding("Upper phenolic face",1554,473,3019,887,51,
              [(0,-.004),(0,-.00055),(3,0)], face)
-    moulding("Lower phenolic face",1554,1394,3019,671,49,
+    moulding("Lower phenolic face",1554,(1058+LOWER_EDGE)/2,3019,LOWER_EDGE-1058,49,
              [(0,-.004),(0,-.00055),(3,0)], face)
-    # A single continuous sill and a narrow independent bead. Separate heights
-    # keep the bright interfaces free of coplanar line artifacts.
+    # Nickel terminates the upper fascia. The lower well has a plain rolled
+    # phenolic return so that the shared stock footer sits on one printing plane.
     rib("upper continuous nickel sill",[(58,916),(3050,916)],7, z=.00015)
-    rib("lower continuous nickel sill",[(82,1737),(3026,1737)],6, z=.00015)
     block("preset cross rail",1554,979,3020,100,.005,-.0012,rail,.0019)
-    moulding("Left hand well",190,1394,302,673,32,
+    moulding("Left hand well",190,(1057+LOWER_EDGE)/2,302,LOWER_EDGE-1057,32,
              [(0,-.0012),(0,.00005),(3,.00021)],rail)
     moulding("Quality recess",2716,692,265,275,23,
              [(0,-.0012),(0,.000015),(2,.00019)],rail)
     for x in (98,3010):
-        for y in (60,890,1728):
+        # The lower fasteners mount from underneath the casting.
+        for y in (60,890):
             turned("nickel screw",x,y,[(0,.0013),(8,.0013),(8,.0021),(6,.0026),(0,.0026)],nickel,36)
             rib("screw slot",[(x-5,y+3),(x+5,y-3)],1.8,material=dark,z=.00262)
     for i, y in enumerate((225,410,595),1):
@@ -222,9 +223,15 @@ def control_layers(name, x, y, w, h, kind):
             handle.rotation_euler.x = radians(14)
             return (handle,)
         vertical = h > w
-        if name.endswith("_timed") or name.endswith("_shape_mod") or name == "lfo1_on":
+        if name.endswith("_timed") or name.endswith("_shape_mod"):
             w, h = 60, 24
             vertical = False
+        elif name.startswith("lfo") and name.endswith("_on"):
+            # The source hit includes the adjacent title. The physical cap
+            # sits at its own centre and remains the size of a short key.
+            w, h = 46, 24
+        elif name.startswith("lfo") and name.endswith("_polarity"):
+            w, h = 80, 28
         else:
             w, h = max(20,w-8), max(17,h-8)
         block(name + ".cap well", x, y, w+4, h+4, .0019, .00012, rail, .00042)
@@ -247,7 +254,8 @@ def control_layers(name, x, y, w, h, kind):
         return (turned(name, x, y, [(0,.0018),(r*.71,.0018),(r*.69,.0032),(r*.58,.0048),
                        (r*.31,.0054),(0,.00545)], lens, 56),)
     if kind in {"display", "field"}:
-        return (window(name,x,y,max(10,w-7),max(10,h-7)),)
+        height = h if name.startswith("macro") and name.endswith("/name") else h-7
+        return (window(name,x,y,max(10,w-7),max(10,height)),)
     if kind == "wheel":
         block(name + ".well", x,y,w-4,h-5,.003,.0001,rail,.0009)
         body = block(name,x,y,w*.76,h*.76,.007,.0026,dark,.0016)
@@ -261,7 +269,12 @@ def control_layers(name, x, y, w, h, kind):
 def control(entry):
     x, y = entry["pos"]
     x0,y0,x1,y1 = entry["hit"]
-    return control_layers(entry["element"], x,y,x1-x0,y1-y0,entry["kind"])
+    h = y1-y0
+    if entry["surface"] == "standalone":
+        # Sit the window and caps inside the rolled shoulder and preserve the
+        # taller public click targets from the source layout.
+        h = 58
+    return control_layers(entry["element"], x,y,x1-x0,h,entry["kind"])
 
 
 def key_mesh(group):
@@ -343,6 +356,29 @@ def show(items, visible):
         item.hide_render = not visible
 
 
+def bounds(items):
+    """Project the evaluated part bounds into source drawing coordinates."""
+    points = [item.matrix_world @ Vector(corner) for item in items for corner in item.bound_box]
+    xs = [p.x/SCALE + DRAW_WIDTH/2 for p in points]
+    ys = [DRAW_HEIGHT/2 - p.y/SCALE for p in points]
+    return [min(xs),min(ys),max(xs),max(ys)]
+
+
+def capture_group(entries, state, assemblies):
+    bpy.context.view_layer.update()
+    for entry in entries:
+        clearance_geometry.setdefault(entry["surface"], {}).setdefault(state, {})[entry["id"]] = {
+            "body": bounds(assemblies[entry["id"]]),
+            "face": bounds((bpy.data.objects[entry["element"]],)),
+        }
+
+
+def travel_pose(caps, pressed):
+    for cap in caps:
+        cap.location.z += -.0018 if pressed else .0018
+        cap.rotation_euler.x = radians(12) if pressed else 0
+
+
 def conditional_bank(assembly, fixtures):
     ids = [name for name in assembly if name.startswith("osc") and
            name.endswith(("_timed","_shape_mod"))]
@@ -363,6 +399,7 @@ assert device == "OPTIX", f"Expected the leased OptiX GPU, got {device}"
 scene.cycles.adaptive_threshold = .035
 print(f"Cycles {device}, native {WIDTH}x{HEIGHT}", flush=True)
 setup_studio_lights(scene, center=(0,0,0))
+bpy.data.lights["FillSoftbox"].energy = 3.3
 bpy.context.preferences.filepaths.save_version = 0
 make_ortho_cam(scene,0,0,WIDTH,HEIGHT,WIDTH/.680)
 
@@ -406,6 +443,26 @@ show(phone_parts,True)
 show(conditional_parts,False)
 switches["quality"].rotation_euler.x = 0
 render("cycles-hero.png", samples=36)
+
+clearance_geometry = {}
+near_mixer = {"osc3_on","overload","noise_on","ext_on","noise_volume","noise_type",
+              "ext_volume","feedback","osc3_volume"}
+mixer_entries = [e for e in SCENE_MAP if e["id"] in near_mixer]
+transport_entries = [e for e in SCENE_MAP if e["surface"]=="standalone"]
+for entries in (mixer_entries,transport_entries):
+    capture_group(entries,"released",assembly)
+mixer_switches = [switches[name] for name in ("osc3_on","noise_on","ext_on")]
+for cap in mixer_switches:
+    cap.rotation_euler.y *= -1
+capture_group(mixer_entries,"pressed",assembly)
+render("cycles-mixer-pressed.png",(1115,542,1440,730))
+for cap in mixer_switches:
+    cap.rotation_euler.y *= -1
+transport_caps = [fixtures[e["id"]][0] for e in transport_entries if e["kind"]=="button"]
+travel_pose(transport_caps,True)
+capture_group(transport_entries,"pressed",assembly)
+render("cycles-transport-pressed.png",(1195,22,1805,108))
+travel_pose(transport_caps,False)
 
 # Assemble a second native camera image for the plug-in rail. The housing stays
 # in place beneath it and the standalone corner is hidden in the scene itself.
@@ -508,16 +565,21 @@ for name in ("octave_up","octave_down","keyboard_range"):
 
 wheel_objects = set().union(*(assembly[e["id"]] for e in SCENE_MAP if e["surface"]=="wheels"))
 alternates = {}
+alternate_assemblies = {}
 for page in ("global","lfo","macro","exp","arp","fx","fx_pins"):
     before = set(bpy.data.objects)
+    page_parts = {}
     if page in {"arp","fx","fx_pins"}:
         depth = {"arp":265,"fx":170,"fx_pins":370}[page]
         block(f"{page} drawer",1726,1041+depth/2,2704,depth,.003,.00035,rail,.0008)
     for entry in SCENE_MAP:
         if entry["surface"]==page:
+            existing = set(bpy.data.objects)
             control(entry)
+            page_parts[entry["id"]] = set(bpy.data.objects)-existing
     objects = set(bpy.data.objects)-before
     alternates[page] = objects
+    alternate_assemblies[page] = page_parts
     show(objects,False)
 
 for page,objects in alternates.items():
@@ -534,10 +596,31 @@ for page,objects in alternates.items():
     if page=="fx_pins":
         show([o for o in alternates["fx"] if o.name != "fx drawer"],True)
     render(f"cycles-page-{page}.png",region, samples=24)
+    if page in {"global","lfo","macro","exp"}:
+        entries = [e for e in SCENE_MAP if e["surface"]==page and e["hit"][3]>1530]
+        capture_group(entries,"released",alternate_assemblies[page])
+    if page=="lfo":
+        caps = [bpy.data.objects[e["element"]] for e in entries
+                if e["id"].endswith(("_on","_polarity"))]
+        travel_pose(caps,True)
+        capture_group(entries,"pressed",alternate_assemblies[page])
+        render("cycles-page-lfo-pressed.png",region,samples=24)
+        travel_pose(caps,False)
     show(objects,False)
     show(alternates["fx"],False)
     show(keyboard_objects,True)
     show(wheel_objects,True)
+
+fixture_geometry = {o.name: bounds((o,)) for o in bpy.data.objects
+                    if o.name.startswith(("nickel screw","screw slot","expanded grip notch"))}
+assert "lower continuous nickel sill" not in bpy.data.objects
+assert len([key for key in fixture_geometry if key.startswith("nickel screw")]) == 4
+(OUT/"checks/physical-clearance.json").write_text(json.dumps({
+    "lower_flat_edge": LOWER_EDGE-3,
+    "upper_flat_edge": 473-887/2+3,
+    "fixtures": fixture_geometry,
+    "states": clearance_geometry,
+},indent=2,sort_keys=True) + "\n")
 
 with (OUT/"checks/scene-elements.tsv").open("w") as report:
     print("surface\tid\telement\tconcept layer",file=report)

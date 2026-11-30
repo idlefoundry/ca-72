@@ -57,6 +57,7 @@ rg 'missing: \["notices\.ultra_first_use_dismiss"\]' "$out/checks/completeness-w
 
 mkdir -p "$out/source-layout"
 export CA72_ULTRA_EVIDENCE="$out/source-layout/ultra-first-use.json"
+export CA72_FOOTER_EVIDENCE="$out/source-layout/footer-hits.json"
 
 CA72_3D_DUMP=1 "${gate[@]}" > "$out/checks/live-inventory.log" 2>&1
 sed -n '/^BEGIN CA72 MANIFEST$/,/^END CA72 MANIFEST$/p' "$out/checks/live-inventory.log" \
