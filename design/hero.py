@@ -256,7 +256,7 @@ def controls(parts, mats, font, rows, active_stages):
         x, y = c["pos"]
         left, top, right, bottom = c["hit"]
         width, height = right - left, bottom - top
-        caption = c["label"]
+        caption = {"mod_mix": "MOD MIX", "osc_mod": "OSC MOD"}.get(identifier, c["label"])
         label_at = (x, bottom + 12)
         if kind in {"knob", "selector"}:
             factor = min(width, height) * SCALE * .75 / .0216

@@ -71,7 +71,7 @@ def control(c, dy=0, stock_art=None):
     y, t, b = y + dy, t + dy, b + dy
     width, height = r - l, b - t
     kind = c["kind"]
-    label = c["label"]
+    label = {"mod_mix": "MOD MIX", "osc_mod": "OSC MOD"}.get(c["id"], c["label"])
     if kind in {"knob", "selector"}:
         radius = min(width, height) * .38
         body = circle(x, y, radius, DARK, "#201e1b")
