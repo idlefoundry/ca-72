@@ -18,7 +18,6 @@ sys.path.insert(0, str(ROOT / "tools/panel-3d"))
 from build_cabinet import beveled_box, lathe, mesh_object
 from studio_rig import hex_to_lin, make_ortho_cam, reset_scene, setup_studio_lights
 
-OUT = Path(sys.argv[-1])
 DRAW_WIDTH, DRAW_HEIGHT = 1554, 887.5
 SCALE = 0.680 / DRAW_WIDTH
 WIDTH = 3840
@@ -104,8 +103,9 @@ def block(name, x, y, w, h, depth, z, material, radius=0.00045):
     return beveled_box(name, (w * SCALE, h * SCALE, depth), world(x, y, z), material, radius, 3)
 
 
-def turned(name, x, y, profile, material, segments=48):
-    obj = lathe(name, [(r * SCALE, z) for r, z in profile], material, segments=segments)
+def turned(name, x, y, profile, material, segments=48, *, closed=False):
+    obj = lathe(name, [(r * SCALE, z) for r, z in profile], material,
+                segments=segments, closed=closed)
     obj.location = world(x, y)
     return obj
 
@@ -469,58 +469,59 @@ def render(path, region=None, samples=32):
     bpy.ops.render.render(write_still=True)
 
 
-scene, device = reset_scene(32)
-assert device in {"OPTIX", "CUDA"}, f"Expected the leased GPU, got {device}"
-scene.cycles.adaptive_threshold = .025
-print(f"Cycles {device}, native {WIDTH}x{HEIGHT}", flush=True)
-setup_studio_lights(scene, center=(0.0, 0.0, 0.0))
-bpy.context.preferences.filepaths.save_version = 0
-make_ortho_cam(scene, 0, 0, WIDTH, HEIGHT, WIDTH/.680)
-fonts = {bold: bpy.data.fonts.load(str(FONT_DIR / f"URWGothic-{name}.otf"))
-         for bold, name in [(False, "Book"), (True, "Demi")]}
-iron = finish("pw.iron.sandcast", "#211f1c", .82, .16,
-              grain=((1250,1460,1180), "#181715", "#302c27"), bump=.00012)
-pipe_iron = finish("pw.iron.pipe", "#292622", .61, .11,
-                   grain=((1300,1500,1400), "#201e1c", "#38332d"), bump=.00011)
-walnut = finish("pw.walnut.oiled", "#3c2319", .55,
-                grain=((28,580,490), "#23130d", "#5b331e"), bump=.00015)
-brass = finish("pw.brass.satin", "#ae904d", .42, 1.0)
-brass.node_tree.nodes.get("Principled BSDF").inputs["Anisotropic"].default_value = .30
-cap_brass = brass.copy()
-cap_brass.name = "pw.brass.satin.turned"
-nodes = cap_brass.node_tree
-coord = nodes.nodes.new("ShaderNodeTexCoord")
-radius = nodes.nodes.new("ShaderNodeVectorMath")
-radius.operation = "LENGTH"
-nodes.links.new(coord.outputs["Object"], radius.inputs[0])
-bands = nodes.nodes.new("ShaderNodeMath")
-bands.operation = "MULTIPLY"
-bands.inputs[1].default_value = 13500
-nodes.links.new(radius.outputs["Value"], bands.inputs[0])
-sine = nodes.nodes.new("ShaderNodeMath")
-sine.operation = "SINE"
-nodes.links.new(bands.outputs[0], sine.inputs[0])
-roughness = nodes.nodes.new("ShaderNodeMath")
-roughness.operation = "MULTIPLY_ADD"
-roughness.inputs[1].default_value = .025
-roughness.inputs[2].default_value = .41
-nodes.links.new(sine.outputs[0], roughness.inputs[0])
-nodes.links.new(roughness.outputs[0], nodes.nodes.get("Principled BSDF").inputs["Roughness"])
-blued = finish("pw.iron.burnished", "#252727", .46, .46)
-gasket = finish("pw.glass.liner", "#171915", .55)
-ivory = finish("pw.engraving.ivory", "#f2e4ca", .65)
-black_ink = finish("pw.engraving.dark", "#21170f", .73)
-key_ivory = finish("pw.key.ivory", "#e2d1b1", .57)
-glass = finish("pw.glass.clear", "#f0e9df", .095, transmission=.96)
-dark_glass = finish("pw.glass.smoked", "#242921", .21, transmission=.72)
-amber_glass = finish("pw.lamp.amber.unlit", "#844b20", .23, transmission=.63)
-positions = {entry["id"]: convert_position(entry) for entry in SCENE_MAP}
-switches, keys, standalone_caps = {}, {}, {}
-range_hands, timed_parts, caption_sizes = [], [], []
-moving_controls = draw_console()
-corner = lower_console()
-standalone_rail, rail_caps = rail_console(False)
-hosted_rail, _ = rail_console(True)
+def setup(out):
+    global OUT, scene, fonts, iron, pipe_iron, walnut, brass, cap_brass, blued, gasket
+    global ivory, black_ink, key_ivory, glass, dark_glass, amber_glass, positions
+    global switches, keys, standalone_caps, range_hands, timed_parts, caption_sizes
+    OUT = out
+    scene, device = reset_scene(32)
+    assert device in {"OPTIX", "CUDA"}, f"Expected the leased GPU, got {device}"
+    scene.cycles.adaptive_threshold = .025
+    print(f"Cycles {device}, native {WIDTH}x{HEIGHT}", flush=True)
+    setup_studio_lights(scene, center=(0.0, 0.0, 0.0))
+    bpy.context.preferences.filepaths.save_version = 0
+    make_ortho_cam(scene, 0, 0, WIDTH, HEIGHT, WIDTH/.680)
+    fonts = {bold: bpy.data.fonts.load(str(FONT_DIR / f"URWGothic-{name}.otf"))
+             for bold, name in [(False, "Book"), (True, "Demi")]}
+    iron = finish("pw.iron.sandcast", "#211f1c", .82, .16,
+                  grain=((1250,1460,1180), "#181715", "#302c27"), bump=.00012)
+    pipe_iron = finish("pw.iron.pipe", "#292622", .61, .11,
+                       grain=((1300,1500,1400), "#201e1c", "#38332d"), bump=.00011)
+    walnut = finish("pw.walnut.oiled", "#3c2319", .55,
+                    grain=((28,580,490), "#23130d", "#5b331e"), bump=.00015)
+    brass = finish("pw.brass.satin", "#ae904d", .42, 1.0)
+    brass.node_tree.nodes.get("Principled BSDF").inputs["Anisotropic"].default_value = .30
+    cap_brass = brass.copy()
+    cap_brass.name = "pw.brass.satin.turned"
+    nodes = cap_brass.node_tree
+    coord = nodes.nodes.new("ShaderNodeTexCoord")
+    radius = nodes.nodes.new("ShaderNodeVectorMath")
+    radius.operation = "LENGTH"
+    nodes.links.new(coord.outputs["Object"], radius.inputs[0])
+    bands = nodes.nodes.new("ShaderNodeMath")
+    bands.operation = "MULTIPLY"
+    bands.inputs[1].default_value = 13500
+    nodes.links.new(radius.outputs["Value"], bands.inputs[0])
+    sine = nodes.nodes.new("ShaderNodeMath")
+    sine.operation = "SINE"
+    nodes.links.new(bands.outputs[0], sine.inputs[0])
+    roughness = nodes.nodes.new("ShaderNodeMath")
+    roughness.operation = "MULTIPLY_ADD"
+    roughness.inputs[1].default_value = .025
+    roughness.inputs[2].default_value = .41
+    nodes.links.new(sine.outputs[0], roughness.inputs[0])
+    nodes.links.new(roughness.outputs[0], nodes.nodes.get("Principled BSDF").inputs["Roughness"])
+    blued = finish("pw.iron.burnished", "#252727", .46, .46)
+    gasket = finish("pw.glass.liner", "#171915", .55)
+    ivory = finish("pw.engraving.ivory", "#f2e4ca", .65)
+    black_ink = finish("pw.engraving.dark", "#21170f", .73)
+    key_ivory = finish("pw.key.ivory", "#e2d1b1", .57)
+    glass = finish("pw.glass.clear", "#f0e9df", .095, transmission=.96)
+    dark_glass = finish("pw.glass.smoked", "#242921", .21, transmission=.72)
+    amber_glass = finish("pw.lamp.amber.unlit", "#844b20", .23, transmission=.63)
+    positions = {entry["id"]: convert_position(entry) for entry in SCENE_MAP}
+    switches, keys, standalone_caps = {}, {}, {}
+    range_hands, timed_parts, caption_sizes = [], [], []
 
 
 def hide(objects, value):
@@ -528,115 +529,127 @@ def hide(objects, value):
         obj.hide_render = value
 
 
-hide(hosted_rail, True)
-hide([*moving_controls, *keys.values(), *switches.values(), *timed_parts], True)
-render("cycles-face.png", samples=22)
-hide([*moving_controls, *keys.values(), *switches.values()], False)
-hide(timed_parts, True)
-render("cycles-hero.png", samples=44)
-
-def alpha_mask(path, include):
-    visibility = {obj: obj.hide_render for obj in bpy.data.objects}
-    for obj, hidden in visibility.items():
-        obj.hide_render = hidden or not include(obj)
-    scene.render.film_transparent = True
-    scene.render.image_settings.color_mode = "RGBA"
-    render(path, samples=8)
-    scene.render.film_transparent = False
-    scene.render.image_settings.color_mode = "RGB"
-    for obj, hidden in visibility.items():
-        obj.hide_render = hidden
+def main():
+    setup(Path(sys.argv[-1]))
+    moving_controls = draw_console()
+    corner = lower_console()
+    standalone_rail, rail_caps = rail_console(False)
+    hosted_rail, _ = rail_console(True)
 
 
-def obstacle(obj):
-    # Exclude only the substrate. All raised hardware and all modeled ink stay protected.
-    return not obj.name.startswith(("iron bed", "upper casting", "lower casting",
-                                    "walnut cross rail", "walnut cheek", "key bed"))
+    hide(hosted_rail, True)
+    hide([*moving_controls, *keys.values(), *switches.values(), *timed_parts], True)
+    render("cycles-face.png", samples=22)
+    hide([*moving_controls, *keys.values(), *switches.values()], False)
+    hide(timed_parts, True)
+    render("cycles-hero.png", samples=44)
+
+    def alpha_mask(path, include):
+        visibility = {obj: obj.hide_render for obj in bpy.data.objects}
+        for obj, hidden in visibility.items():
+            obj.hide_render = hidden or not include(obj)
+        scene.render.film_transparent = True
+        scene.render.image_settings.color_mode = "RGBA"
+        render(path, samples=8)
+        scene.render.film_transparent = False
+        scene.render.image_settings.color_mode = "RGB"
+        for obj, hidden in visibility.items():
+            obj.hide_render = hidden
 
 
-caps = {obj for obj in standalone_rail | corner if obj.name.endswith(".caption")}
-alpha_mask("caption-ink-mask.png", caps.__contains__)
-alpha_mask("standalone-obstacles.png", obstacle)
-mixer = ("osc1_on", "osc2_on", "osc3_on", "noise_on")
-alpha_mask("mixer-seat-mask.png", lambda obj: obj.name.startswith(mixer))
-hide(standalone_rail | corner, True)
-hide(hosted_rail, False)
-render("cycles-hosted.png", samples=44)
-alpha_mask("hosted-obstacles.png", obstacle)
-hide(hosted_rail, True)
-hide(standalone_rail | corner, False)
+    def obstacle(obj):
+        # Exclude only the substrate. All raised hardware and all modeled ink stay protected.
+        return not obj.name.startswith(("iron bed", "upper casting", "lower casting",
+                                        "walnut cross rail", "walnut cheek", "key bed"))
 
-# One cap sample at a known state, with unchanged 4K scale and lighting.
-part_region = (515, 153, 630, 221)
-render("switch-released.png", part_region)
-switches["osc1_on"].rotation_euler.y *= -1
-render("switch-pressed.png", part_region)
-switches["osc1_on"].rotation_euler.y *= -1
-corner_region = (1205, 10, 1507, 60)
-render("standalone-released.png", corner_region)
-standalone_caps["panic"].location.z -= .00125
-standalone_caps["panic"].rotation_euler.x = -.12
-render("standalone-held.png", corner_region)
-standalone_caps["panic"].location.z += .00125
-standalone_caps["panic"].rotation_euler.x = 0
-held_rail = rail_caps["keys"]
-held_rail.location.z -= .0017
-held_rail.rotation_euler.x = -.069
-render("rail-held.png", (1205, 470, 1435, 512))
-held_rail.location.z += .0017
-held_rail.rotation_euler.x = 0
 
-range_before = [(hand.location.copy(), hand.rotation_euler.copy()) for hand, *_ in range_hands]
-for hand, x, y, r in range_hands:
-    angle = radians(-83.75)
-    hand.location = world(x + r*sin(angle), y - r*cos(angle), hand.location.z)
-    hand.rotation_euler.z = -angle
-hide(timed_parts, False)
-render("oscillator-lo.png", (16, 219, 403, 385))
-for (hand, *_), (location, rotation) in zip(range_hands, range_before):
-    hand.location, hand.rotation_euler = location, rotation
-hide(timed_parts, True)
+    caps = {obj for obj in standalone_rail | corner if obj.name.endswith(".caption")}
+    alpha_mask("caption-ink-mask.png", caps.__contains__)
+    alpha_mask("standalone-obstacles.png", obstacle)
+    mixer = ("osc1_on", "osc2_on", "osc3_on", "noise_on")
+    alpha_mask("mixer-seat-mask.png", lambda obj: obj.name.startswith(mixer))
+    hide(standalone_rail | corner, True)
+    hide(hosted_rail, False)
+    render("cycles-hosted.png", samples=44)
+    alpha_mask("hosted-obstacles.png", obstacle)
+    hide(hosted_rail, True)
+    hide(standalone_rail | corner, False)
 
-key_region = (325, 552, 575, 873)
-render("keys-released.png", key_region)
-keys[46].rotation_euler.x = .068
-keys[47].rotation_euler.x = .034
-render("keys-pressed.png", key_region)
+    # One cap sample at a known state, with unchanged 4K scale and lighting.
+    part_region = (515, 153, 630, 221)
+    render("switch-released.png", part_region)
+    switches["osc1_on"].rotation_euler.y *= -1
+    render("switch-pressed.png", part_region)
+    switches["osc1_on"].rotation_euler.y *= -1
+    corner_region = (1205, 10, 1507, 60)
+    render("standalone-released.png", corner_region)
+    standalone_caps["panic"].location.z -= .00125
+    standalone_caps["panic"].rotation_euler.x = -.12
+    render("standalone-held.png", corner_region)
+    standalone_caps["panic"].location.z += .00125
+    standalone_caps["panic"].rotation_euler.x = 0
+    held_rail = rail_caps["keys"]
+    held_rail.location.z -= .0017
+    held_rail.rotation_euler.x = -.069
+    render("rail-held.png", (1205, 470, 1435, 512))
+    held_rail.location.z += .0017
+    held_rail.rotation_euler.x = 0
 
-# A raking view shows the two physical heights. Only the camera moves.
-camera = scene.camera
-camera_location = camera.location.copy()
-camera_rotation = camera.rotation_euler.copy()
-camera_scale = camera.data.ortho_scale
-scene.render.resolution_x, scene.render.resolution_y = 860, 545
-look = Vector(world(431, 716, .002))
-camera.location = look + Vector((.072, -.32, .38))
-camera.rotation_euler = (look - camera.location).to_track_quat("-Z", "Y").to_euler()
-camera.data.ortho_scale = .14
-render("keys-rake-pressed.png", samples=36)
-for note in (46, 47):
-    keys[note].rotation_euler.x = 0
-render("keys-rake-released.png", samples=36)
-scene.render.resolution_x, scene.render.resolution_y = WIDTH, HEIGHT
-camera.location, camera.rotation_euler = camera_location, camera_rotation
-camera.data.ortho_scale = camera_scale
+    range_before = [(hand.location.copy(), hand.rotation_euler.copy()) for hand, *_ in range_hands]
+    for hand, x, y, r in range_hands:
+        angle = radians(-83.75)
+        hand.location = world(x + r*sin(angle), y - r*cos(angle), hand.location.z)
+        hand.rotation_euler.z = -angle
+    hide(timed_parts, False)
+    render("oscillator-lo.png", (16, 219, 403, 385))
+    for (hand, *_), (location, rotation) in zip(range_hands, range_before):
+        hand.location, hand.rotation_euler = location, rotation
+    hide(timed_parts, True)
 
-surfaces = {"upper", "keys", "rail", "standalone", "wheels", "window"}
-with (OUT / "checks/scene-elements.tsv").open("w") as file:
-    report = csv.writer(file, delimiter="\t", lineterminator="\n")
-    report.writerow(("surface", "control", "element", "present"))
-    for item in SCENE_MAP:
-        if item["surface"] in surfaces:
-            found = item["element"] in bpy.data.objects
-            report.writerow((item["surface"], item["id"], item["element"], found))
-            assert found, item
-with (OUT / "checks/caption-mesh.tsv").open("w") as file:
-    report = csv.writer(file, delimiter="\t", lineterminator="\n")
-    report.writerow(("element", "words", "ink_height_4k"))
-    report.writerows(caption_sizes)
+    key_region = (325, 552, 575, 873)
+    render("keys-released.png", key_region)
+    keys[46].rotation_euler.x = .068
+    keys[47].rotation_euler.x = .034
+    render("keys-pressed.png", key_region)
 
-scene.render.use_border = False
-scene.render.use_crop_to_border = False
-scene.render.filepath = "//cycles-hero.png"
-bpy.ops.file.pack_all()
-bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "pneumatic-works.blend"))
+    # A raking view shows the two physical heights. Only the camera moves.
+    camera = scene.camera
+    camera_location = camera.location.copy()
+    camera_rotation = camera.rotation_euler.copy()
+    camera_scale = camera.data.ortho_scale
+    scene.render.resolution_x, scene.render.resolution_y = 860, 545
+    look = Vector(world(431, 716, .002))
+    camera.location = look + Vector((.072, -.32, .38))
+    camera.rotation_euler = (look - camera.location).to_track_quat("-Z", "Y").to_euler()
+    camera.data.ortho_scale = .14
+    render("keys-rake-pressed.png", samples=36)
+    for note in (46, 47):
+        keys[note].rotation_euler.x = 0
+    render("keys-rake-released.png", samples=36)
+    scene.render.resolution_x, scene.render.resolution_y = WIDTH, HEIGHT
+    camera.location, camera.rotation_euler = camera_location, camera_rotation
+    camera.data.ortho_scale = camera_scale
+
+    surfaces = {"upper", "keys", "rail", "standalone", "wheels", "window"}
+    with (OUT / "checks/scene-elements.tsv").open("w") as file:
+        report = csv.writer(file, delimiter="\t", lineterminator="\n")
+        report.writerow(("surface", "control", "element", "present"))
+        for item in SCENE_MAP:
+            if item["surface"] in surfaces:
+                found = item["element"] in bpy.data.objects
+                report.writerow((item["surface"], item["id"], item["element"], found))
+                assert found, item
+    with (OUT / "checks/caption-mesh.tsv").open("w") as file:
+        report = csv.writer(file, delimiter="\t", lineterminator="\n")
+        report.writerow(("element", "words", "ink_height_4k"))
+        report.writerows(caption_sizes)
+
+    scene.render.use_border = False
+    scene.render.use_crop_to_border = False
+    scene.render.filepath = "//cycles-hero.png"
+    bpy.ops.file.pack_all()
+    bpy.ops.wm.save_as_mainfile(filepath=str(OUT / "pneumatic-works.blend"))
+
+
+if __name__ == "__main__":
+    main()

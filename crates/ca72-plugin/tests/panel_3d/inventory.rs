@@ -346,6 +346,15 @@ fn rail_and_global(inv: &mut Inventory) {
         strip::DISPLAY,
         &["idle", "scatter", "double"],
     );
+    for (id, (x, y, r)) in art::passive_left_jacks() {
+        inv.add(
+            "wheels",
+            id,
+            "jack",
+            around((x, y), (2.0 * r, 2.0 * r)),
+            &["inactive"],
+        );
+    }
     let radius = (velocity::JACK_R + 10.0) * 2.0;
     inv.add(
         "wheels",
@@ -783,16 +792,17 @@ fn overlays(inv: &mut Inventory, arrangement: &Arrangement) {
     let [l, t, r, b] = ca72_plugin::editor::editor_window_bounds(arrangement.panel.top(), true);
     inv.add(
         "notices",
-        "notices.ultra_notice_dismiss",
-        "action",
+        "notices.ultra_first_use_dismiss",
+        "dismiss",
         rect((l, t, r - l, b - t)),
         &[
-            "shown expanded",
-            "shown compact",
-            "dismissed and read persisted",
+            "hidden",
+            "first_use_whole_core",
+            "first_use_split_voice",
+            "dismissed",
         ],
     )
-    .label = "ULTRA · HIGH FIDELITY".into();
+    .label = "CLICK TO CLOSE".into();
 }
 
 fn standalone_settings(inv: &mut Inventory) {

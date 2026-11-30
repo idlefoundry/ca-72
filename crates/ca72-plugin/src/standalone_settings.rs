@@ -1261,9 +1261,64 @@ mod tests {
         }
         dialog.menu = None;
 
+        let mut snapshot = dialog.snapshot.clone();
+        snapshot.devices.audio = (1..=23)
+            .map(|index| plugin_kit_standalone::DeviceInfo {
+                id: DeviceId {
+                    name: format!("Output device {index:02}"),
+                    input_channels: 0,
+                    output_channels: 2,
+                },
+                input_configs: Vec::new(),
+                output_configs: Vec::new(),
+                sample_rates: vec![48_000],
+                default_sample_rate: 48_000,
+            })
+            .collect();
+        let original = dialog.snapshot.clone();
+        dialog.update_snapshot(snapshot);
+        dialog.open_menu(0);
+        let device_page_one = dialog.svg();
+        let first = dialog.menu.as_ref().unwrap().highlighted;
+        let [l, t, r, b] = dialog.menu.as_ref().unwrap().layout().page(false);
+        assert!(!dialog.press((l + r) / 2.0, (t + b) / 2.0));
+        assert_eq!(
+            dialog.menu.as_ref().unwrap().highlighted,
+            first + MENU_LIMIT
+        );
+        let device_page_two = dialog.svg();
+        assert_ne!(device_page_one, device_page_two);
+        assert!(!dialog.key(&KeyboardEvent {
+            key: Key::PageUp,
+            ..Default::default()
+        }));
+        assert_eq!(dialog.menu.as_ref().unwrap().highlighted, first);
+        assert!(!dialog.key(&KeyboardEvent {
+            key: Key::PageDown,
+            ..Default::default()
+        }));
+        assert_eq!(
+            dialog.menu.as_ref().unwrap().highlighted,
+            first + MENU_LIMIT
+        );
+        dialog.menu = None;
+        dialog.update_snapshot(original);
+        dialog.focus = ROWS;
+        let config = dialog.draft.clone();
+        for y in [STATUS_Y, STATUS_Y + 45.0] {
+            assert!(!dialog.press(X + 60.0, y));
+            assert_eq!(dialog.focus, ROWS);
+            assert_eq!(dialog.draft, config);
+            assert!(dialog.menu.is_none());
+        }
+
         if let Some(out) = std::env::var_os("CA72_DIALOG_EVIDENCE") {
             let out = std::path::PathBuf::from(out);
             std::fs::create_dir_all(&out).expect("dialog evidence folder");
+            std::fs::write(out.join("device-page-1.svg"), device_page_one)
+                .expect("first device page");
+            std::fs::write(out.join("device-page-2.svg"), device_page_two)
+                .expect("second device page");
             dialog.local_error = None;
             std::fs::write(out.join("refresh-focus.svg"), dialog.svg()).expect("done state");
             dialog.open_menu(TEMPO_ROW);

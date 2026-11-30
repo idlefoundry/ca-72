@@ -164,11 +164,8 @@ fn controls(arrangement: &Arrangement) -> Vec<Value> {
         p["value"] = json!(demo_value(c.param));
         controls.push(p);
     }
-    for ((x, y, r, _), param) in art::jacks(arrangement)
-        .into_iter()
-        .filter(|&(_, y, _, _)| y >= PANEL_H)
-        .zip(["glide_jack", "decay_jack", "velocity_jack"])
-    {
+    let (vx, vy) = velocity::jack_at();
+    for (param, (x, y, r)) in art::passive_left_jacks().chain([("velocity_jack", (vx, vy, 22.0))]) {
         let mut p = part("jack", (x, y), (2.0 * r, 2.0 * r));
         p["param"] = json!(param);
         controls.push(p);

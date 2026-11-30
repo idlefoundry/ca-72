@@ -34,6 +34,7 @@
   <rect x="2516" y="487" width="473" height="190" rx="32" fill="#243442" stroke="#657579" stroke-width="2"/>
   <rect x="2525" y="696" width="521" height="193" rx="32" fill="#281f2a" fill-opacity=".66" stroke="#776135" stroke-width="2"/>
   <!-- Audio. Separate oscillator feeds meet at the mixer bus. -->
+  <g id="routing-ink">
   <g stroke="#ae904d" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round">
     <path d="M866 267Q893 225 922 246M760 468Q834 409 878 452M872 688Q896 642 921 657"/>
     <path d="M1213 258Q1290 272 1290 463m-114 -2h114m-75 213q75 -35 75 -211"/>
@@ -53,4 +54,5 @@
   <!-- Modulation stays on the cloth-colour trace. -->
   <path d="M101 468Q65 447 73 388m-3 187Q54 574 51 614V904H842" fill="none" stroke="#c59ba2" stroke-width="2.5" stroke-dasharray="5 7"/>
   <path d="M1950 624Q2009 598 1994 528" fill="none" stroke="#c59ba2" stroke-width="2.5" stroke-dasharray="5 7"/>
+  </g>
 </svg>

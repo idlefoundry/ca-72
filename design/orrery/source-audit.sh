@@ -3,7 +3,7 @@
 set -euo pipefail
 export PYTHONDONTWRITEBYTECODE=1
 
-ca74=${CA74_SOURCE:-"$HOME/Projects/Code/ca-74"}
+ca74=${CA74_SOURCE:-"$HOME/Code/ca-74"}
 ca74_commit=$(git -C "$ca74" rev-parse origin/main)
 printf 'CA-72 exact checkout %s\n' "$(git rev-parse HEAD)"
 printf 'CA-74 origin/main %s\n' "$ca74_commit"
