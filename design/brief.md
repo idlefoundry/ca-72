@@ -21,3 +21,18 @@
 ## Canonical entry
 
 19. **Bubble-Era Tokyo Hi-Fi** (N). Titanium and graphite, diamond-cut knob edges, green and amber VFD readouts, Eurostile type. **Flow:** VFD trace bars sweep into a glowing central filter bay. **Best:** CA-72.
+
+## Concept direction
+
+A wide late-1980s titanium-colored control deck with flush graphite wells, warm machined flashes, and a quiet smoked signal lens. Three oscillators read as separate rows above a lower performance band. Five switched inputs meet at a common collector and the green segmented route opens out at a centered filter window. Amber is reserved for the existing numeric and text displays and applicable status lights. This is an original theme with no base variation.
+
+Palette and fabrication are in [materials.md](materials.md), period references in [references.md](references.md), and all in-scope surfaces in [surfaces.md](surfaces.md). Eurostile is intended for fixed stage headings and legends. The draft uses the bundled URW Gothic Demi for measurable captions until a licensed Eurostile face is available. Amber dot matrix and seven-segment displays keep the source glyph geometry.
+
+```text
+OSC 1 · OSC 2 · OSC 3 ─┐
+NOISE ──────────────────┼→ MIXER → FILTER → VCA → MAIN VOLUME / OUTPUT → standalone FX → OUT
+EXT INPUT → PREAMP ─────┘                    ↑   └→ FEEDBACK → EXT INPUT
+                                         A-440
+```
+
+The default proof uses the source’s 1380 logical pixel width, including at the compact height. Separate proofs cover the 860-pixel minimum. Lower page coordinates stay source-aligned where this preserves keyboard, page or drawer behavior. Complete build and independent review are separate stages.
