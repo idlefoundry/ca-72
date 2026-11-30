@@ -1,0 +1,6364 @@
+# Generated with design/elevations.py. Hit coordinates are drawing units.
+
+[excluded]
+bypass = "Host bypass has no editor switch. The instrument has its own POWER parameter."
+filter_mode = "Legacy host LO/HI compatibility. The visible selector operates filter_shape and clears the legacy override."
+lock = "Circuit lock is available through automation and presets and has no editor hit target."
+
+[[controls]]
+id = "a440"
+label = "A-440"
+kind = "switch"
+param = ["a440"]
+surface = "upper"
+element = "a440"
+states = ["released", "pressed", "a440: Off", "a440: On"]
+pos = [2426, 646]
+hit = [2366, 617, 2486, 675]
+source_hit = [1340, 776, 1460, 834]
+caption = "A-440"
+zone = "fixed"
+
+[[controls]]
+id = "arp.down"
+label = "DOWN"
+kind = "button"
+param = []
+surface = "arp"
+element = "arp/down"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [968, 1243]
+hit = [898, 1213, 1038, 1273]
+source_hit = [898, 1153, 1038, 1213]
+caption = "DOWN"
+zone = "fixed"
+
+[[controls]]
+id = "arp.hold"
+label = "HOLD"
+kind = "button"
+param = ["arp_latch"]
+surface = "arp"
+element = "arp/hold"
+states = ["released", "pressed", "selected", "disabled", "arp_latch: Off", "arp_latch: On"]
+pos = [628, 1243]
+hit = [558, 1213, 698, 1273]
+source_hit = [558, 1153, 698, 1213]
+caption = "HOLD"
+zone = "fixed"
+
+[[controls]]
+id = "arp.on"
+label = "ON"
+kind = "button"
+param = ["arp_on"]
+surface = "arp"
+element = "arp/on"
+states = ["released", "pressed", "selected", "disabled", "arp_on: Off", "arp_on: On"]
+pos = [482, 1243]
+hit = [412, 1213, 552, 1273]
+source_hit = [412, 1153, 552, 1213]
+caption = "ON"
+zone = "fixed"
+
+[[controls]]
+id = "arp.order"
+label = "ORDER"
+kind = "button"
+param = []
+surface = "arp"
+element = "arp/order"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [1406, 1243]
+hit = [1336, 1213, 1476, 1273]
+source_hit = [1336, 1153, 1476, 1213]
+caption = "ORDER"
+zone = "fixed"
+
+[[controls]]
+id = "arp.random"
+label = "RANDOM"
+kind = "button"
+param = []
+surface = "arp"
+element = "arp/random"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [1260, 1243]
+hit = [1190, 1213, 1330, 1273]
+source_hit = [1190, 1153, 1330, 1213]
+caption = "RANDOM"
+zone = "fixed"
+
+[[controls]]
+id = "arp.up"
+label = "UP"
+kind = "button"
+param = ["arp_direction"]
+surface = "arp"
+element = "arp/up"
+states = ["released", "pressed", "selected", "disabled", "arp_direction: UP", "arp_direction: DOWN", "arp_direction: UP/DOWN", "arp_direction: RANDOM", "arp_direction: ORDER"]
+pos = [822, 1243]
+hit = [752, 1213, 892, 1273]
+source_hit = [752, 1153, 892, 1213]
+caption = "UP"
+zone = "fixed"
+
+[[controls]]
+id = "arp.up_down"
+label = "UP/DOWN"
+kind = "button"
+param = []
+surface = "arp"
+element = "arp/up_down"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [1114, 1243]
+hit = [1044, 1213, 1184, 1273]
+source_hit = [1044, 1153, 1184, 1213]
+caption = "UP/DOWN"
+zone = "fixed"
+
+[[controls]]
+id = "arp_gate"
+label = "GATE"
+kind = "knob"
+param = ["arp_gate"]
+surface = "arp"
+element = "arp_gate"
+states = ["arp_gate: minimum", "arp_gate: interpolated", "arp_gate: maximum"]
+pos = [2398, 1243]
+hit = [2336, 1181, 2460, 1305]
+source_hit = [2336, 1121, 2460, 1245]
+caption = "GATE"
+zone = "fixed"
+
+[[controls]]
+id = "arp_gate.readout"
+label = "READOUT"
+kind = "display"
+param = []
+surface = "arp"
+element = "arp_gate/readout"
+states = ["blank", "live", "editing", "invalid"]
+pos = [2588, 1243]
+hit = [2510, 1201, 2666, 1285]
+source_hit = [2510, 1141, 2666, 1225]
+caption = "READOUT"
+zone = "fixed"
+
+[[controls]]
+id = "arp_octaves"
+label = "OCTAVES"
+kind = "knob"
+param = ["arp_octaves"]
+surface = "arp"
+element = "arp_octaves"
+states = ["arp_octaves: 1", "arp_octaves: 2", "arp_octaves: 3", "arp_octaves: 4", "arp_octaves: 5"]
+pos = [2015, 1243]
+hit = [1953, 1181, 2077, 1305]
+source_hit = [1953, 1121, 2077, 1245]
+caption = "OCTAVES"
+zone = "fixed"
+
+[[controls]]
+id = "arp_octaves.readout"
+label = "READOUT"
+kind = "display"
+param = []
+surface = "arp"
+element = "arp_octaves/readout"
+states = ["blank", "live", "editing", "invalid"]
+pos = [2205, 1243]
+hit = [2127, 1201, 2283, 1285]
+source_hit = [2127, 1141, 2283, 1225]
+caption = "READOUT"
+zone = "fixed"
+
+[[controls]]
+id = "arp_rate"
+label = "RATE"
+kind = "knob"
+param = ["arp_rate"]
+surface = "arp"
+element = "arp_rate"
+states = ["arp_rate: 1/2", "arp_rate: 1/4 dotted", "arp_rate: 1/2 triplet", "arp_rate: 1/4", "arp_rate: 1/8 dotted", "arp_rate: 1/4 triplet", "arp_rate: 1/8", "arp_rate: 1/16 dotted", "arp_rate: 1/8 triplet", "arp_rate: 1/16", "arp_rate: 1/32 dotted", "arp_rate: 1/16 triplet", "arp_rate: 1/32"]
+pos = [1632, 1243]
+hit = [1570, 1181, 1694, 1305]
+source_hit = [1570, 1121, 1694, 1245]
+caption = "RATE"
+zone = "fixed"
+
+[[controls]]
+id = "arp_rate.readout"
+label = "READOUT"
+kind = "display"
+param = []
+surface = "arp"
+element = "arp_rate/readout"
+states = ["blank", "live", "editing", "invalid"]
+pos = [1822, 1243]
+hit = [1744, 1201, 1900, 1285]
+source_hit = [1744, 1141, 1900, 1225]
+caption = "READOUT"
+zone = "fixed"
+
+[[controls]]
+id = "arp_swing"
+label = "SWING"
+kind = "knob"
+param = ["arp_swing"]
+surface = "arp"
+element = "arp_swing"
+states = ["arp_swing: minimum", "arp_swing: interpolated", "arp_swing: maximum"]
+pos = [2781, 1243]
+hit = [2719, 1181, 2843, 1305]
+source_hit = [2719, 1121, 2843, 1245]
+caption = "SWING"
+zone = "fixed"
+
+[[controls]]
+id = "arp_swing.readout"
+label = "READOUT"
+kind = "display"
+param = []
+surface = "arp"
+element = "arp_swing/readout"
+states = ["blank", "live", "editing", "invalid"]
+pos = [2971, 1243]
+hit = [2893, 1201, 3049, 1285]
+source_hit = [2893, 1141, 3049, 1225]
+caption = "READOUT"
+zone = "fixed"
+
+[[controls]]
+id = "contour_amount"
+label = "AMOUNT OF CONTOUR"
+kind = "knob"
+param = ["contour_amount"]
+surface = "upper"
+element = "contour_amount"
+states = ["contour_amount: minimum", "contour_amount: interpolated", "contour_amount: maximum"]
+pos = [2093, 242]
+hit = [2031, 180, 2155, 304]
+source_hit = [1948, 67, 2072, 191]
+caption = "CONTOUR"
+zone = "fixed"
+
+[[controls]]
+id = "cutoff"
+label = "CUTOFF FREQUENCY"
+kind = "knob"
+param = ["cutoff"]
+surface = "upper"
+element = "cutoff"
+states = ["cutoff: minimum", "cutoff: interpolated", "cutoff: maximum"]
+pos = [1714, 242]
+hit = [1652, 180, 1776, 304]
+source_hit = [1528, 67, 1652, 191]
+caption = "CUTOFF"
+zone = "fixed"
+
+[[controls]]
+id = "decay_on"
+label = "DECAY"
+kind = "switch"
+param = ["decay_on"]
+surface = "wheels"
+element = "decay_on"
+states = ["released", "pressed", "decay_on: Off", "decay_on: On"]
+pos = [256, 1408]
+hit = [211, 1385, 301, 1431]
+source_hit = [211, 1325, 301, 1371]
+caption = "DECAY"
+zone = "fixed"
+
+[[controls]]
+id = "double"
+label = "DETUNE (DOUBLE)"
+kind = "knob"
+param = ["double"]
+surface = "global"
+element = "double"
+states = ["double: minimum", "double: interpolated", "double: maximum"]
+pos = [2019, 1437]
+hit = [1957, 1375, 2081, 1499]
+source_hit = [1957, 1315, 2081, 1439]
+caption = "DETUNE (DOUBLE)"
+zone = "fixed"
+
+[[controls]]
+id = "drive"
+label = "DRIVE"
+kind = "knob"
+param = ["drive"]
+surface = "global"
+element = "drive"
+states = ["drive: minimum", "drive: interpolated", "drive: maximum"]
+pos = [2641, 1437]
+hit = [2579, 1375, 2703, 1499]
+source_hit = [2579, 1315, 2703, 1439]
+caption = "DRIVE"
+zone = "fixed"
+
+[[controls]]
+id = "emphasis"
+label = "EMPHASIS"
+kind = "knob"
+param = ["emphasis"]
+surface = "upper"
+element = "emphasis"
+states = ["emphasis: minimum", "emphasis: interpolated", "emphasis: maximum"]
+pos = [1900, 242]
+hit = [1838, 180, 1962, 304]
+source_hit = [1738, 67, 1862, 191]
+caption = "EMPHASIS"
+zone = "fixed"
+
+[[controls]]
+id = "entropy"
+label = "ENTROPY"
+kind = "knob"
+param = ["entropy"]
+surface = "global"
+element = "entropy"
+states = ["entropy: minimum", "entropy: interpolated", "entropy: maximum"]
+pos = [589, 1661]
+hit = [527, 1599, 651, 1723]
+source_hit = [527, 1539, 651, 1663]
+caption = "ENTROPY"
+zone = "fixed"
+
+[[controls]]
+id = "exp.input"
+label = "INPUT"
+kind = "display"
+param = []
+surface = "exp"
+element = "exp/input"
+states = ["blank", "live"]
+pos = [536, 1255]
+hit = [416, 1230, 656, 1280]
+source_hit = [416, 1170, 656, 1220]
+caption = "INPUT"
+zone = "fixed"
+
+[[controls]]
+id = "exp.last"
+label = "LAST"
+kind = "display"
+param = []
+surface = "exp"
+element = "exp/last"
+states = ["blank", "live"]
+pos = [536, 1619]
+hit = [416, 1594, 656, 1644]
+source_hit = [416, 1534, 656, 1584]
+caption = "LAST"
+zone = "fixed"
+
+[[controls]]
+id = "exp.modulates"
+label = "MODULATES"
+kind = "display"
+param = []
+surface = "exp"
+element = "exp/modulates"
+states = ["blank", "live"]
+pos = [1620, 1619]
+hit = [1454, 1594, 1786, 1644]
+source_hit = [1454, 1534, 1786, 1584]
+caption = "MODULATES"
+zone = "fixed"
+
+[[controls]]
+id = "exp.response"
+label = "RESPONSE"
+kind = "display"
+param = []
+surface = "exp"
+element = "exp/response"
+states = ["blank", "live"]
+pos = [1060, 1619]
+hit = [840, 1539, 1280, 1699]
+source_hit = [840, 1479, 1280, 1639]
+caption = "RESPONSE"
+zone = "fixed"
+
+[[controls]]
+id = "ext_on"
+label = "EXTERNAL INPUT ON"
+kind = "switch"
+param = ["ext_on"]
+surface = "upper"
+element = "ext_on"
+states = ["released", "pressed", "ext_on: Off", "ext_on: On"]
+pos = [1350, 689]
+hit = [1292, 660, 1408, 718]
+source_hit = [1153, 624, 1269, 682]
+caption = "ON"
+zone = "fixed"
+
+[[controls]]
+id = "ext_volume"
+label = "EXTERNAL INPUT VOLUME"
+kind = "knob"
+param = ["ext_volume"]
+surface = "upper"
+element = "ext_volume"
+states = ["ext_volume: minimum", "ext_volume: interpolated", "ext_volume: maximum"]
+pos = [1350, 451]
+hit = [1288, 389, 1412, 513]
+source_hit = [958, 591, 1082, 715]
+caption = "INPUT LEVEL"
+zone = "fixed"
+
+[[controls]]
+id = "feedback"
+label = "FEEDBACK (the phones' VOLUME: the output into EXTERNAL INPUT)"
+kind = "knob"
+param = ["feedback"]
+surface = "upper"
+element = "feedback"
+states = ["feedback: minimum", "feedback: interpolated", "feedback: maximum"]
+pos = [1497, 265]
+hit = [1435, 203, 1559, 327]
+source_hit = [1313, 309, 1437, 433]
+caption = "FEEDBACK"
+zone = "fixed"
+
+[[controls]]
+id = "filter_attack"
+label = "FILTER CONTOUR ATTACK TIME"
+kind = "knob"
+param = ["filter_attack"]
+surface = "upper"
+element = "filter_attack"
+states = ["filter_attack: minimum", "filter_attack: interpolated", "filter_attack: maximum"]
+pos = [1714, 665]
+hit = [1652, 603, 1776, 727]
+source_hit = [1528, 577, 1652, 701]
+caption = "ATTACK"
+zone = "fixed"
+
+[[controls]]
+id = "filter_decay"
+label = "FILTER CONTOUR DECAY TIME"
+kind = "knob"
+param = ["filter_decay"]
+surface = "upper"
+element = "filter_decay"
+states = ["filter_decay: minimum", "filter_decay: interpolated", "filter_decay: maximum"]
+pos = [1900, 665]
+hit = [1838, 603, 1962, 727]
+source_hit = [1738, 577, 1862, 701]
+caption = "DECAY"
+zone = "fixed"
+
+[[controls]]
+id = "filter_mod"
+label = "FILTER MODULATION"
+kind = "switch"
+param = ["filter_mod"]
+surface = "upper"
+element = "filter_mod"
+states = ["released", "pressed", "filter_mod: Off", "filter_mod: On"]
+pos = [2093, 414]
+hit = [2035, 385, 2151, 443]
+source_hit = [1952, 291, 2068, 349]
+caption = "MOD"
+zone = "fixed"
+
+[[controls]]
+id = "filter_mode"
+label = "FILTER MODE (LO, BAND, STEEP HIGH or NOTCH)"
+kind = "selector"
+param = ["filter_shape"]
+surface = "upper"
+element = "filter_mode"
+states = ["filter_shape: LO", "filter_shape: BAND", "filter_shape: STEEP HIGH", "filter_shape: NOTCH"]
+pos = [1714, 414]
+hit = [1654, 354, 1774, 474]
+source_hit = [1530, 260, 1650, 380]
+caption = "MODE"
+zone = "fixed"
+
+[[controls]]
+id = "filter_poles"
+label = "FILTER POLES (1 to 4)"
+kind = "selector"
+param = ["filter_poles"]
+surface = "upper"
+element = "filter_poles"
+states = ["filter_poles: 1", "filter_poles: 2", "filter_poles: 3", "filter_poles: 4"]
+pos = [1900, 414]
+hit = [1840, 354, 1960, 474]
+source_hit = [1740, 260, 1860, 380]
+caption = "POLES"
+zone = "fixed"
+
+[[controls]]
+id = "filter_sustain"
+label = "FILTER CONTOUR SUSTAIN LEVEL"
+kind = "knob"
+param = ["filter_sustain"]
+surface = "upper"
+element = "filter_sustain"
+states = ["filter_sustain: minimum", "filter_sustain: interpolated", "filter_sustain: maximum"]
+pos = [2093, 665]
+hit = [2031, 603, 2155, 727]
+source_hit = [1948, 577, 2072, 701]
+caption = "SUSTAIN"
+zone = "fixed"
+
+[[controls]]
+id = "fx.lock"
+label = "LOCK"
+kind = "button"
+param = []
+surface = "fx"
+element = "fx/lock"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2980, 1181]
+hit = [2905, 1151, 3055, 1211]
+source_hit = [2905, 1091, 3055, 1151]
+caption = "LOCK"
+zone = "fixed"
+
+[[controls]]
+id = "fx.order.maker"
+label = "MAKER"
+kind = "tab"
+param = []
+surface = "fx_browser"
+element = "fx/order/maker"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2434, 660]
+hit = [2009, 618, 2859, 702]
+source_hit = [560, 1534, 960, 1586]
+caption = "MAKER"
+zone = "context"
+
+[[controls]]
+id = "fx.order.name"
+label = "NAME"
+kind = "tab"
+param = []
+surface = "fx_browser"
+element = "fx/order/name"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2434, 509]
+hit = [2009, 467, 2859, 551]
+source_hit = [110, 1534, 510, 1586]
+caption = "NAME"
+zone = "context"
+
+[[controls]]
+id = "fx.order.recent"
+label = "RECENT"
+kind = "tab"
+param = []
+surface = "fx_browser"
+element = "fx/order/recent"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2434, 962]
+hit = [2009, 920, 2859, 1004]
+source_hit = [1460, 1534, 1860, 1586]
+caption = "RECENT"
+zone = "context"
+
+[[controls]]
+id = "fx.order.type"
+label = "TYPE"
+kind = "tab"
+param = []
+surface = "fx_browser"
+element = "fx/order/type"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2434, 811]
+hit = [2009, 769, 2859, 853]
+source_hit = [1010, 1534, 1410, 1586]
+caption = "TYPE"
+zone = "context"
+
+[[controls]]
+id = "fx.slot1.name"
+label = "NAME"
+kind = "display"
+param = []
+surface = "fx"
+element = "fx/slot1/name"
+states = ["empty", "loading", "ready", "bypassed", "error"]
+pos = [599.875, 1181]
+hit = [399.875, 1156, 799.875, 1206]
+source_hit = [399.875, 1096, 799.875, 1146]
+caption = "NAME"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot1.on"
+label = "ON"
+kind = "button"
+param = []
+surface = "fx"
+element = "fx/slot1/on"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [894.875, 1181]
+hit = [819.875, 1151, 969.875, 1211]
+source_hit = [819.875, 1091, 969.875, 1151]
+caption = "ON"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot1.pin1"
+label = "PIN1"
+kind = "knob"
+param = []
+surface = "fx_pins"
+element = "fx/slot1/pin1"
+states = ["empty", "minimum", "interpolated", "maximum", "detent", "learning"]
+pos = [471.125, 1389]
+hit = [405.125, 1323, 537.125, 1455]
+source_hit = [405.125, 1263, 537.125, 1395]
+caption = "PIN1"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot1.pin1.menu"
+label = "MENU"
+kind = "button"
+param = []
+surface = "fx_pins"
+element = "fx/slot1/pin1/menu"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [525.375, 1297]
+hit = [508.375, 1277, 542.375, 1317]
+source_hit = [508.375, 1217, 542.375, 1257]
+caption = "MENU"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot1.pin1.value"
+label = "VALUE"
+kind = "field"
+param = []
+surface = "fx_pins"
+element = "fx/slot1/pin1/value"
+states = ["blank", "live", "editing", "invalid"]
+pos = [454.125, 1297]
+hit = [399.875, 1277, 508.375, 1317]
+source_hit = [399.875, 1217, 508.375, 1257]
+caption = "VALUE"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot1.pin2"
+label = "PIN2"
+kind = "knob"
+param = []
+surface = "fx_pins"
+element = "fx/slot1/pin2"
+states = ["empty", "minimum", "interpolated", "maximum", "detent", "learning"]
+pos = [613.625, 1389]
+hit = [547.625, 1323, 679.625, 1455]
+source_hit = [547.625, 1263, 679.625, 1395]
+caption = "PIN2"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot1.pin2.menu"
+label = "MENU"
+kind = "button"
+param = []
+surface = "fx_pins"
+element = "fx/slot1/pin2/menu"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [667.875, 1297]
+hit = [650.875, 1277, 684.875, 1317]
+source_hit = [650.875, 1217, 684.875, 1257]
+caption = "MENU"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot1.pin2.value"
+label = "VALUE"
+kind = "field"
+param = []
+surface = "fx_pins"
+element = "fx/slot1/pin2/value"
+states = ["blank", "live", "editing", "invalid"]
+pos = [596.625, 1297]
+hit = [542.375, 1277, 650.875, 1317]
+source_hit = [542.375, 1217, 650.875, 1257]
+caption = "VALUE"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot1.pin3"
+label = "PIN3"
+kind = "knob"
+param = []
+surface = "fx_pins"
+element = "fx/slot1/pin3"
+states = ["empty", "minimum", "interpolated", "maximum", "detent", "learning"]
+pos = [756.125, 1389]
+hit = [690.125, 1323, 822.125, 1455]
+source_hit = [690.125, 1263, 822.125, 1395]
+caption = "PIN3"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot1.pin3.menu"
+label = "MENU"
+kind = "button"
+param = []
+surface = "fx_pins"
+element = "fx/slot1/pin3/menu"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [810.375, 1297]
+hit = [793.375, 1277, 827.375, 1317]
+source_hit = [793.375, 1217, 827.375, 1257]
+caption = "MENU"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot1.pin3.value"
+label = "VALUE"
+kind = "field"
+param = []
+surface = "fx_pins"
+element = "fx/slot1/pin3/value"
+states = ["blank", "live", "editing", "invalid"]
+pos = [739.125, 1297]
+hit = [684.875, 1277, 793.375, 1317]
+source_hit = [684.875, 1217, 793.375, 1257]
+caption = "VALUE"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot1.pin4"
+label = "PIN4"
+kind = "knob"
+param = []
+surface = "fx_pins"
+element = "fx/slot1/pin4"
+states = ["empty", "minimum", "interpolated", "maximum", "detent", "learning"]
+pos = [898.625, 1389]
+hit = [832.625, 1323, 964.625, 1455]
+source_hit = [832.625, 1263, 964.625, 1395]
+caption = "PIN4"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot1.pin4.menu"
+label = "MENU"
+kind = "button"
+param = []
+surface = "fx_pins"
+element = "fx/slot1/pin4/menu"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [952.875, 1297]
+hit = [935.875, 1277, 969.875, 1317]
+source_hit = [935.875, 1217, 969.875, 1257]
+caption = "MENU"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot1.pin4.value"
+label = "VALUE"
+kind = "field"
+param = []
+surface = "fx_pins"
+element = "fx/slot1/pin4/value"
+states = ["blank", "live", "editing", "invalid"]
+pos = [881.625, 1297]
+hit = [827.375, 1277, 935.875, 1317]
+source_hit = [827.375, 1217, 935.875, 1257]
+caption = "VALUE"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot2.name"
+label = "NAME"
+kind = "display"
+param = []
+surface = "fx"
+element = "fx/slot2/name"
+states = ["empty", "loading", "ready", "bypassed", "error"]
+pos = [1225.625, 1181]
+hit = [1025.625, 1156, 1425.625, 1206]
+source_hit = [1025.625, 1096, 1425.625, 1146]
+caption = "NAME"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot2.on"
+label = "ON"
+kind = "button"
+param = []
+surface = "fx"
+element = "fx/slot2/on"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [1520.625, 1181]
+hit = [1445.625, 1151, 1595.625, 1211]
+source_hit = [1445.625, 1091, 1595.625, 1151]
+caption = "ON"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot2.pin1"
+label = "PIN1"
+kind = "knob"
+param = []
+surface = "fx_pins"
+element = "fx/slot2/pin1"
+states = ["empty", "minimum", "interpolated", "maximum", "detent", "learning"]
+pos = [1096.875, 1389]
+hit = [1030.875, 1323, 1162.875, 1455]
+source_hit = [1030.875, 1263, 1162.875, 1395]
+caption = "PIN1"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot2.pin1.menu"
+label = "MENU"
+kind = "button"
+param = []
+surface = "fx_pins"
+element = "fx/slot2/pin1/menu"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [1151.125, 1297]
+hit = [1134.125, 1277, 1168.125, 1317]
+source_hit = [1134.125, 1217, 1168.125, 1257]
+caption = "MENU"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot2.pin1.value"
+label = "VALUE"
+kind = "field"
+param = []
+surface = "fx_pins"
+element = "fx/slot2/pin1/value"
+states = ["blank", "live", "editing", "invalid"]
+pos = [1079.875, 1297]
+hit = [1025.625, 1277, 1134.125, 1317]
+source_hit = [1025.625, 1217, 1134.125, 1257]
+caption = "VALUE"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot2.pin2"
+label = "PIN2"
+kind = "knob"
+param = []
+surface = "fx_pins"
+element = "fx/slot2/pin2"
+states = ["empty", "minimum", "interpolated", "maximum", "detent", "learning"]
+pos = [1239.375, 1389]
+hit = [1173.375, 1323, 1305.375, 1455]
+source_hit = [1173.375, 1263, 1305.375, 1395]
+caption = "PIN2"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot2.pin2.menu"
+label = "MENU"
+kind = "button"
+param = []
+surface = "fx_pins"
+element = "fx/slot2/pin2/menu"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [1293.625, 1297]
+hit = [1276.625, 1277, 1310.625, 1317]
+source_hit = [1276.625, 1217, 1310.625, 1257]
+caption = "MENU"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot2.pin2.value"
+label = "VALUE"
+kind = "field"
+param = []
+surface = "fx_pins"
+element = "fx/slot2/pin2/value"
+states = ["blank", "live", "editing", "invalid"]
+pos = [1222.375, 1297]
+hit = [1168.125, 1277, 1276.625, 1317]
+source_hit = [1168.125, 1217, 1276.625, 1257]
+caption = "VALUE"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot2.pin3"
+label = "PIN3"
+kind = "knob"
+param = []
+surface = "fx_pins"
+element = "fx/slot2/pin3"
+states = ["empty", "minimum", "interpolated", "maximum", "detent", "learning"]
+pos = [1381.875, 1389]
+hit = [1315.875, 1323, 1447.875, 1455]
+source_hit = [1315.875, 1263, 1447.875, 1395]
+caption = "PIN3"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot2.pin3.menu"
+label = "MENU"
+kind = "button"
+param = []
+surface = "fx_pins"
+element = "fx/slot2/pin3/menu"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [1436.125, 1297]
+hit = [1419.125, 1277, 1453.125, 1317]
+source_hit = [1419.125, 1217, 1453.125, 1257]
+caption = "MENU"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot2.pin3.value"
+label = "VALUE"
+kind = "field"
+param = []
+surface = "fx_pins"
+element = "fx/slot2/pin3/value"
+states = ["blank", "live", "editing", "invalid"]
+pos = [1364.875, 1297]
+hit = [1310.625, 1277, 1419.125, 1317]
+source_hit = [1310.625, 1217, 1419.125, 1257]
+caption = "VALUE"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot2.pin4"
+label = "PIN4"
+kind = "knob"
+param = []
+surface = "fx_pins"
+element = "fx/slot2/pin4"
+states = ["empty", "minimum", "interpolated", "maximum", "detent", "learning"]
+pos = [1524.375, 1389]
+hit = [1458.375, 1323, 1590.375, 1455]
+source_hit = [1458.375, 1263, 1590.375, 1395]
+caption = "PIN4"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot2.pin4.menu"
+label = "MENU"
+kind = "button"
+param = []
+surface = "fx_pins"
+element = "fx/slot2/pin4/menu"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [1578.625, 1297]
+hit = [1561.625, 1277, 1595.625, 1317]
+source_hit = [1561.625, 1217, 1595.625, 1257]
+caption = "MENU"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot2.pin4.value"
+label = "VALUE"
+kind = "field"
+param = []
+surface = "fx_pins"
+element = "fx/slot2/pin4/value"
+states = ["blank", "live", "editing", "invalid"]
+pos = [1507.375, 1297]
+hit = [1453.125, 1277, 1561.625, 1317]
+source_hit = [1453.125, 1217, 1561.625, 1257]
+caption = "VALUE"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot3.name"
+label = "NAME"
+kind = "display"
+param = []
+surface = "fx"
+element = "fx/slot3/name"
+states = ["empty", "loading", "ready", "bypassed", "error"]
+pos = [1851.375, 1181]
+hit = [1651.375, 1156, 2051.375, 1206]
+source_hit = [1651.375, 1096, 2051.375, 1146]
+caption = "NAME"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot3.on"
+label = "ON"
+kind = "button"
+param = []
+surface = "fx"
+element = "fx/slot3/on"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2146.375, 1181]
+hit = [2071.375, 1151, 2221.375, 1211]
+source_hit = [2071.375, 1091, 2221.375, 1151]
+caption = "ON"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot3.pin1"
+label = "PIN1"
+kind = "knob"
+param = []
+surface = "fx_pins"
+element = "fx/slot3/pin1"
+states = ["empty", "minimum", "interpolated", "maximum", "detent", "learning"]
+pos = [1722.625, 1389]
+hit = [1656.625, 1323, 1788.625, 1455]
+source_hit = [1656.625, 1263, 1788.625, 1395]
+caption = "PIN1"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot3.pin1.menu"
+label = "MENU"
+kind = "button"
+param = []
+surface = "fx_pins"
+element = "fx/slot3/pin1/menu"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [1776.875, 1297]
+hit = [1759.875, 1277, 1793.875, 1317]
+source_hit = [1759.875, 1217, 1793.875, 1257]
+caption = "MENU"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot3.pin1.value"
+label = "VALUE"
+kind = "field"
+param = []
+surface = "fx_pins"
+element = "fx/slot3/pin1/value"
+states = ["blank", "live", "editing", "invalid"]
+pos = [1705.625, 1297]
+hit = [1651.375, 1277, 1759.875, 1317]
+source_hit = [1651.375, 1217, 1759.875, 1257]
+caption = "VALUE"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot3.pin2"
+label = "PIN2"
+kind = "knob"
+param = []
+surface = "fx_pins"
+element = "fx/slot3/pin2"
+states = ["empty", "minimum", "interpolated", "maximum", "detent", "learning"]
+pos = [1865.125, 1389]
+hit = [1799.125, 1323, 1931.125, 1455]
+source_hit = [1799.125, 1263, 1931.125, 1395]
+caption = "PIN2"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot3.pin2.menu"
+label = "MENU"
+kind = "button"
+param = []
+surface = "fx_pins"
+element = "fx/slot3/pin2/menu"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [1919.375, 1297]
+hit = [1902.375, 1277, 1936.375, 1317]
+source_hit = [1902.375, 1217, 1936.375, 1257]
+caption = "MENU"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot3.pin2.value"
+label = "VALUE"
+kind = "field"
+param = []
+surface = "fx_pins"
+element = "fx/slot3/pin2/value"
+states = ["blank", "live", "editing", "invalid"]
+pos = [1848.125, 1297]
+hit = [1793.875, 1277, 1902.375, 1317]
+source_hit = [1793.875, 1217, 1902.375, 1257]
+caption = "VALUE"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot3.pin3"
+label = "PIN3"
+kind = "knob"
+param = []
+surface = "fx_pins"
+element = "fx/slot3/pin3"
+states = ["empty", "minimum", "interpolated", "maximum", "detent", "learning"]
+pos = [2007.625, 1389]
+hit = [1941.625, 1323, 2073.625, 1455]
+source_hit = [1941.625, 1263, 2073.625, 1395]
+caption = "PIN3"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot3.pin3.menu"
+label = "MENU"
+kind = "button"
+param = []
+surface = "fx_pins"
+element = "fx/slot3/pin3/menu"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2061.875, 1297]
+hit = [2044.875, 1277, 2078.875, 1317]
+source_hit = [2044.875, 1217, 2078.875, 1257]
+caption = "MENU"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot3.pin3.value"
+label = "VALUE"
+kind = "field"
+param = []
+surface = "fx_pins"
+element = "fx/slot3/pin3/value"
+states = ["blank", "live", "editing", "invalid"]
+pos = [1990.625, 1297]
+hit = [1936.375, 1277, 2044.875, 1317]
+source_hit = [1936.375, 1217, 2044.875, 1257]
+caption = "VALUE"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot3.pin4"
+label = "PIN4"
+kind = "knob"
+param = []
+surface = "fx_pins"
+element = "fx/slot3/pin4"
+states = ["empty", "minimum", "interpolated", "maximum", "detent", "learning"]
+pos = [2150.125, 1389]
+hit = [2084.125, 1323, 2216.125, 1455]
+source_hit = [2084.125, 1263, 2216.125, 1395]
+caption = "PIN4"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot3.pin4.menu"
+label = "MENU"
+kind = "button"
+param = []
+surface = "fx_pins"
+element = "fx/slot3/pin4/menu"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2204.375, 1297]
+hit = [2187.375, 1277, 2221.375, 1317]
+source_hit = [2187.375, 1217, 2221.375, 1257]
+caption = "MENU"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot3.pin4.value"
+label = "VALUE"
+kind = "field"
+param = []
+surface = "fx_pins"
+element = "fx/slot3/pin4/value"
+states = ["blank", "live", "editing", "invalid"]
+pos = [2133.125, 1297]
+hit = [2078.875, 1277, 2187.375, 1317]
+source_hit = [2078.875, 1217, 2187.375, 1257]
+caption = "VALUE"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot4.name"
+label = "NAME"
+kind = "display"
+param = []
+surface = "fx"
+element = "fx/slot4/name"
+states = ["empty", "loading", "ready", "bypassed", "error"]
+pos = [2477.125, 1181]
+hit = [2277.125, 1156, 2677.125, 1206]
+source_hit = [2277.125, 1096, 2677.125, 1146]
+caption = "NAME"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot4.on"
+label = "ON"
+kind = "button"
+param = []
+surface = "fx"
+element = "fx/slot4/on"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2772.125, 1181]
+hit = [2697.125, 1151, 2847.125, 1211]
+source_hit = [2697.125, 1091, 2847.125, 1151]
+caption = "ON"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot4.pin1"
+label = "PIN1"
+kind = "knob"
+param = []
+surface = "fx_pins"
+element = "fx/slot4/pin1"
+states = ["empty", "minimum", "interpolated", "maximum", "detent", "learning"]
+pos = [2348.375, 1389]
+hit = [2282.375, 1323, 2414.375, 1455]
+source_hit = [2282.375, 1263, 2414.375, 1395]
+caption = "PIN1"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot4.pin1.menu"
+label = "MENU"
+kind = "button"
+param = []
+surface = "fx_pins"
+element = "fx/slot4/pin1/menu"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2402.625, 1297]
+hit = [2385.625, 1277, 2419.625, 1317]
+source_hit = [2385.625, 1217, 2419.625, 1257]
+caption = "MENU"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot4.pin1.value"
+label = "VALUE"
+kind = "field"
+param = []
+surface = "fx_pins"
+element = "fx/slot4/pin1/value"
+states = ["blank", "live", "editing", "invalid"]
+pos = [2331.375, 1297]
+hit = [2277.125, 1277, 2385.625, 1317]
+source_hit = [2277.125, 1217, 2385.625, 1257]
+caption = "VALUE"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot4.pin2"
+label = "PIN2"
+kind = "knob"
+param = []
+surface = "fx_pins"
+element = "fx/slot4/pin2"
+states = ["empty", "minimum", "interpolated", "maximum", "detent", "learning"]
+pos = [2490.875, 1389]
+hit = [2424.875, 1323, 2556.875, 1455]
+source_hit = [2424.875, 1263, 2556.875, 1395]
+caption = "PIN2"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot4.pin2.menu"
+label = "MENU"
+kind = "button"
+param = []
+surface = "fx_pins"
+element = "fx/slot4/pin2/menu"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2545.125, 1297]
+hit = [2528.125, 1277, 2562.125, 1317]
+source_hit = [2528.125, 1217, 2562.125, 1257]
+caption = "MENU"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot4.pin2.value"
+label = "VALUE"
+kind = "field"
+param = []
+surface = "fx_pins"
+element = "fx/slot4/pin2/value"
+states = ["blank", "live", "editing", "invalid"]
+pos = [2473.875, 1297]
+hit = [2419.625, 1277, 2528.125, 1317]
+source_hit = [2419.625, 1217, 2528.125, 1257]
+caption = "VALUE"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot4.pin3"
+label = "PIN3"
+kind = "knob"
+param = []
+surface = "fx_pins"
+element = "fx/slot4/pin3"
+states = ["empty", "minimum", "interpolated", "maximum", "detent", "learning"]
+pos = [2633.375, 1389]
+hit = [2567.375, 1323, 2699.375, 1455]
+source_hit = [2567.375, 1263, 2699.375, 1395]
+caption = "PIN3"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot4.pin3.menu"
+label = "MENU"
+kind = "button"
+param = []
+surface = "fx_pins"
+element = "fx/slot4/pin3/menu"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2687.625, 1297]
+hit = [2670.625, 1277, 2704.625, 1317]
+source_hit = [2670.625, 1217, 2704.625, 1257]
+caption = "MENU"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot4.pin3.value"
+label = "VALUE"
+kind = "field"
+param = []
+surface = "fx_pins"
+element = "fx/slot4/pin3/value"
+states = ["blank", "live", "editing", "invalid"]
+pos = [2616.375, 1297]
+hit = [2562.125, 1277, 2670.625, 1317]
+source_hit = [2562.125, 1217, 2670.625, 1257]
+caption = "VALUE"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot4.pin4"
+label = "PIN4"
+kind = "knob"
+param = []
+surface = "fx_pins"
+element = "fx/slot4/pin4"
+states = ["empty", "minimum", "interpolated", "maximum", "detent", "learning"]
+pos = [2775.875, 1389]
+hit = [2709.875, 1323, 2841.875, 1455]
+source_hit = [2709.875, 1263, 2841.875, 1395]
+caption = "PIN4"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot4.pin4.menu"
+label = "MENU"
+kind = "button"
+param = []
+surface = "fx_pins"
+element = "fx/slot4/pin4/menu"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2830.125, 1297]
+hit = [2813.125, 1277, 2847.125, 1317]
+source_hit = [2813.125, 1217, 2847.125, 1257]
+caption = "MENU"
+zone = "fixed"
+
+[[controls]]
+id = "fx.slot4.pin4.value"
+label = "VALUE"
+kind = "field"
+param = []
+surface = "fx_pins"
+element = "fx/slot4/pin4/value"
+states = ["blank", "live", "editing", "invalid"]
+pos = [2758.875, 1297]
+hit = [2704.625, 1277, 2813.125, 1317]
+source_hit = [2704.625, 1217, 2813.125, 1257]
+caption = "VALUE"
+zone = "fixed"
+
+[[controls]]
+id = "fx_browser.all_parameters"
+label = "ALL PARAMETERS"
+kind = "row"
+param = []
+surface = "fx_browser"
+element = "fx_browser/all_parameters"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 660]
+hit = [149, 618, 999, 702]
+source_hit = [1051, 1132, 1489, 1198]
+caption = "ALL PARAMETERS"
+zone = "context"
+
+[[controls]]
+id = "fx_browser.confirmation"
+label = "CONFIRMATION"
+kind = "row"
+param = []
+surface = "fx_browser"
+element = "fx_browser/confirmation"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 1264]
+hit = [1079, 1222, 1929, 1306]
+source_hit = [571, 1308, 1009, 1374]
+caption = "CONFIRMATION"
+zone = "context"
+
+[[controls]]
+id = "fx_browser.effect_row"
+label = "EFFECT ROW"
+kind = "row"
+param = []
+surface = "fx_browser"
+element = "fx_browser/effect_row"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 509]
+hit = [149, 467, 999, 551]
+source_hit = [571, 1132, 1009, 1198]
+caption = "EFFECT ROW"
+zone = "context"
+
+[[controls]]
+id = "fx_browser.parameter_row"
+label = "PARAMETER ROW"
+kind = "row"
+param = []
+surface = "fx_browser"
+element = "fx_browser/parameter_row"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 962]
+hit = [149, 920, 999, 1004]
+source_hit = [2011, 1132, 2449, 1198]
+caption = "PARAMETER ROW"
+zone = "context"
+
+[[controls]]
+id = "fx_browser.pin"
+label = "PIN"
+kind = "row"
+param = []
+surface = "fx_browser"
+element = "fx_browser/pin"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 1113]
+hit = [149, 1071, 999, 1155]
+source_hit = [2491, 1132, 2929, 1198]
+caption = "PIN"
+zone = "context"
+
+[[controls]]
+id = "fx_browser.pinned_parameters"
+label = "PINNED PARAMETERS"
+kind = "row"
+param = []
+surface = "fx_browser"
+element = "fx_browser/pinned_parameters"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 811]
+hit = [149, 769, 999, 853]
+source_hit = [1531, 1132, 1969, 1198]
+caption = "PINNED PARAMETERS"
+zone = "context"
+
+[[controls]]
+id = "fx_browser.remove"
+label = "REMOVE"
+kind = "row"
+param = []
+surface = "fx_browser"
+element = "fx_browser/remove"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 660]
+hit = [1079, 618, 1929, 702]
+source_hit = [1531, 1220, 1969, 1286]
+caption = "REMOVE"
+zone = "context"
+
+[[controls]]
+id = "fx_browser.repin"
+label = "REPIN"
+kind = "row"
+param = []
+surface = "fx_browser"
+element = "fx_browser/repin"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 962]
+hit = [1079, 920, 1929, 1004]
+source_hit = [2491, 1220, 2929, 1286]
+caption = "REPIN"
+zone = "context"
+
+[[controls]]
+id = "fx_browser.replace"
+label = "REPLACE"
+kind = "row"
+param = []
+surface = "fx_browser"
+element = "fx_browser/replace"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 509]
+hit = [1079, 467, 1929, 551]
+source_hit = [1051, 1220, 1489, 1286]
+caption = "REPLACE"
+zone = "context"
+
+[[controls]]
+id = "fx_browser.retry"
+label = "RETRY"
+kind = "row"
+param = []
+surface = "fx_browser"
+element = "fx_browser/retry"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 811]
+hit = [1079, 769, 1929, 853]
+source_hit = [2011, 1220, 2449, 1286]
+caption = "RETRY"
+zone = "context"
+
+[[controls]]
+id = "fx_browser.search"
+label = "SEARCH"
+kind = "row"
+param = []
+surface = "fx_browser"
+element = "fx_browser/search"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 358]
+hit = [149, 316, 999, 400]
+source_hit = [91, 1132, 529, 1198]
+caption = "SEARCH"
+zone = "context"
+
+[[controls]]
+id = "fx_browser.status"
+label = "STATUS"
+kind = "row"
+param = []
+surface = "fx_browser"
+element = "fx_browser/status"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [2434, 358]
+hit = [2009, 316, 2859, 400]
+source_hit = [1051, 1308, 1489, 1374]
+caption = "STATUS"
+zone = "context"
+
+[[controls]]
+id = "fx_browser.step"
+label = "STEP"
+kind = "row"
+param = []
+surface = "fx_browser"
+element = "fx_browser/step"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 358]
+hit = [1079, 316, 1929, 400]
+source_hit = [571, 1220, 1009, 1286]
+caption = "STEP"
+zone = "context"
+
+[[controls]]
+id = "fx_browser.unpin"
+label = "UNPIN"
+kind = "row"
+param = []
+surface = "fx_browser"
+element = "fx_browser/unpin"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 1113]
+hit = [1079, 1071, 1929, 1155]
+source_hit = [91, 1308, 529, 1374]
+caption = "UNPIN"
+zone = "context"
+
+[[controls]]
+id = "fx_browser.value"
+label = "VALUE"
+kind = "row"
+param = []
+surface = "fx_browser"
+element = "fx_browser/value"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 1264]
+hit = [149, 1222, 999, 1306]
+source_hit = [91, 1220, 529, 1286]
+caption = "VALUE"
+zone = "context"
+
+[[controls]]
+id = "glide"
+label = "GLIDE"
+kind = "knob"
+param = ["glide"]
+surface = "upper"
+element = "glide"
+states = ["glide: minimum", "glide: interpolated", "glide: maximum"]
+pos = [394, 907]
+hit = [332, 845, 456, 969]
+source_hit = [698, 743, 822, 867]
+caption = "GLIDE"
+zone = "fixed"
+
+[[controls]]
+id = "glide_on"
+label = "GLIDE"
+kind = "switch"
+param = ["glide_on"]
+surface = "wheels"
+element = "glide_on"
+states = ["released", "pressed", "glide_on: Off", "glide_on: On"]
+pos = [256, 1328]
+hit = [211, 1305, 301, 1351]
+source_hit = [211, 1245, 301, 1291]
+caption = "GLIDE"
+zone = "fixed"
+
+[[controls]]
+id = "glide_range"
+label = "Glide Range"
+kind = "row"
+param = ["glide_range"]
+surface = "parameter_menu"
+element = "glide_range"
+states = ["normal", "hover", "selected", "disabled", "glide_range: Normal", "glide_range: Long (×5)"]
+pos = [574, 811]
+hit = [149, 769, 999, 853]
+source_hit = [1650, 1090, 2070, 1150]
+caption = "GLIDE RANGE"
+zone = "context"
+
+[[controls]]
+id = "global.auto"
+label = "AUTO"
+kind = "display"
+param = []
+surface = "global"
+element = "global/auto"
+states = ["blank", "live"]
+pos = [2831, 1213]
+hit = [2753, 1171, 2909, 1255]
+source_hit = [2753, 1111, 2909, 1195]
+caption = "AUTO"
+zone = "fixed"
+
+[[controls]]
+id = "global.auto_gain.on"
+label = "ON"
+kind = "tab"
+param = ["auto_gain"]
+surface = "global"
+element = "global/auto_gain/on"
+states = ["released", "pressed", "selected", "disabled", "auto_gain: Off", "auto_gain: On"]
+pos = [2641, 1213]
+hit = [2566, 1183, 2716, 1243]
+source_hit = [2566, 1123, 2716, 1183]
+caption = "ON"
+zone = "fixed"
+
+[[controls]]
+id = "global.detune"
+label = "DETUNE"
+kind = "display"
+param = []
+surface = "global"
+element = "global/detune"
+states = ["blank", "live", "editing", "invalid"]
+pos = [2209, 1437]
+hit = [2131, 1395, 2287, 1479]
+source_hit = [2131, 1335, 2287, 1419]
+caption = "DETUNE"
+zone = "fixed"
+
+[[controls]]
+id = "global.drive"
+label = "DRIVE"
+kind = "display"
+param = []
+surface = "global"
+element = "global/drive"
+states = ["blank", "live", "editing", "invalid"]
+pos = [2831, 1437]
+hit = [2753, 1395, 2909, 1479]
+source_hit = [2753, 1335, 2909, 1419]
+caption = "DRIVE"
+zone = "fixed"
+
+[[controls]]
+id = "global.entropy"
+label = "ENTROPY"
+kind = "display"
+param = []
+surface = "global"
+element = "global/entropy"
+states = ["blank", "live", "editing", "invalid"]
+pos = [779, 1661]
+hit = [701, 1619, 857, 1703]
+source_hit = [701, 1559, 857, 1643]
+caption = "ENTROPY"
+zone = "fixed"
+
+[[controls]]
+id = "global.inner"
+label = "INNER"
+kind = "display"
+param = []
+surface = "global"
+element = "global/inner"
+states = ["blank", "live", "editing", "invalid"]
+pos = [1779, 1437]
+hit = [1701, 1395, 1857, 1479]
+source_hit = [1701, 1335, 1857, 1419]
+caption = "INNER"
+zone = "fixed"
+
+[[controls]]
+id = "global.level"
+label = "LEVEL"
+kind = "display"
+param = []
+surface = "global"
+element = "global/level"
+states = ["blank", "live", "editing", "invalid"]
+pos = [2831, 1661]
+hit = [2753, 1619, 2909, 1703]
+source_hit = [2753, 1559, 2909, 1643]
+caption = "LEVEL"
+zone = "fixed"
+
+[[controls]]
+id = "global.placement.center"
+label = "CENTER"
+kind = "tab"
+param = ["placement"]
+surface = "global"
+element = "global/placement/center"
+states = ["released", "pressed", "selected", "disabled", "placement: EVEN", "placement: CENTER"]
+pos = [2006, 1213]
+hit = [1931, 1183, 2081, 1243]
+source_hit = [1931, 1123, 2081, 1183]
+caption = "CENTER"
+zone = "fixed"
+
+[[controls]]
+id = "global.placement.even"
+label = "EVEN"
+kind = "tab"
+param = []
+surface = "global"
+element = "global/placement/even"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [1850, 1213]
+hit = [1775, 1183, 1925, 1243]
+source_hit = [1775, 1123, 1925, 1183]
+caption = "EVEN"
+zone = "fixed"
+
+[[controls]]
+id = "global.stereo_mode.double"
+label = "DOUBLE"
+kind = "tab"
+param = ["doubled"]
+surface = "global"
+element = "global/stereo_mode/double"
+states = ["released", "pressed", "selected", "disabled", "doubled: Off", "doubled: On"]
+pos = [1496, 1213]
+hit = [1421, 1183, 1571, 1243]
+source_hit = [1421, 1123, 1571, 1183]
+caption = "DOUBLE"
+zone = "fixed"
+
+[[controls]]
+id = "global.stereo_mode.scatter"
+label = "SCATTER"
+kind = "tab"
+param = []
+surface = "global"
+element = "global/stereo_mode/scatter"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [1340, 1213]
+hit = [1265, 1183, 1415, 1243]
+source_hit = [1265, 1123, 1415, 1183]
+caption = "SCATTER"
+zone = "fixed"
+
+[[controls]]
+id = "global.voice_field"
+label = "VOICE FIELD"
+kind = "display"
+param = []
+surface = "global"
+element = "global/voice_field"
+states = ["idle", "scatter", "double"]
+pos = [1673, 1661]
+hit = [1059, 1599, 2287, 1723]
+source_hit = [1059, 1539, 2287, 1663]
+caption = "VOICE FIELD"
+zone = "fixed"
+
+[[controls]]
+id = "global.voice_mode.mono"
+label = "MONO"
+kind = "tab"
+param = []
+surface = "global"
+element = "global/voice_mode/mono"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [517, 1213]
+hit = [442, 1183, 592, 1243]
+source_hit = [442, 1123, 592, 1183]
+caption = "MONO"
+zone = "fixed"
+
+[[controls]]
+id = "global.voice_mode.poly"
+label = "POLY"
+kind = "tab"
+param = ["poly"]
+surface = "global"
+element = "global/voice_mode/poly"
+states = ["released", "pressed", "selected", "disabled", "poly: Off", "poly: On"]
+pos = [673, 1213]
+hit = [598, 1183, 748, 1243]
+source_hit = [598, 1123, 748, 1183]
+caption = "POLY"
+zone = "fixed"
+
+[[controls]]
+id = "global.voice_mode.unison"
+label = "UNISON"
+kind = "tab"
+param = ["unison"]
+surface = "global"
+element = "global/voice_mode/unison"
+states = ["released", "pressed", "selected", "disabled", "unison: Off", "unison: On"]
+pos = [829, 1213]
+hit = [754, 1183, 904, 1243]
+source_hit = [754, 1123, 904, 1183]
+caption = "UNISON"
+zone = "fixed"
+
+[[controls]]
+id = "global.voices"
+label = "VOICES"
+kind = "display"
+param = []
+surface = "global"
+element = "global/voices"
+states = ["blank", "live", "editing", "invalid"]
+pos = [779, 1437]
+hit = [701, 1395, 857, 1479]
+source_hit = [701, 1335, 857, 1419]
+caption = "VOICES"
+zone = "fixed"
+
+[[controls]]
+id = "global.width"
+label = "WIDTH"
+kind = "display"
+param = []
+surface = "global"
+element = "global/width"
+states = ["blank", "live", "editing", "invalid"]
+pos = [1349, 1437]
+hit = [1271, 1395, 1427, 1479]
+source_hit = [1271, 1335, 1427, 1419]
+caption = "WIDTH"
+zone = "fixed"
+
+[[controls]]
+id = "inner"
+label = "INNER"
+kind = "knob"
+param = ["inner"]
+surface = "global"
+element = "inner"
+states = ["inner: minimum", "inner: interpolated", "inner: maximum"]
+pos = [1589, 1437]
+hit = [1527, 1375, 1651, 1499]
+source_hit = [1527, 1315, 1651, 1439]
+caption = "INNER"
+zone = "fixed"
+
+[[controls]]
+id = "key.1"
+label = "F2"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/1"
+states = ["released", "pressed"]
+pos = [463.461538, 1698]
+hit = [414, 1182, 512.923077, 1788]
+source_hit = [414, 1122, 512.923077, 1728]
+caption = "F2"
+zone = "fixed"
+hit_pieces = [[414, 1182, 470.553846, 1586.96], [414, 1586.96, 512.923077, 1788]]
+
+[[controls]]
+id = "key.10"
+label = "D3"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/10"
+states = ["released", "pressed"]
+pos = [968.076923, 1698]
+hit = [918.615385, 1182, 1017.53846, 1788]
+source_hit = [918.615385, 1122, 1017.53846, 1728]
+caption = "D3"
+zone = "fixed"
+hit_pieces = [[933.735385, 1182, 1002.41846, 1586.96], [918.615385, 1586.96, 1017.53846, 1788]]
+
+[[controls]]
+id = "key.11"
+label = "D#3"
+kind = "black_key"
+param = []
+surface = "keys"
+element = "key/11"
+states = ["released", "pressed"]
+pos = [1030.64923, 1381.98]
+hit = [1005.41846, 1182, 1055.88, 1581.96]
+source_hit = [1005.41846, 1122, 1055.88, 1521.96]
+caption = "D#3"
+zone = "fixed"
+hit_pieces = [[1005.41846, 1182, 1055.88, 1581.96]]
+
+[[controls]]
+id = "key.12"
+label = "E3"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/12"
+states = ["released", "pressed"]
+pos = [1069, 1698]
+hit = [1019.53846, 1182, 1118.46154, 1788]
+source_hit = [1019.53846, 1122, 1118.46154, 1728]
+caption = "E3"
+zone = "fixed"
+hit_pieces = [[1058.88, 1182, 1118.46154, 1586.96], [1019.53846, 1586.96, 1118.46154, 1788]]
+
+[[controls]]
+id = "key.13"
+label = "F3"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/13"
+states = ["released", "pressed"]
+pos = [1169.92308, 1698]
+hit = [1120.46154, 1182, 1219.38462, 1788]
+source_hit = [1120.46154, 1122, 1219.38462, 1728]
+caption = "F3"
+zone = "fixed"
+hit_pieces = [[1120.46154, 1182, 1177.01538, 1586.96], [1120.46154, 1586.96, 1219.38462, 1788]]
+
+[[controls]]
+id = "key.14"
+label = "F#3"
+kind = "black_key"
+param = []
+surface = "keys"
+element = "key/14"
+states = ["released", "pressed"]
+pos = [1205.24615, 1381.98]
+hit = [1180.01538, 1182, 1230.47692, 1581.96]
+source_hit = [1180.01538, 1122, 1230.47692, 1521.96]
+caption = "F#3"
+zone = "fixed"
+hit_pieces = [[1180.01538, 1182, 1230.47692, 1581.96]]
+
+[[controls]]
+id = "key.15"
+label = "G3"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/15"
+states = ["released", "pressed"]
+pos = [1270.84615, 1698]
+hit = [1221.38462, 1182, 1320.30769, 1788]
+source_hit = [1221.38462, 1122, 1320.30769, 1728]
+caption = "G3"
+zone = "fixed"
+hit_pieces = [[1233.47692, 1182, 1293.07692, 1586.96], [1221.38462, 1586.96, 1320.30769, 1788]]
+
+[[controls]]
+id = "key.16"
+label = "G#3"
+kind = "black_key"
+param = []
+surface = "keys"
+element = "key/16"
+states = ["released", "pressed"]
+pos = [1321.30769, 1381.98]
+hit = [1296.07692, 1182, 1346.53846, 1581.96]
+source_hit = [1296.07692, 1122, 1346.53846, 1521.96]
+caption = "G#3"
+zone = "fixed"
+hit_pieces = [[1296.07692, 1182, 1346.53846, 1581.96]]
+
+[[controls]]
+id = "key.17"
+label = "A3"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/17"
+states = ["released", "pressed"]
+pos = [1371.76923, 1698]
+hit = [1322.30769, 1182, 1421.23077, 1788]
+source_hit = [1322.30769, 1122, 1421.23077, 1728]
+caption = "A3"
+zone = "fixed"
+hit_pieces = [[1349.53846, 1182, 1409.13846, 1586.96], [1322.30769, 1586.96, 1421.23077, 1788]]
+
+[[controls]]
+id = "key.18"
+label = "A#3"
+kind = "black_key"
+param = []
+surface = "keys"
+element = "key/18"
+states = ["released", "pressed"]
+pos = [1437.36923, 1381.98]
+hit = [1412.13846, 1182, 1462.6, 1581.96]
+source_hit = [1412.13846, 1122, 1462.6, 1521.96]
+caption = "A#3"
+zone = "fixed"
+hit_pieces = [[1412.13846, 1182, 1462.6, 1581.96]]
+
+[[controls]]
+id = "key.19"
+label = "B3"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/19"
+states = ["released", "pressed"]
+pos = [1472.69231, 1698]
+hit = [1423.23077, 1182, 1522.15385, 1788]
+source_hit = [1423.23077, 1122, 1522.15385, 1728]
+caption = "B3"
+zone = "fixed"
+hit_pieces = [[1465.6, 1182, 1522.15385, 1586.96], [1423.23077, 1586.96, 1522.15385, 1788]]
+
+[[controls]]
+id = "key.2"
+label = "F#2"
+kind = "black_key"
+param = []
+surface = "keys"
+element = "key/2"
+states = ["released", "pressed"]
+pos = [498.784615, 1381.98]
+hit = [473.553846, 1182, 524.015385, 1581.96]
+source_hit = [473.553846, 1122, 524.015385, 1521.96]
+caption = "F#2"
+zone = "fixed"
+hit_pieces = [[473.553846, 1182, 524.015385, 1581.96]]
+
+[[controls]]
+id = "key.20"
+label = "C4"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/20"
+states = ["released", "pressed"]
+pos = [1573.61538, 1698]
+hit = [1524.15385, 1182, 1623.07692, 1788]
+source_hit = [1524.15385, 1122, 1623.07692, 1728]
+caption = "C4"
+zone = "fixed"
+hit_pieces = [[1524.15385, 1182, 1583.73538, 1586.96], [1524.15385, 1586.96, 1623.07692, 1788]]
+
+[[controls]]
+id = "key.21"
+label = "C#4"
+kind = "black_key"
+param = []
+surface = "keys"
+element = "key/21"
+states = ["released", "pressed"]
+pos = [1611.96615, 1381.98]
+hit = [1586.73538, 1182, 1637.19692, 1581.96]
+source_hit = [1586.73538, 1122, 1637.19692, 1521.96]
+caption = "C#4"
+zone = "fixed"
+hit_pieces = [[1586.73538, 1182, 1637.19692, 1581.96]]
+
+[[controls]]
+id = "key.22"
+label = "D4"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/22"
+states = ["released", "pressed"]
+pos = [1674.53846, 1698]
+hit = [1625.07692, 1182, 1724, 1788]
+source_hit = [1625.07692, 1122, 1724, 1728]
+caption = "D4"
+zone = "fixed"
+hit_pieces = [[1640.19692, 1182, 1708.88, 1586.96], [1625.07692, 1586.96, 1724, 1788]]
+
+[[controls]]
+id = "key.23"
+label = "D#4"
+kind = "black_key"
+param = []
+surface = "keys"
+element = "key/23"
+states = ["released", "pressed"]
+pos = [1737.11077, 1381.98]
+hit = [1711.88, 1182, 1762.34154, 1581.96]
+source_hit = [1711.88, 1122, 1762.34154, 1521.96]
+caption = "D#4"
+zone = "fixed"
+hit_pieces = [[1711.88, 1182, 1762.34154, 1581.96]]
+
+[[controls]]
+id = "key.24"
+label = "E4"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/24"
+states = ["released", "pressed"]
+pos = [1775.46154, 1698]
+hit = [1726, 1182, 1824.92308, 1788]
+source_hit = [1726, 1122, 1824.92308, 1728]
+caption = "E4"
+zone = "fixed"
+hit_pieces = [[1765.34154, 1182, 1824.92308, 1586.96], [1726, 1586.96, 1824.92308, 1788]]
+
+[[controls]]
+id = "key.25"
+label = "F4"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/25"
+states = ["released", "pressed"]
+pos = [1876.38462, 1698]
+hit = [1826.92308, 1182, 1925.84615, 1788]
+source_hit = [1826.92308, 1122, 1925.84615, 1728]
+caption = "F4"
+zone = "fixed"
+hit_pieces = [[1826.92308, 1182, 1883.47692, 1586.96], [1826.92308, 1586.96, 1925.84615, 1788]]
+
+[[controls]]
+id = "key.26"
+label = "F#4"
+kind = "black_key"
+param = []
+surface = "keys"
+element = "key/26"
+states = ["released", "pressed"]
+pos = [1911.70769, 1381.98]
+hit = [1886.47692, 1182, 1936.93846, 1581.96]
+source_hit = [1886.47692, 1122, 1936.93846, 1521.96]
+caption = "F#4"
+zone = "fixed"
+hit_pieces = [[1886.47692, 1182, 1936.93846, 1581.96]]
+
+[[controls]]
+id = "key.27"
+label = "G4"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/27"
+states = ["released", "pressed"]
+pos = [1977.30769, 1698]
+hit = [1927.84615, 1182, 2026.76923, 1788]
+source_hit = [1927.84615, 1122, 2026.76923, 1728]
+caption = "G4"
+zone = "fixed"
+hit_pieces = [[1939.93846, 1182, 1999.53846, 1586.96], [1927.84615, 1586.96, 2026.76923, 1788]]
+
+[[controls]]
+id = "key.28"
+label = "G#4"
+kind = "black_key"
+param = []
+surface = "keys"
+element = "key/28"
+states = ["released", "pressed"]
+pos = [2027.76923, 1381.98]
+hit = [2002.53846, 1182, 2053, 1581.96]
+source_hit = [2002.53846, 1122, 2053, 1521.96]
+caption = "G#4"
+zone = "fixed"
+hit_pieces = [[2002.53846, 1182, 2053, 1581.96]]
+
+[[controls]]
+id = "key.29"
+label = "A4"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/29"
+states = ["released", "pressed"]
+pos = [2078.23077, 1698]
+hit = [2028.76923, 1182, 2127.69231, 1788]
+source_hit = [2028.76923, 1122, 2127.69231, 1728]
+caption = "A4"
+zone = "fixed"
+hit_pieces = [[2056, 1182, 2115.6, 1586.96], [2028.76923, 1586.96, 2127.69231, 1788]]
+
+[[controls]]
+id = "key.3"
+label = "G2"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/3"
+states = ["released", "pressed"]
+pos = [564.384615, 1698]
+hit = [514.923077, 1182, 613.846154, 1788]
+source_hit = [514.923077, 1122, 613.846154, 1728]
+caption = "G2"
+zone = "fixed"
+hit_pieces = [[527.015385, 1182, 586.615385, 1586.96], [514.923077, 1586.96, 613.846154, 1788]]
+
+[[controls]]
+id = "key.30"
+label = "A#4"
+kind = "black_key"
+param = []
+surface = "keys"
+element = "key/30"
+states = ["released", "pressed"]
+pos = [2143.83077, 1381.98]
+hit = [2118.6, 1182, 2169.06154, 1581.96]
+source_hit = [2118.6, 1122, 2169.06154, 1521.96]
+caption = "A#4"
+zone = "fixed"
+hit_pieces = [[2118.6, 1182, 2169.06154, 1581.96]]
+
+[[controls]]
+id = "key.31"
+label = "B4"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/31"
+states = ["released", "pressed"]
+pos = [2179.15385, 1698]
+hit = [2129.69231, 1182, 2228.61538, 1788]
+source_hit = [2129.69231, 1122, 2228.61538, 1728]
+caption = "B4"
+zone = "fixed"
+hit_pieces = [[2172.06154, 1182, 2228.61538, 1586.96], [2129.69231, 1586.96, 2228.61538, 1788]]
+
+[[controls]]
+id = "key.32"
+label = "C5"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/32"
+states = ["released", "pressed"]
+pos = [2280.07692, 1698]
+hit = [2230.61538, 1182, 2329.53846, 1788]
+source_hit = [2230.61538, 1122, 2329.53846, 1728]
+caption = "C5"
+zone = "fixed"
+hit_pieces = [[2230.61538, 1182, 2290.19692, 1586.96], [2230.61538, 1586.96, 2329.53846, 1788]]
+
+[[controls]]
+id = "key.33"
+label = "C#5"
+kind = "black_key"
+param = []
+surface = "keys"
+element = "key/33"
+states = ["released", "pressed"]
+pos = [2318.42769, 1381.98]
+hit = [2293.19692, 1182, 2343.65846, 1581.96]
+source_hit = [2293.19692, 1122, 2343.65846, 1521.96]
+caption = "C#5"
+zone = "fixed"
+hit_pieces = [[2293.19692, 1182, 2343.65846, 1581.96]]
+
+[[controls]]
+id = "key.34"
+label = "D5"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/34"
+states = ["released", "pressed"]
+pos = [2381, 1698]
+hit = [2331.53846, 1182, 2430.46154, 1788]
+source_hit = [2331.53846, 1122, 2430.46154, 1728]
+caption = "D5"
+zone = "fixed"
+hit_pieces = [[2346.65846, 1182, 2415.34154, 1586.96], [2331.53846, 1586.96, 2430.46154, 1788]]
+
+[[controls]]
+id = "key.35"
+label = "D#5"
+kind = "black_key"
+param = []
+surface = "keys"
+element = "key/35"
+states = ["released", "pressed"]
+pos = [2443.57231, 1381.98]
+hit = [2418.34154, 1182, 2468.80308, 1581.96]
+source_hit = [2418.34154, 1122, 2468.80308, 1521.96]
+caption = "D#5"
+zone = "fixed"
+hit_pieces = [[2418.34154, 1182, 2468.80308, 1581.96]]
+
+[[controls]]
+id = "key.36"
+label = "E5"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/36"
+states = ["released", "pressed"]
+pos = [2481.92308, 1698]
+hit = [2432.46154, 1182, 2531.38462, 1788]
+source_hit = [2432.46154, 1122, 2531.38462, 1728]
+caption = "E5"
+zone = "fixed"
+hit_pieces = [[2471.80308, 1182, 2531.38462, 1586.96], [2432.46154, 1586.96, 2531.38462, 1788]]
+
+[[controls]]
+id = "key.37"
+label = "F5"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/37"
+states = ["released", "pressed"]
+pos = [2582.84615, 1698]
+hit = [2533.38462, 1182, 2632.30769, 1788]
+source_hit = [2533.38462, 1122, 2632.30769, 1728]
+caption = "F5"
+zone = "fixed"
+hit_pieces = [[2533.38462, 1182, 2589.93846, 1586.96], [2533.38462, 1586.96, 2632.30769, 1788]]
+
+[[controls]]
+id = "key.38"
+label = "F#5"
+kind = "black_key"
+param = []
+surface = "keys"
+element = "key/38"
+states = ["released", "pressed"]
+pos = [2618.16923, 1381.98]
+hit = [2592.93846, 1182, 2643.4, 1581.96]
+source_hit = [2592.93846, 1122, 2643.4, 1521.96]
+caption = "F#5"
+zone = "fixed"
+hit_pieces = [[2592.93846, 1182, 2643.4, 1581.96]]
+
+[[controls]]
+id = "key.39"
+label = "G5"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/39"
+states = ["released", "pressed"]
+pos = [2683.76923, 1698]
+hit = [2634.30769, 1182, 2733.23077, 1788]
+source_hit = [2634.30769, 1122, 2733.23077, 1728]
+caption = "G5"
+zone = "fixed"
+hit_pieces = [[2646.4, 1182, 2706, 1586.96], [2634.30769, 1586.96, 2733.23077, 1788]]
+
+[[controls]]
+id = "key.4"
+label = "G#2"
+kind = "black_key"
+param = []
+surface = "keys"
+element = "key/4"
+states = ["released", "pressed"]
+pos = [614.846154, 1381.98]
+hit = [589.615385, 1182, 640.076923, 1581.96]
+source_hit = [589.615385, 1122, 640.076923, 1521.96]
+caption = "G#2"
+zone = "fixed"
+hit_pieces = [[589.615385, 1182, 640.076923, 1581.96]]
+
+[[controls]]
+id = "key.40"
+label = "G#5"
+kind = "black_key"
+param = []
+surface = "keys"
+element = "key/40"
+states = ["released", "pressed"]
+pos = [2734.23077, 1381.98]
+hit = [2709, 1182, 2759.46154, 1581.96]
+source_hit = [2709, 1122, 2759.46154, 1521.96]
+caption = "G#5"
+zone = "fixed"
+hit_pieces = [[2709, 1182, 2759.46154, 1581.96]]
+
+[[controls]]
+id = "key.41"
+label = "A5"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/41"
+states = ["released", "pressed"]
+pos = [2784.69231, 1698]
+hit = [2735.23077, 1182, 2834.15385, 1788]
+source_hit = [2735.23077, 1122, 2834.15385, 1728]
+caption = "A5"
+zone = "fixed"
+hit_pieces = [[2762.46154, 1182, 2822.06154, 1586.96], [2735.23077, 1586.96, 2834.15385, 1788]]
+
+[[controls]]
+id = "key.42"
+label = "A#5"
+kind = "black_key"
+param = []
+surface = "keys"
+element = "key/42"
+states = ["released", "pressed"]
+pos = [2850.29231, 1381.98]
+hit = [2825.06154, 1182, 2875.52308, 1581.96]
+source_hit = [2825.06154, 1122, 2875.52308, 1521.96]
+caption = "A#5"
+zone = "fixed"
+hit_pieces = [[2825.06154, 1182, 2875.52308, 1581.96]]
+
+[[controls]]
+id = "key.43"
+label = "B5"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/43"
+states = ["released", "pressed"]
+pos = [2885.61538, 1698]
+hit = [2836.15385, 1182, 2935.07692, 1788]
+source_hit = [2836.15385, 1122, 2935.07692, 1728]
+caption = "B5"
+zone = "fixed"
+hit_pieces = [[2878.52308, 1182, 2935.07692, 1586.96], [2836.15385, 1586.96, 2935.07692, 1788]]
+
+[[controls]]
+id = "key.44"
+label = "C6"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/44"
+states = ["released", "pressed"]
+pos = [2986.53846, 1698]
+hit = [2937.07692, 1182, 3036, 1788]
+source_hit = [2937.07692, 1122, 3036, 1728]
+caption = "C6"
+zone = "fixed"
+hit_pieces = [[2937.07692, 1182, 3036, 1586.96], [2937.07692, 1586.96, 3036, 1788]]
+
+[[controls]]
+id = "key.5"
+label = "A2"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/5"
+states = ["released", "pressed"]
+pos = [665.307692, 1698]
+hit = [615.846154, 1182, 714.769231, 1788]
+source_hit = [615.846154, 1122, 714.769231, 1728]
+caption = "A2"
+zone = "fixed"
+hit_pieces = [[643.076923, 1182, 702.676923, 1586.96], [615.846154, 1586.96, 714.769231, 1788]]
+
+[[controls]]
+id = "key.6"
+label = "A#2"
+kind = "black_key"
+param = []
+surface = "keys"
+element = "key/6"
+states = ["released", "pressed"]
+pos = [730.907692, 1381.98]
+hit = [705.676923, 1182, 756.138462, 1581.96]
+source_hit = [705.676923, 1122, 756.138462, 1521.96]
+caption = "A#2"
+zone = "fixed"
+hit_pieces = [[705.676923, 1182, 756.138462, 1581.96]]
+
+[[controls]]
+id = "key.7"
+label = "B2"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/7"
+states = ["released", "pressed"]
+pos = [766.230769, 1698]
+hit = [716.769231, 1182, 815.692308, 1788]
+source_hit = [716.769231, 1122, 815.692308, 1728]
+caption = "B2"
+zone = "fixed"
+hit_pieces = [[759.138462, 1182, 815.692308, 1586.96], [716.769231, 1586.96, 815.692308, 1788]]
+
+[[controls]]
+id = "key.8"
+label = "C3"
+kind = "white_key"
+param = []
+surface = "keys"
+element = "key/8"
+states = ["released", "pressed"]
+pos = [867.153846, 1698]
+hit = [817.692308, 1182, 916.615385, 1788]
+source_hit = [817.692308, 1122, 916.615385, 1728]
+caption = "C3"
+zone = "fixed"
+hit_pieces = [[817.692308, 1182, 877.273846, 1586.96], [817.692308, 1586.96, 916.615385, 1788]]
+
+[[controls]]
+id = "key.9"
+label = "C#3"
+kind = "black_key"
+param = []
+surface = "keys"
+element = "key/9"
+states = ["released", "pressed"]
+pos = [905.504615, 1381.98]
+hit = [880.273846, 1182, 930.735385, 1581.96]
+source_hit = [880.273846, 1122, 930.735385, 1521.96]
+caption = "C#3"
+zone = "fixed"
+hit_pieces = [[880.273846, 1182, 930.735385, 1581.96]]
+
+[[controls]]
+id = "keyboard_control_1"
+label = "KEYBOARD CONTROL 1"
+kind = "switch"
+param = ["keyboard_control_1"]
+surface = "upper"
+element = "keyboard_control_1"
+states = ["released", "pressed", "keyboard_control_1: Off", "keyboard_control_1: On"]
+pos = [1812, 538]
+hit = [1754, 510, 1870, 566]
+source_hit = [1742, 427, 1858, 483]
+caption = "KBD 1"
+zone = "fixed"
+
+[[controls]]
+id = "keyboard_control_2"
+label = "KEYBOARD CONTROL 2"
+kind = "switch"
+param = ["keyboard_control_2"]
+surface = "upper"
+element = "keyboard_control_2"
+states = ["released", "pressed", "keyboard_control_2: Off", "keyboard_control_2: On"]
+pos = [2001, 538]
+hit = [1943, 510, 2059, 566]
+source_hit = [1952, 427, 2068, 483]
+caption = "KBD 2"
+zone = "fixed"
+
+[[controls]]
+id = "keyboard_range"
+label = "KEYBOARD RANGE"
+kind = "display"
+param = []
+surface = "keys"
+element = "keyboard_range"
+states = ["current", "lowest", "highest"]
+pos = [1243, 1134]
+hit = [1069, 1117.5, 1417, 1150.5]
+source_hit = [1069, 1057.5, 1417, 1090.5]
+caption = "KEYBOARD RANGE"
+zone = "fixed"
+
+[[controls]]
+id = "level"
+label = "LEVEL"
+kind = "knob"
+param = ["level"]
+surface = "global"
+element = "level"
+states = ["level: minimum", "level: interpolated", "level: maximum"]
+pos = [2641, 1661]
+hit = [2579, 1599, 2703, 1723]
+source_hit = [2579, 1539, 2703, 1663]
+caption = "LEVEL"
+zone = "fixed"
+
+[[controls]]
+id = "lfo1.modulates"
+label = "MODULATES"
+kind = "display"
+param = []
+surface = "lfo"
+element = "lfo1/modulates"
+states = ["unassigned", "assigned"]
+pos = [854.75, 1672]
+hit = [688.75, 1647, 1020.75, 1697]
+source_hit = [688.75, 1587, 1020.75, 1637]
+caption = "MODULATES"
+zone = "fixed"
+
+[[controls]]
+id = "lfo1.reverse"
+label = "LFO 1 Reverse"
+kind = "row"
+param = ["lfo1_reverse"]
+surface = "lfo_menu"
+element = "lfo1/reverse"
+states = ["normal", "hover", "selected", "disabled", "lfo1_reverse: Off", "lfo1_reverse: On"]
+pos = [574, 962]
+hit = [149, 920, 999, 1004]
+source_hit = [573.75, 1214, 843.75, 1266]
+caption = "LFO 1 REVERSE"
+zone = "context"
+
+[[controls]]
+id = "lfo1.scope"
+label = "SCOPE"
+kind = "display"
+param = []
+surface = "lfo"
+element = "lfo1/scope"
+states = ["off", "running", "triggered"]
+pos = [603.75, 1208]
+hit = [383.75, 1120, 823.75, 1296]
+source_hit = [383.75, 1060, 823.75, 1236]
+caption = "SCOPE"
+zone = "fixed"
+
+[[controls]]
+id = "lfo1.wave_mode"
+label = "LFO 1 Waveform Mode"
+kind = "row"
+param = ["lfo1_shape_mode"]
+surface = "lfo_menu"
+element = "lfo1/wave_mode"
+states = ["normal", "hover", "selected", "disabled", "lfo1_shape_mode: Stepped", "lfo1_shape_mode: Continuous"]
+pos = [574, 358]
+hit = [149, 316, 999, 400]
+source_hit = [573.75, 1129, 843.75, 1181]
+caption = "LFO 1 WAVEFORM MODE"
+zone = "context"
+
+[[controls]]
+id = "lfo1_fade"
+label = "LFO 1 FADE"
+kind = "knob"
+param = ["lfo1_fade"]
+surface = "lfo"
+element = "lfo1_fade"
+states = ["lfo1_fade: minimum", "lfo1_fade: interpolated", "lfo1_fade: maximum"]
+pos = [496.75, 1672]
+hit = [434.75, 1610, 558.75, 1734]
+source_hit = [434.75, 1550, 558.75, 1674]
+caption = "FADE"
+zone = "fixed"
+
+[[controls]]
+id = "lfo1_level"
+label = "LFO 1 LEVEL"
+kind = "jack"
+param = ["lfo1_level"]
+surface = "lfo"
+element = "lfo1_level"
+states = ["open", "dragging", "routed", "lfo1_level: minimum", "lfo1_level: interpolated", "lfo1_level: maximum"]
+pos = [642.75, 1672]
+hit = [618.75, 1648, 666.75, 1696]
+source_hit = [618.75, 1588, 666.75, 1636]
+caption = "LEVEL"
+zone = "fixed"
+
+[[controls]]
+id = "lfo1_mode"
+label = "LFO 1 MODE (FREE, RETRIG or ENV)"
+kind = "toggle"
+param = ["lfo1_mode"]
+surface = "lfo"
+element = "lfo1_mode"
+states = ["lfo1_mode: Free", "lfo1_mode: Retrig", "lfo1_mode: Env"]
+pos = [936.75, 1212]
+hit = [892.333333, 1183, 981.166667, 1241]
+source_hit = [892.333333, 1123, 981.166667, 1181]
+caption = "MODE"
+zone = "fixed"
+
+[[controls]]
+id = "lfo1_mono"
+label = "LFO 1 MONO"
+kind = "button"
+param = ["lfo1_mono"]
+surface = "lfo"
+element = "lfo1_mono"
+states = ["released", "pressed", "lfo1_mono: Off", "lfo1_mono: On"]
+pos = [884.75, 1274]
+hit = [832.25, 1256, 937.25, 1292]
+source_hit = [848.75, 1196, 953.75, 1232]
+caption = "MONO"
+zone = "fixed"
+
+[[controls]]
+id = "lfo1_on"
+label = "LFO 1 ON"
+kind = "button"
+param = ["lfo1_on"]
+surface = "lfo"
+element = "lfo1_on"
+states = ["released", "pressed", "lfo1_on: Off", "lfo1_on: On"]
+pos = [604.75, 1785]
+hit = [552.25, 1767, 657.25, 1803]
+source_hit = [568.75, 1707, 673.75, 1743]
+caption = "ON"
+zone = "fixed"
+
+[[controls]]
+id = "lfo1_phase"
+label = "LFO 1 PHASE"
+kind = "knob"
+param = ["lfo1_phase"]
+surface = "lfo"
+element = "lfo1_phase"
+states = ["lfo1_phase: minimum", "lfo1_phase: interpolated", "lfo1_phase: maximum"]
+pos = [920.75, 1425]
+hit = [858.75, 1363, 982.75, 1487]
+source_hit = [858.75, 1303, 982.75, 1427]
+caption = "PHASE"
+zone = "fixed"
+
+[[controls]]
+id = "lfo1_polarity"
+label = "LFO 1 POLARITY (BI or UNI)"
+kind = "button"
+param = ["lfo1_polarity"]
+surface = "lfo"
+element = "lfo1_polarity"
+states = ["released", "pressed", "lfo1_polarity: Bipolar", "lfo1_polarity: Unipolar"]
+pos = [836.75, 1785]
+hit = [784.25, 1767, 889.25, 1803]
+source_hit = [800.75, 1707, 905.75, 1743]
+caption = "POLARITY"
+zone = "fixed"
+
+[[controls]]
+id = "lfo1_rate"
+label = "LFO 1 RATE"
+kind = "knob"
+param = ["lfo1_rate", "lfo1_division"]
+surface = "lfo"
+element = "lfo1_rate"
+states = ["lfo1_rate: minimum", "lfo1_rate: interpolated", "lfo1_rate: maximum", "lfo1_division: 4 bars", "lfo1_division: 2 bars", "lfo1_division: 1 bar", "lfo1_division: 1/2 dotted", "lfo1_division: 1/1 triplet", "lfo1_division: 1/2", "lfo1_division: 1/4 dotted", "lfo1_division: 1/2 triplet", "lfo1_division: 1/4", "lfo1_division: 1/8 dotted", "lfo1_division: 1/4 triplet", "lfo1_division: 1/8", "lfo1_division: 1/16 dotted", "lfo1_division: 1/8 triplet", "lfo1_division: 1/16", "lfo1_division: 1/32 dotted", "lfo1_division: 1/16 triplet", "lfo1_division: 1/32"]
+pos = [708.75, 1425]
+hit = [646.75, 1363, 770.75, 1487]
+source_hit = [646.75, 1303, 770.75, 1427]
+caption = "RATE"
+zone = "fixed"
+
+[[controls]]
+id = "lfo1_timed"
+label = "LFO 1 TIMED"
+kind = "button"
+param = ["lfo1_timed"]
+surface = "lfo"
+element = "lfo1_timed"
+states = ["released", "pressed", "lfo1_timed: Off", "lfo1_timed: On"]
+pos = [708.75, 1543]
+hit = [656.25, 1525, 761.25, 1561]
+source_hit = [672.75, 1465, 777.75, 1501]
+caption = "TIMED"
+zone = "fixed"
+
+[[controls]]
+id = "lfo1_waveform"
+label = "LFO 1 WAVEFORM"
+kind = "selector"
+param = ["lfo1_waveform", "lfo1_shape"]
+surface = "lfo"
+element = "lfo1_waveform"
+states = ["lfo1_waveform: Triangle", "lfo1_waveform: Shark Tooth", "lfo1_waveform: Sawtooth", "lfo1_waveform: Square", "lfo1_waveform: Wide Rectangle", "lfo1_waveform: Narrow Rectangle", "lfo1_shape: minimum", "lfo1_shape: interpolated", "lfo1_shape: maximum"]
+pos = [496.75, 1425]
+hit = [436.75, 1365, 556.75, 1485]
+source_hit = [436.75, 1305, 556.75, 1425]
+caption = "WAVEFORM"
+zone = "fixed"
+
+[[controls]]
+id = "lfo2.modulates"
+label = "MODULATES"
+kind = "display"
+param = []
+surface = "lfo"
+element = "lfo2/modulates"
+states = ["unassigned", "assigned"]
+pos = [1532.25, 1672]
+hit = [1366.25, 1647, 1698.25, 1697]
+source_hit = [1366.25, 1587, 1698.25, 1637]
+caption = "MODULATES"
+zone = "fixed"
+
+[[controls]]
+id = "lfo2.reverse"
+label = "LFO 2 Reverse"
+kind = "row"
+param = ["lfo2_reverse"]
+surface = "lfo_menu"
+element = "lfo2/reverse"
+states = ["normal", "hover", "selected", "disabled", "lfo2_reverse: Off", "lfo2_reverse: On"]
+pos = [574, 1113]
+hit = [149, 1071, 999, 1155]
+source_hit = [1251.25, 1214, 1521.25, 1266]
+caption = "LFO 2 REVERSE"
+zone = "context"
+
+[[controls]]
+id = "lfo2.scope"
+label = "SCOPE"
+kind = "display"
+param = []
+surface = "lfo"
+element = "lfo2/scope"
+states = ["off", "running", "triggered"]
+pos = [1281.25, 1208]
+hit = [1061.25, 1120, 1501.25, 1296]
+source_hit = [1061.25, 1060, 1501.25, 1236]
+caption = "SCOPE"
+zone = "fixed"
+
+[[controls]]
+id = "lfo2.wave_mode"
+label = "LFO 2 Waveform Mode"
+kind = "row"
+param = ["lfo2_shape_mode"]
+surface = "lfo_menu"
+element = "lfo2/wave_mode"
+states = ["normal", "hover", "selected", "disabled", "lfo2_shape_mode: Stepped", "lfo2_shape_mode: Continuous"]
+pos = [574, 509]
+hit = [149, 467, 999, 551]
+source_hit = [1251.25, 1129, 1521.25, 1181]
+caption = "LFO 2 WAVEFORM MODE"
+zone = "context"
+
+[[controls]]
+id = "lfo2_fade"
+label = "LFO 2 FADE"
+kind = "knob"
+param = ["lfo2_fade"]
+surface = "lfo"
+element = "lfo2_fade"
+states = ["lfo2_fade: minimum", "lfo2_fade: interpolated", "lfo2_fade: maximum"]
+pos = [1174.25, 1672]
+hit = [1112.25, 1610, 1236.25, 1734]
+source_hit = [1112.25, 1550, 1236.25, 1674]
+caption = "FADE"
+zone = "fixed"
+
+[[controls]]
+id = "lfo2_level"
+label = "LFO 2 LEVEL"
+kind = "jack"
+param = ["lfo2_level"]
+surface = "lfo"
+element = "lfo2_level"
+states = ["open", "dragging", "routed", "lfo2_level: minimum", "lfo2_level: interpolated", "lfo2_level: maximum"]
+pos = [1320.25, 1672]
+hit = [1296.25, 1648, 1344.25, 1696]
+source_hit = [1296.25, 1588, 1344.25, 1636]
+caption = "LEVEL"
+zone = "fixed"
+
+[[controls]]
+id = "lfo2_mode"
+label = "LFO 2 MODE (FREE, RETRIG or ENV)"
+kind = "toggle"
+param = ["lfo2_mode"]
+surface = "lfo"
+element = "lfo2_mode"
+states = ["lfo2_mode: Free", "lfo2_mode: Retrig", "lfo2_mode: Env"]
+pos = [1614.25, 1212]
+hit = [1569.83333, 1183, 1658.66667, 1241]
+source_hit = [1569.83333, 1123, 1658.66667, 1181]
+caption = "MODE"
+zone = "fixed"
+
+[[controls]]
+id = "lfo2_mono"
+label = "LFO 2 MONO"
+kind = "button"
+param = ["lfo2_mono"]
+surface = "lfo"
+element = "lfo2_mono"
+states = ["released", "pressed", "lfo2_mono: Off", "lfo2_mono: On"]
+pos = [1562.25, 1274]
+hit = [1509.75, 1256, 1614.75, 1292]
+source_hit = [1526.25, 1196, 1631.25, 1232]
+caption = "MONO"
+zone = "fixed"
+
+[[controls]]
+id = "lfo2_on"
+label = "LFO 2 ON"
+kind = "button"
+param = ["lfo2_on"]
+surface = "lfo"
+element = "lfo2_on"
+states = ["released", "pressed", "lfo2_on: Off", "lfo2_on: On"]
+pos = [1282.25, 1785]
+hit = [1229.75, 1767, 1334.75, 1803]
+source_hit = [1246.25, 1707, 1351.25, 1743]
+caption = "ON"
+zone = "fixed"
+
+[[controls]]
+id = "lfo2_phase"
+label = "LFO 2 PHASE"
+kind = "knob"
+param = ["lfo2_phase"]
+surface = "lfo"
+element = "lfo2_phase"
+states = ["lfo2_phase: minimum", "lfo2_phase: interpolated", "lfo2_phase: maximum"]
+pos = [1598.25, 1425]
+hit = [1536.25, 1363, 1660.25, 1487]
+source_hit = [1536.25, 1303, 1660.25, 1427]
+caption = "PHASE"
+zone = "fixed"
+
+[[controls]]
+id = "lfo2_polarity"
+label = "LFO 2 POLARITY (BI or UNI)"
+kind = "button"
+param = ["lfo2_polarity"]
+surface = "lfo"
+element = "lfo2_polarity"
+states = ["released", "pressed", "lfo2_polarity: Bipolar", "lfo2_polarity: Unipolar"]
+pos = [1514.25, 1785]
+hit = [1461.75, 1767, 1566.75, 1803]
+source_hit = [1478.25, 1707, 1583.25, 1743]
+caption = "POLARITY"
+zone = "fixed"
+
+[[controls]]
+id = "lfo2_rate"
+label = "LFO 2 RATE"
+kind = "knob"
+param = ["lfo2_rate", "lfo2_division"]
+surface = "lfo"
+element = "lfo2_rate"
+states = ["lfo2_rate: minimum", "lfo2_rate: interpolated", "lfo2_rate: maximum", "lfo2_division: 4 bars", "lfo2_division: 2 bars", "lfo2_division: 1 bar", "lfo2_division: 1/2 dotted", "lfo2_division: 1/1 triplet", "lfo2_division: 1/2", "lfo2_division: 1/4 dotted", "lfo2_division: 1/2 triplet", "lfo2_division: 1/4", "lfo2_division: 1/8 dotted", "lfo2_division: 1/4 triplet", "lfo2_division: 1/8", "lfo2_division: 1/16 dotted", "lfo2_division: 1/8 triplet", "lfo2_division: 1/16", "lfo2_division: 1/32 dotted", "lfo2_division: 1/16 triplet", "lfo2_division: 1/32"]
+pos = [1386.25, 1425]
+hit = [1324.25, 1363, 1448.25, 1487]
+source_hit = [1324.25, 1303, 1448.25, 1427]
+caption = "RATE"
+zone = "fixed"
+
+[[controls]]
+id = "lfo2_timed"
+label = "LFO 2 TIMED"
+kind = "button"
+param = ["lfo2_timed"]
+surface = "lfo"
+element = "lfo2_timed"
+states = ["released", "pressed", "lfo2_timed: Off", "lfo2_timed: On"]
+pos = [1386.25, 1543]
+hit = [1333.75, 1525, 1438.75, 1561]
+source_hit = [1350.25, 1465, 1455.25, 1501]
+caption = "TIMED"
+zone = "fixed"
+
+[[controls]]
+id = "lfo2_waveform"
+label = "LFO 2 WAVEFORM"
+kind = "selector"
+param = ["lfo2_waveform", "lfo2_shape"]
+surface = "lfo"
+element = "lfo2_waveform"
+states = ["lfo2_waveform: Triangle", "lfo2_waveform: Shark Tooth", "lfo2_waveform: Sawtooth", "lfo2_waveform: Square", "lfo2_waveform: Wide Rectangle", "lfo2_waveform: Narrow Rectangle", "lfo2_shape: minimum", "lfo2_shape: interpolated", "lfo2_shape: maximum"]
+pos = [1174.25, 1425]
+hit = [1114.25, 1365, 1234.25, 1485]
+source_hit = [1114.25, 1305, 1234.25, 1425]
+caption = "WAVEFORM"
+zone = "fixed"
+
+[[controls]]
+id = "lfo3.modulates"
+label = "MODULATES"
+kind = "display"
+param = []
+surface = "lfo"
+element = "lfo3/modulates"
+states = ["unassigned", "assigned"]
+pos = [2209.75, 1672]
+hit = [2043.75, 1647, 2375.75, 1697]
+source_hit = [2043.75, 1587, 2375.75, 1637]
+caption = "MODULATES"
+zone = "fixed"
+
+[[controls]]
+id = "lfo3.reverse"
+label = "LFO 3 Reverse"
+kind = "row"
+param = ["lfo3_reverse"]
+surface = "lfo_menu"
+element = "lfo3/reverse"
+states = ["normal", "hover", "selected", "disabled", "lfo3_reverse: Off", "lfo3_reverse: On"]
+pos = [574, 1264]
+hit = [149, 1222, 999, 1306]
+source_hit = [1928.75, 1214, 2198.75, 1266]
+caption = "LFO 3 REVERSE"
+zone = "context"
+
+[[controls]]
+id = "lfo3.scope"
+label = "SCOPE"
+kind = "display"
+param = []
+surface = "lfo"
+element = "lfo3/scope"
+states = ["off", "running", "triggered"]
+pos = [1958.75, 1208]
+hit = [1738.75, 1120, 2178.75, 1296]
+source_hit = [1738.75, 1060, 2178.75, 1236]
+caption = "SCOPE"
+zone = "fixed"
+
+[[controls]]
+id = "lfo3.wave_mode"
+label = "LFO 3 Waveform Mode"
+kind = "row"
+param = ["lfo3_shape_mode"]
+surface = "lfo_menu"
+element = "lfo3/wave_mode"
+states = ["normal", "hover", "selected", "disabled", "lfo3_shape_mode: Stepped", "lfo3_shape_mode: Continuous"]
+pos = [574, 660]
+hit = [149, 618, 999, 702]
+source_hit = [1928.75, 1129, 2198.75, 1181]
+caption = "LFO 3 WAVEFORM MODE"
+zone = "context"
+
+[[controls]]
+id = "lfo3_fade"
+label = "LFO 3 FADE"
+kind = "knob"
+param = ["lfo3_fade"]
+surface = "lfo"
+element = "lfo3_fade"
+states = ["lfo3_fade: minimum", "lfo3_fade: interpolated", "lfo3_fade: maximum"]
+pos = [1851.75, 1672]
+hit = [1789.75, 1610, 1913.75, 1734]
+source_hit = [1789.75, 1550, 1913.75, 1674]
+caption = "FADE"
+zone = "fixed"
+
+[[controls]]
+id = "lfo3_level"
+label = "LFO 3 LEVEL"
+kind = "jack"
+param = ["lfo3_level"]
+surface = "lfo"
+element = "lfo3_level"
+states = ["open", "dragging", "routed", "lfo3_level: minimum", "lfo3_level: interpolated", "lfo3_level: maximum"]
+pos = [1997.75, 1672]
+hit = [1973.75, 1648, 2021.75, 1696]
+source_hit = [1973.75, 1588, 2021.75, 1636]
+caption = "LEVEL"
+zone = "fixed"
+
+[[controls]]
+id = "lfo3_mode"
+label = "LFO 3 MODE (FREE, RETRIG or ENV)"
+kind = "toggle"
+param = ["lfo3_mode"]
+surface = "lfo"
+element = "lfo3_mode"
+states = ["lfo3_mode: Free", "lfo3_mode: Retrig", "lfo3_mode: Env"]
+pos = [2291.75, 1212]
+hit = [2247.33333, 1183, 2336.16667, 1241]
+source_hit = [2247.33333, 1123, 2336.16667, 1181]
+caption = "MODE"
+zone = "fixed"
+
+[[controls]]
+id = "lfo3_mono"
+label = "LFO 3 MONO"
+kind = "button"
+param = ["lfo3_mono"]
+surface = "lfo"
+element = "lfo3_mono"
+states = ["released", "pressed", "lfo3_mono: Off", "lfo3_mono: On"]
+pos = [2239.75, 1274]
+hit = [2187.25, 1256, 2292.25, 1292]
+source_hit = [2203.75, 1196, 2308.75, 1232]
+caption = "MONO"
+zone = "fixed"
+
+[[controls]]
+id = "lfo3_on"
+label = "LFO 3 ON"
+kind = "button"
+param = ["lfo3_on"]
+surface = "lfo"
+element = "lfo3_on"
+states = ["released", "pressed", "lfo3_on: Off", "lfo3_on: On"]
+pos = [1959.75, 1785]
+hit = [1907.25, 1767, 2012.25, 1803]
+source_hit = [1923.75, 1707, 2028.75, 1743]
+caption = "ON"
+zone = "fixed"
+
+[[controls]]
+id = "lfo3_phase"
+label = "LFO 3 PHASE"
+kind = "knob"
+param = ["lfo3_phase"]
+surface = "lfo"
+element = "lfo3_phase"
+states = ["lfo3_phase: minimum", "lfo3_phase: interpolated", "lfo3_phase: maximum"]
+pos = [2275.75, 1425]
+hit = [2213.75, 1363, 2337.75, 1487]
+source_hit = [2213.75, 1303, 2337.75, 1427]
+caption = "PHASE"
+zone = "fixed"
+
+[[controls]]
+id = "lfo3_polarity"
+label = "LFO 3 POLARITY (BI or UNI)"
+kind = "button"
+param = ["lfo3_polarity"]
+surface = "lfo"
+element = "lfo3_polarity"
+states = ["released", "pressed", "lfo3_polarity: Bipolar", "lfo3_polarity: Unipolar"]
+pos = [2191.75, 1785]
+hit = [2139.25, 1767, 2244.25, 1803]
+source_hit = [2155.75, 1707, 2260.75, 1743]
+caption = "POLARITY"
+zone = "fixed"
+
+[[controls]]
+id = "lfo3_rate"
+label = "LFO 3 RATE"
+kind = "knob"
+param = ["lfo3_rate", "lfo3_division"]
+surface = "lfo"
+element = "lfo3_rate"
+states = ["lfo3_rate: minimum", "lfo3_rate: interpolated", "lfo3_rate: maximum", "lfo3_division: 4 bars", "lfo3_division: 2 bars", "lfo3_division: 1 bar", "lfo3_division: 1/2 dotted", "lfo3_division: 1/1 triplet", "lfo3_division: 1/2", "lfo3_division: 1/4 dotted", "lfo3_division: 1/2 triplet", "lfo3_division: 1/4", "lfo3_division: 1/8 dotted", "lfo3_division: 1/4 triplet", "lfo3_division: 1/8", "lfo3_division: 1/16 dotted", "lfo3_division: 1/8 triplet", "lfo3_division: 1/16", "lfo3_division: 1/32 dotted", "lfo3_division: 1/16 triplet", "lfo3_division: 1/32"]
+pos = [2063.75, 1425]
+hit = [2001.75, 1363, 2125.75, 1487]
+source_hit = [2001.75, 1303, 2125.75, 1427]
+caption = "RATE"
+zone = "fixed"
+
+[[controls]]
+id = "lfo3_timed"
+label = "LFO 3 TIMED"
+kind = "button"
+param = ["lfo3_timed"]
+surface = "lfo"
+element = "lfo3_timed"
+states = ["released", "pressed", "lfo3_timed: Off", "lfo3_timed: On"]
+pos = [2063.75, 1543]
+hit = [2011.25, 1525, 2116.25, 1561]
+source_hit = [2027.75, 1465, 2132.75, 1501]
+caption = "TIMED"
+zone = "fixed"
+
+[[controls]]
+id = "lfo3_waveform"
+label = "LFO 3 WAVEFORM"
+kind = "selector"
+param = ["lfo3_waveform", "lfo3_shape"]
+surface = "lfo"
+element = "lfo3_waveform"
+states = ["lfo3_waveform: Triangle", "lfo3_waveform: Shark Tooth", "lfo3_waveform: Sawtooth", "lfo3_waveform: Square", "lfo3_waveform: Wide Rectangle", "lfo3_waveform: Narrow Rectangle", "lfo3_shape: minimum", "lfo3_shape: interpolated", "lfo3_shape: maximum"]
+pos = [1851.75, 1425]
+hit = [1791.75, 1365, 1911.75, 1485]
+source_hit = [1791.75, 1305, 1911.75, 1425]
+caption = "WAVEFORM"
+zone = "fixed"
+
+[[controls]]
+id = "lfo4.modulates"
+label = "MODULATES"
+kind = "display"
+param = []
+surface = "lfo"
+element = "lfo4/modulates"
+states = ["unassigned", "assigned"]
+pos = [2887.25, 1672]
+hit = [2721.25, 1647, 3053.25, 1697]
+source_hit = [2721.25, 1587, 3053.25, 1637]
+caption = "MODULATES"
+zone = "fixed"
+
+[[controls]]
+id = "lfo4.reverse"
+label = "LFO 4 Reverse"
+kind = "row"
+param = ["lfo4_reverse"]
+surface = "lfo_menu"
+element = "lfo4/reverse"
+states = ["normal", "hover", "selected", "disabled", "lfo4_reverse: Off", "lfo4_reverse: On"]
+pos = [1504, 358]
+hit = [1079, 316, 1929, 400]
+source_hit = [2606.25, 1214, 2876.25, 1266]
+caption = "LFO 4 REVERSE"
+zone = "context"
+
+[[controls]]
+id = "lfo4.scope"
+label = "SCOPE"
+kind = "display"
+param = []
+surface = "lfo"
+element = "lfo4/scope"
+states = ["off", "running", "triggered"]
+pos = [2636.25, 1208]
+hit = [2416.25, 1120, 2856.25, 1296]
+source_hit = [2416.25, 1060, 2856.25, 1236]
+caption = "SCOPE"
+zone = "fixed"
+
+[[controls]]
+id = "lfo4.wave_mode"
+label = "LFO 4 Waveform Mode"
+kind = "row"
+param = ["lfo4_shape_mode"]
+surface = "lfo_menu"
+element = "lfo4/wave_mode"
+states = ["normal", "hover", "selected", "disabled", "lfo4_shape_mode: Stepped", "lfo4_shape_mode: Continuous"]
+pos = [574, 811]
+hit = [149, 769, 999, 853]
+source_hit = [2606.25, 1129, 2876.25, 1181]
+caption = "LFO 4 WAVEFORM MODE"
+zone = "context"
+
+[[controls]]
+id = "lfo4_fade"
+label = "LFO 4 FADE"
+kind = "knob"
+param = ["lfo4_fade"]
+surface = "lfo"
+element = "lfo4_fade"
+states = ["lfo4_fade: minimum", "lfo4_fade: interpolated", "lfo4_fade: maximum"]
+pos = [2529.25, 1672]
+hit = [2467.25, 1610, 2591.25, 1734]
+source_hit = [2467.25, 1550, 2591.25, 1674]
+caption = "FADE"
+zone = "fixed"
+
+[[controls]]
+id = "lfo4_level"
+label = "LFO 4 LEVEL"
+kind = "jack"
+param = ["lfo4_level"]
+surface = "lfo"
+element = "lfo4_level"
+states = ["open", "dragging", "routed", "lfo4_level: minimum", "lfo4_level: interpolated", "lfo4_level: maximum"]
+pos = [2675.25, 1672]
+hit = [2651.25, 1648, 2699.25, 1696]
+source_hit = [2651.25, 1588, 2699.25, 1636]
+caption = "LEVEL"
+zone = "fixed"
+
+[[controls]]
+id = "lfo4_mode"
+label = "LFO 4 MODE (FREE, RETRIG or ENV)"
+kind = "toggle"
+param = ["lfo4_mode"]
+surface = "lfo"
+element = "lfo4_mode"
+states = ["lfo4_mode: Free", "lfo4_mode: Retrig", "lfo4_mode: Env"]
+pos = [2969.25, 1212]
+hit = [2924.83333, 1183, 3013.66667, 1241]
+source_hit = [2924.83333, 1123, 3013.66667, 1181]
+caption = "MODE"
+zone = "fixed"
+
+[[controls]]
+id = "lfo4_mono"
+label = "LFO 4 MONO"
+kind = "button"
+param = ["lfo4_mono"]
+surface = "lfo"
+element = "lfo4_mono"
+states = ["released", "pressed", "lfo4_mono: Off", "lfo4_mono: On"]
+pos = [2917.25, 1274]
+hit = [2864.75, 1256, 2969.75, 1292]
+source_hit = [2881.25, 1196, 2986.25, 1232]
+caption = "MONO"
+zone = "fixed"
+
+[[controls]]
+id = "lfo4_on"
+label = "LFO 4 ON"
+kind = "button"
+param = ["lfo4_on"]
+surface = "lfo"
+element = "lfo4_on"
+states = ["released", "pressed", "lfo4_on: Off", "lfo4_on: On"]
+pos = [2637.25, 1785]
+hit = [2584.75, 1767, 2689.75, 1803]
+source_hit = [2601.25, 1707, 2706.25, 1743]
+caption = "ON"
+zone = "fixed"
+
+[[controls]]
+id = "lfo4_phase"
+label = "LFO 4 PHASE"
+kind = "knob"
+param = ["lfo4_phase"]
+surface = "lfo"
+element = "lfo4_phase"
+states = ["lfo4_phase: minimum", "lfo4_phase: interpolated", "lfo4_phase: maximum"]
+pos = [2953.25, 1425]
+hit = [2891.25, 1363, 3015.25, 1487]
+source_hit = [2891.25, 1303, 3015.25, 1427]
+caption = "PHASE"
+zone = "fixed"
+
+[[controls]]
+id = "lfo4_polarity"
+label = "LFO 4 POLARITY (BI or UNI)"
+kind = "button"
+param = ["lfo4_polarity"]
+surface = "lfo"
+element = "lfo4_polarity"
+states = ["released", "pressed", "lfo4_polarity: Bipolar", "lfo4_polarity: Unipolar"]
+pos = [2869.25, 1785]
+hit = [2816.75, 1767, 2921.75, 1803]
+source_hit = [2833.25, 1707, 2938.25, 1743]
+caption = "POLARITY"
+zone = "fixed"
+
+[[controls]]
+id = "lfo4_rate"
+label = "LFO 4 RATE"
+kind = "knob"
+param = ["lfo4_rate", "lfo4_division"]
+surface = "lfo"
+element = "lfo4_rate"
+states = ["lfo4_rate: minimum", "lfo4_rate: interpolated", "lfo4_rate: maximum", "lfo4_division: 4 bars", "lfo4_division: 2 bars", "lfo4_division: 1 bar", "lfo4_division: 1/2 dotted", "lfo4_division: 1/1 triplet", "lfo4_division: 1/2", "lfo4_division: 1/4 dotted", "lfo4_division: 1/2 triplet", "lfo4_division: 1/4", "lfo4_division: 1/8 dotted", "lfo4_division: 1/4 triplet", "lfo4_division: 1/8", "lfo4_division: 1/16 dotted", "lfo4_division: 1/8 triplet", "lfo4_division: 1/16", "lfo4_division: 1/32 dotted", "lfo4_division: 1/16 triplet", "lfo4_division: 1/32"]
+pos = [2741.25, 1425]
+hit = [2679.25, 1363, 2803.25, 1487]
+source_hit = [2679.25, 1303, 2803.25, 1427]
+caption = "RATE"
+zone = "fixed"
+
+[[controls]]
+id = "lfo4_timed"
+label = "LFO 4 TIMED"
+kind = "button"
+param = ["lfo4_timed"]
+surface = "lfo"
+element = "lfo4_timed"
+states = ["released", "pressed", "lfo4_timed: Off", "lfo4_timed: On"]
+pos = [2741.25, 1543]
+hit = [2688.75, 1525, 2793.75, 1561]
+source_hit = [2705.25, 1465, 2810.25, 1501]
+caption = "TIMED"
+zone = "fixed"
+
+[[controls]]
+id = "lfo4_waveform"
+label = "LFO 4 WAVEFORM"
+kind = "selector"
+param = ["lfo4_waveform", "lfo4_shape"]
+surface = "lfo"
+element = "lfo4_waveform"
+states = ["lfo4_waveform: Triangle", "lfo4_waveform: Shark Tooth", "lfo4_waveform: Sawtooth", "lfo4_waveform: Square", "lfo4_waveform: Wide Rectangle", "lfo4_waveform: Narrow Rectangle", "lfo4_shape: minimum", "lfo4_shape: interpolated", "lfo4_shape: maximum"]
+pos = [2529.25, 1425]
+hit = [2469.25, 1365, 2589.25, 1485]
+source_hit = [2469.25, 1305, 2589.25, 1425]
+caption = "WAVEFORM"
+zone = "fixed"
+
+[[controls]]
+id = "loudness_attack"
+label = "LOUDNESS CONTOUR ATTACK TIME"
+kind = "knob"
+param = ["loudness_attack"]
+surface = "upper"
+element = "loudness_attack"
+states = ["loudness_attack: minimum", "loudness_attack: interpolated", "loudness_attack: maximum"]
+pos = [2269, 378]
+hit = [2207, 316, 2331, 440]
+source_hit = [2193, 318, 2317, 442]
+caption = "ATTACK"
+zone = "fixed"
+
+[[controls]]
+id = "loudness_decay"
+label = "LOUDNESS CONTOUR DECAY TIME"
+kind = "knob"
+param = ["loudness_decay"]
+surface = "upper"
+element = "loudness_decay"
+states = ["loudness_decay: minimum", "loudness_decay: interpolated", "loudness_decay: maximum"]
+pos = [2426, 378]
+hit = [2364, 316, 2488, 440]
+source_hit = [2418, 318, 2542, 442]
+caption = "DECAY"
+zone = "fixed"
+
+[[controls]]
+id = "loudness_sustain"
+label = "LOUDNESS CONTOUR SUSTAIN LEVEL"
+kind = "knob"
+param = ["loudness_sustain"]
+surface = "upper"
+element = "loudness_sustain"
+states = ["loudness_sustain: minimum", "loudness_sustain: interpolated", "loudness_sustain: maximum"]
+pos = [2580, 378]
+hit = [2518, 316, 2642, 440]
+source_hit = [2306, 551, 2430, 675]
+caption = "SUSTAIN"
+zone = "fixed"
+
+[[controls]]
+id = "macro1"
+label = "MACRO 1"
+kind = "knob"
+param = ["macro1"]
+surface = "macro"
+element = "macro1"
+states = ["macro1: minimum", "macro1: interpolated", "macro1: maximum"]
+pos = [112, 1243]
+hit = [50, 1181, 174, 1305]
+source_hit = [40, 1121, 164, 1245]
+caption = "MACRO 1"
+zone = "fixed"
+
+[[controls]]
+id = "macro1.jack"
+label = "JACK"
+kind = "jack"
+param = []
+surface = "macro"
+element = "macro1/jack"
+states = ["open", "dragging", "routed"]
+pos = [112, 1333]
+hit = [85.5, 1306.5, 138.5, 1359.5]
+source_hit = [75.5, 1236.5, 128.5, 1289.5]
+caption = "JACK"
+zone = "fixed"
+
+[[controls]]
+id = "macro1.name"
+label = "NAME"
+kind = "display"
+param = []
+surface = "macro"
+element = "macro1/name"
+states = ["blank", "live", "editing", "invalid"]
+pos = [112, 1151]
+hit = [38, 1137, 186, 1165]
+source_hit = [28, 1077, 176, 1105]
+caption = "NAME"
+zone = "fixed"
+
+[[controls]]
+id = "macro2"
+label = "MACRO 2"
+kind = "knob"
+param = ["macro2"]
+surface = "macro"
+element = "macro2"
+states = ["macro2: minimum", "macro2: interpolated", "macro2: maximum"]
+pos = [287, 1243]
+hit = [225, 1181, 349, 1305]
+source_hit = [212, 1121, 336, 1245]
+caption = "MACRO 2"
+zone = "fixed"
+
+[[controls]]
+id = "macro2.jack"
+label = "JACK"
+kind = "jack"
+param = []
+surface = "macro"
+element = "macro2/jack"
+states = ["open", "dragging", "routed"]
+pos = [287, 1333]
+hit = [260.5, 1306.5, 313.5, 1359.5]
+source_hit = [247.5, 1236.5, 300.5, 1289.5]
+caption = "JACK"
+zone = "fixed"
+
+[[controls]]
+id = "macro2.name"
+label = "NAME"
+kind = "display"
+param = []
+surface = "macro"
+element = "macro2/name"
+states = ["blank", "live", "editing", "invalid"]
+pos = [287, 1151]
+hit = [213, 1137, 361, 1165]
+source_hit = [200, 1077, 348, 1105]
+caption = "NAME"
+zone = "fixed"
+
+[[controls]]
+id = "macro3"
+label = "MACRO 3"
+kind = "knob"
+param = ["macro3"]
+surface = "macro"
+element = "macro3"
+states = ["macro3: minimum", "macro3: interpolated", "macro3: maximum"]
+pos = [112, 1473]
+hit = [50, 1411, 174, 1535]
+source_hit = [40, 1351, 164, 1475]
+caption = "MACRO 3"
+zone = "fixed"
+
+[[controls]]
+id = "macro3.jack"
+label = "JACK"
+kind = "jack"
+param = []
+surface = "macro"
+element = "macro3/jack"
+states = ["open", "dragging", "routed"]
+pos = [112, 1563]
+hit = [85.5, 1536.5, 138.5, 1589.5]
+source_hit = [75.5, 1466.5, 128.5, 1519.5]
+caption = "JACK"
+zone = "fixed"
+
+[[controls]]
+id = "macro3.name"
+label = "NAME"
+kind = "display"
+param = []
+surface = "macro"
+element = "macro3/name"
+states = ["blank", "live", "editing", "invalid"]
+pos = [112, 1381]
+hit = [38, 1367, 186, 1395]
+source_hit = [28, 1307, 176, 1335]
+caption = "NAME"
+zone = "fixed"
+
+[[controls]]
+id = "macro4"
+label = "MACRO 4"
+kind = "knob"
+param = ["macro4"]
+surface = "macro"
+element = "macro4"
+states = ["macro4: minimum", "macro4: interpolated", "macro4: maximum"]
+pos = [287, 1473]
+hit = [225, 1411, 349, 1535]
+source_hit = [212, 1351, 336, 1475]
+caption = "MACRO 4"
+zone = "fixed"
+
+[[controls]]
+id = "macro4.jack"
+label = "JACK"
+kind = "jack"
+param = []
+surface = "macro"
+element = "macro4/jack"
+states = ["open", "dragging", "routed"]
+pos = [287, 1563]
+hit = [260.5, 1536.5, 313.5, 1589.5]
+source_hit = [247.5, 1466.5, 300.5, 1519.5]
+caption = "JACK"
+zone = "fixed"
+
+[[controls]]
+id = "macro4.name"
+label = "NAME"
+kind = "display"
+param = []
+surface = "macro"
+element = "macro4/name"
+states = ["blank", "live", "editing", "invalid"]
+pos = [287, 1381]
+hit = [213, 1367, 361, 1395]
+source_hit = [200, 1307, 348, 1335]
+caption = "NAME"
+zone = "fixed"
+
+[[controls]]
+id = "macro5"
+label = "MACRO 5"
+kind = "knob"
+param = ["macro5"]
+surface = "macro"
+element = "macro5"
+states = ["macro5: minimum", "macro5: interpolated", "macro5: maximum"]
+pos = [112, 1703]
+hit = [50, 1641, 174, 1765]
+source_hit = [40, 1581, 164, 1705]
+caption = "MACRO 5"
+zone = "fixed"
+
+[[controls]]
+id = "macro5.jack"
+label = "JACK"
+kind = "jack"
+param = []
+surface = "macro"
+element = "macro5/jack"
+states = ["open", "dragging", "routed"]
+pos = [112, 1793]
+hit = [85.5, 1766.5, 138.5, 1819.5]
+source_hit = [75.5, 1696.5, 128.5, 1749.5]
+caption = "JACK"
+zone = "fixed"
+
+[[controls]]
+id = "macro5.name"
+label = "NAME"
+kind = "display"
+param = []
+surface = "macro"
+element = "macro5/name"
+states = ["blank", "live", "editing", "invalid"]
+pos = [112, 1611]
+hit = [38, 1597, 186, 1625]
+source_hit = [28, 1537, 176, 1565]
+caption = "NAME"
+zone = "fixed"
+
+[[controls]]
+id = "macro6"
+label = "MACRO 6"
+kind = "knob"
+param = ["macro6"]
+surface = "macro"
+element = "macro6"
+states = ["macro6: minimum", "macro6: interpolated", "macro6: maximum"]
+pos = [287, 1703]
+hit = [225, 1641, 349, 1765]
+source_hit = [212, 1581, 336, 1705]
+caption = "MACRO 6"
+zone = "fixed"
+
+[[controls]]
+id = "macro6.jack"
+label = "JACK"
+kind = "jack"
+param = []
+surface = "macro"
+element = "macro6/jack"
+states = ["open", "dragging", "routed"]
+pos = [287, 1793]
+hit = [260.5, 1766.5, 313.5, 1819.5]
+source_hit = [247.5, 1696.5, 300.5, 1749.5]
+caption = "JACK"
+zone = "fixed"
+
+[[controls]]
+id = "macro6.name"
+label = "NAME"
+kind = "display"
+param = []
+surface = "macro"
+element = "macro6/name"
+states = ["blank", "live", "editing", "invalid"]
+pos = [287, 1611]
+hit = [213, 1597, 361, 1625]
+source_hit = [200, 1537, 348, 1565]
+caption = "NAME"
+zone = "fixed"
+
+[[controls]]
+id = "main_output"
+label = "MAIN OUTPUT"
+kind = "switch"
+param = ["main_output"]
+surface = "upper"
+element = "main_output"
+states = ["released", "pressed", "main_output: Off", "main_output: On"]
+pos = [2869, 602]
+hit = [2810, 574, 2928, 630]
+source_hit = [2864, 102, 2982, 158]
+caption = "ON"
+zone = "fixed"
+
+[[controls]]
+id = "midi_bend_range"
+label = "MIDI Bend Range"
+kind = "row"
+param = ["midi_bend_range"]
+surface = "parameter_menu"
+element = "midi_bend_range"
+states = ["normal", "hover", "selected", "disabled", "midi_bend_range: minimum", "midi_bend_range: interpolated", "midi_bend_range: maximum"]
+pos = [574, 962]
+hit = [149, 920, 999, 1004]
+source_hit = [2170, 1090, 2590, 1150]
+caption = "MIDI BEND RANGE"
+zone = "context"
+
+[[controls]]
+id = "midi_list.cancel"
+label = "CANCEL"
+kind = "row"
+param = []
+surface = "midi_list"
+element = "midi_list/cancel"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 660]
+hit = [149, 618, 999, 702]
+source_hit = [1051, 1132, 1489, 1198]
+caption = "CANCEL"
+zone = "context"
+
+[[controls]]
+id = "midi_list.controller_value"
+label = "CONTROLLER VALUE"
+kind = "row"
+param = []
+surface = "midi_list"
+element = "midi_list/controller_value"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 962]
+hit = [149, 920, 999, 1004]
+source_hit = [2011, 1132, 2449, 1198]
+caption = "CONTROLLER VALUE"
+zone = "context"
+
+[[controls]]
+id = "midi_list.learn"
+label = "LEARN"
+kind = "row"
+param = []
+surface = "midi_list"
+element = "midi_list/learn"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 509]
+hit = [149, 467, 999, 551]
+source_hit = [571, 1132, 1009, 1198]
+caption = "LEARN"
+zone = "context"
+
+[[controls]]
+id = "midi_list.remove"
+label = "REMOVE"
+kind = "row"
+param = []
+surface = "midi_list"
+element = "midi_list/remove"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 811]
+hit = [149, 769, 999, 853]
+source_hit = [1531, 1132, 1969, 1198]
+caption = "REMOVE"
+zone = "context"
+
+[[controls]]
+id = "midi_list.reserved"
+label = "RESERVED"
+kind = "row"
+param = []
+surface = "midi_list"
+element = "midi_list/reserved"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 1113]
+hit = [149, 1071, 999, 1155]
+source_hit = [2491, 1132, 2929, 1198]
+caption = "RESERVED"
+zone = "context"
+
+[[controls]]
+id = "midi_list.row"
+label = "ROW"
+kind = "row"
+param = []
+surface = "midi_list"
+element = "midi_list/row"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 358]
+hit = [149, 316, 999, 400]
+source_hit = [91, 1132, 529, 1198]
+caption = "ROW"
+zone = "context"
+
+[[controls]]
+id = "midi_list.status"
+label = "STATUS"
+kind = "row"
+param = []
+surface = "midi_list"
+element = "midi_list/status"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 1264]
+hit = [149, 1222, 999, 1306]
+source_hit = [91, 1220, 529, 1286]
+caption = "STATUS"
+zone = "context"
+
+[[controls]]
+id = "mod_mix"
+label = "MODULATION MIX"
+kind = "knob"
+param = ["mod_mix"]
+surface = "upper"
+element = "mod_mix"
+states = ["mod_mix: minimum", "mod_mix: interpolated", "mod_mix: maximum"]
+pos = [632, 907]
+hit = [570, 845, 694, 969]
+source_hit = [908, 743, 1032, 867]
+caption = "MOD MIX"
+zone = "fixed"
+
+[[controls]]
+id = "mod_wheel"
+label = "MODULATION"
+kind = "wheel"
+param = ["mod_wheel"]
+surface = "wheels"
+element = "mod_wheel"
+states = ["mod_wheel: minimum", "mod_wheel: interpolated", "mod_wheel: maximum"]
+pos = [252, 1665]
+hit = [189, 1526.75, 315, 1803.25]
+source_hit = [191.5, 1468.25, 300.5, 1727.75]
+caption = "MOD"
+zone = "fixed"
+
+[[controls]]
+id = "modulation_overlay.assign"
+label = "ASSIGN"
+kind = "row"
+param = []
+surface = "modulation_overlay"
+element = "modulation_overlay/assign"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 358]
+hit = [1079, 316, 1929, 400]
+source_hit = [571, 1220, 1009, 1286]
+caption = "ASSIGN"
+zone = "context"
+
+[[controls]]
+id = "modulation_overlay.assignment_ring"
+label = "ASSIGNMENT RING"
+kind = "row"
+param = []
+surface = "modulation_overlay"
+element = "modulation_overlay/assignment_ring"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 509]
+hit = [149, 467, 999, 551]
+source_hit = [571, 1132, 1009, 1198]
+caption = "ASSIGNMENT RING"
+zone = "context"
+
+[[controls]]
+id = "modulation_overlay.depth"
+label = "DEPTH"
+kind = "row"
+param = []
+surface = "modulation_overlay"
+element = "modulation_overlay/depth"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 962]
+hit = [149, 920, 999, 1004]
+source_hit = [2011, 1132, 2449, 1198]
+caption = "DEPTH"
+zone = "context"
+
+[[controls]]
+id = "modulation_overlay.entry_status"
+label = "ENTRY STATUS"
+kind = "row"
+param = []
+surface = "modulation_overlay"
+element = "modulation_overlay/entry_status"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 1264]
+hit = [1079, 1222, 1929, 1306]
+source_hit = [571, 1308, 1009, 1374]
+caption = "ENTRY STATUS"
+zone = "context"
+
+[[controls]]
+id = "modulation_overlay.lfo_colour"
+label = "LFO COLOUR"
+kind = "row"
+param = []
+surface = "modulation_overlay"
+element = "modulation_overlay/lfo_colour"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 509]
+hit = [1079, 467, 1929, 551]
+source_hit = [1051, 1220, 1489, 1286]
+caption = "LFO COLOUR"
+zone = "context"
+
+[[controls]]
+id = "modulation_overlay.lfo_edges"
+label = "LFO EDGES"
+kind = "row"
+param = []
+surface = "modulation_overlay"
+element = "modulation_overlay/lfo_edges"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 660]
+hit = [1079, 618, 1929, 702]
+source_hit = [1531, 1220, 1969, 1286]
+caption = "LFO EDGES"
+zone = "context"
+
+[[controls]]
+id = "modulation_overlay.macro_colour"
+label = "MACRO COLOUR"
+kind = "row"
+param = []
+surface = "modulation_overlay"
+element = "modulation_overlay/macro_colour"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 811]
+hit = [1079, 769, 1929, 853]
+source_hit = [2011, 1220, 2449, 1286]
+caption = "MACRO COLOUR"
+zone = "context"
+
+[[controls]]
+id = "modulation_overlay.macro_rename"
+label = "MACRO RENAME"
+kind = "row"
+param = []
+surface = "modulation_overlay"
+element = "modulation_overlay/macro_rename"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 962]
+hit = [1079, 920, 1929, 1004]
+source_hit = [2491, 1220, 2929, 1286]
+caption = "MACRO RENAME"
+zone = "context"
+
+[[controls]]
+id = "modulation_overlay.midi_map_mark"
+label = "MIDI MAP MARK"
+kind = "row"
+param = []
+surface = "modulation_overlay"
+element = "modulation_overlay/midi_map_mark"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [2434, 509]
+hit = [2009, 467, 2859, 551]
+source_hit = [1531, 1308, 1969, 1374]
+caption = "MIDI MAP MARK"
+zone = "context"
+
+[[controls]]
+id = "modulation_overlay.remove"
+label = "REMOVE"
+kind = "row"
+param = []
+surface = "modulation_overlay"
+element = "modulation_overlay/remove"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 1113]
+hit = [149, 1071, 999, 1155]
+source_hit = [2491, 1132, 2929, 1198]
+caption = "REMOVE"
+zone = "context"
+
+[[controls]]
+id = "modulation_overlay.remove_all"
+label = "REMOVE ALL"
+kind = "row"
+param = []
+surface = "modulation_overlay"
+element = "modulation_overlay/remove_all"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 1264]
+hit = [149, 1222, 999, 1306]
+source_hit = [91, 1220, 529, 1286]
+caption = "REMOVE ALL"
+zone = "context"
+
+[[controls]]
+id = "modulation_overlay.routing_cable"
+label = "ROUTING CABLE"
+kind = "row"
+param = []
+surface = "modulation_overlay"
+element = "modulation_overlay/routing_cable"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 358]
+hit = [149, 316, 999, 400]
+source_hit = [91, 1132, 529, 1198]
+caption = "ROUTING CABLE"
+zone = "context"
+
+[[controls]]
+id = "modulation_overlay.source"
+label = "SOURCE"
+kind = "row"
+param = []
+surface = "modulation_overlay"
+element = "modulation_overlay/source"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 660]
+hit = [149, 618, 999, 702]
+source_hit = [1051, 1132, 1489, 1198]
+caption = "SOURCE"
+zone = "context"
+
+[[controls]]
+id = "modulation_overlay.target"
+label = "TARGET"
+kind = "row"
+param = []
+surface = "modulation_overlay"
+element = "modulation_overlay/target"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 811]
+hit = [149, 769, 999, 853]
+source_hit = [1531, 1132, 1969, 1198]
+caption = "TARGET"
+zone = "context"
+
+[[controls]]
+id = "modulation_overlay.tooltip"
+label = "TOOLTIP"
+kind = "row"
+param = []
+surface = "modulation_overlay"
+element = "modulation_overlay/tooltip"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [2434, 358]
+hit = [2009, 316, 2859, 400]
+source_hit = [1051, 1308, 1489, 1374]
+caption = "TOOLTIP"
+zone = "context"
+
+[[controls]]
+id = "modulation_overlay.value_entry"
+label = "VALUE ENTRY"
+kind = "row"
+param = []
+surface = "modulation_overlay"
+element = "modulation_overlay/value_entry"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 1113]
+hit = [1079, 1071, 1929, 1155]
+source_hit = [91, 1308, 529, 1374]
+caption = "VALUE ENTRY"
+zone = "context"
+
+[[controls]]
+id = "noise_on"
+label = "NOISE ON"
+kind = "switch"
+param = ["noise_on"]
+surface = "upper"
+element = "noise_on"
+states = ["released", "pressed", "noise_on: Off", "noise_on: On"]
+pos = [1152, 689]
+hit = [1094, 660, 1210, 718]
+source_hit = [1153, 483, 1269, 541]
+caption = "ON"
+zone = "fixed"
+
+[[controls]]
+id = "noise_type"
+label = "NOISE (WHITE or PINK)"
+kind = "switch"
+param = ["noise_type"]
+surface = "upper"
+element = "noise_type"
+states = ["released", "pressed", "noise_type: White", "noise_type: Pink"]
+pos = [1152, 265]
+hit = [1126, 204, 1178, 326]
+source_hit = [744, 603, 796, 725]
+caption = "TYPE"
+zone = "fixed"
+
+[[controls]]
+id = "noise_volume"
+label = "NOISE VOLUME"
+kind = "knob"
+param = ["noise_volume"]
+surface = "upper"
+element = "noise_volume"
+states = ["noise_volume: minimum", "noise_volume: interpolated", "noise_volume: maximum"]
+pos = [1152, 500]
+hit = [1090, 438, 1214, 562]
+source_hit = [958, 450, 1082, 574]
+caption = "LEVEL"
+zone = "fixed"
+
+[[controls]]
+id = "note_priority"
+label = "NOTE PRIORITY (LOW, LAST or HIGH)"
+kind = "toggle"
+param = ["note_priority"]
+surface = "wheels"
+element = "note_priority"
+states = ["note_priority: LOW", "note_priority: LAST", "note_priority: HIGH"]
+pos = [256, 1158]
+hit = [211.583333, 1129, 300.416667, 1187]
+source_hit = [211.583333, 1069, 300.416667, 1127]
+caption = "PRIORITY"
+zone = "fixed"
+
+[[controls]]
+id = "notices.realtime"
+label = "REALTIME"
+kind = "row"
+param = []
+surface = "notices"
+element = "notices/realtime"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 1113]
+hit = [149, 1071, 999, 1155]
+source_hit = [2011, 1132, 2449, 1198]
+caption = "REALTIME"
+zone = "context"
+
+[[controls]]
+id = "notices.release_notes"
+label = "RELEASE NOTES"
+kind = "row"
+param = []
+surface = "notices"
+element = "notices/release_notes"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 509]
+hit = [149, 467, 999, 551]
+source_hit = [91, 1132, 529, 1198]
+caption = "RELEASE NOTES"
+zone = "context"
+
+[[controls]]
+id = "notices.release_notes_close"
+label = "RELEASE NOTES CLOSE"
+kind = "row"
+param = []
+surface = "notices"
+element = "notices/release_notes_close"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 811]
+hit = [149, 769, 999, 853]
+source_hit = [1051, 1132, 1489, 1198]
+caption = "RELEASE NOTES CLOSE"
+zone = "context"
+
+[[controls]]
+id = "notices.release_notes_scroll"
+label = "RELEASE NOTES SCROLL"
+kind = "row"
+param = []
+surface = "notices"
+element = "notices/release_notes_scroll"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 660]
+hit = [149, 618, 999, 702]
+source_hit = [571, 1132, 1009, 1198]
+caption = "RELEASE NOTES SCROLL"
+zone = "context"
+
+[[controls]]
+id = "notices.settings_status"
+label = "SETTINGS STATUS"
+kind = "row"
+param = []
+surface = "notices"
+element = "notices/settings_status"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 509]
+hit = [1079, 467, 1929, 551]
+source_hit = [571, 1220, 1009, 1286]
+caption = "SETTINGS STATUS"
+zone = "context"
+
+[[controls]]
+id = "notices.standalone_error"
+label = "STANDALONE ERROR"
+kind = "row"
+param = []
+surface = "notices"
+element = "notices/standalone_error"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 1264]
+hit = [149, 1222, 999, 1306]
+source_hit = [2491, 1132, 2929, 1198]
+caption = "STANDALONE ERROR"
+zone = "context"
+
+[[controls]]
+id = "notices.standalone_error_close"
+label = "STANDALONE ERROR CLOSE"
+kind = "row"
+param = []
+surface = "notices"
+element = "notices/standalone_error_close"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 358]
+hit = [1079, 316, 1929, 400]
+source_hit = [91, 1220, 529, 1286]
+caption = "STANDALONE ERROR CLOSE"
+zone = "context"
+
+[[controls]]
+id = "notices.ultra"
+label = "ULTRA NOTE / DISMISS"
+kind = "row"
+param = []
+surface = "notices"
+element = "notices/ultra"
+states = ["hidden", "first-use notice", "dismissed on press"]
+pos = [574, 358]
+hit = [149, 316, 999, 400]
+source_hit = [0, 0, 3108, 1856]
+caption = "ULTRA NOTE / DISMISS"
+zone = "context"
+
+[[controls]]
+id = "notices.update"
+label = "UPDATE"
+kind = "row"
+param = []
+surface = "notices"
+element = "notices/update"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 962]
+hit = [149, 920, 999, 1004]
+source_hit = [1531, 1132, 1969, 1198]
+caption = "UPDATE"
+zone = "context"
+
+[[controls]]
+id = "octave_down"
+label = "OCTAVE DOWN"
+kind = "button"
+param = []
+surface = "keys"
+element = "octave_down"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [1027.5, 1134]
+hit = [1000.5, 1115, 1054.5, 1153]
+source_hit = [1000.5, 1055, 1054.5, 1093]
+caption = "OCTAVE DOWN"
+zone = "fixed"
+
+[[controls]]
+id = "octave_up"
+label = "OCTAVE UP"
+kind = "button"
+param = []
+surface = "keys"
+element = "octave_up"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [1458.5, 1134]
+hit = [1431.5, 1115, 1485.5, 1153]
+source_hit = [1431.5, 1055, 1485.5, 1093]
+caption = "OCTAVE UP"
+zone = "fixed"
+
+[[controls]]
+id = "osc1_on"
+label = "OSCILLATOR-1 ON"
+kind = "switch"
+param = ["osc1_on"]
+surface = "upper"
+element = "osc1_on"
+states = ["released", "pressed", "osc1_on: Off", "osc1_on: On"]
+pos = [281, 689]
+hit = [223, 660, 339, 718]
+source_hit = [1153, 60, 1269, 118]
+caption = "ON"
+zone = "fixed"
+
+[[controls]]
+id = "osc1_range"
+label = "OSCILLATOR-1 RANGE"
+kind = "selector"
+param = ["osc1_range"]
+surface = "upper"
+element = "osc1_range"
+states = ["osc1_range: LO", "osc1_range: 32'", "osc1_range: 16'", "osc1_range: 8'", "osc1_range: 4'", "osc1_range: 2'"]
+pos = [115, 255]
+hit = [55, 195, 175, 315]
+source_hit = [120, 57, 240, 177]
+caption = "RANGE"
+zone = "fixed"
+
+[[controls]]
+id = "osc1_shape_mod"
+label = "OSCILLATOR-1 MOD"
+kind = "button"
+param = ["osc1_shape_mod", "osc1_shape_mod_dir"]
+surface = "upper"
+element = "osc1_shape_mod"
+states = ["released", "pressed", "osc1_shape_mod: Off", "osc1_shape_mod: On", "osc1_shape_mod_dir: Clockwise", "osc1_shape_mod_dir: Anticlockwise", "osc1_shape_mod_dir: Both Ways", "hidden in stepped waveform mode", "available in continuous waveform mode"]
+pos = [281, 458]
+hit = [245, 440, 350, 476]
+source_hit = [629, 191, 734, 227]
+caption = "SHAPE MOD"
+zone = "conditional"
+
+[[controls]]
+id = "osc1_shape_mode"
+label = "Osc 1 Waveform Mode"
+kind = "row"
+param = ["osc1_shape_mode"]
+surface = "parameter_menu"
+element = "osc1_shape_mode"
+states = ["normal", "hover", "selected", "disabled", "osc1_shape_mode: Stepped", "osc1_shape_mode: Continuous"]
+pos = [574, 358]
+hit = [149, 316, 999, 400]
+source_hit = [90, 1090, 510, 1150]
+caption = "OSC 1 WAVEFORM MODE"
+zone = "context"
+
+[[controls]]
+id = "osc1_volume"
+label = "OSCILLATOR-1 VOLUME"
+kind = "knob"
+param = ["osc1_volume"]
+surface = "upper"
+element = "osc1_volume"
+states = ["osc1_volume: minimum", "osc1_volume: interpolated", "osc1_volume: maximum"]
+pos = [115, 650]
+hit = [53, 588, 177, 712]
+source_hit = [958, 27, 1082, 151]
+caption = "LEVEL"
+zone = "fixed"
+
+[[controls]]
+id = "osc1_waveform"
+label = "OSCILLATOR-1 WAVEFORM"
+kind = "selector"
+param = ["osc1_waveform", "osc1_shape"]
+surface = "upper"
+element = "osc1_waveform"
+states = ["osc1_waveform: Triangle", "osc1_waveform: Shark Tooth", "osc1_waveform: Sawtooth", "osc1_waveform: Square", "osc1_waveform: Wide Rectangle", "osc1_waveform: Narrow Rectangle", "osc1_shape: minimum", "osc1_shape: interpolated", "osc1_shape: maximum"]
+pos = [281, 255]
+hit = [221, 195, 341, 315]
+source_hit = [605, 57, 725, 177]
+caption = "WAVE"
+zone = "fixed"
+
+[[controls]]
+id = "osc2_frequency"
+label = "OSCILLATOR-2 FREQUENCY"
+kind = "knob"
+param = ["osc2_frequency", "osc2_division"]
+surface = "upper"
+element = "osc2_frequency"
+states = ["osc2_frequency: minimum", "osc2_frequency: interpolated", "osc2_frequency: maximum", "osc2_division: 4 bars", "osc2_division: 2 bars", "osc2_division: 1 bar", "osc2_division: 1/2 dotted", "osc2_division: 1/1 triplet", "osc2_division: 1/2", "osc2_division: 1/4 dotted", "osc2_division: 1/2 triplet", "osc2_division: 1/4", "osc2_division: 1/8 dotted", "osc2_division: 1/4 triplet", "osc2_division: 1/8", "osc2_division: 1/16 dotted", "osc2_division: 1/8 triplet", "osc2_division: 1/16", "osc2_division: 1/32 dotted", "osc2_division: 1/16 triplet", "osc2_division: 1/32"]
+pos = [454, 442]
+hit = [381, 369, 527, 515]
+source_hit = [352, 239, 498, 385]
+caption = "FREQUENCY"
+zone = "fixed"
+
+[[controls]]
+id = "osc2_on"
+label = "OSCILLATOR-2 ON"
+kind = "switch"
+param = ["osc2_on"]
+surface = "upper"
+element = "osc2_on"
+states = ["released", "pressed", "osc2_on: Off", "osc2_on: On"]
+pos = [620, 689]
+hit = [562, 660, 678, 718]
+source_hit = [1153, 201, 1269, 259]
+caption = "ON"
+zone = "fixed"
+
+[[controls]]
+id = "osc2_range"
+label = "OSCILLATOR-2 RANGE"
+kind = "selector"
+param = ["osc2_range"]
+surface = "upper"
+element = "osc2_range"
+states = ["osc2_range: LO", "osc2_range: 32'", "osc2_range: 16'", "osc2_range: 8'", "osc2_range: 4'", "osc2_range: 2'"]
+pos = [454, 255]
+hit = [394, 195, 514, 315]
+source_hit = [120, 252, 240, 372]
+caption = "RANGE"
+zone = "fixed"
+
+[[controls]]
+id = "osc2_shape_mod"
+label = "OSCILLATOR-2 MOD"
+kind = "button"
+param = ["osc2_shape_mod", "osc2_shape_mod_dir"]
+surface = "upper"
+element = "osc2_shape_mod"
+states = ["released", "pressed", "osc2_shape_mod: Off", "osc2_shape_mod: On", "osc2_shape_mod_dir: Clockwise", "osc2_shape_mod_dir: Anticlockwise", "osc2_shape_mod_dir: Both Ways", "hidden in stepped waveform mode", "available in continuous waveform mode"]
+pos = [620, 458]
+hit = [584, 440, 689, 476]
+source_hit = [629, 386, 734, 422]
+caption = "SHAPE MOD"
+zone = "conditional"
+
+[[controls]]
+id = "osc2_shape_mode"
+label = "Osc 2 Waveform Mode"
+kind = "row"
+param = ["osc2_shape_mode"]
+surface = "parameter_menu"
+element = "osc2_shape_mode"
+states = ["normal", "hover", "selected", "disabled", "osc2_shape_mode: Stepped", "osc2_shape_mode: Continuous"]
+pos = [574, 509]
+hit = [149, 467, 999, 551]
+source_hit = [610, 1090, 1030, 1150]
+caption = "OSC 2 WAVEFORM MODE"
+zone = "context"
+
+[[controls]]
+id = "osc2_timed"
+label = "OSCILLATOR-2 TIMED"
+kind = "button"
+param = ["osc2_timed"]
+surface = "upper"
+element = "osc2_timed"
+states = ["released", "pressed", "osc2_timed: Off", "osc2_timed: On", "hidden away from LO", "available in LO"]
+pos = [620, 404]
+hit = [584, 386, 689, 422]
+source_hit = [144, 386, 249, 422]
+caption = "TIMED"
+zone = "conditional"
+
+[[controls]]
+id = "osc2_volume"
+label = "OSCILLATOR-2 VOLUME"
+kind = "knob"
+param = ["osc2_volume"]
+surface = "upper"
+element = "osc2_volume"
+states = ["osc2_volume: minimum", "osc2_volume: interpolated", "osc2_volume: maximum"]
+pos = [454, 650]
+hit = [392, 588, 516, 712]
+source_hit = [958, 168, 1082, 292]
+caption = "LEVEL"
+zone = "fixed"
+
+[[controls]]
+id = "osc2_waveform"
+label = "OSCILLATOR-2 WAVEFORM"
+kind = "selector"
+param = ["osc2_waveform", "osc2_shape"]
+surface = "upper"
+element = "osc2_waveform"
+states = ["osc2_waveform: Triangle", "osc2_waveform: Shark Tooth", "osc2_waveform: Sawtooth", "osc2_waveform: Square", "osc2_waveform: Wide Rectangle", "osc2_waveform: Narrow Rectangle", "osc2_shape: minimum", "osc2_shape: interpolated", "osc2_shape: maximum"]
+pos = [620, 255]
+hit = [560, 195, 680, 315]
+source_hit = [605, 252, 725, 372]
+caption = "WAVE"
+zone = "fixed"
+
+[[controls]]
+id = "osc3_control"
+label = "OSC. 3 CONTROL"
+kind = "switch"
+param = ["osc3_control"]
+surface = "upper"
+element = "osc3_control"
+states = ["released", "pressed", "osc3_control: Off", "osc3_control: On"]
+pos = [959, 566]
+hit = [927.5, 506.5, 990.5, 625.5]
+source_hit = [408.5, 608.5, 471.5, 727.5]
+caption = "KEY CTRL"
+zone = "fixed"
+
+[[controls]]
+id = "osc3_frequency"
+label = "OSCILLATOR-3 FREQUENCY"
+kind = "knob"
+param = ["osc3_frequency", "osc3_division"]
+surface = "upper"
+element = "osc3_frequency"
+states = ["osc3_frequency: minimum", "osc3_frequency: interpolated", "osc3_frequency: maximum", "osc3_division: 4 bars", "osc3_division: 2 bars", "osc3_division: 1 bar", "osc3_division: 1/2 dotted", "osc3_division: 1/1 triplet", "osc3_division: 1/2", "osc3_division: 1/4 dotted", "osc3_division: 1/2 triplet", "osc3_division: 1/4", "osc3_division: 1/8 dotted", "osc3_division: 1/4 triplet", "osc3_division: 1/8", "osc3_division: 1/16 dotted", "osc3_division: 1/8 triplet", "osc3_division: 1/16", "osc3_division: 1/32 dotted", "osc3_division: 1/16 triplet", "osc3_division: 1/32"]
+pos = [793, 442]
+hit = [720, 369, 866, 515]
+source_hit = [352, 434, 498, 580]
+caption = "FREQUENCY"
+zone = "fixed"
+
+[[controls]]
+id = "osc3_on"
+label = "OSCILLATOR-3 ON"
+kind = "switch"
+param = ["osc3_on"]
+surface = "upper"
+element = "osc3_on"
+states = ["released", "pressed", "osc3_on: Off", "osc3_on: On"]
+pos = [959, 689]
+hit = [901, 660, 1017, 718]
+source_hit = [1153, 342, 1269, 400]
+caption = "ON"
+zone = "fixed"
+
+[[controls]]
+id = "osc3_range"
+label = "OSCILLATOR-3 RANGE"
+kind = "selector"
+param = ["osc3_range"]
+surface = "upper"
+element = "osc3_range"
+states = ["osc3_range: LO", "osc3_range: 32'", "osc3_range: 16'", "osc3_range: 8'", "osc3_range: 4'", "osc3_range: 2'"]
+pos = [793, 255]
+hit = [733, 195, 853, 315]
+source_hit = [120, 447, 240, 567]
+caption = "RANGE"
+zone = "fixed"
+
+[[controls]]
+id = "osc3_shape_mod"
+label = "OSCILLATOR-3 MOD"
+kind = "button"
+param = ["osc3_shape_mod", "osc3_shape_mod_dir"]
+surface = "upper"
+element = "osc3_shape_mod"
+states = ["released", "pressed", "osc3_shape_mod: Off", "osc3_shape_mod: On", "osc3_shape_mod_dir: Clockwise", "osc3_shape_mod_dir: Anticlockwise", "osc3_shape_mod_dir: Both Ways", "hidden in stepped waveform mode", "available in continuous waveform mode"]
+pos = [959, 458]
+hit = [923, 440, 1028, 476]
+source_hit = [629, 581, 734, 617]
+caption = "SHAPE MOD"
+zone = "conditional"
+
+[[controls]]
+id = "osc3_shape_mode"
+label = "Osc 3 Waveform Mode"
+kind = "row"
+param = ["osc3_shape_mode"]
+surface = "parameter_menu"
+element = "osc3_shape_mode"
+states = ["normal", "hover", "selected", "disabled", "osc3_shape_mode: Stepped", "osc3_shape_mode: Continuous"]
+pos = [574, 660]
+hit = [149, 618, 999, 702]
+source_hit = [1130, 1090, 1550, 1150]
+caption = "OSC 3 WAVEFORM MODE"
+zone = "context"
+
+[[controls]]
+id = "osc3_timed"
+label = "OSCILLATOR-3 TIMED"
+kind = "button"
+param = ["osc3_timed"]
+surface = "upper"
+element = "osc3_timed"
+states = ["released", "pressed", "osc3_timed: Off", "osc3_timed: On", "hidden away from LO", "available in LO"]
+pos = [959, 404]
+hit = [923, 386, 1028, 422]
+source_hit = [144, 581, 249, 617]
+caption = "TIMED"
+zone = "conditional"
+
+[[controls]]
+id = "osc3_volume"
+label = "OSCILLATOR-3 VOLUME"
+kind = "knob"
+param = ["osc3_volume"]
+surface = "upper"
+element = "osc3_volume"
+states = ["osc3_volume: minimum", "osc3_volume: interpolated", "osc3_volume: maximum"]
+pos = [793, 650]
+hit = [731, 588, 855, 712]
+source_hit = [958, 309, 1082, 433]
+caption = "LEVEL"
+zone = "fixed"
+
+[[controls]]
+id = "osc3_waveform"
+label = "OSCILLATOR-3 WAVEFORM"
+kind = "selector"
+param = ["osc3_waveform", "osc3_shape"]
+surface = "upper"
+element = "osc3_waveform"
+states = ["osc3_waveform: Triangle", "osc3_waveform: Reverse Sawtooth", "osc3_waveform: Sawtooth", "osc3_waveform: Square", "osc3_waveform: Wide Rectangle", "osc3_waveform: Narrow Rectangle", "osc3_shape: minimum", "osc3_shape: interpolated", "osc3_shape: maximum"]
+pos = [959, 255]
+hit = [899, 195, 1019, 315]
+source_hit = [605, 447, 725, 567]
+caption = "WAVE"
+zone = "fixed"
+
+[[controls]]
+id = "osc_mod"
+label = "OSCILLATOR MODULATION"
+kind = "switch"
+param = ["osc_mod"]
+surface = "upper"
+element = "osc_mod"
+states = ["released", "pressed", "osc_mod: Off", "osc_mod: On"]
+pos = [875, 907]
+hit = [793.5, 878, 956.5, 936]
+source_hit = [1132, 776, 1248, 834]
+caption = "OSC MOD"
+zone = "fixed"
+
+[[controls]]
+id = "overload"
+label = "OVERLOAD"
+kind = "lamp"
+param = []
+surface = "upper"
+element = "overload"
+states = ["off", "dim", "mid", "bright"]
+pos = [1524, 451]
+hit = [1494, 421, 1554, 481]
+source_hit = [1345, 614, 1405, 674]
+caption = "OVERLOAD"
+zone = "fixed"
+
+[[controls]]
+id = "phones"
+label = "PHONES"
+kind = "jack"
+param = []
+surface = "upper"
+element = "phones"
+states = ["inactive"]
+pos = [2869, 470]
+hit = [2835, 436, 2903, 504]
+source_hit = [2891, 323, 2955, 387]
+caption = "PHONES"
+zone = "dormant"
+
+[[controls]]
+id = "pitch_wheel"
+label = "PITCH"
+kind = "wheel"
+param = ["pitch_wheel"]
+surface = "wheels"
+element = "pitch_wheel"
+states = ["pitch_wheel: minimum", "pitch_wheel: interpolated", "pitch_wheel: maximum"]
+pos = [113, 1665]
+hit = [50, 1526.75, 176, 1803.25]
+source_hit = [69.5, 1468.25, 178.5, 1727.75]
+caption = "PITCH"
+zone = "fixed"
+
+[[controls]]
+id = "power"
+label = "Power"
+kind = "switch"
+param = ["power"]
+surface = "upper"
+element = "power"
+states = ["released", "pressed", "power: Off", "power: On"]
+pos = [2824, 910]
+hit = [2798, 846, 2850, 974]
+source_hit = [2924, 759, 2976, 887]
+caption = "POWER"
+zone = "fixed"
+
+[[controls]]
+id = "power_lamp"
+label = "POWER LAMP"
+kind = "lamp"
+param = []
+surface = "upper"
+element = "power_lamp"
+states = ["off", "dim", "mid", "bright"]
+pos = [2989, 910]
+hit = [2949, 870, 3029, 950]
+source_hit = [2990, 783, 3070, 863]
+caption = "ON"
+zone = "fixed"
+
+[[controls]]
+id = "preset_edit.cancel"
+label = "CANCEL"
+kind = "row"
+param = []
+surface = "preset_edit"
+element = "preset_edit/cancel"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 962]
+hit = [149, 920, 999, 1004]
+source_hit = [2011, 1132, 2449, 1198]
+caption = "CANCEL"
+zone = "context"
+
+[[controls]]
+id = "preset_edit.confirm"
+label = "CONFIRM"
+kind = "row"
+param = []
+surface = "preset_edit"
+element = "preset_edit/confirm"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 811]
+hit = [149, 769, 999, 853]
+source_hit = [1531, 1132, 1969, 1198]
+caption = "CONFIRM"
+zone = "context"
+
+[[controls]]
+id = "preset_edit.delete_message"
+label = "DELETE MESSAGE"
+kind = "row"
+param = []
+surface = "preset_edit"
+element = "preset_edit/delete_message"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 1113]
+hit = [149, 1071, 999, 1155]
+source_hit = [2491, 1132, 2929, 1198]
+caption = "DELETE MESSAGE"
+zone = "context"
+
+[[controls]]
+id = "preset_edit.edit_field"
+label = "EDIT FIELD"
+kind = "row"
+param = []
+surface = "preset_edit"
+element = "preset_edit/edit_field"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 358]
+hit = [149, 316, 999, 400]
+source_hit = [91, 1132, 529, 1198]
+caption = "EDIT FIELD"
+zone = "context"
+
+[[controls]]
+id = "preset_edit.save_name"
+label = "SAVE NAME"
+kind = "row"
+param = []
+surface = "preset_edit"
+element = "preset_edit/save_name"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 509]
+hit = [149, 467, 999, 551]
+source_hit = [571, 1132, 1009, 1198]
+caption = "SAVE NAME"
+zone = "context"
+
+[[controls]]
+id = "preset_edit.save_tags"
+label = "SAVE TAGS"
+kind = "row"
+param = []
+surface = "preset_edit"
+element = "preset_edit/save_tags"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 660]
+hit = [149, 618, 999, 702]
+source_hit = [1051, 1132, 1489, 1198]
+caption = "SAVE TAGS"
+zone = "context"
+
+[[controls]]
+id = "preset_edit.status"
+label = "STATUS"
+kind = "row"
+param = []
+surface = "preset_edit"
+element = "preset_edit/status"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 1264]
+hit = [149, 1222, 999, 1306]
+source_hit = [91, 1220, 529, 1286]
+caption = "STATUS"
+zone = "context"
+
+[[controls]]
+id = "preset_list.preset_name"
+label = "PRESET NAME"
+kind = "row"
+param = []
+surface = "preset_list"
+element = "preset_list/preset_name"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 811]
+hit = [149, 769, 999, 853]
+source_hit = [1531, 1132, 1969, 1198]
+caption = "PRESET NAME"
+zone = "context"
+
+[[controls]]
+id = "preset_list.preset_tags"
+label = "PRESET TAGS"
+kind = "row"
+param = []
+surface = "preset_list"
+element = "preset_list/preset_tags"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 962]
+hit = [149, 920, 999, 1004]
+source_hit = [2011, 1132, 2449, 1198]
+caption = "PRESET TAGS"
+zone = "context"
+
+[[controls]]
+id = "preset_list.row"
+label = "ROW"
+kind = "row"
+param = []
+surface = "preset_list"
+element = "preset_list/row"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 358]
+hit = [149, 316, 999, 400]
+source_hit = [91, 1132, 529, 1198]
+caption = "ROW"
+zone = "context"
+
+[[controls]]
+id = "preset_list.star"
+label = "STAR"
+kind = "row"
+param = []
+surface = "preset_list"
+element = "preset_list/star"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 509]
+hit = [149, 467, 999, 551]
+source_hit = [571, 1132, 1009, 1198]
+caption = "STAR"
+zone = "context"
+
+[[controls]]
+id = "preset_list.tag_chip"
+label = "TAG CHIP"
+kind = "row"
+param = []
+surface = "preset_list"
+element = "preset_list/tag_chip"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 660]
+hit = [149, 618, 999, 702]
+source_hit = [1051, 1132, 1489, 1198]
+caption = "TAG CHIP"
+zone = "context"
+
+[[controls]]
+id = "preset_list.update_status"
+label = "UPDATE STATUS"
+kind = "row"
+param = []
+surface = "preset_list"
+element = "preset_list/update_status"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 1113]
+hit = [149, 1071, 999, 1155]
+source_hit = [2491, 1132, 2929, 1198]
+caption = "UPDATE STATUS"
+zone = "context"
+
+[[controls]]
+id = "presets.all"
+label = "ALL"
+kind = "tab"
+param = []
+surface = "presets"
+element = "presets/all"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [856, 1170]
+hit = [761, 1154.5, 951, 1185.5]
+source_hit = [761, 1094.5, 951, 1125.5]
+caption = "ALL"
+zone = "fixed"
+
+[[controls]]
+id = "presets.close"
+label = "CLOSE"
+kind = "button"
+param = []
+surface = "presets"
+element = "presets/close"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2965, 1298]
+hit = [2883, 1267.5, 3047, 1328.5]
+source_hit = [2883, 1207.5, 3047, 1268.5]
+caption = "CLOSE"
+zone = "fixed"
+
+[[controls]]
+id = "presets.delete"
+label = "DELETE"
+kind = "button"
+param = []
+surface = "presets"
+element = "presets/delete"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2784, 1200]
+hit = [2702, 1169.5, 2866, 1230.5]
+source_hit = [2702, 1109.5, 2866, 1170.5]
+caption = "DELETE"
+zone = "fixed"
+
+[[controls]]
+id = "presets.factory"
+label = "FACTORY"
+kind = "tab"
+param = []
+surface = "presets"
+element = "presets/factory"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [1048, 1170]
+hit = [953, 1154.5, 1143, 1185.5]
+source_hit = [953, 1094.5, 1143, 1125.5]
+caption = "FACTORY"
+zone = "fixed"
+
+[[controls]]
+id = "presets.favourites"
+label = "FAVOURITES"
+kind = "tab"
+param = []
+surface = "presets"
+element = "presets/favourites"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [1480, 1170]
+hit = [1385, 1154.5, 1575, 1185.5]
+source_hit = [1385, 1094.5, 1575, 1125.5]
+caption = "FAVOURITES"
+zone = "fixed"
+
+[[controls]]
+id = "presets.init"
+label = "INIT"
+kind = "button"
+param = []
+surface = "presets"
+element = "presets/init"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2965, 1132]
+hit = [2897, 1109.5, 3033, 1154.5]
+source_hit = [2897, 1049.5, 3033, 1094.5]
+caption = "INIT"
+zone = "fixed"
+
+[[controls]]
+id = "presets.midi_learn"
+label = "MIDI LEARN"
+kind = "button"
+param = []
+surface = "presets"
+element = "presets/midi_learn"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2784, 1298]
+hit = [2702, 1267.5, 2866, 1328.5]
+source_hit = [2702, 1207.5, 2866, 1268.5]
+caption = "MIDI LEARN"
+zone = "fixed"
+
+[[controls]]
+id = "presets.mine"
+label = "MINE"
+kind = "tab"
+param = []
+surface = "presets"
+element = "presets/mine"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [1252, 1170]
+hit = [1157, 1154.5, 1347, 1185.5]
+source_hit = [1157, 1094.5, 1347, 1125.5]
+caption = "MINE"
+zone = "fixed"
+
+[[controls]]
+id = "presets.rename"
+label = "RENAME"
+kind = "button"
+param = []
+surface = "presets"
+element = "presets/rename"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2422, 1200]
+hit = [2340, 1169.5, 2504, 1230.5]
+source_hit = [2340, 1109.5, 2504, 1170.5]
+caption = "RENAME"
+zone = "fixed"
+
+[[controls]]
+id = "presets.restore"
+label = "RESTORE"
+kind = "button"
+param = []
+surface = "presets"
+element = "presets/restore"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2603, 1298]
+hit = [2521, 1267.5, 2685, 1328.5]
+source_hit = [2521, 1207.5, 2685, 1268.5]
+caption = "RESTORE"
+zone = "fixed"
+
+[[controls]]
+id = "presets.revert"
+label = "REVERT"
+kind = "button"
+param = []
+surface = "presets"
+element = "presets/revert"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2965, 1200]
+hit = [2883, 1169.5, 3047, 1230.5]
+source_hit = [2883, 1109.5, 3047, 1170.5]
+caption = "REVERT"
+zone = "fixed"
+
+[[controls]]
+id = "presets.save_as"
+label = "SAVE AS"
+kind = "button"
+param = []
+surface = "presets"
+element = "presets/save_as"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2422, 1298]
+hit = [2340, 1267.5, 2504, 1328.5]
+source_hit = [2340, 1207.5, 2504, 1268.5]
+caption = "SAVE AS"
+zone = "fixed"
+
+[[controls]]
+id = "presets.search"
+label = "SEARCH"
+kind = "field"
+param = []
+surface = "presets"
+element = "presets/search"
+states = ["blank", "live", "editing", "invalid"]
+pos = [413, 1176]
+hit = [75.5, 1149.5, 750.5, 1202.5]
+source_hit = [69, 1092.5, 744, 1138.5]
+caption = "SEARCH"
+zone = "fixed"
+
+[[controls]]
+id = "presets.tags"
+label = "TAGS"
+kind = "button"
+param = []
+surface = "presets"
+element = "presets/tags"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2603, 1200]
+hit = [2521, 1169.5, 2685, 1230.5]
+source_hit = [2521, 1109.5, 2685, 1170.5]
+caption = "TAGS"
+zone = "fixed"
+
+[[controls]]
+id = "presets.update"
+label = "UPDATE"
+kind = "button"
+param = []
+surface = "presets"
+element = "presets/update"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2449, 1768.5]
+hit = [2356, 1742, 2542, 1795]
+source_hit = [2356, 1682, 2542, 1735]
+caption = "UPDATE"
+zone = "fixed"
+
+[[controls]]
+id = "pressure_filter"
+label = "PRESSURE CUTOFF"
+kind = "knob"
+param = ["pressure_filter"]
+surface = "exp"
+element = "pressure_filter"
+states = ["pressure_filter: minimum", "pressure_filter: interpolated", "pressure_filter: maximum"]
+pos = [1406, 1255]
+hit = [1344, 1193, 1468, 1317]
+source_hit = [1344, 1133, 1468, 1257]
+caption = "PRESSURE CUTOFF"
+zone = "fixed"
+
+[[controls]]
+id = "pressure_filter.readout"
+label = "READOUT"
+kind = "display"
+param = []
+surface = "exp"
+element = "pressure_filter/readout"
+states = ["blank", "live", "editing", "invalid"]
+pos = [1617, 1255]
+hit = [1518, 1213, 1716, 1297]
+source_hit = [1518, 1153, 1716, 1237]
+caption = "READOUT"
+zone = "fixed"
+
+[[controls]]
+id = "pressure_mod"
+label = "PRESSURE MODULATION"
+kind = "knob"
+param = ["pressure_mod"]
+surface = "exp"
+element = "pressure_mod"
+states = ["pressure_mod: minimum", "pressure_mod: interpolated", "pressure_mod: maximum"]
+pos = [956, 1255]
+hit = [894, 1193, 1018, 1317]
+source_hit = [894, 1133, 1018, 1257]
+caption = "PRESSURE MOD"
+zone = "fixed"
+
+[[controls]]
+id = "pressure_mod.readout"
+label = "READOUT"
+kind = "display"
+param = []
+surface = "exp"
+element = "pressure_mod/readout"
+states = ["blank", "live", "editing", "invalid"]
+pos = [1167, 1255]
+hit = [1068, 1213, 1266, 1297]
+source_hit = [1068, 1153, 1266, 1237]
+caption = "READOUT"
+zone = "fixed"
+
+[[controls]]
+id = "quality"
+label = "QUALITY (ULTRA, HI or LO)"
+kind = "toggle"
+param = ["quality"]
+surface = "upper"
+element = "quality"
+states = ["quality: LO", "quality: HI", "quality: ULTRA"]
+pos = [2445, 910]
+hit = [2387, 846, 2485, 974]
+source_hit = [2586, 778.583333, 2644, 867.416667]
+caption = "QUALITY"
+zone = "fixed"
+
+[[controls]]
+id = "quality_indicator"
+label = "QUALITY INDICATOR"
+kind = "lamp"
+param = []
+surface = "upper"
+element = "quality_indicator"
+states = ["hidden", "LO hamster", "HI lamp", "ULTRA coil"]
+pos = [2615, 910]
+hit = [2557, 862, 2673, 958]
+source_hit = [2715, 775, 2831, 871]
+caption = "QUALITY WELL"
+zone = "fixed"
+
+[[controls]]
+id = "rail.arp"
+label = "ARP"
+kind = "button"
+param = []
+surface = "rail"
+element = "rail/arp"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2694, 1034]
+hit = [2651, 1003, 2737, 1065]
+source_hit = [2669, 949, 2755, 1011]
+caption = "ARP"
+zone = "fixed"
+
+[[controls]]
+id = "rail.exp"
+label = "EXP"
+kind = "button"
+param = []
+surface = "rail"
+element = "rail/exp"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2884, 1034]
+hit = [2841, 1003, 2927, 1065]
+source_hit = [2869, 949, 2955, 1011]
+caption = "EXP"
+zone = "fixed"
+
+[[controls]]
+id = "rail.fx"
+label = "FX"
+kind = "button"
+param = []
+surface = "rail"
+element = "rail/fx"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2789, 1034]
+hit = [2746, 1003, 2832, 1065]
+source_hit = [2769, 949, 2855, 1011]
+caption = "FX"
+zone = "fixed"
+
+[[controls]]
+id = "rail.global"
+label = "GLOBAL"
+kind = "button"
+param = []
+surface = "rail"
+element = "rail/global"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2399, 1034]
+hit = [2347, 1003, 2451, 1065]
+source_hit = [2351, 949, 2455, 1011]
+caption = "GLOBAL"
+zone = "fixed"
+
+[[controls]]
+id = "rail.keys"
+label = "KEYS"
+kind = "button"
+param = []
+surface = "rail"
+element = "rail/keys"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2504, 1034]
+hit = [2461, 1003, 2547, 1065]
+source_hit = [2469, 949, 2555, 1011]
+caption = "KEYS"
+zone = "fixed"
+
+[[controls]]
+id = "rail.lfo"
+label = "LFO"
+kind = "button"
+param = []
+surface = "rail"
+element = "rail/lfo"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2599, 1034]
+hit = [2556, 1003, 2642, 1065]
+source_hit = [2569, 949, 2655, 1011]
+caption = "LFO"
+zone = "fixed"
+
+[[controls]]
+id = "rail.macro"
+label = "MACRO"
+kind = "button"
+param = []
+surface = "rail"
+element = "rail/macro"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [96, 1034]
+hit = [53, 1003, 139, 1065]
+source_hit = [49, 949, 135, 1011]
+caption = "MACRO"
+zone = "fixed"
+
+[[controls]]
+id = "rail.name"
+label = "NAME"
+kind = "display"
+param = []
+surface = "rail"
+element = "rail/name"
+states = ["blank", "named", "dirty", "browser_open"]
+pos = [1054, 1034]
+hit = [263, 1009, 1845, 1059]
+source_hit = [262, 955, 1844, 1005]
+caption = "NAME"
+zone = "fixed"
+
+[[controls]]
+id = "rail.next"
+label = "NEXT"
+kind = "button"
+param = []
+surface = "rail"
+element = "rail/next"
+states = ["released", "pressed"]
+pos = [2008, 1034]
+hit = [1965, 1003, 2051, 1065]
+source_hit = [1965, 949, 2051, 1011]
+caption = "NEXT"
+zone = "fixed"
+
+[[controls]]
+id = "rail.panel"
+label = "PANEL"
+kind = "button"
+param = []
+surface = "rail"
+element = "rail/panel"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [2292, 1034]
+hit = [2249, 1003, 2335, 1065]
+source_hit = [2251, 949, 2337, 1011]
+caption = "PANEL"
+zone = "fixed"
+
+[[controls]]
+id = "rail.prev"
+label = "PREV"
+kind = "button"
+param = []
+surface = "rail"
+element = "rail/prev"
+states = ["released", "pressed"]
+pos = [1908, 1034]
+hit = [1865, 1003, 1951, 1065]
+source_hit = [1865, 949, 1951, 1011]
+caption = "PREV"
+zone = "fixed"
+
+[[controls]]
+id = "rail.save"
+label = "SAVE"
+kind = "button"
+param = []
+surface = "rail"
+element = "rail/save"
+states = ["released", "pressed"]
+pos = [2149, 1034]
+hit = [2064, 1003, 2234, 1065]
+source_hit = [2067, 949, 2237, 1011]
+caption = "SAVE"
+zone = "fixed"
+
+[[controls]]
+id = "rail.settings"
+label = "SETTINGS"
+kind = "button"
+param = []
+surface = "rail"
+element = "rail/settings"
+states = ["released", "pressed"]
+pos = [3006, 1034]
+hit = [2963, 1003, 3049, 1065]
+source_hit = [2969, 949, 3055, 1011]
+caption = "SETUP"
+zone = "fixed"
+
+[[controls]]
+id = "rail.star"
+label = "STAR"
+kind = "button"
+param = []
+surface = "rail"
+element = "rail/star"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [204, 1034]
+hit = [161, 1003, 247, 1065]
+source_hit = [149, 949, 235, 1011]
+caption = "FAV"
+zone = "fixed"
+
+[[controls]]
+id = "resize_grip"
+label = "RESIZE GRIP"
+kind = "grip"
+param = []
+surface = "window"
+element = "resize_grip"
+states = ["idle", "dragging"]
+pos = [3055, 1825]
+hit = [3010, 1795, 3100, 1855]
+source_hit = [3018, 1715, 3108, 1775]
+caption = "RESIZE GRIP"
+zone = "fixed"
+
+[[controls]]
+id = "retrigger"
+label = "RETRIGGER"
+kind = "switch"
+param = ["retrigger"]
+surface = "wheels"
+element = "retrigger"
+states = ["released", "pressed", "retrigger: Off", "retrigger: On"]
+pos = [256, 1248]
+hit = [211, 1225, 301, 1271]
+source_hit = [211, 1165, 301, 1211]
+caption = "RETRIGGER"
+zone = "fixed"
+
+[[controls]]
+id = "settings.agent_setup"
+label = "AGENT SETUP"
+kind = "row"
+param = []
+surface = "settings"
+element = "settings/agent_setup"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [2434, 962]
+hit = [2009, 920, 2859, 1004]
+source_hit = [91, 1396, 529, 1462]
+caption = "AGENT SETUP"
+zone = "context"
+
+[[controls]]
+id = "settings.agent_status"
+label = "AGENT STATUS"
+kind = "row"
+param = []
+surface = "settings"
+element = "settings/agent_status"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [2434, 811]
+hit = [2009, 769, 2859, 853]
+source_hit = [2491, 1308, 2929, 1374]
+caption = "AGENT STATUS"
+zone = "context"
+
+[[controls]]
+id = "settings.agents_allow"
+label = "AGENTS ALLOW"
+kind = "row"
+param = []
+surface = "settings"
+element = "settings/agents_allow"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [2434, 509]
+hit = [2009, 467, 2859, 551]
+source_hit = [1531, 1308, 1969, 1374]
+caption = "AGENTS ALLOW"
+zone = "context"
+
+[[controls]]
+id = "settings.agents_off"
+label = "AGENTS OFF"
+kind = "row"
+param = []
+surface = "settings"
+element = "settings/agents_off"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [2434, 660]
+hit = [2009, 618, 2859, 702]
+source_hit = [2011, 1308, 2449, 1374]
+caption = "AGENTS OFF"
+zone = "context"
+
+[[controls]]
+id = "settings.audio_midi"
+label = "AUDIO MIDI"
+kind = "row"
+param = []
+surface = "settings"
+element = "settings/audio_midi"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [2434, 358]
+hit = [2009, 316, 2859, 400]
+source_hit = [1051, 1308, 1489, 1374]
+caption = "AUDIO MIDI"
+zone = "context"
+
+[[controls]]
+id = "settings.dials_hardware"
+label = "DIALS HARDWARE"
+kind = "row"
+param = []
+surface = "settings"
+element = "settings/dials_hardware"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 509]
+hit = [1079, 467, 1929, 551]
+source_hit = [1051, 1220, 1489, 1286]
+caption = "DIALS HARDWARE"
+zone = "context"
+
+[[controls]]
+id = "settings.dials_semitones"
+label = "DIALS SEMITONES"
+kind = "row"
+param = []
+surface = "settings"
+element = "settings/dials_semitones"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 358]
+hit = [1079, 316, 1929, 400]
+source_hit = [571, 1220, 1009, 1286]
+caption = "DIALS SEMITONES"
+zone = "context"
+
+[[controls]]
+id = "settings.hover_cables"
+label = "HOVER CABLES"
+kind = "row"
+param = []
+surface = "settings"
+element = "settings/hover_cables"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 962]
+hit = [1079, 920, 1929, 1004]
+source_hit = [2491, 1220, 2929, 1286]
+caption = "HOVER CABLES"
+zone = "context"
+
+[[controls]]
+id = "settings.installed_look"
+label = "INSTALLED LOOK"
+kind = "row"
+param = []
+surface = "settings"
+element = "settings/installed_look"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 660]
+hit = [149, 618, 999, 702]
+source_hit = [1051, 1132, 1489, 1198]
+caption = "INSTALLED LOOK"
+zone = "context"
+
+[[controls]]
+id = "settings.lettering_large"
+label = "LETTERING LARGE"
+kind = "row"
+param = []
+surface = "settings"
+element = "settings/lettering_large"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 962]
+hit = [149, 920, 999, 1004]
+source_hit = [2011, 1132, 2449, 1198]
+caption = "LETTERING LARGE"
+zone = "context"
+
+[[controls]]
+id = "settings.lettering_standard"
+label = "LETTERING STANDARD"
+kind = "row"
+param = []
+surface = "settings"
+element = "settings/lettering_standard"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 811]
+hit = [149, 769, 999, 853]
+source_hit = [1531, 1132, 1969, 1198]
+caption = "LETTERING STANDARD"
+zone = "context"
+
+[[controls]]
+id = "settings.look_classic"
+label = "LOOK CLASSIC"
+kind = "row"
+param = []
+surface = "settings"
+element = "settings/look_classic"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 509]
+hit = [149, 467, 999, 551]
+source_hit = [571, 1132, 1009, 1198]
+caption = "LOOK CLASSIC"
+zone = "context"
+
+[[controls]]
+id = "settings.look_realistic"
+label = "LOOK REALISTIC"
+kind = "row"
+param = []
+surface = "settings"
+element = "settings/look_realistic"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 358]
+hit = [149, 316, 999, 400]
+source_hit = [91, 1132, 529, 1198]
+caption = "LOOK REALISTIC"
+zone = "context"
+
+[[controls]]
+id = "settings.mpe_options"
+label = "MPE OPTIONS"
+kind = "row"
+param = []
+surface = "settings"
+element = "settings/mpe_options"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 1264]
+hit = [1079, 1222, 1929, 1306]
+source_hit = [571, 1308, 1009, 1374]
+caption = "MPE OPTIONS"
+zone = "context"
+
+[[controls]]
+id = "settings.print_quiet"
+label = "PRINT QUIET"
+kind = "row"
+param = []
+surface = "settings"
+element = "settings/print_quiet"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 1264]
+hit = [149, 1222, 999, 1306]
+source_hit = [91, 1220, 529, 1286]
+caption = "PRINT QUIET"
+zone = "context"
+
+[[controls]]
+id = "settings.print_standard"
+label = "PRINT STANDARD"
+kind = "row"
+param = []
+surface = "settings"
+element = "settings/print_standard"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 1113]
+hit = [149, 1071, 999, 1155]
+source_hit = [2491, 1132, 2929, 1198]
+caption = "PRINT STANDARD"
+zone = "context"
+
+[[controls]]
+id = "settings.whats_new"
+label = "WHATS NEW"
+kind = "row"
+param = []
+surface = "settings"
+element = "settings/whats_new"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 811]
+hit = [1079, 769, 1929, 853]
+source_hit = [2011, 1220, 2449, 1286]
+caption = "WHATS NEW"
+zone = "context"
+
+[[controls]]
+id = "settings.wheel_source"
+label = "WHEEL SOURCE"
+kind = "row"
+param = []
+surface = "settings"
+element = "settings/wheel_source"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 1113]
+hit = [1079, 1071, 1929, 1155]
+source_hit = [91, 1308, 529, 1374]
+caption = "WHEEL SOURCE"
+zone = "context"
+
+[[controls]]
+id = "settings.window_size"
+label = "WINDOW SIZE"
+kind = "row"
+param = []
+surface = "settings"
+element = "settings/window_size"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 660]
+hit = [1079, 618, 1929, 702]
+source_hit = [1531, 1220, 1969, 1286]
+caption = "WINDOW SIZE"
+zone = "context"
+
+[[controls]]
+id = "settings_submenu.midi_cancel"
+label = "MIDI CANCEL"
+kind = "row"
+param = []
+surface = "settings_submenu"
+element = "settings_submenu/midi_cancel"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 358]
+hit = [1079, 316, 1929, 400]
+source_hit = [571, 1220, 1009, 1286]
+caption = "MIDI CANCEL"
+zone = "context"
+
+[[controls]]
+id = "settings_submenu.midi_learn"
+label = "MIDI LEARN"
+kind = "row"
+param = []
+surface = "settings_submenu"
+element = "settings_submenu/midi_learn"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 1264]
+hit = [149, 1222, 999, 1306]
+source_hit = [91, 1220, 529, 1286]
+caption = "MIDI LEARN"
+zone = "context"
+
+[[controls]]
+id = "settings_submenu.midi_list"
+label = "MIDI LIST"
+kind = "row"
+param = []
+surface = "settings_submenu"
+element = "settings_submenu/midi_list"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 660]
+hit = [1079, 618, 1929, 702]
+source_hit = [1531, 1220, 1969, 1286]
+caption = "MIDI LIST"
+zone = "context"
+
+[[controls]]
+id = "settings_submenu.midi_remove"
+label = "MIDI REMOVE"
+kind = "row"
+param = []
+surface = "settings_submenu"
+element = "settings_submenu/midi_remove"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1504, 509]
+hit = [1079, 467, 1929, 551]
+source_hit = [1051, 1220, 1489, 1286]
+caption = "MIDI REMOVE"
+zone = "context"
+
+[[controls]]
+id = "settings_submenu.mpe_input"
+label = "MPE INPUT"
+kind = "row"
+param = []
+surface = "settings_submenu"
+element = "settings_submenu/mpe_input"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 811]
+hit = [149, 769, 999, 853]
+source_hit = [1531, 1132, 1969, 1198]
+caption = "MPE INPUT"
+zone = "context"
+
+[[controls]]
+id = "settings_submenu.quality_shutter"
+label = "QUALITY SHUTTER"
+kind = "row"
+param = []
+surface = "settings_submenu"
+element = "settings_submenu/quality_shutter"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 1113]
+hit = [149, 1071, 999, 1155]
+source_hit = [2491, 1132, 2929, 1198]
+caption = "QUALITY SHUTTER"
+zone = "context"
+
+[[controls]]
+id = "settings_submenu.timbre_rest"
+label = "TIMBRE REST"
+kind = "row"
+param = []
+surface = "settings_submenu"
+element = "settings_submenu/timbre_rest"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 962]
+hit = [149, 920, 999, 1004]
+source_hit = [2011, 1132, 2449, 1198]
+caption = "TIMBRE REST"
+zone = "context"
+
+[[controls]]
+id = "settings_submenu.wheel_cc_choice"
+label = "WHEEL CC CHOICE"
+kind = "row"
+param = []
+surface = "settings_submenu"
+element = "settings_submenu/wheel_cc_choice"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 660]
+hit = [149, 618, 999, 702]
+source_hit = [1051, 1132, 1489, 1198]
+caption = "WHEEL CC CHOICE"
+zone = "context"
+
+[[controls]]
+id = "settings_submenu.wheel_source_choice"
+label = "WHEEL SOURCE CHOICE"
+kind = "row"
+param = []
+surface = "settings_submenu"
+element = "settings_submenu/wheel_source_choice"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 509]
+hit = [149, 467, 999, 551]
+source_hit = [571, 1132, 1009, 1198]
+caption = "WHEEL SOURCE CHOICE"
+zone = "context"
+
+[[controls]]
+id = "settings_submenu.window_size_choice"
+label = "WINDOW SIZE CHOICE"
+kind = "row"
+param = []
+surface = "settings_submenu"
+element = "settings_submenu/window_size_choice"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [574, 358]
+hit = [149, 316, 999, 400]
+source_hit = [91, 1132, 529, 1198]
+caption = "WINDOW SIZE CHOICE"
+zone = "context"
+
+[[controls]]
+id = "spread"
+label = "WIDTH"
+kind = "knob"
+param = ["spread"]
+surface = "global"
+element = "spread"
+states = ["spread: minimum", "spread: interpolated", "spread: maximum"]
+pos = [1159, 1437]
+hit = [1097, 1375, 1221, 1499]
+source_hit = [1097, 1315, 1221, 1439]
+caption = "WIDTH"
+zone = "fixed"
+
+[[controls]]
+id = "standalone.midi"
+label = "MIDI"
+kind = "button"
+param = []
+surface = "standalone"
+element = "standalone/midi"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [1710, 50]
+hit = [1667, 19, 1753, 81]
+source_hit = [692, -160, 778, -98]
+caption = "MIDI"
+zone = "fixed"
+
+[[controls]]
+id = "standalone.panic"
+label = "PANIC"
+kind = "button"
+param = []
+surface = "standalone"
+element = "standalone/panic"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [1820, 50]
+hit = [1777, 19, 1863, 81]
+source_hit = [792, -160, 878, -98]
+caption = "PANIC"
+zone = "fixed"
+
+[[controls]]
+id = "standalone.tempo"
+label = "TEMPO"
+kind = "display"
+param = []
+surface = "standalone"
+element = "standalone/tempo"
+states = ["blank", "live", "editing", "invalid"]
+pos = [1400, 50]
+hit = [1275.5, 15, 1524.5, 85]
+source_hit = [323, -164, 572, -94]
+caption = "TEMPO"
+zone = "fixed"
+
+[[controls]]
+id = "standalone.typing"
+label = "TYPING"
+kind = "button"
+param = []
+surface = "standalone"
+element = "standalone/typing"
+states = ["released", "pressed", "selected", "disabled"]
+pos = [1600, 50]
+hit = [1557, 19, 1643, 81]
+source_hit = [592, -160, 678, -98]
+caption = "TYPE"
+zone = "fixed"
+
+[[controls]]
+id = "standalone_settings.apply_done"
+label = "APPLY DONE"
+kind = "row"
+param = []
+surface = "standalone_settings"
+element = "standalone_settings/apply_done"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [2510, 1555]
+hit = [2352.5, 1517.5, 2667.5, 1592.5]
+source_hit = [2375, 1510, 2690, 1585]
+caption = "APPLY / DONE"
+zone = "dialog"
+
+[[controls]]
+id = "standalone_settings.audio_backend"
+label = "AUDIO BACKEND"
+kind = "row"
+param = []
+surface = "standalone_settings"
+element = "standalone_settings/audio_backend"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1535, 327]
+hit = [430, 297, 2640, 357]
+source_hit = [91, 1132, 529, 1198]
+caption = "AUDIO BACKEND"
+zone = "read-only"
+
+[[controls]]
+id = "standalone_settings.buffer_size"
+label = "BUFFER SIZE"
+kind = "row"
+param = []
+surface = "standalone_settings"
+element = "standalone_settings/buffer_size"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1546, 885]
+hit = [356, 840, 2736, 930]
+source_hit = [360, 840, 2740, 930]
+caption = "BUFFER REQUEST"
+zone = "dialog"
+
+[[controls]]
+id = "standalone_settings.cancel"
+label = "CANCEL"
+kind = "row"
+param = []
+surface = "standalone_settings"
+element = "standalone_settings/cancel"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [2150, 1555]
+hit = [1997.5, 1517.5, 2302.5, 1592.5]
+source_hit = [2030, 1510, 2335, 1585]
+caption = "CANCEL"
+zone = "dialog"
+
+[[controls]]
+id = "standalone_settings.error"
+label = "ERROR"
+kind = "row"
+param = []
+surface = "standalone_settings"
+element = "standalone_settings/error"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1535, 1374]
+hit = [430, 1344, 2640, 1404]
+source_hit = [571, 1308, 1009, 1374]
+caption = "ERROR / WARNING"
+zone = "read-only"
+
+[[controls]]
+id = "standalone_settings.external_input"
+label = "EXTERNAL INPUT"
+kind = "row"
+param = []
+surface = "standalone_settings"
+element = "standalone_settings/external_input"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1546, 615]
+hit = [356, 570, 2736, 660]
+source_hit = [360, 570, 2740, 660]
+caption = "EXTERNAL INPUT"
+zone = "dialog"
+
+[[controls]]
+id = "standalone_settings.input_channels"
+label = "INPUT CHANNELS"
+kind = "row"
+param = []
+surface = "standalone_settings"
+element = "standalone_settings/input_channels"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1546, 705]
+hit = [356, 660, 2736, 750]
+source_hit = [360, 660, 2740, 750]
+caption = "INPUT CHANNELS"
+zone = "dialog"
+
+[[controls]]
+id = "standalone_settings.menu_choice"
+label = "MENU CHOICE"
+kind = "row"
+param = []
+surface = "standalone_settings"
+element = "standalone_settings/menu_choice"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1870, 613]
+hit = [1005, 581, 2735, 645]
+source_hit = [2011, 1220, 2449, 1286]
+caption = "MENU CHOICE"
+zone = "picker"
+
+[[controls]]
+id = "standalone_settings.midi_channel"
+label = "MIDI CHANNEL"
+kind = "row"
+param = []
+surface = "standalone_settings"
+element = "standalone_settings/midi_channel"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1546, 1065]
+hit = [356, 1020, 2736, 1110]
+source_hit = [360, 1020, 2740, 1110]
+caption = "MIDI CHANNEL"
+zone = "dialog"
+
+[[controls]]
+id = "standalone_settings.midi_inputs"
+label = "MIDI INPUTS"
+kind = "row"
+param = []
+surface = "standalone_settings"
+element = "standalone_settings/midi_inputs"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1546, 975]
+hit = [356, 930, 2736, 1020]
+source_hit = [360, 930, 2740, 1020]
+caption = "MIDI INPUTS"
+zone = "dialog"
+
+[[controls]]
+id = "standalone_settings.output_channels"
+label = "OUTPUT CHANNELS"
+kind = "row"
+param = []
+surface = "standalone_settings"
+element = "standalone_settings/output_channels"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1546, 525]
+hit = [356, 480, 2736, 570]
+source_hit = [360, 480, 2740, 570]
+caption = "OUTPUT CHANNELS"
+zone = "dialog"
+
+[[controls]]
+id = "standalone_settings.output_device"
+label = "OUTPUT DEVICE"
+kind = "row"
+param = []
+surface = "standalone_settings"
+element = "standalone_settings/output_device"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1546, 435]
+hit = [356, 390, 2736, 480]
+source_hit = [360, 390, 2740, 480]
+caption = "OUTPUT DEVICE"
+zone = "dialog"
+
+[[controls]]
+id = "standalone_settings.refresh"
+label = "REFRESH"
+kind = "button"
+param = []
+surface = "standalone_settings"
+element = "standalone_settings/refresh"
+states = ["released", "pressed", "keyboard focus", "inventory updated", "refresh error"]
+pos = [620, 1555]
+hit = [470, 1517.5, 770, 1592.5]
+source_hit = [405, 1510, 690, 1585]
+caption = "REFRESH"
+zone = "dialog"
+
+[[controls]]
+id = "standalone_settings.sample_rate"
+label = "SAMPLE RATE"
+kind = "row"
+param = []
+surface = "standalone_settings"
+element = "standalone_settings/sample_rate"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1546, 795]
+hit = [356, 750, 2736, 840]
+source_hit = [360, 750, 2740, 840]
+caption = "SAMPLE RATE"
+zone = "dialog"
+
+[[controls]]
+id = "standalone_settings.tempo"
+label = "TEMPO"
+kind = "row"
+param = []
+surface = "standalone_settings"
+element = "standalone_settings/tempo"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1546, 1155]
+hit = [356, 1110, 2736, 1200]
+source_hit = [360, 1110, 2740, 1200]
+caption = "TEMPO"
+zone = "dialog"
+
+[[controls]]
+id = "standalone_settings.tempo_source"
+label = "TEMPO SOURCE"
+kind = "row"
+param = []
+surface = "standalone_settings"
+element = "standalone_settings/tempo_source"
+states = ["normal", "hover", "selected", "disabled"]
+pos = [1535, 1260]
+hit = [430, 1230, 2640, 1290]
+source_hit = [1051, 1308, 1489, 1374]
+caption = "TEMPO SOURCE"
+zone = "read-only"
+
+[[controls]]
+id = "timbre_filter"
+label = "TIMBRE CUTOFF"
+kind = "knob"
+param = ["timbre_filter"]
+surface = "exp"
+element = "timbre_filter"
+states = ["timbre_filter: minimum", "timbre_filter: interpolated", "timbre_filter: maximum"]
+pos = [2596, 1255]
+hit = [2534, 1193, 2658, 1317]
+source_hit = [2534, 1133, 2658, 1257]
+caption = "TIMBRE CUTOFF"
+zone = "fixed"
+
+[[controls]]
+id = "timbre_filter.readout"
+label = "READOUT"
+kind = "display"
+param = []
+surface = "exp"
+element = "timbre_filter/readout"
+states = ["blank", "live", "editing", "invalid"]
+pos = [2807, 1255]
+hit = [2708, 1213, 2906, 1297]
+source_hit = [2708, 1153, 2906, 1237]
+caption = "READOUT"
+zone = "fixed"
+
+[[controls]]
+id = "timbre_mod"
+label = "TIMBRE MODULATION"
+kind = "knob"
+param = ["timbre_mod"]
+surface = "exp"
+element = "timbre_mod"
+states = ["timbre_mod: minimum", "timbre_mod: interpolated", "timbre_mod: maximum"]
+pos = [2146, 1255]
+hit = [2084, 1193, 2208, 1317]
+source_hit = [2084, 1133, 2208, 1257]
+caption = "TIMBRE MOD"
+zone = "fixed"
+
+[[controls]]
+id = "timbre_mod.readout"
+label = "READOUT"
+kind = "display"
+param = []
+surface = "exp"
+element = "timbre_mod/readout"
+states = ["blank", "live", "editing", "invalid"]
+pos = [2357, 1255]
+hit = [2258, 1213, 2456, 1297]
+source_hit = [2258, 1153, 2456, 1237]
+caption = "READOUT"
+zone = "fixed"
+
+[[controls]]
+id = "tune"
+label = "TUNE"
+kind = "knob"
+param = ["tune"]
+surface = "upper"
+element = "tune"
+states = ["tune: minimum", "tune: interpolated", "tune: maximum"]
+pos = [180, 907]
+hit = [118, 845, 242, 969]
+source_hit = [488, 743, 612, 867]
+caption = "TUNE"
+zone = "fixed"
+
+[[controls]]
+id = "velocity_curve"
+label = "VELOCITY CURVE"
+kind = "knob"
+param = ["velocity_curve"]
+surface = "exp"
+element = "velocity_curve"
+states = ["velocity_curve: minimum", "velocity_curve: interpolated", "velocity_curve: maximum"]
+pos = [2146, 1619]
+hit = [2084, 1557, 2208, 1681]
+source_hit = [2084, 1497, 2208, 1621]
+caption = "VELOCITY CURVE"
+zone = "fixed"
+
+[[controls]]
+id = "velocity_curve.readout"
+label = "READOUT"
+kind = "display"
+param = []
+surface = "exp"
+element = "velocity_curve/readout"
+states = ["blank", "live", "editing", "invalid"]
+pos = [2357, 1619]
+hit = [2258, 1577, 2456, 1661]
+source_hit = [2258, 1517, 2456, 1601]
+caption = "READOUT"
+zone = "fixed"
+
+[[controls]]
+id = "velocity_floor"
+label = "VELOCITY FLOOR"
+kind = "knob"
+param = ["velocity_floor"]
+surface = "exp"
+element = "velocity_floor"
+states = ["velocity_floor: minimum", "velocity_floor: interpolated", "velocity_floor: maximum"]
+pos = [2596, 1619]
+hit = [2534, 1557, 2658, 1681]
+source_hit = [2534, 1497, 2658, 1621]
+caption = "VELOCITY FLOOR"
+zone = "fixed"
+
+[[controls]]
+id = "velocity_floor.readout"
+label = "READOUT"
+kind = "display"
+param = []
+surface = "exp"
+element = "velocity_floor/readout"
+states = ["blank", "live", "editing", "invalid"]
+pos = [2807, 1619]
+hit = [2708, 1577, 2906, 1661]
+source_hit = [2708, 1517, 2906, 1601]
+caption = "READOUT"
+zone = "fixed"
+
+[[controls]]
+id = "velocity_jack"
+label = "VELOCITY JACK"
+kind = "jack"
+param = []
+surface = "wheels"
+element = "velocity_jack"
+states = ["open", "dragging", "routed"]
+pos = [88, 1488]
+hit = [56, 1456, 120, 1520]
+source_hit = [56, 1396, 120, 1460]
+caption = "VEL"
+zone = "fixed"
+
+[[controls]]
+id = "velocity_lamp.1"
+label = "1"
+kind = "lamp"
+param = []
+surface = "wheels"
+element = "velocity_lamp/1"
+states = ["off", "dim", "mid", "bright"]
+pos = [142.5, 1499]
+hit = [134, 1493, 151, 1505]
+source_hit = [134, 1433, 151, 1445]
+caption = ""
+zone = "fixed"
+
+[[controls]]
+id = "velocity_lamp.10"
+label = "10"
+kind = "lamp"
+param = []
+surface = "wheels"
+element = "velocity_lamp/10"
+states = ["off", "dim", "mid", "bright"]
+pos = [331.5, 1499]
+hit = [323, 1493, 340, 1505]
+source_hit = [323, 1433, 340, 1445]
+caption = ""
+zone = "fixed"
+
+[[controls]]
+id = "velocity_lamp.2"
+label = "2"
+kind = "lamp"
+param = []
+surface = "wheels"
+element = "velocity_lamp/2"
+states = ["off", "dim", "mid", "bright"]
+pos = [163.5, 1499]
+hit = [155, 1493, 172, 1505]
+source_hit = [155, 1433, 172, 1445]
+caption = ""
+zone = "fixed"
+
+[[controls]]
+id = "velocity_lamp.3"
+label = "3"
+kind = "lamp"
+param = []
+surface = "wheels"
+element = "velocity_lamp/3"
+states = ["off", "dim", "mid", "bright"]
+pos = [184.5, 1499]
+hit = [176, 1493, 193, 1505]
+source_hit = [176, 1433, 193, 1445]
+caption = ""
+zone = "fixed"
+
+[[controls]]
+id = "velocity_lamp.4"
+label = "4"
+kind = "lamp"
+param = []
+surface = "wheels"
+element = "velocity_lamp/4"
+states = ["off", "dim", "mid", "bright"]
+pos = [205.5, 1499]
+hit = [197, 1493, 214, 1505]
+source_hit = [197, 1433, 214, 1445]
+caption = ""
+zone = "fixed"
+
+[[controls]]
+id = "velocity_lamp.5"
+label = "5"
+kind = "lamp"
+param = []
+surface = "wheels"
+element = "velocity_lamp/5"
+states = ["off", "dim", "mid", "bright"]
+pos = [226.5, 1499]
+hit = [218, 1493, 235, 1505]
+source_hit = [218, 1433, 235, 1445]
+caption = ""
+zone = "fixed"
+
+[[controls]]
+id = "velocity_lamp.6"
+label = "6"
+kind = "lamp"
+param = []
+surface = "wheels"
+element = "velocity_lamp/6"
+states = ["off", "dim", "mid", "bright"]
+pos = [247.5, 1499]
+hit = [239, 1493, 256, 1505]
+source_hit = [239, 1433, 256, 1445]
+caption = ""
+zone = "fixed"
+
+[[controls]]
+id = "velocity_lamp.7"
+label = "7"
+kind = "lamp"
+param = []
+surface = "wheels"
+element = "velocity_lamp/7"
+states = ["off", "dim", "mid", "bright"]
+pos = [268.5, 1499]
+hit = [260, 1493, 277, 1505]
+source_hit = [260, 1433, 277, 1445]
+caption = ""
+zone = "fixed"
+
+[[controls]]
+id = "velocity_lamp.8"
+label = "8"
+kind = "lamp"
+param = []
+surface = "wheels"
+element = "velocity_lamp/8"
+states = ["off", "dim", "mid", "bright"]
+pos = [289.5, 1499]
+hit = [281, 1493, 298, 1505]
+source_hit = [281, 1433, 298, 1445]
+caption = ""
+zone = "fixed"
+
+[[controls]]
+id = "velocity_lamp.9"
+label = "9"
+kind = "lamp"
+param = []
+surface = "wheels"
+element = "velocity_lamp/9"
+states = ["off", "dim", "mid", "bright"]
+pos = [310.5, 1499]
+hit = [302, 1493, 319, 1505]
+source_hit = [302, 1433, 319, 1445]
+caption = ""
+zone = "fixed"
+
+[[controls]]
+id = "voices"
+label = "VOICES"
+kind = "knob"
+param = ["voices"]
+surface = "global"
+element = "voices"
+states = ["voices: 2", "voices: 3", "voices: 4", "voices: 5", "voices: 6", "voices: 7", "voices: 8", "voices: 9", "voices: 10"]
+pos = [589, 1437]
+hit = [527, 1375, 651, 1499]
+source_hit = [527, 1315, 651, 1439]
+caption = "VOICES"
+zone = "fixed"
+
+[[controls]]
+id = "volume"
+label = "MAIN OUTPUT VOLUME"
+kind = "knob"
+param = ["volume"]
+surface = "upper"
+element = "volume"
+states = ["volume: minimum", "volume: interpolated", "volume: maximum"]
+pos = [2869, 334]
+hit = [2807, 272, 2931, 396]
+source_hit = [2668, 68, 2792, 192]
+caption = "VOLUME"
+zone = "fixed"
