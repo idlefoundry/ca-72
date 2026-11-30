@@ -23,7 +23,7 @@
 
 ## CA-72 interpretation
 
-Brass inlay follows the voice from oscillator, noise and external sources to mixer, filter, amplifier and output. At the front edge, MIDI, modulation, expression and configuration occupy a bank of inset brass carriers. Closed brass pockets carry controls and live state appropriate to each page. The CA-72 supplies no user patch jacks, so no socket or cord suggests a clickable patch point. Represent the switchboard's cord circuit and counterweight as a separate construction study for the desk's routing metaphor. Use a broad warm pool of studio light for the banker's-lamp effect.
+Brass inlay follows the voice from oscillator, noise and external sources to mixer, filter, amplifier and output. At the front edge, MIDI, modulation, expression and configuration occupy a bank of inset brass carriers. Closed brass pockets carry controls and live state appropriate to each page. The CA-72's LFO, Macro and Velocity sockets route modulation. Show those existing endpoints as brass jacks. The upper audio bus is engraved. Show the cloth cord only in an assignment overlay and the counterweight in a separate mechanical study. Use a broad warm pool of studio light for the banker's-lamp effect.
 
 | Material | Palette | Finish |
 | --- | --- | --- |
