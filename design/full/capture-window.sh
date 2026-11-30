@@ -48,7 +48,33 @@ px() { printf '%d\n' "$(($1*width/3108))"; }
 xdotool mousemove --window "$window" "$(px 3011)" "$(px 978)" click 1
 sleep 1
 capture "$out/window/$width-settings.png"
-xdotool windowfocus "$window" key Escape ctrl+q
+# The source Settings menu reflows on a narrower viewport, moving its standalone row.
+if [[ "$width" == 1380 ]]; then
+    audio_y=1297
+else
+    audio_y=1478
+fi
+xdotool mousemove --window "$window" "$(px 2800)" "$(px "$audio_y")" click 1
+sleep 1
+capture "$out/window/$width-audio-midi.png"
+python -B - "$out/window/$width-keys.png" "$out/window/$width-audio-midi.png" <<'PY'
+from PIL import Image, ImageStat
+import sys
+
+def corner(path):
+    with Image.open(path) as image:
+        return ImageStat.Stat(image.convert("L").crop((30, 30, 80, 70))).mean[0]
+
+# The native modal scrim extends over the entire cabinet, including the nameplate.
+assert corner(sys.argv[2]) < corner(sys.argv[1])*.7, "Audio & MIDI did not open"
+PY
+xdotool mousemove --window "$window" "$(px 550)" "$(px 1548)" click 1
+sleep 1
+capture "$out/window/$width-audio-midi-refresh.png"
+xdotool windowfocus "$window" key Escape
+# Let the device-free host process the refresh and the modal close before quitting.
+sleep 2
+xdotool windowfocus "$window" key ctrl+q
 for attempt in $(seq 1 20); do
     if ! kill -0 "$pid" 2>/dev/null; then
         wait "$pid"
@@ -56,4 +82,6 @@ for attempt in $(seq 1 20); do
     fi
     sleep .25
 done
+echo "Preview process did not exit after Ctrl+Q" >&2
+exit 1
 CAPTURE

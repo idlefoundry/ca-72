@@ -28,6 +28,13 @@ nice cargo test --locked -j2 -p ca72-plugin --test panel_3d_inventory -- --nocap
 nice cargo test --locked -j2 -p ca72-panel --lib
 nice cargo test --locked -j2 -p ca72-plugin --features standalone-production --lib \
   standalone_settings::tests -- --test-threads=1
+for check in clicks_flip_switches_pick_legends_and_turn_power \
+             the_mouse_wheel_turns_a_knob_until_it_rests \
+             the_pitch_wheel_settles_in_its_detent \
+             the_velocity_meter_is_dark_until_assigned \
+             knob_entry_opens_every_operable_knob_and_selector_without_a_gesture; do
+  nice cargo test --locked -j2 -p ca72-plugin --features pneumatic-preview --lib "$check"
+done
 nice cargo run --locked -j2 -p ca72-panel --example check_pack -- \
   design/pack "$out/default-pack.png" --scale 0.444015444015444
 nice cargo run --locked -j2 -p ca72-panel --example export_concept_art -- "$out/native-art" design/pack
@@ -73,6 +80,8 @@ The native drawer replay enters the same source renderers and input dispatch use
 window. Its device fixture uses the standalone host with device access disabled. Its FX list
 uses the shipped editor with the existing fake catalog for deterministic entries. The X11
 captures use another private state directory and the real device-free standalone wrapper.
+They open Settings and Audio & MIDI with pointer clicks at both viewport widths, then press
+the source Refresh button.
 The native cabinet and its fixed circuit loom are separate images. Dynamic source cables,
 QUALITY, panel indications and display ink are drawn by the preview at runtime.
 

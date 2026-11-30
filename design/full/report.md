@@ -10,6 +10,7 @@ poses. The independent full-build verdict is pending.
 Start with `window/3840-keys.png` and `window/1380-keys.png`. The press sequence and page
 artifacts are in `replay/3840` and `replay/1380`. The six crops cover the mixer scales,
 feedthroughs and POLES, preset glass, materials, Audio & MIDI Refresh, and key travel.
+The native window captures also open Settings and Audio & MIDI and press Refresh.
 The 4K studio plate is `studio.png` and the packed Blender scene is
 `pneumatic-works.blend`. See `full.sha256` and the [exact replay](replay.md).
 
@@ -69,8 +70,9 @@ each placement.
 The panel suite passed 129 tests with 9 pre-existing ignored tests. The source inventory
 suite passed 3 tests and the standalone settings suite passed 7. The dedicated example
 compiled, and Clippy with warnings denied passed for the panel preview library and the
-standalone preview example. The themed pack loaded. Its unsigned status and missing seller
-declaration are consistent with a private preview.
+standalone preview example. Five focused editor tests passed for switch and selector input,
+wheel interaction and detent, velocity feedback, and value entry. The themed pack loaded.
+Its unsigned status and missing seller declaration are consistent with a private preview.
 
 The compact cutoff drag measured 190 ms for 30 rendered frames at 3840 px and 228 ms at
 1380 px on the shared Omarchy host. The compositor reported an average of 73,167 dirty
@@ -95,5 +97,7 @@ review the existing shared production changes before any future merge.
 Audio & MIDI uses a device-free standalone host so the preview doesn't claim the user's
 devices. The FX replay uses the existing deterministic effect catalog to exercise the real
 drawer and discovery-facing UI. External device enumeration and audio processing are outside
-the evidence from that fixture. This is a review preview and needs an independent full
-critique on the exact freeze.
+the evidence from that fixture. A 3840 px capture hit the standalone wrapper's two-second
+shutdown timeout when quitting immediately after Refresh. The replay now closes the dialog
+and waits for the host before quitting. This is a review preview and needs an independent
+full critique on the exact freeze.
