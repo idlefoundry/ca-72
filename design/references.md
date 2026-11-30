@@ -1,0 +1,6 @@
+# Period and fabrication references
+
+- El Lissitzky’s *Proun 19D* (1920 or 1921) uses planes to give an abstract picture an architectural structure. Translate the tilted structure into a single continuous strap with level control fields. [MoMA collection](https://www.moma.org/collection/works/79040)
+- Aleksandr Rodchenko’s *Spatial Construction no. 12* (c. 1920) informs the use of repeated geometric cuts and a limited parts vocabulary. Use identical cleats and simple openings sized by the controls. [MoMA collection](https://www.moma.org/collection/works/81043)
+- El Lissitzky’s *For the Voice* (1923) uses red and black type in multiple sizes and thumb indexes for navigation. Give red to the audio route and use a single stencil heading size for stage names. Draw a new geometry for the CA-72. [MoMA collection](https://www.moma.org/collection/works/14473)
+- The Historic American Engineering Record’s Grainger County bridge survey shows diagonal members meeting plates fastened with rows of bolts and rivets. Use repeated spacing across the cabinet laps and four fasteners where each cleat meets the strap. [Library of Congress, HAER TN-24, Detail A](https://tile.loc.gov/storage-services/master/pnp/habshaer/tn/tn0200/tn0252/data/tn0252data.pdf)
