@@ -778,6 +778,21 @@ fn overlays(inv: &mut Inventory, arrangement: &Arrangement) {
             "settings_status",
         ],
     );
+    // The first-use ULTRA press consumes the entire visible viewport and sets NoteRead.
+    // The compact variant clips this same action at the bottom of the rail.
+    let [l, t, r, b] = ca72_plugin::editor::editor_window_bounds(arrangement.panel.top(), true);
+    inv.add(
+        "notices",
+        "notices.ultra_notice_dismiss",
+        "action",
+        rect((l, t, r - l, b - t)),
+        &[
+            "shown expanded",
+            "shown compact",
+            "dismissed and read persisted",
+        ],
+    )
+    .label = "ULTRA · HIGH FIDELITY".into();
 }
 
 fn standalone_settings(inv: &mut Inventory) {

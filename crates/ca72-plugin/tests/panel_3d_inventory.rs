@@ -243,3 +243,23 @@ fn standalone_action_omission_and_extended_underside_are_rejected() {
         "{error}"
     );
 }
+
+#[test]
+fn ultra_notice_omission_and_visible_box_target_are_rejected() {
+    let expected = inventory::read(&Arrangement::official());
+    let encoded = toml::to_string(&expected).expect("serialize inventory");
+    let id = "notices.ultra_notice_dismiss";
+    let mut missing: Manifest = toml::from_str(&encoded).expect("manifest");
+    missing.controls.retain(|c| c.id != id);
+    let error = check(&expected, &missing).expect_err("omitted ULTRA action must fail");
+    assert!(error.contains("1 missing") && error.contains(id), "{error}");
+
+    let mut narrowed: Manifest = toml::from_str(&encoded).expect("manifest");
+    let target = narrowed.controls.iter_mut().find(|c| c.id == id).unwrap();
+    target.hit[0] = target.pos[0];
+    let error = check(&expected, &narrowed).expect_err("a target clipped to the note must fail");
+    assert!(
+        error.contains("1 unmapped") && error.contains(id),
+        "{error}"
+    );
+}

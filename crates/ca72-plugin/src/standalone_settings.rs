@@ -1272,6 +1272,25 @@ mod tests {
             dialog.local_error = Some("Audio device is unavailable".into());
             dialog.draft.buffer_frames += 1;
             std::fs::write(out.join("apply-error.svg"), dialog.svg()).expect("error state");
+            #[cfg(target_os = "linux")]
+            {
+                dialog.local_error = None;
+                dialog.draft.buffer_frames -= 1;
+                dialog.review((
+                    ca72_rt::Standing {
+                        ordinary: 1,
+                        why: Some(ca72_rt::Why::RtkitRefused),
+                        ..Default::default()
+                    },
+                    Default::default(),
+                ));
+                assert!(dialog.validation().is_ok());
+                std::fs::write(out.join("realtime-warning.svg"), dialog.svg())
+                    .expect("warning-only state");
+                dialog.local_error = Some("Audio device is unavailable".into());
+                std::fs::write(out.join("realtime-and-issue.svg"), dialog.svg())
+                    .expect("stacked warning state");
+            }
         }
     }
 

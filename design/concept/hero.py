@@ -413,6 +413,7 @@ def lower_console():
     for value in ("typing", "midi", "panic"):
         x, y = positions[f"standalone.{value}"]
         name = "standalone/" + value
+        block(name + ".seat", x, y, 46, 34, .0015, .00045, blued, .0007)
         cap = block(name, x, y, 43, 31, .003, .0015, brass)
         caption = type_on_face(name + ".caption", value.upper(), x, y, 12.4, .00315,
                                ink=black_ink, center=True, limit=35)
@@ -483,7 +484,7 @@ pipe_iron = finish("pw.iron.pipe", "#292622", .61, .11,
                    grain=((1300,1500,1400), "#201e1c", "#38332d"), bump=.00011)
 walnut = finish("pw.walnut.oiled", "#3c2319", .55,
                 grain=((28,580,490), "#23130d", "#5b331e"), bump=.00015)
-brass = finish("pw.brass.satin", "#c48543", .38, 1.0)
+brass = finish("pw.brass.satin", "#ae904d", .42, 1.0)
 brass.node_tree.nodes.get("Principled BSDF").inputs["Anisotropic"].default_value = .30
 cap_brass = brass.copy()
 cap_brass.name = "pw.brass.satin.turned"
@@ -502,7 +503,7 @@ nodes.links.new(bands.outputs[0], sine.inputs[0])
 roughness = nodes.nodes.new("ShaderNodeMath")
 roughness.operation = "MULTIPLY_ADD"
 roughness.inputs[1].default_value = .025
-roughness.inputs[2].default_value = .37
+roughness.inputs[2].default_value = .41
 nodes.links.new(sine.outputs[0], roughness.inputs[0])
 nodes.links.new(roughness.outputs[0], nodes.nodes.get("Principled BSDF").inputs["Roughness"])
 blued = finish("pw.iron.burnished", "#252727", .46, .46)
@@ -534,35 +535,49 @@ hide([*moving_controls, *keys.values(), *switches.values()], False)
 hide(timed_parts, True)
 render("cycles-hero.png", samples=44)
 
-# Raster proof of the real cap lettering against the centred modeled caps.
-base_visibility = {obj: obj.hide_render for obj in bpy.data.objects}
+def alpha_mask(path, include):
+    visibility = {obj: obj.hide_render for obj in bpy.data.objects}
+    for obj, hidden in visibility.items():
+        obj.hide_render = hidden or not include(obj)
+    scene.render.film_transparent = True
+    scene.render.image_settings.color_mode = "RGBA"
+    render(path, samples=8)
+    scene.render.film_transparent = False
+    scene.render.image_settings.color_mode = "RGB"
+    for obj, hidden in visibility.items():
+        obj.hide_render = hidden
+
+
+def obstacle(obj):
+    # Exclude only the substrate. All raised hardware and all modeled ink stay protected.
+    return not obj.name.startswith(("iron bed", "upper casting", "lower casting",
+                                    "walnut cross rail", "walnut cheek", "key bed"))
+
+
 caps = {obj for obj in standalone_rail | corner if obj.name.endswith(".caption")}
-for obj in base_visibility:
-    obj.hide_render = obj not in caps
-scene.render.film_transparent = True
-scene.render.image_settings.color_mode = "RGBA"
-render("caption-ink-mask.png", samples=8)
-scene.render.film_transparent = False
-scene.render.image_settings.color_mode = "RGB"
-for obj, hidden in base_visibility.items():
-    obj.hide_render = hidden
+alpha_mask("caption-ink-mask.png", caps.__contains__)
+alpha_mask("standalone-obstacles.png", obstacle)
+mixer = ("osc1_on", "osc2_on", "osc3_on", "noise_on")
+alpha_mask("mixer-seat-mask.png", lambda obj: obj.name.startswith(mixer))
 hide(standalone_rail | corner, True)
 hide(hosted_rail, False)
 render("cycles-hosted.png", samples=44)
+alpha_mask("hosted-obstacles.png", obstacle)
 hide(hosted_rail, True)
 hide(standalone_rail | corner, False)
 
 # One cap sample at a known state, with unchanged 4K scale and lighting.
-part_region = (510, 153, 608, 221)
+part_region = (515, 153, 630, 221)
 render("switch-released.png", part_region)
 switches["osc1_on"].rotation_euler.y *= -1
 render("switch-pressed.png", part_region)
 switches["osc1_on"].rotation_euler.y *= -1
 corner_region = (1205, 10, 1507, 60)
-standalone_caps["panic"].location.z -= .0017
-standalone_caps["panic"].rotation_euler.x = -.07
+render("standalone-released.png", corner_region)
+standalone_caps["panic"].location.z -= .00125
+standalone_caps["panic"].rotation_euler.x = -.12
 render("standalone-held.png", corner_region)
-standalone_caps["panic"].location.z += .0017
+standalone_caps["panic"].location.z += .00125
 standalone_caps["panic"].rotation_euler.x = 0
 held_rail = rail_caps["keys"]
 held_rail.location.z -= .0017
