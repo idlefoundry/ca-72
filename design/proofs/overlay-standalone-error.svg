@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="220" viewBox="0 0 3108 950">
+<title>Whiplash standalone startup error • distinct 720-wide window</title>
+<defs>
+ <linearGradient id="walnut" x2=".18" y2="1"><stop stop-color="#503526"/><stop offset=".48" stop-color="#342118"/><stop offset="1" stop-color="#211613"/></linearGradient>
+ <linearGradient id="rim" x2="0" y2="1"><stop stop-color="#785234"/><stop offset=".32" stop-color="#442c1d"/><stop offset="1" stop-color="#281b15"/></linearGradient>
+ <linearGradient id="metal" x2=".27" y2="1"><stop stop-color="#ba8c54"/><stop offset=".22" stop-color="#64462e"/><stop offset=".64" stop-color="#402b22"/><stop offset="1" stop-color="#795535"/></linearGradient>
+ <radialGradient id="opal" cx=".32" cy=".24" r=".85"><stop stop-color="#e2e2c5"/><stop offset=".24" stop-color="#b3c7ac"/><stop offset=".69" stop-color="#789287"/><stop offset=".89" stop-color="#aaa784"/><stop offset="1" stop-color="#505d52"/></radialGradient>
+ <linearGradient id="light-key" x2="0" y2="1"><stop stop-color="#998465"/><stop offset=".22" stop-color="#e0cdaf"/><stop offset=".96" stop-color="#efddbb"/><stop offset="1" stop-color="#ab9879"/></linearGradient>
+ <linearGradient id="dark-key" x2="0" y2="1"><stop stop-color="#181415"/><stop offset=".27" stop-color="#423331"/><stop offset=".95" stop-color="#332324"/><stop offset="1" stop-color="#131112"/></linearGradient>
+ <radialGradient id="dapple"><stop stop-color="#d8a76d" stop-opacity=".19"/><stop offset="1" stop-color="#d8a76d" stop-opacity="0"/></radialGradient>
+</defs>
+
+<rect x="0" y="0" width="3108" height="950" fill="url(#rim)"/><rect x="24" y="10" width="3060" height="930" fill="url(#walnut)" rx="22" stroke="#8e6840" stroke-width="2"/><ellipse cx="110" cy="47.5" rx="200" ry="94" fill="url(#dapple)"/><ellipse cx="680" cy="85.5" rx="490" ry="86" fill="url(#dapple)"/><ellipse cx="1530" cy="57.0" rx="460" ry="70" fill="url(#dapple)"/><ellipse cx="3000" cy="684.0" rx="160" ry="260" fill="url(#dapple)"/><text x="670" y="240.8125" text-anchor="middle" font-family="Helvetica" font-size="108" fill="#f2e0ba">CA-72 could not finish</text><text x="730" y="424.625" text-anchor="middle" font-family="Helvetica" font-size="65" fill="#f2e0ba">The audio device could not be opened.</text><text x="580" y="538.75" text-anchor="middle" font-family="Helvetica" font-size="65" fill="#f2e0ba">Check the device and launch again.</text><rect x="2452.5" y="720.0" width="455" height="160" fill="url(#metal)" rx="6" stroke="#8e6840" stroke-width="2"/><text x="2680" y="809.375" text-anchor="middle" font-family="Helvetica" font-size="26" fill="#f2e0ba">CLOSE</text>
+</svg>

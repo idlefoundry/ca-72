@@ -1,0 +1,54 @@
+id	states	stock_x	stock_y	draft_x	draft_y	hit_l	hit_t	hit_r	hit_b
+a440	released; pressed; a440: Off; a440: On	2682	505	2925	368	2865.0	339.0	2985.0	397.0
+contour_amount	contour_amount: minimum; contour_amount: interpolated; contour_amount: maximum	2483	300	2002	211	1940.0	149.0	2064.0	273.0
+cutoff	cutoff: minimum; cutoff: interpolated; cutoff: maximum	2081	300	1574	211	1512.0	149.0	1636.0	273.0
+emphasis	emphasis: minimum; emphasis: interpolated; emphasis: maximum	2281	300	1788	211	1726.0	149.0	1850.0	273.0
+ext_on	released; pressed; ext_on: Off; ext_on: On	1419	404	1204	741	1146.0	712.0	1262.0	770.0
+ext_volume	ext_volume: minimum; ext_volume: interpolated; ext_volume: maximum	1621	404	1010	741	948.0	679.0	1072.0	803.0
+feedback	feedback: minimum; feedback: interpolated; feedback: maximum	2680	710	1375	456	1313.0	394.0	1437.0	518.0
+filter_attack	filter_attack: minimum; filter_attack: interpolated; filter_attack: maximum	2080	488	1574	710	1512.0	648.0	1636.0	772.0
+filter_decay	filter_decay: minimum; filter_decay: interpolated; filter_decay: maximum	2281	488	1788	710	1726.0	648.0	1850.0	772.0
+filter_mod	released; pressed; filter_mod: Off; filter_mod: On	1907	593	2002	408	1944.0	379.0	2060.0	437.0
+filter_mode	filter_shape: LO; filter_shape: BAND; filter_shape: STEEP HIGH; filter_shape: NOTCH	1907	452	1574	408	1514.0	348.0	1634.0	468.0
+filter_poles	filter_poles: 1; filter_poles: 2; filter_poles: 3; filter_poles: 4	1907	290	1788	408	1728.0	348.0	1848.0	468.0
+filter_sustain	filter_sustain: minimum; filter_sustain: interpolated; filter_sustain: maximum	2483	488	2002	710	1940.0	648.0	2064.0	772.0
+glide	glide: minimum; glide: interpolated; glide: maximum	126	610	410	807	348.0	745.0	472.0	869.0
+keyboard_control_1	released; pressed; keyboard_control_1: Off; keyboard_control_1: On	1907	688	1788	536	1730.0	508.0	1846.0	564.0
+keyboard_control_2	released; pressed; keyboard_control_2: Off; keyboard_control_2: On	1907	788	2002	536	1944.0	508.0	2060.0	564.0
+loudness_attack	loudness_attack: minimum; loudness_attack: interpolated; loudness_attack: maximum	2080	709	2258	407	2196.0	345.0	2320.0	469.0
+loudness_decay	loudness_decay: minimum; loudness_decay: interpolated; loudness_decay: maximum	2281	709	2480	407	2418.0	345.0	2542.0	469.0
+loudness_sustain	loudness_sustain: minimum; loudness_sustain: interpolated; loudness_sustain: maximum	2483	709	2370	710	2308.0	648.0	2432.0	772.0
+main_output	released; pressed; main_output: Off; main_output: On	2853	295	2925	211	2866.0	183.0	2984.0	239.0
+mod_mix	mod_mix: minimum; mod_mix: interpolated; mod_mix: maximum	332	610	638	807	576.0	745.0	700.0	869.0
+noise_on	released; pressed; noise_on: Off; noise_on: On	1419	611	1204	609	1146.0	580.0	1262.0	638.0
+noise_type	released; pressed; noise_type: White; noise_type: Pink	1766	611	774	663	748.0	602.0	800.0	724.0
+noise_volume	noise_volume: minimum; noise_volume: interpolated; noise_volume: maximum	1621	611	1010	609	948.0	547.0	1072.0	671.0
+osc1_on	released; pressed; osc1_on: Off; osc1_on: On	1419	300	1204	213	1146.0	184.0	1262.0	242.0
+osc1_range	osc1_range: LO; osc1_range: 32'; osc1_range: 16'; osc1_range: 8'; osc1_range: 4'; osc1_range: 2'	617	293	166	226	106.0	166.0	226.0	286.0
+osc1_shape_mod	released; pressed; osc1_shape_mod: Off; osc1_shape_mod: On; osc1_shape_mod_dir: Clockwise; osc1_shape_mod_dir: Anticlockwise; osc1_shape_mod_dir: Both Ways	1021	377	631	310	595.0	292.0	700.0	328.0
+osc1_volume	osc1_volume: minimum; osc1_volume: interpolated; osc1_volume: maximum	1220	300	1010	213	948.0	151.0	1072.0	275.0
+osc1_waveform	osc1_waveform: Triangle; osc1_waveform: Shark Tooth; osc1_waveform: Sawtooth; osc1_waveform: Square; osc1_waveform: Wide Rectangle; osc1_waveform: Narrow Rectangle; osc1_shape: minimum; osc1_shape: interpolated; osc1_shape: maximum	1021	293	631	226	571.0	166.0	691.0	286.0
+osc2_frequency	osc2_frequency: minimum; osc2_frequency: interpolated; osc2_frequency: maximum; osc2_division: 4 bars; osc2_division: 2 bars; osc2_division: 1 bar; osc2_division: 1/2 dotted; osc2_division: 1/1 triplet; osc2_division: 1/2; osc2_division: 1/4 dotted; osc2_division: 1/2 triplet; osc2_division: 1/4; osc2_division: 1/8 dotted; osc2_division: 1/4 triplet; osc2_division: 1/8; osc2_division: 1/16 dotted; osc2_division: 1/8 triplet; osc2_division: 1/16; osc2_division: 1/32 dotted; osc2_division: 1/16 triplet; osc2_division: 1/32	820	503	397	403	324.0	330.0	470.0	476.0
+osc2_on	released; pressed; osc2_on: Off; osc2_on: On	1419	507	1204	345	1146.0	316.0	1262.0	374.0
+osc2_range	osc2_range: LO; osc2_range: 32'; osc2_range: 16'; osc2_range: 8'; osc2_range: 4'; osc2_range: 2'	617	500	166	403	106.0	343.0	226.0	463.0
+osc2_shape_mod	released; pressed; osc2_shape_mod: Off; osc2_shape_mod: On; osc2_shape_mod_dir: Clockwise; osc2_shape_mod_dir: Anticlockwise; osc2_shape_mod_dir: Both Ways	1021	584	631	487	595.0	469.0	700.0	505.0
+osc2_timed	released; pressed; osc2_timed: Off; osc2_timed: On	617	584	166	487	130.0	469.0	235.0	505.0
+osc2_volume	osc2_volume: minimum; osc2_volume: interpolated; osc2_volume: maximum	1220	507	1010	345	948.0	283.0	1072.0	407.0
+osc2_waveform	osc2_waveform: Triangle; osc2_waveform: Shark Tooth; osc2_waveform: Sawtooth; osc2_waveform: Square; osc2_waveform: Wide Rectangle; osc2_waveform: Narrow Rectangle; osc2_shape: minimum; osc2_shape: interpolated; osc2_shape: maximum	1021	500	631	403	571.0	343.0	691.0	463.0
+osc3_control	released; pressed; osc3_control: Off; osc3_control: On	480	715	287	690	255.5	630.5	318.5	749.5
+osc3_frequency	osc3_frequency: minimum; osc3_frequency: interpolated; osc3_frequency: maximum; osc3_division: 4 bars; osc3_division: 2 bars; osc3_division: 1 bar; osc3_division: 1/2 dotted; osc3_division: 1/1 triplet; osc3_division: 1/2; osc3_division: 1/4 dotted; osc3_division: 1/2 triplet; osc3_division: 1/4; osc3_division: 1/8 dotted; osc3_division: 1/4 triplet; osc3_division: 1/8; osc3_division: 1/16 dotted; osc3_division: 1/8 triplet; osc3_division: 1/16; osc3_division: 1/32 dotted; osc3_division: 1/16 triplet; osc3_division: 1/32	820	711	397	580	324.0	507.0	470.0	653.0
+osc3_on	released; pressed; osc3_on: Off; osc3_on: On	1419	713	1204	477	1146.0	448.0	1262.0	506.0
+osc3_range	osc3_range: LO; osc3_range: 32'; osc3_range: 16'; osc3_range: 8'; osc3_range: 4'; osc3_range: 2'	617	706	166	580	106.0	520.0	226.0	640.0
+osc3_shape_mod	released; pressed; osc3_shape_mod: Off; osc3_shape_mod: On; osc3_shape_mod_dir: Clockwise; osc3_shape_mod_dir: Anticlockwise; osc3_shape_mod_dir: Both Ways	1021	790	631	664	595.0	646.0	700.0	682.0
+osc3_timed	released; pressed; osc3_timed: Off; osc3_timed: On	617	790	166	664	130.0	646.0	235.0	682.0
+osc3_volume	osc3_volume: minimum; osc3_volume: interpolated; osc3_volume: maximum	1220	713	1010	477	948.0	415.0	1072.0	539.0
+osc3_waveform	osc3_waveform: Triangle; osc3_waveform: Reverse Sawtooth; osc3_waveform: Sawtooth; osc3_waveform: Square; osc3_waveform: Wide Rectangle; osc3_waveform: Narrow Rectangle; osc3_shape: minimum; osc3_shape: interpolated; osc3_shape: maximum	1021	706	631	580	571.0	520.0	691.0	640.0
+osc_mod	released; pressed; osc_mod: Off; osc_mod: On	444	399	832	807	774.0	778.0	890.0	836.0
+overload	off; dim; mid; bright	1764	404	1375	739	1345.0	709.0	1405.0	769.0
+phones	inactive	2855	711	2915	618	2883.0	586.0	2947.0	650.0
+power	released; pressed; power: Off; power: On	3023	710	2946	793	2920.0	729.0	2972.0	857.0
+power_lamp	off; dim; mid; bright	3023	556	3030	793	2990.0	753.0	3070.0	833.0
+quality	quality: LO; quality: HI; quality: ULTRA	3023.0	396.0	2660	793	2602.0	729.0	2688.0	857.0
+quality_indicator	hidden; LO hamster; HI lamp; ULTRA coil	3023	222	2770	793	2712.0	745.0	2828.0	841.0
+tune	tune: minimum; tune: interpolated; tune: maximum	229	403	190	807	128.0	745.0	252.0	869.0
+volume	volume: minimum; volume: interpolated; volume: maximum	2680	297	2727	211	2665.0	149.0	2789.0	273.0

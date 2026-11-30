@@ -1,0 +1,66 @@
+Rust source replay: 158 host field IDs resolved, 155 mapped, 3 excluded (bypass, filter_mode, lock).
+Panel table replay: 117 constructor/array entries, 0 absent in planning snapshot.
+Snapshot: 449 unique placement IDs and element names, 310 without parameter binding.
+Glyph inputs: lib.rs (pinned plugin-kit ASCII and descending rows), strip/worn.rs SEGS.
+Count and geometry replay is static. Live Params::param_map(), build, state export and interaction checks pending.
+  upper: 53
+  arp: 15
+  wheels: 17
+  global: 24
+  exp: 16
+  fx: 9
+  fx_browser: 19
+  fx_pins: 48
+  parameter_menu: 5
+  keys: 47
+  lfo: 48
+  lfo_menu: 8
+  macro: 18
+  midi_list: 7
+  modulation_overlay: 16
+  notices: 8
+  preset_edit: 7
+  preset_list: 6
+  presets: 15
+  rail: 14
+  window: 1
+  settings: 19
+  settings_submenu: 10
+  standalone: 4
+  standalone_settings: 15
+Upper draft: 52 interactive/indicator rectangles inside face, zero rectangle overlaps (includes conditional seats).
+default.svg  1380px  0.58 cap heights ('EXT INPUT', 'WHITE / PINK')
+default-3840-vector.svg  3840px  0.58 cap heights ('EXT INPUT', 'WHITE / PINK')
+default-annotated.svg  1380px  0.58 cap heights ('EXT INPUT', 'WHITE / PINK')
+upper-static-plate.svg  1380px  0.58 cap heights ('EXT INPUT', 'WHITE / PINK')
+compact.svg  860px  0.58 cap heights ('EXT INPUT', 'WHITE / PINK')
+compact-annotated.svg  860px  0.58 cap heights ('EXT INPUT', 'WHITE / PINK')
+lower-global.svg  1380px  1.62 cap heights ('GLOBAL', 'KEYS')
+lower-keys.svg  1380px  1.62 cap heights ('GLOBAL', 'KEYS')
+lower-lfo.svg  1380px  1.10 cap heights ('RATE', 'TIMED')
+lower-macro.svg  1380px  1.62 cap heights ('GLOBAL', 'KEYS')
+lower-exp.svg  1380px  0.80 cap heights ('PRESSURE', 'PRESSURE CUTOFF')
+lower-arp.svg  1380px  1.48 cap heights ('RANDOM', 'UP/DOWN')
+lower-fx.svg  1380px  1.62 cap heights ('GLOBAL', 'KEYS')
+lower-fx_pins.svg  1380px  1.62 cap heights ('GLOBAL', 'KEYS')
+overlay-presets.svg  1380px  0.58 cap heights ('EXT INPUT', 'WHITE / PINK')
+overlay-preset-edit.svg  1380px  0.58 cap heights ('EXT INPUT', 'WHITE / PINK')
+overlay-preset-delete.svg  1380px  0.58 cap heights ('EXT INPUT', 'WHITE / PINK')
+overlay-midi-list.svg  1380px  0.58 cap heights ('EXT INPUT', 'WHITE / PINK')
+overlay-fx-browser.svg  1380px  1.62 cap heights ('GLOBAL', 'KEYS')
+overlay-fx-parameters.svg  1380px  1.62 cap heights ('GLOBAL', 'KEYS')
+overlay-settings.svg  1380px  0.58 cap heights ('EXT INPUT', 'WHITE / PINK')
+overlay-settings-size.svg  1380px  0.58 cap heights ('EXT INPUT', 'WHITE / PINK')
+overlay-settings-mpe.svg  1380px  0.58 cap heights ('EXT INPUT', 'WHITE / PINK')
+overlay-settings-wheel.svg  1380px  0.58 cap heights ('EXT INPUT', 'WHITE / PINK')
+overlay-quality.svg  1380px  0.58 cap heights ('EXT INPUT', 'WHITE / PINK')
+overlay-lfo-menu.svg  1380px  0.58 cap heights ('EXT INPUT', 'WHITE / PINK')
+overlay-routing.svg  1380px  0.58 cap heights ('EXT INPUT', 'WHITE / PINK')
+overlay-control-menu.svg  1380px  0.58 cap heights ('EXT INPUT', 'WHITE / PINK')
+overlay-audio-midi.svg  1380px  0.58 cap heights ('EXT INPUT', 'WHITE / PINK')
+overlay-release-notes.svg  1380px  0.58 cap heights ('EXT INPUT', 'WHITE / PINK')
+overlay-standalone-error.svg  720px  fewer than two tracked captions
+source-comparison.svg  1380px  fewer than two tracked captions
+standalone-header.svg  1380px  1.98 cap heights ('MIDI', 'TYPING')
+parts.svg  1380px  5.85 cap heights ('Rocker released', 'Rocker depressed')
+dormant-fixtures.svg  1380px  1.18 cap heights ('Shutter open or closed independently of mode', 'LO')
