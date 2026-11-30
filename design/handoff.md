@@ -5,7 +5,7 @@ The themed CA-72 preview passed the Windows live source and stock layout gates. 
 ## Review files and commands
 
 - [Canonical brief and references](brief.md)
-- [Expanded Global vector proof](layout.svg)
+- [Expanded Global vector proof](layout.svg) and [compact vector proof](layout-compact.svg)
 - [Surface and state ledger](surfaces.md)
 - [Canonical placements](controls.toml) and [passive concept fixtures](preview-fixtures.toml)
 - [Portable hero source](hero.py)
@@ -44,7 +44,7 @@ python design/hero.py --parts "$HOME/plugin-ui-renders/shared/parts" \
   --samples 24 --width 1920 --lit-stages 3
 ```
 
-Use the Blender-enabled Python on the authorized render host and the shared rig from this checkout. The script covers the upper material study. It uses the shared metric GLBs, dark Bakelite, cream and teal enamel, machined chrome, mechanical meters and one static lamp snapshot in route order. The material study has provisional fixture geometry and display content. Only Python syntax was checked on Windows. Blender import, actual colors, live metering and the pilot sequence await render and runtime evidence.
+Use the Blender-enabled Python on the authorized render host and the shared rig from this checkout. The script covers the upper material study. It uses the shared metric GLBs, dark Bakelite, cream and teal enamel, machined chrome, mechanical meters and one static lamp snapshot in route order. The material study has provisional fixture geometry and display content. Only Python syntax was checked on Windows. The first omarchy study was rejected because cached part instances lost their anchors. The candidate generator uses parent-local transforms and checks evaluated root and mesh origins before rendering. The candidate render and runtime evidence remain pending.
 
 ## §1 and §4 status
 

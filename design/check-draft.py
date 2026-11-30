@@ -127,13 +127,20 @@ def check(draft, snapshot, fixtures):
         overlap = min(r1, r2) - max(l1, l2) > 1e-8 and min(b1, b2) - max(t1, t2) > 1e-8
         assert not overlap, f'overlap: {first["id"]}, {second["id"]}'
 
-    rendered = subprocess.check_output([sys.executable, str(DESIGN / "draw-layout.py")])
-    checked = (DESIGN / "layout.svg").read_bytes()
-    assert rendered.splitlines() == checked.splitlines(), "regenerate design/layout.svg"
+    default_proofs = {
+        "global": ("layout.svg", "0 0 3108 1860"),
+        "compact": ("layout-compact.svg", "0 0 3108 1106"),
+    }
     for surface in {row["surface"] for row in rows} | {"compact"}:
-        proof = ET.fromstring(subprocess.check_output(
+        rendered = subprocess.check_output(
             [sys.executable, str(DESIGN / "draw-layout.py"), surface],
-        ))
+        )
+        proof = ET.fromstring(rendered)
+        if surface in default_proofs:
+            filename, viewbox = default_proofs[surface]
+            checked = (DESIGN / filename).read_bytes()
+            assert rendered.splitlines() == checked.splitlines(), f"regenerate design/{filename}"
+            assert proof.get("viewBox") == viewbox, f"{surface}: wrong canvas"
         ids = [node.get("id") for node in proof.iter(SVG + "g")
                if node.get("id") and node.find(SVG + "title") is not None]
         expected = upper.keys() | {row["id"] for row in rows if row["surface"] == surface}

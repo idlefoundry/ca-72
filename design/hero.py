@@ -6,7 +6,7 @@ import sys
 import tomllib
 
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Matrix
 
 DESIGN = Path(__file__).resolve().parent
 ROOT = DESIGN.parent
@@ -122,6 +122,7 @@ class Parts:
         self.directory = directory
         self.materials = materials
         self.sources = {}
+        self.expected_positions = []
 
     def geometry(self, part):
         if part not in self.sources:
@@ -143,24 +144,39 @@ class Parts:
         return self.sources[part]
 
     def place(self, part, name, centre, scale, angle=0, lens=None):
-        transform = (
-            Matrix.Translation(Vector(point(*centre, .0004)))
-            @ Matrix.Rotation(angle, 4, "Z")
-            @ Matrix.Diagonal((*scale, 1.0))
-        )
+        local_transform = Matrix.Rotation(angle, 4, "Z") @ Matrix.Diagonal((*scale, 1.0))
+        anchor = point(*centre, .0004)
         root = bpy.data.objects.new(name, None)
         bpy.context.scene.collection.objects.link(root)
-        root.location = point(*centre, .0004)
+        root.location = anchor
+        self.expected_positions.append((root, anchor))
         for index, (mesh, pose) in enumerate(self.geometry(part)):
             obj = bpy.data.objects.new(f"{name}.{index}", mesh)
             bpy.context.scene.collection.objects.link(obj)
             obj.parent = root
-            obj.matrix_world = transform @ pose
+            local = local_transform @ pose
+            obj.matrix_basis = local
+            expected = tuple(a + b for a, b in zip(anchor, local.translation))
+            self.expected_positions.append((obj, expected))
             if lens:
                 for slot in obj.material_slots:
                     if slot.material == self.materials["Lens"]:
                         slot.link = "OBJECT"
                         slot.material = lens
+
+
+    def validate_positions(self):
+        # One dependency-graph evaluation covers first imports and cached copies alike.
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        errors = []
+        for obj, expected in self.expected_positions:
+            actual = obj.evaluated_get(depsgraph).matrix_world.translation
+            error = math.dist(actual, expected)
+            if not math.isfinite(error) or error > 1e-6:
+                errors.append(f"{obj.name}: {error * 1000:.6f} mm")
+        if errors:
+            raise RuntimeError("Misplaced part roots or meshes: " + ", ".join(errors))
+        print(f"Verified {len(self.expected_positions)} part root and mesh positions (1 µm tolerance)")
 
 
 def meter(control, mats, font):
@@ -310,7 +326,9 @@ def main():
         stock = tomllib.load(source)["controls"]
     with (DESIGN / "preview-fixtures.toml").open("rb") as source:
         fixtures = tomllib.load(source)["controls"]
-    controls(Parts(args.parts, mats), mats, font, stock + fixtures, args.lit_stages)
+    parts = Parts(args.parts, mats)
+    controls(parts, mats, font, stock + fixtures, args.lit_stages)
+    parts.validate_positions()
     studio_rig.setup_studio_lights(scene)
     scene.objects["KeySoftbox"].data.color = (1.0, .92, .78)
     width = args.width
