@@ -223,7 +223,7 @@ def upper_static(p):
         bottom = 522 if seed in (44,45) else 916
         recess(p,(l,t,r,bottom),seed)
         p.caption(legend,(l+r)/2,t+29,31,room=r-l-26)
-    for label,x,y in (("OSC 1",728,318),("OSC 2",610,441),("OSC 3",610,655)):
+    for label,x,y in (("OSC 1",728,318),("OSC 2",610,441),("OSC 3",860,644)):
         p.caption(label,x,y,32)
     # A narrow highlight follows the shoulder and drops at the risers.
     p.path("M404 217H1047L1092 247H1566L1610 277H2358L2401 307H2630L2673 337H2871",
@@ -420,7 +420,7 @@ def timed_dial(p,x,y):
             if dy>77:
                 dx+=math.copysign(7,dx)
                 dy=77
-            p.caption(labels[step],x+dx,y+dy,16,SLIT)
+            p.caption(labels[step],x+dx,y+dy,13,SLIT)
 
 
 def upper_parts(p, mode="hi"):
@@ -470,7 +470,7 @@ def upper_parts(p, mode="hi"):
             else:
                 label_y = y-radius-17 if cid in ("ext_volume","noise_volume") else y+radius+22
                 if mode=="lo" and cid in ("osc2_frequency","osc3_frequency"):
-                    label_y = y+107
+                    label_y = y+97
                 p.caption(label,x,label_y,25)
         elif kind == "switch":
             size=(r-l-8,b-t-8) if cid != "power" else (46,109)
