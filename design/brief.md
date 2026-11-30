@@ -38,6 +38,8 @@ SOURCES
 
 Noise and the external preamp enter the mixer, with their level and switch beside the bus. The dedicated Oscillator 3 and noise modulation branch uses MOD MIX and the wheel and reaches the enabled pitch, filter and shape destinations. The filter contour changes cutoff and the loudness contour drives the VCA. A‑440 joins the amp path downstream of the filter. FEEDBACK recirculates to the input stage when External Input is on. Annotate these auxiliary routes in short local captions and in the routing study, so the main terrace line stays simple. The standalone's optional FX chain comes after the synth and its meters. Set POWER, QUALITY, tuning and glide in the performance field.
 
+[Routing study](proofs/routing.svg)
+
 ## Geometry and deliverables
 
 Retain the stock 3,108-unit width and the upper, rail and lower rows. The full editor-width proof is 1,380 px, the narrow proof is 860 px, and PANEL collapse is a separate height. Preserve the lower interaction topology, including irregular black-key offsets and the independent left wheel or MACRO bay. Draw translated upper controls with at least their stock hit reach and record the placements separately from state examples. Dynamic menus have conditional controls and rows with scrolling or repeated instances. Their snapshot boxes are placement guides; the actual panel hit and draw functions govern those states.

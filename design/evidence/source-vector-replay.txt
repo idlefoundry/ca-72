@@ -1,0 +1,7 @@
+Snapshot coverage: 449 IDs, 155 distinct parameters, 310 non-parameter entries, 0 missing, 0 duplicate, 0 extra, 0 unmapped against snapshot
+Surfaces: arp=15, exp=16, fx=9, fx_browser=19, fx_pins=48, global=24, keys=47, lfo=48, lfo_menu=8, macro=18, midi_list=7, modulation_overlay=16, notices=8, parameter_menu=5, preset_edit=7, preset_list=6, presets=15, rail=14, settings=19, settings_submenu=10, standalone=4, standalone_settings=15, upper=53, wheels=17, window=1
+Upper geometry: 53 recorded boxes contained, 0 pairs overlap, same stock control sizes and orientations
+Audio line: all five stages ordered and disjoint in x, rising at each boundary
+compact: 860×491, same geometry as default
+layout-3840: 3840×2193, same geometry as default
+SVGs: 28 parsed, stock glyph classes present, 44 key IDs on both keyboard proofs, dormant jack confined to its study

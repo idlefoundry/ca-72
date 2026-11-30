@@ -1,0 +1,54 @@
+id	x	y	caption
+tune	102	422	TUNE
+glide	254	422	GLIDE
+mod_mix	102	595	MOD MIX
+osc_mod	254	595	OSC MOD
+quality	108	797	QUALITY
+quality_indicator	253	787	""
+power	100	204	POWER
+power_lamp	218	204	""
+osc1_range	468	479	""
+osc1_waveform	890	479	""
+osc2_range	468	640	""
+osc2_frequency	639	640	""
+osc2_waveform	890	640	""
+osc3_range	468	812	""
+osc3_frequency	639	812	""
+osc3_waveform	890	812	""
+osc2_timed	394	721	TIME
+osc3_timed	394	891	TIME
+osc1_shape_mod	753	558	MOD
+osc2_shape_mod	753	721	MOD
+osc3_shape_mod	753	891	MOD
+osc3_control	705	475	OSC 3 TRACK
+osc1_volume	1105	417	OSC 1
+osc1_on	1240	417	ON
+osc2_volume	1105	588	OSC 2
+osc2_on	1240	588	ON
+osc3_volume	1105	759	OSC 3
+osc3_on	1240	759	ON
+ext_volume	1391	427	EXT INPUT
+ext_on	1527	427	ON
+overload	1508	518	OVERLOAD
+noise_volume	1391	640	NOISE
+noise_on	1527	640	ON
+noise_type	1508	794	""
+cutoff	1711	374	CUTOFF
+emphasis	1912	374	EMPHASIS
+contour_amount	2113	374	CONTOUR
+filter_mode	1711	563	MODE
+filter_poles	1872	563	POLES
+filter_mod	2113	532	FILTER MOD
+keyboard_control_1	1982	655	TRACK 1
+keyboard_control_2	2150	655	TRACK 2
+filter_attack	1711	800	ATTACK
+filter_decay	1912	800	DECAY
+filter_sustain	2113	800	SUSTAIN
+loudness_attack	2349	393	ATTACK
+loudness_decay	2521	393	DECAY
+loudness_sustain	2349	644	SUSTAIN
+a440	2521	644	A-440
+volume	2762	393	VOLUME
+main_output	2952	393	MAIN ON
+feedback	2762	644	FEEDBACK
+phones	2952	644	""
