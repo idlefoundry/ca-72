@@ -4,6 +4,7 @@ import argparse
 from base64 import b64encode
 from collections import defaultdict
 from functools import cache
+from io import BytesIO
 from itertools import combinations
 import json
 from math import cos, hypot, radians, sin
@@ -537,16 +538,21 @@ def generate(args):
             path_out = out / folder / name
             height = round(width*view[3]/view[2])
             if args.native:
-                layers = drawing.layers
+                vector = drawing.vector(width,height,view)
+                raster = subprocess.check_output(["rsvg-convert"], input=vector.encode())
+                overlay = Image.open(BytesIO(raster)).convert("RGBA")
                 if drawing.native:
                     native_folder = "native-4k" if width == 3840 else "native-default"
                     photo = out / native_folder / f"{drawing.native}.png"
                     photo_height = COMPACT if drawing.native.endswith("-compact") else FULL
-                    drawing.layers = [image(uri("image/png", photo.read_bytes()), 0,0,W,photo_height), *layers]
-                vector = drawing.vector(width,height,view)
-                drawing.layers = layers
-                subprocess.run(["rsvg-convert", "-o", str(path_out.with_suffix(".png"))],
-                               input=vector.encode(), check=True)
+                    x,y,w,h = view
+                    with Image.open(photo) as frame:
+                        sx,sy = frame.width/W, frame.height/photo_height
+                        source = (x*sx,y*sy,(x+w)*sx,(y+h)*sy)
+                        background = frame.convert("RGBA").resize(
+                            (width,height), Image.Resampling.LANCZOS, box=source)
+                    overlay = Image.alpha_composite(background,overlay)
+                overlay.save(path_out.with_suffix(".png"))
             else:
                 path_out.with_suffix(".svg").write_text(drawing.vector(width,height,view))
         assert name not in views
