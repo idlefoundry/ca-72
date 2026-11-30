@@ -1,0 +1,21 @@
+format = 1
+id = "org.idlefoundry.ca72-deco-waterfall-radio"
+name = "Deco Waterfall Radio"
+version = "0.1.0"
+plugin = "ca-72"
+summary = "Placement proof for the Deco Waterfall Radio preview."
+license = "GPL-3.0-or-later"
+license_files = ["LICENSE.txt"]
+
+[[creators]]
+name = "Idle Foundry Ltd."
+role = "Concept layout"
+
+[[assets]]
+path = "layout.toml"
+origin = "original"
+author = "Idle Foundry Ltd."
+
+[look]
+base = "classic"
+layout = "layout.toml"

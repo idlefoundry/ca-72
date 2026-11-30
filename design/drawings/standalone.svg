@@ -1,0 +1,593 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="990" viewBox="0 0 3108 2230">
+<title>Deco Waterfall Radio — standalone</title>
+<rect x="0" y="0" width="3108" height="1380" rx="0" fill="#593421" stroke="none" stroke-width="2"/>
+<rect x="25" y="24" width="3058" height="1332" rx="32" fill="#6d412a" stroke="#41261a" stroke-width="2"/>
+<path d="M 704 150 q -90 255 -14 481 t -35 667" fill="none" stroke="#613b27" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 638 150 q -90 255 -14 481 t -35 667" fill="none" stroke="#70472e" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 572 150 q -90 255 -14 481 t -35 667" fill="none" stroke="#613b27" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 506 150 q -90 255 -14 481 t -35 667" fill="none" stroke="#70472e" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 440 150 q -90 255 -14 481 t -35 667" fill="none" stroke="#613b27" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 374 150 q -90 255 -14 481 t -35 667" fill="none" stroke="#70472e" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 308 150 q -90 255 -14 481 t -35 667" fill="none" stroke="#613b27" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 242 150 q -90 255 -14 481 t -35 667" fill="none" stroke="#70472e" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 176 150 q -90 255 -14 481 t -35 667" fill="none" stroke="#613b27" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 110 150 q -90 255 -14 481 t -35 667" fill="none" stroke="#70472e" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 2404 150 q 90 255 14 481 t 35 667" fill="none" stroke="#613b27" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 2470 150 q 90 255 14 481 t 35 667" fill="none" stroke="#70472e" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 2536 150 q 90 255 14 481 t 35 667" fill="none" stroke="#613b27" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 2602 150 q 90 255 14 481 t 35 667" fill="none" stroke="#70472e" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 2668 150 q 90 255 14 481 t 35 667" fill="none" stroke="#613b27" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 2734 150 q 90 255 14 481 t 35 667" fill="none" stroke="#70472e" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 2800 150 q 90 255 14 481 t 35 667" fill="none" stroke="#613b27" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 2866 150 q 90 255 14 481 t 35 667" fill="none" stroke="#70472e" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 2932 150 q 90 255 14 481 t 35 667" fill="none" stroke="#613b27" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 2998 150 q 90 255 14 481 t 35 667" fill="none" stroke="#70472e" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 892 1356 V 428 H 936 V 331 H 991 V 225 H 1096 V 155 H 1208 Q 1554 -37 1900 155 H 2012 V 225 H 2117 V 331 H 2172 V 428 H 2216 V 1356 Z" fill="#2f2119" stroke="#21140f" stroke-width="16" stroke-linejoin="round"/>
+<path d="M 892 432 H 936 V 331 H 991 V 225 H 1096 V 155 H 1208 Q 1554 -37 1900 155 H 2012 V 225 H 2117 V 331 H 2172 V 432 H 2216" fill="none" stroke="#bab4a7" stroke-width="11" stroke-linejoin="round"/>
+<path d="M 917 432 H 959 V 344 H 1012 V 240 H 1110 V 172 H 1210 Q 1554 -13 1898 172 H 1998 V 240 H 2096 V 344 H 2149 V 432 H 2191" fill="none" stroke="#79685a" stroke-width="7" stroke-linejoin="round"/>
+<rect x="105" y="320" width="500" height="940" rx="16" fill="#251c18" stroke="#866444" stroke-width="2"/>
+<rect x="2285" y="349" width="718" height="405" rx="16" fill="#251c18" stroke="#866444" stroke-width="2"/>
+<rect x="2235" y="772" width="768" height="250" rx="16" fill="#251c18" stroke="#866444" stroke-width="2"/>
+<rect x="635" y="1151" width="225" height="194" rx="16" fill="#251c18" stroke="#866444" stroke-width="2"/>
+<rect x="2219" y="1151" width="220" height="194" rx="16" fill="#251c18" stroke="#866444" stroke-width="2"/>
+<rect x="929" y="707" width="1250" height="249" rx="16" fill="#251c18" stroke="#866444" stroke-width="2"/>
+<rect x="929" y="974" width="1250" height="379" rx="16" fill="#251c18" stroke="#866444" stroke-width="2"/>
+<text x="1554" y="83.5625" text-anchor="middle" font-size="42" font-family="URW Gothic" font-weight="600" fill="#c79a51">DECO WATERFALL RADIO</text>
+<text x="2708.5" y="107.4375" text-anchor="middle" font-size="39" font-family="URW Gothic" font-weight="600" fill="#f5dfba">CA-72</text>
+<text x="1554" y="411.1875" text-anchor="middle" font-size="33" font-family="URW Gothic" font-weight="600" fill="#c79a51">LADDER FILTER</text>
+<text x="355" y="368.6875" text-anchor="middle" font-size="37" font-family="URW Gothic" font-weight="600" fill="#c79a51">PERFORMANCE</text>
+<text x="2645" y="391.625" text-anchor="middle" font-size="34" font-family="URW Gothic" font-weight="600" fill="#c79a51">LOUDNESS / VCA</text>
+<text x="2645" y="602.875" text-anchor="middle" font-size="32" font-family="URW Gothic" font-weight="600" fill="#c79a51">OUTPUT</text>
+<text x="1880" y="566.5625" text-anchor="middle" font-size="26" font-family="URW Gothic" font-weight="600" fill="#c79a51">FILTER CONTOUR</text>
+<text x="1554" y="702.4375" text-anchor="middle" font-size="31" font-family="URW Gothic" font-weight="600" fill="#c79a51">MIXER</text>
+<text x="1090" y="1005.9375" text-anchor="middle" font-size="27" font-family="URW Gothic" font-weight="600" fill="#c79a51">OSCILLATOR 1</text>
+<text x="1554" y="1005.9375" text-anchor="middle" font-size="27" font-family="URW Gothic" font-weight="600" fill="#c79a51">OSCILLATOR 2</text>
+<text x="2018" y="1005.9375" text-anchor="middle" font-size="27" font-family="URW Gothic" font-weight="600" fill="#c79a51">OSCILLATOR 3</text>
+<path d="M 1322 1020 V 1324" fill="none" stroke="#715437" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1786 1020 V 1324" fill="none" stroke="#715437" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1470.9304 252.7416 L 1390.7585 244.2005" fill="none" stroke="#c79a51" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1476.0575 238.6548 L 1400.834 224.7084" fill="none" stroke="#c79a51" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1483.5529 225.6724 L 1415.5633 206.7444" fill="none" stroke="#c79a51" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1493.1888 214.1888 L 1434.499 190.8543" fill="none" stroke="#c79a51" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1504.6724 204.5529 L 1457.0656 177.5209" fill="none" stroke="#c79a51" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1517.6548 197.0575 L 1482.5775 167.1494" fill="none" stroke="#c79a51" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1531.7416 191.9304 L 1510.2596 160.0548" fill="none" stroke="#c79a51" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1546.5046 189.3273 L 1539.2707 156.4528" fill="none" stroke="#c79a51" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1561.4954 189.3273 L 1568.7293 156.4528" fill="none" stroke="#c79a51" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1576.2584 191.9304 L 1597.7404 160.0548" fill="none" stroke="#c79a51" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1590.3452 197.0575 L 1625.4225 167.1494" fill="none" stroke="#c79a51" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1603.3276 204.5529 L 1650.9344 177.5209" fill="none" stroke="#c79a51" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1614.8112 214.1888 L 1673.501 190.8543" fill="none" stroke="#c79a51" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1624.4471 225.6724 L 1692.4367 206.7444" fill="none" stroke="#c79a51" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1631.9425 238.6548 L 1707.166 224.7084" fill="none" stroke="#c79a51" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 1637.0696 252.7416 L 1717.2415 244.2005" fill="none" stroke="#c79a51" stroke-width="2" stroke-linejoin="round"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#c79a51"/></marker></defs>
+<path d="M 914 1301 V 923" fill="none" stroke="#c79a51" stroke-width="5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 914 906 V 411 H 1460" fill="none" stroke="#c79a51" stroke-width="5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 1640 356 H 2215 V 381 H 2270" fill="none" stroke="#c79a51" stroke-width="5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 2980 532 V 582" fill="none" stroke="#c79a51" stroke-width="5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M 2977 734 V 792 H 2663 M 2490 870 H 2170 V 845" fill="none" stroke="#c79a51" stroke-width="3" stroke-linejoin="round" stroke-dasharray="11 10" marker-end="url(#arrow)"/>
+<path d="M 2980 737 H 3027 V 1364 H 2832" fill="none" stroke="#c79a51" stroke-width="4" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="2712" y="1334.9375" text-anchor="middle" font-size="27" font-family="URW Gothic" font-weight="600" fill="#c79a51">TO STANDALONE FX</text>
+<circle cx="240" cy="459" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="240" cy="459" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="284" cy="459" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="278.1051" cy="481" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="262" cy="497.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="240" cy="503" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="218" cy="497.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="201.8949" cy="481" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="196" cy="459" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="201.8949" cy="437" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="218" cy="420.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="240" cy="415" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="262" cy="420.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="278.1051" cy="437" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="240" y="552.1875" text-anchor="middle" font-size="28" font-family="URW Gothic" font-weight="600" fill="#f5dfba">TUNE</text>
+<circle cx="490" cy="459" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="490" cy="459" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="534" cy="459" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="528.1051" cy="481" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="512" cy="497.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="490" cy="503" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="468" cy="497.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="451.8949" cy="481" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="446" cy="459" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="451.8949" cy="437" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="468" cy="420.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="490" cy="415" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="512" cy="420.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="528.1051" cy="437" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="490" y="552.3125" text-anchor="middle" font-size="28" font-family="URW Gothic" font-weight="600" fill="#f5dfba">GLIDE</text>
+<circle cx="240" cy="683" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="240" cy="683" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="284" cy="683" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="278.1051" cy="705" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="262" cy="721.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="240" cy="727" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="218" cy="721.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="201.8949" cy="705" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="196" cy="683" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="201.8949" cy="661" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="218" cy="644.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="240" cy="639" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="262" cy="644.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="278.1051" cy="661" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="240" y="776.3125" text-anchor="middle" font-size="28" font-family="URW Gothic" font-weight="600" fill="#f5dfba">MODULATION MIX</text>
+<rect x="434" y="656" width="112" height="54" rx="8" fill="#632d26" stroke="#90745a" stroke-width="2"/>
+<text x="490" y="735.875" text-anchor="middle" font-size="24" font-family="URW Gothic" font-weight="600" fill="#f5dfba">OSC MOD</text>
+<circle cx="220" cy="904" r="27" fill="#857567" stroke="#30241e" stroke-width="3"/>
+<circle cx="220" cy="904" r="18" fill="#bab4a7" stroke="#756457" stroke-width="2"/>
+<circle cx="220" cy="904" r="11" fill="#632d26" stroke="#ae7860" stroke-width="2"/>
+<text x="220" y="996.875" text-anchor="middle" font-size="27" font-family="URW Gothic" font-weight="600" fill="#f5dfba">QUALITY</text>
+<rect x="183" y="1100" width="48" height="124" rx="8" fill="#632d26" stroke="#90745a" stroke-width="2"/>
+<text x="207" y="1254.9375" text-anchor="middle" font-size="27" font-family="URW Gothic" font-weight="600" fill="#f5dfba">POWER</text>
+<circle cx="490" cy="1162" r="30.4" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="490" cy="1162" r="19.76" fill="#321d12" stroke="none" stroke-width="1"/>
+<circle cx="1554" cy="275" r="72" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1554" cy="275" r="66" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="1616" cy="275" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1607.6936" cy="306" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1585" cy="328.6936" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1554" cy="337" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1523" cy="328.6936" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1500.3064" cy="306" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1492" cy="275" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1500.3064" cy="244" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1523" cy="221.3064" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1554" cy="213" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1585" cy="221.3064" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1607.6936" cy="244" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="1554" y="180.8125" text-anchor="middle" font-size="40" font-family="URW Gothic" font-weight="600" fill="#f5dfba">CUTOFF</text>
+<circle cx="1090" cy="469" r="52" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1090" cy="469" r="46" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<path d="M 1053.6 469 h 72.8" fill="none" stroke="#d5a25c" stroke-width="6" stroke-linejoin="round"/>
+<text x="1090" y="397.9375" text-anchor="middle" font-size="27" font-family="URW Gothic" font-weight="600" fill="#f5dfba">MODE</text>
+<circle cx="1322" cy="469" r="52" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1322" cy="469" r="46" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<path d="M 1285.6 469 h 72.8" fill="none" stroke="#d5a25c" stroke-width="6" stroke-linejoin="round"/>
+<text x="1322" y="397.9375" text-anchor="middle" font-size="27" font-family="URW Gothic" font-weight="600" fill="#f5dfba">POLES</text>
+<circle cx="1786" cy="469" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1786" cy="469" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="1830" cy="469" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1824.1051" cy="491" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1808" cy="507.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1786" cy="513" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1764" cy="507.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1747.8949" cy="491" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1742" cy="469" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1747.8949" cy="447" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1764" cy="430.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1786" cy="425" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1808" cy="430.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1824.1051" cy="447" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="1786" y="397.9375" text-anchor="middle" font-size="27" font-family="URW Gothic" font-weight="600" fill="#f5dfba">EMPHASIS</text>
+<circle cx="2018" cy="469" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="2018" cy="469" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="2062" cy="469" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2056.1051" cy="491" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2040" cy="507.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2018" cy="513" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1996" cy="507.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1979.8949" cy="491" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1974" cy="469" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1979.8949" cy="447" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1996" cy="430.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2018" cy="425" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2040" cy="430.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2056.1051" cy="447" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="2018" y="397.9375" text-anchor="middle" font-size="27" font-family="URW Gothic" font-weight="600" fill="#f5dfba">CONTOUR AMOUNT</text>
+<rect x="951" y="612" width="112" height="54" rx="8" fill="#632d26" stroke="#90745a" stroke-width="2"/>
+<text x="1007" y="691.875" text-anchor="middle" font-size="24" font-family="URW Gothic" font-weight="600" fill="#f5dfba">FILTER MOD</text>
+<rect x="1112" y="613" width="112" height="52" rx="8" fill="#632d26" stroke="#90745a" stroke-width="2"/>
+<text x="1168" y="691.875" text-anchor="middle" font-size="24" font-family="URW Gothic" font-weight="600" fill="#f5dfba">KEY CTRL 1</text>
+<rect x="1273" y="613" width="112" height="52" rx="8" fill="#632d26" stroke="#90745a" stroke-width="2"/>
+<text x="1329" y="691.875" text-anchor="middle" font-size="24" font-family="URW Gothic" font-weight="600" fill="#f5dfba">KEY CTRL 2</text>
+<circle cx="1670" cy="625" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1670" cy="625" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="1714" cy="625" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1708.1051" cy="647" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1692" cy="663.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1670" cy="669" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1648" cy="663.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1631.8949" cy="647" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1626" cy="625" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1631.8949" cy="603" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1648" cy="586.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1670" cy="581" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1692" cy="586.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1708.1051" cy="603" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="1670" y="709.5625" text-anchor="middle" font-size="26" font-family="URW Gothic" font-weight="600" fill="#f5dfba">ATTACK</text>
+<circle cx="1880" cy="625" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1880" cy="625" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="1924" cy="625" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1918.1051" cy="647" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1902" cy="663.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1880" cy="669" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1858" cy="663.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1841.8949" cy="647" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1836" cy="625" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1841.8949" cy="603" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1858" cy="586.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1880" cy="581" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1902" cy="586.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1918.1051" cy="603" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="1880" y="709.5625" text-anchor="middle" font-size="26" font-family="URW Gothic" font-weight="600" fill="#f5dfba">DECAY</text>
+<circle cx="2090" cy="625" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="2090" cy="625" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="2134" cy="625" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2128.1051" cy="647" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2112" cy="663.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2090" cy="669" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2068" cy="663.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2051.8949" cy="647" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2046" cy="625" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2051.8949" cy="603" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2068" cy="586.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2090" cy="581" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2112" cy="586.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2128.1051" cy="603" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="2090" y="709.5625" text-anchor="middle" font-size="26" font-family="URW Gothic" font-weight="600" fill="#f5dfba">SUSTAIN</text>
+<circle cx="1090" cy="809" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1090" cy="809" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="1134" cy="809" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1128.1051" cy="831" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1112" cy="847.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1090" cy="853" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1068" cy="847.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1051.8949" cy="831" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1046" cy="809" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1051.8949" cy="787" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1068" cy="770.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1090" cy="765" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1112" cy="770.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1128.1051" cy="787" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="1090" y="743.1875" text-anchor="middle" font-size="25" font-family="URW Gothic" font-weight="600" fill="#f5dfba">OSC 1</text>
+<circle cx="1322" cy="809" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1322" cy="809" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="1366" cy="809" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1360.1051" cy="831" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1344" cy="847.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1322" cy="853" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1300" cy="847.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1283.8949" cy="831" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1278" cy="809" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1283.8949" cy="787" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1300" cy="770.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1322" cy="765" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1344" cy="770.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1360.1051" cy="787" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="1322" y="743.1875" text-anchor="middle" font-size="25" font-family="URW Gothic" font-weight="600" fill="#f5dfba">OSC 2</text>
+<circle cx="1554" cy="809" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1554" cy="809" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="1598" cy="809" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1592.1051" cy="831" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1576" cy="847.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1554" cy="853" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1532" cy="847.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1515.8949" cy="831" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1510" cy="809" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1515.8949" cy="787" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1532" cy="770.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1554" cy="765" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1576" cy="770.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1592.1051" cy="787" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="1554" y="743.1875" text-anchor="middle" font-size="25" font-family="URW Gothic" font-weight="600" fill="#f5dfba">OSC 3</text>
+<circle cx="1786" cy="809" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1786" cy="809" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="1830" cy="809" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1824.1051" cy="831" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1808" cy="847.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1786" cy="853" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1764" cy="847.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1747.8949" cy="831" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1742" cy="809" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1747.8949" cy="787" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1764" cy="770.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1786" cy="765" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1808" cy="770.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1824.1051" cy="787" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="1786" y="743.1875" text-anchor="middle" font-size="25" font-family="URW Gothic" font-weight="600" fill="#f5dfba">NOISE</text>
+<circle cx="2018" cy="809" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="2018" cy="809" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="2062" cy="809" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2056.1051" cy="831" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2040" cy="847.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2018" cy="853" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1996" cy="847.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1979.8949" cy="831" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1974" cy="809" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1979.8949" cy="787" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1996" cy="770.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2018" cy="765" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2040" cy="770.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2056.1051" cy="787" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="2018" y="743.0625" text-anchor="middle" font-size="25" font-family="URW Gothic" font-weight="600" fill="#f5dfba">EXT INPUT</text>
+<rect x="1034" y="881" width="112" height="54" rx="8" fill="#632d26" stroke="#90745a" stroke-width="2"/>
+<rect x="1266" y="881" width="112" height="54" rx="8" fill="#632d26" stroke="#90745a" stroke-width="2"/>
+<rect x="1498" y="881" width="112" height="54" rx="8" fill="#632d26" stroke="#90745a" stroke-width="2"/>
+<rect x="1730" y="881" width="112" height="54" rx="8" fill="#632d26" stroke="#90745a" stroke-width="2"/>
+<rect x="1962" y="881" width="112" height="54" rx="8" fill="#632d26" stroke="#90745a" stroke-width="2"/>
+<circle cx="1000" cy="1060" r="52" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1000" cy="1060" r="46" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<path d="M 963.6 1060 h 72.8" fill="none" stroke="#d5a25c" stroke-width="6" stroke-linejoin="round"/>
+<text x="1000" y="1153.3125" text-anchor="middle" font-size="28" font-family="URW Gothic" font-weight="600" fill="#f5dfba">RANGE</text>
+<circle cx="1180" cy="1060" r="52" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1180" cy="1060" r="46" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<path d="M 1143.6 1060 h 72.8" fill="none" stroke="#d5a25c" stroke-width="6" stroke-linejoin="round"/>
+<text x="1180" y="1153.3125" text-anchor="middle" font-size="28" font-family="URW Gothic" font-weight="600" fill="#f5dfba">WAVEFORM</text>
+<rect x="1152" y="1200" width="56" height="20" rx="4" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="1180" y="1217" text-anchor="middle" font-size="19" font-family="URW Gothic" font-weight="600" fill="#f5dfba">MOD</text>
+<circle cx="1464" cy="1060" r="52" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1464" cy="1060" r="46" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<path d="M 1427.6 1060 h 72.8" fill="none" stroke="#d5a25c" stroke-width="6" stroke-linejoin="round"/>
+<text x="1464" y="1153.3125" text-anchor="middle" font-size="28" font-family="URW Gothic" font-weight="600" fill="#f5dfba">RANGE</text>
+<circle cx="1644" cy="1060" r="52" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1644" cy="1060" r="46" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<path d="M 1607.6 1060 h 72.8" fill="none" stroke="#d5a25c" stroke-width="6" stroke-linejoin="round"/>
+<text x="1644" y="1153.3125" text-anchor="middle" font-size="28" font-family="URW Gothic" font-weight="600" fill="#f5dfba">WAVEFORM</text>
+<circle cx="1444" cy="1246" r="65" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1444" cy="1246" r="59" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="1499" cy="1246" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1491.6314" cy="1273.5" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1471.5" cy="1293.6314" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1444" cy="1301" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1416.5" cy="1293.6314" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1396.3686" cy="1273.5" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1389" cy="1246" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1396.3686" cy="1218.5" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1416.5" cy="1198.3686" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1444" cy="1191" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1471.5" cy="1198.3686" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1491.6314" cy="1218.5" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="1444" y="1342.125" text-anchor="middle" font-size="25" font-family="URW Gothic" font-weight="600" fill="#f5dfba">FREQUENCY</text>
+<rect x="1616" y="1175" width="56" height="20" rx="4" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="1644" y="1192" text-anchor="middle" font-size="19" font-family="URW Gothic" font-weight="600" fill="#f5dfba">MOD</text>
+<rect x="1616" y="1251" width="56" height="20" rx="4" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="1724" y="1268" text-anchor="middle" font-size="19" font-family="URW Gothic" font-weight="600" fill="#f5dfba">TIMED</text>
+<circle cx="1928" cy="1060" r="52" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1928" cy="1060" r="46" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<path d="M 1891.6 1060 h 72.8" fill="none" stroke="#d5a25c" stroke-width="6" stroke-linejoin="round"/>
+<text x="1928" y="1153.3125" text-anchor="middle" font-size="28" font-family="URW Gothic" font-weight="600" fill="#f5dfba">RANGE</text>
+<circle cx="2108" cy="1060" r="52" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="2108" cy="1060" r="46" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<path d="M 2071.6 1060 h 72.8" fill="none" stroke="#d5a25c" stroke-width="6" stroke-linejoin="round"/>
+<text x="2108" y="1153.3125" text-anchor="middle" font-size="28" font-family="URW Gothic" font-weight="600" fill="#f5dfba">WAVEFORM</text>
+<circle cx="1908" cy="1246" r="65" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1908" cy="1246" r="59" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="1963" cy="1246" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1955.6314" cy="1273.5" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1935.5" cy="1293.6314" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1908" cy="1301" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1880.5" cy="1293.6314" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1860.3686" cy="1273.5" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1853" cy="1246" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1860.3686" cy="1218.5" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1880.5" cy="1198.3686" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1908" cy="1191" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1935.5" cy="1198.3686" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1955.6314" cy="1218.5" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="1908" y="1342.125" text-anchor="middle" font-size="25" font-family="URW Gothic" font-weight="600" fill="#f5dfba">FREQUENCY</text>
+<rect x="2080" y="1175" width="56" height="20" rx="4" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="2108" y="1192" text-anchor="middle" font-size="19" font-family="URW Gothic" font-weight="600" fill="#f5dfba">MOD</text>
+<rect x="2080" y="1251" width="56" height="20" rx="4" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="2188" y="1268" text-anchor="middle" font-size="19" font-family="URW Gothic" font-weight="600" fill="#f5dfba">TIMED</text>
+<rect x="729" y="1175" width="48" height="118" rx="8" fill="#632d26" stroke="#90745a" stroke-width="2"/>
+<text x="753" y="1326.9375" text-anchor="middle" font-size="27" font-family="URW Gothic" font-weight="600" fill="#f5dfba">NOISE TYPE</text>
+<rect x="2295.5" y="1176.5" width="59" height="115" rx="8" fill="#632d26" stroke="#90745a" stroke-width="2"/>
+<text x="2325" y="1326.9375" text-anchor="middle" font-size="27" font-family="URW Gothic" font-weight="600" fill="#f5dfba">OSC 3 CONTROL</text>
+<circle cx="2395" cy="468" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="2395" cy="468" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="2439" cy="468" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2433.1051" cy="490" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2417" cy="506.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2395" cy="512" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2373" cy="506.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2356.8949" cy="490" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2351" cy="468" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2356.8949" cy="446" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2373" cy="429.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2395" cy="424" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2417" cy="429.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2433.1051" cy="446" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="2395" y="561.3125" text-anchor="middle" font-size="28" font-family="URW Gothic" font-weight="600" fill="#f5dfba">ATTACK</text>
+<circle cx="2645" cy="468" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="2645" cy="468" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="2689" cy="468" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2683.1051" cy="490" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2667" cy="506.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2645" cy="512" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2623" cy="506.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2606.8949" cy="490" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2601" cy="468" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2606.8949" cy="446" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2623" cy="429.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2645" cy="424" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2667" cy="429.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2683.1051" cy="446" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="2645" y="561.3125" text-anchor="middle" font-size="28" font-family="URW Gothic" font-weight="600" fill="#f5dfba">DECAY</text>
+<circle cx="2895" cy="468" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="2895" cy="468" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="2939" cy="468" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2933.1051" cy="490" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2917" cy="506.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2895" cy="512" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2873" cy="506.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2856.8949" cy="490" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2851" cy="468" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2856.8949" cy="446" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2873" cy="429.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2895" cy="424" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2917" cy="429.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2933.1051" cy="446" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="2895" y="561.3125" text-anchor="middle" font-size="28" font-family="URW Gothic" font-weight="600" fill="#f5dfba">SUSTAIN</text>
+<circle cx="2404" cy="646" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="2404" cy="646" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="2448" cy="646" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2442.1051" cy="668" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2426" cy="684.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2404" cy="690" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2382" cy="684.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2365.8949" cy="668" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2360" cy="646" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2365.8949" cy="624" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2382" cy="607.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2404" cy="602" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2426" cy="607.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2442.1051" cy="624" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="2404" y="739.3125" text-anchor="middle" font-size="28" font-family="URW Gothic" font-weight="600" fill="#f5dfba">VOLUME</text>
+<rect x="2588" y="626" width="114" height="52" rx="8" fill="#632d26" stroke="#90745a" stroke-width="2"/>
+<text x="2645" y="716.1875" text-anchor="middle" font-size="25" font-family="URW Gothic" font-weight="600" fill="#f5dfba">MAIN OUTPUT</text>
+<rect x="2837" y="625" width="116" height="54" rx="8" fill="#632d26" stroke="#90745a" stroke-width="2"/>
+<text x="2895" y="716.1875" text-anchor="middle" font-size="25" font-family="URW Gothic" font-weight="600" fill="#f5dfba">A-440</text>
+<circle cx="2572" cy="870" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="2572" cy="870" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="2616" cy="870" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2610.1051" cy="892" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2594" cy="908.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2572" cy="914" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2550" cy="908.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2533.8949" cy="892" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2528" cy="870" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2533.8949" cy="848" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2550" cy="831.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2572" cy="826" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2594" cy="831.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2610.1051" cy="848" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="2572" y="963.3125" text-anchor="middle" font-size="28" font-family="URW Gothic" font-weight="600" fill="#f5dfba">FEEDBACK</text>
+<circle cx="2298" cy="870" r="22.8" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="2298" cy="870" r="14.82" fill="#321d12" stroke="none" stroke-width="1"/>
+<text x="2298" y="934.1875" text-anchor="middle" font-size="25" font-family="URW Gothic" font-weight="600" fill="#f5dfba">OVERLOAD</text>
+<rect x="275" y="58" width="249" height="70" rx="8" fill="#2d1c12" stroke="#94704a" stroke-width="2"/>
+<rect x="546" y="64" width="82" height="58" rx="8" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="587" y="101.125" text-anchor="middle" font-size="22" font-family="URW Gothic" font-weight="600" fill="#f5dfba">TYPE</text>
+<rect x="646" y="64" width="82" height="58" rx="8" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="687" y="101.125" text-anchor="middle" font-size="22" font-family="URW Gothic" font-weight="600" fill="#f5dfba">MIDI</text>
+<rect x="746" y="64" width="82" height="58" rx="8" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="787" y="101.125" text-anchor="middle" font-size="22" font-family="URW Gothic" font-weight="600" fill="#f5dfba">PANIC</text>
+<text x="399.5" y="156.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">TEMPO</text>
+<rect x="0" y="1380" width="3108" height="116" rx="0" fill="#34241c" stroke="none" stroke-width="2"/>
+<path d="M 25 1388 H 3083 M 25 1393 H 3083" fill="none" stroke="#bab4a7" stroke-width="2" stroke-linejoin="round"/>
+<rect x="2669" y="1404" width="86" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="2712" y="1443.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">ARP</text>
+<rect x="2869" y="1404" width="86" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="2912" y="1443.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">EXP</text>
+<rect x="2769" y="1404" width="86" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="2812" y="1443.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">FX</text>
+<rect x="2351" y="1404" width="104" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="2403" y="1443.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">GLOBAL</text>
+<rect x="2469" y="1404" width="86" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="2512" y="1443.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">KEYS</text>
+<rect x="2569" y="1404" width="86" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="2612" y="1443.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO</text>
+<rect x="49" y="1404" width="86" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="92" y="1443.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">MACRO</text>
+<rect x="262" y="1410" width="1582" height="50" rx="8" fill="#2d1c12" stroke="#94704a" stroke-width="2"/>
+<rect x="1965" y="1404" width="86" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="2008" y="1440.4375" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">›</text>
+<rect x="2251" y="1404" width="86" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="2294" y="1443.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">PANEL</text>
+<rect x="1865" y="1404" width="86" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="1908" y="1440.4375" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">‹</text>
+<rect x="2067" y="1404" width="170" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="2152" y="1443.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">SAVE AS</text>
+<rect x="2969" y="1404" width="86" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="3012" y="1443.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">SET</text>
+<rect x="149" y="1404" width="86" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<rect x="25" y="1496" width="3058" height="705" rx="16" fill="#251c18" stroke="#866444" stroke-width="2"/>
+<rect x="28" y="1507" width="330" height="701" rx="16" fill="#251c18" stroke="#866444" stroke-width="2"/>
+<rect x="375" y="1507" width="2695" height="701" rx="16" fill="#251c18" stroke="#866444" stroke-width="2"/>
+<rect x="213" y="1782" width="86" height="42" rx="7.6667" fill="#632d26" stroke="#90745a" stroke-width="2"/>
+<text x="256" y="1811.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">DECAY</text>
+<rect x="2907" y="1548" width="146" height="56" rx="8" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="2980" y="1584.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LOCK</text>
+<rect x="399.875" y="1551" width="400" height="50" rx="8" fill="#2d1c12" stroke="#94704a" stroke-width="2"/>
+<rect x="821.875" y="1548" width="146" height="56" rx="8" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="894.875" y="1584.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">ON</text>
+<rect x="1025.625" y="1551" width="400" height="50" rx="8" fill="#2d1c12" stroke="#94704a" stroke-width="2"/>
+<rect x="1447.625" y="1548" width="146" height="56" rx="8" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="1520.625" y="1584.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">ON</text>
+<rect x="1651.375" y="1551" width="400" height="50" rx="8" fill="#2d1c12" stroke="#94704a" stroke-width="2"/>
+<rect x="2073.375" y="1548" width="146" height="56" rx="8" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="2146.375" y="1584.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">ON</text>
+<rect x="2277.125" y="1551" width="400" height="50" rx="8" fill="#2d1c12" stroke="#94704a" stroke-width="2"/>
+<rect x="2699.125" y="1548" width="146" height="56" rx="8" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="2772.125" y="1584.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">ON</text>
+<rect x="213" y="1702" width="86" height="42" rx="7.6667" fill="#632d26" stroke="#90745a" stroke-width="2"/>
+<text x="256" y="1731.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">GLIDE</text>
+<rect x="191.5" y="1923.25" width="109" height="259.5" rx="10" fill="#2e1e18" stroke="#807267" stroke-width="2"/>
+<path d="M 199.5 1935 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 1947 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 1959 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 1971 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 1983 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 1995 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2007 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2019 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2031 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2043 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2055 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2067 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2079 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2091 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2103 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2115 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2127 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2139 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2151 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2163 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<text x="246" y="2215.25" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">MOD</text>
+<circle cx="256" cy="1553" r="27" fill="#857567" stroke="#30241e" stroke-width="3"/>
+<circle cx="256" cy="1553" r="18" fill="#bab4a7" stroke="#756457" stroke-width="2"/>
+<circle cx="256" cy="1553" r="11" fill="#632d26" stroke="#ae7860" stroke-width="2"/>
+<text x="256" y="1633.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">PRIORITY</text>
+<rect x="69.5" y="1923.25" width="109" height="259.5" rx="10" fill="#2e1e18" stroke="#807267" stroke-width="2"/>
+<path d="M 77.5 1935 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 1947 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 1959 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 1971 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 1983 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 1995 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2007 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2019 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2031 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2043 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2055 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2067 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2079 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2091 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2103 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2115 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2127 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2139 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2151 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2163 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<text x="124" y="2215.25" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">PITCH</text>
+<rect x="213" y="1622" width="86" height="42" rx="7.6667" fill="#632d26" stroke="#90745a" stroke-width="2"/>
+<text x="256" y="1651.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">RETRIGGER</text>
+<circle cx="88" cy="1883" r="24.32" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="88" cy="1883" r="15.808" fill="#15110d" stroke="none" stroke-width="1"/>
+<circle cx="142.5" cy="1894" r="4.56" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="142.5" cy="1894" r="2.964" fill="#321d12" stroke="none" stroke-width="1"/>
+<circle cx="331.5" cy="1894" r="4.56" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="331.5" cy="1894" r="2.964" fill="#321d12" stroke="none" stroke-width="1"/>
+<circle cx="163.5" cy="1894" r="4.56" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="163.5" cy="1894" r="2.964" fill="#321d12" stroke="none" stroke-width="1"/>
+<circle cx="184.5" cy="1894" r="4.56" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="184.5" cy="1894" r="2.964" fill="#321d12" stroke="none" stroke-width="1"/>
+<circle cx="205.5" cy="1894" r="4.56" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="205.5" cy="1894" r="2.964" fill="#321d12" stroke="none" stroke-width="1"/>
+<circle cx="226.5" cy="1894" r="4.56" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="226.5" cy="1894" r="2.964" fill="#321d12" stroke="none" stroke-width="1"/>
+<circle cx="247.5" cy="1894" r="4.56" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="247.5" cy="1894" r="2.964" fill="#321d12" stroke="none" stroke-width="1"/>
+<circle cx="268.5" cy="1894" r="4.56" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="268.5" cy="1894" r="2.964" fill="#321d12" stroke="none" stroke-width="1"/>
+<circle cx="289.5" cy="1894" r="4.56" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="289.5" cy="1894" r="2.964" fill="#321d12" stroke="none" stroke-width="1"/>
+<circle cx="310.5" cy="1894" r="4.56" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="310.5" cy="1894" r="2.964" fill="#321d12" stroke="none" stroke-width="1"/>
+<path d="M 3062 2217 L 3096 2183" fill="none" stroke="#bab4a7" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 3071 2217 L 3096 2192" fill="none" stroke="#bab4a7" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 3080 2217 L 3096 2201" fill="none" stroke="#bab4a7" stroke-width="2" stroke-linejoin="round"/>
+</svg>

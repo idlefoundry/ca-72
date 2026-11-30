@@ -1,0 +1,343 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="326" viewBox="0 0 3108 734">
+<title>LFO bay at stock width</title>
+<g transform="translate(0 -1496)">
+<rect x="25" y="1496" width="3058" height="705" rx="16" fill="#251c18" stroke="#866444" stroke-width="2"/>
+<rect x="28" y="1507" width="330" height="701" rx="16" fill="#251c18" stroke="#866444" stroke-width="2"/>
+<rect x="375" y="1507" width="2695" height="701" rx="16" fill="#251c18" stroke="#866444" stroke-width="2"/>
+<rect x="213" y="1782" width="86" height="42" rx="7.6667" fill="#632d26" stroke="#90745a" stroke-width="2"/>
+<text x="256" y="1811.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">DECAY</text>
+<rect x="213" y="1702" width="86" height="42" rx="7.6667" fill="#632d26" stroke="#90745a" stroke-width="2"/>
+<text x="256" y="1731.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">GLIDE</text>
+<rect x="688.75" y="2042" width="332" height="50" rx="8" fill="#2d1c12" stroke="#94704a" stroke-width="2"/>
+<rect x="383.75" y="1515" width="440" height="176" rx="8" fill="#2d1c12" stroke="#94704a" stroke-width="2"/>
+<circle cx="496.75" cy="2067" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="496.75" cy="2067" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="540.75" cy="2067" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="534.8551" cy="2089" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="518.75" cy="2105.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="496.75" cy="2111" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="474.75" cy="2105.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="458.6449" cy="2089" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="452.75" cy="2067" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="458.6449" cy="2045" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="474.75" cy="2028.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="496.75" cy="2023" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="518.75" cy="2028.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="534.8551" cy="2045" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="496.75" y="2159.125" text-anchor="middle" font-size="22" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 1 FADE</text>
+<circle cx="642.75" cy="2067" r="18.24" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="642.75" cy="2067" r="11.856" fill="#15110d" stroke="none" stroke-width="1"/>
+<circle cx="936.75" cy="1607" r="27" fill="#857567" stroke="#30241e" stroke-width="3"/>
+<circle cx="936.75" cy="1607" r="18" fill="#bab4a7" stroke="#756457" stroke-width="2"/>
+<circle cx="936.75" cy="1607" r="11" fill="#632d26" stroke="#ae7860" stroke-width="2"/>
+<rect x="850.75" y="1653" width="101" height="32" rx="6" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="884.75" y="1677.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 1 MONO</text>
+<rect x="570.75" y="2164" width="101" height="32" rx="6" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="604.75" y="2188.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 1 ON</text>
+<circle cx="920.75" cy="1820" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="920.75" cy="1820" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="964.75" cy="1820" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="958.8551" cy="1842" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="942.75" cy="1858.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="920.75" cy="1864" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="898.75" cy="1858.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="882.6449" cy="1842" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="876.75" cy="1820" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="882.6449" cy="1798" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="898.75" cy="1781.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="920.75" cy="1776" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="942.75" cy="1781.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="958.8551" cy="1798" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="920.75" y="1912.125" text-anchor="middle" font-size="22" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 1 PHASE</text>
+<rect x="802.75" y="2164" width="101" height="32" rx="6" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="836.75" y="2187" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 1 POLARITY (BI or UNI)</text>
+<circle cx="708.75" cy="1820" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="708.75" cy="1820" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="752.75" cy="1820" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="746.8551" cy="1842" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="730.75" cy="1858.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="708.75" cy="1864" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="686.75" cy="1858.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="670.6449" cy="1842" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="664.75" cy="1820" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="670.6449" cy="1798" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="686.75" cy="1781.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="708.75" cy="1776" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="730.75" cy="1781.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="746.8551" cy="1798" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="708.75" y="1912.125" text-anchor="middle" font-size="22" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 1 RATE</text>
+<rect x="680.75" y="1928" width="56" height="20" rx="4" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="708.75" y="1946.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 1 TIMED</text>
+<circle cx="496.75" cy="1820" r="52" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="496.75" cy="1820" r="46" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<path d="M 460.35 1820 h 72.8" fill="none" stroke="#d5a25c" stroke-width="6" stroke-linejoin="round"/>
+<text x="496.75" y="1910.125" text-anchor="middle" font-size="22" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 1 WAVEFORM</text>
+<rect x="1366.25" y="2042" width="332" height="50" rx="8" fill="#2d1c12" stroke="#94704a" stroke-width="2"/>
+<rect x="1061.25" y="1515" width="440" height="176" rx="8" fill="#2d1c12" stroke="#94704a" stroke-width="2"/>
+<circle cx="1174.25" cy="2067" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1174.25" cy="2067" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="1218.25" cy="2067" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1212.3551" cy="2089" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1196.25" cy="2105.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1174.25" cy="2111" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1152.25" cy="2105.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1136.1449" cy="2089" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1130.25" cy="2067" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1136.1449" cy="2045" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1152.25" cy="2028.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1174.25" cy="2023" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1196.25" cy="2028.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1212.3551" cy="2045" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="1174.25" y="2159.125" text-anchor="middle" font-size="22" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 2 FADE</text>
+<circle cx="1320.25" cy="2067" r="18.24" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="1320.25" cy="2067" r="11.856" fill="#15110d" stroke="none" stroke-width="1"/>
+<circle cx="1614.25" cy="1607" r="27" fill="#857567" stroke="#30241e" stroke-width="3"/>
+<circle cx="1614.25" cy="1607" r="18" fill="#bab4a7" stroke="#756457" stroke-width="2"/>
+<circle cx="1614.25" cy="1607" r="11" fill="#632d26" stroke="#ae7860" stroke-width="2"/>
+<rect x="1528.25" y="1653" width="101" height="32" rx="6" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="1562.25" y="1677.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 2 MONO</text>
+<rect x="1248.25" y="2164" width="101" height="32" rx="6" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="1282.25" y="2188.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 2 ON</text>
+<circle cx="1598.25" cy="1820" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1598.25" cy="1820" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="1642.25" cy="1820" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1636.3551" cy="1842" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1620.25" cy="1858.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1598.25" cy="1864" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1576.25" cy="1858.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1560.1449" cy="1842" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1554.25" cy="1820" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1560.1449" cy="1798" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1576.25" cy="1781.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1598.25" cy="1776" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1620.25" cy="1781.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1636.3551" cy="1798" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="1598.25" y="1912.125" text-anchor="middle" font-size="22" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 2 PHASE</text>
+<rect x="1480.25" y="2164" width="101" height="32" rx="6" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="1514.25" y="2187" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 2 POLARITY (BI or UNI)</text>
+<circle cx="1386.25" cy="1820" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1386.25" cy="1820" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="1430.25" cy="1820" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1424.3551" cy="1842" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1408.25" cy="1858.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1386.25" cy="1864" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1364.25" cy="1858.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1348.1449" cy="1842" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1342.25" cy="1820" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1348.1449" cy="1798" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1364.25" cy="1781.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1386.25" cy="1776" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1408.25" cy="1781.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1424.3551" cy="1798" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="1386.25" y="1912.125" text-anchor="middle" font-size="22" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 2 RATE</text>
+<rect x="1358.25" y="1928" width="56" height="20" rx="4" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="1386.25" y="1946.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 2 TIMED</text>
+<circle cx="1174.25" cy="1820" r="52" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1174.25" cy="1820" r="46" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<path d="M 1137.85 1820 h 72.8" fill="none" stroke="#d5a25c" stroke-width="6" stroke-linejoin="round"/>
+<text x="1174.25" y="1910.125" text-anchor="middle" font-size="22" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 2 WAVEFORM</text>
+<rect x="2043.75" y="2042" width="332" height="50" rx="8" fill="#2d1c12" stroke="#94704a" stroke-width="2"/>
+<rect x="1738.75" y="1515" width="440" height="176" rx="8" fill="#2d1c12" stroke="#94704a" stroke-width="2"/>
+<circle cx="1851.75" cy="2067" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1851.75" cy="2067" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="1895.75" cy="2067" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1889.8551" cy="2089" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1873.75" cy="2105.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1851.75" cy="2111" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1829.75" cy="2105.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1813.6449" cy="2089" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1807.75" cy="2067" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1813.6449" cy="2045" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1829.75" cy="2028.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1851.75" cy="2023" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1873.75" cy="2028.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="1889.8551" cy="2045" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="1851.75" y="2159.125" text-anchor="middle" font-size="22" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 3 FADE</text>
+<circle cx="1997.75" cy="2067" r="18.24" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="1997.75" cy="2067" r="11.856" fill="#15110d" stroke="none" stroke-width="1"/>
+<circle cx="2291.75" cy="1607" r="27" fill="#857567" stroke="#30241e" stroke-width="3"/>
+<circle cx="2291.75" cy="1607" r="18" fill="#bab4a7" stroke="#756457" stroke-width="2"/>
+<circle cx="2291.75" cy="1607" r="11" fill="#632d26" stroke="#ae7860" stroke-width="2"/>
+<rect x="2205.75" y="1653" width="101" height="32" rx="6" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="2239.75" y="1677.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 3 MONO</text>
+<rect x="1925.75" y="2164" width="101" height="32" rx="6" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="1959.75" y="2188.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 3 ON</text>
+<circle cx="2275.75" cy="1820" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="2275.75" cy="1820" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="2319.75" cy="1820" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2313.8551" cy="1842" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2297.75" cy="1858.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2275.75" cy="1864" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2253.75" cy="1858.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2237.6449" cy="1842" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2231.75" cy="1820" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2237.6449" cy="1798" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2253.75" cy="1781.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2275.75" cy="1776" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2297.75" cy="1781.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2313.8551" cy="1798" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="2275.75" y="1912.125" text-anchor="middle" font-size="22" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 3 PHASE</text>
+<rect x="2157.75" y="2164" width="101" height="32" rx="6" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="2191.75" y="2187" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 3 POLARITY (BI or UNI)</text>
+<circle cx="2063.75" cy="1820" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="2063.75" cy="1820" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="2107.75" cy="1820" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2101.8551" cy="1842" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2085.75" cy="1858.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2063.75" cy="1864" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2041.75" cy="1858.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2025.6449" cy="1842" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2019.75" cy="1820" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2025.6449" cy="1798" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2041.75" cy="1781.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2063.75" cy="1776" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2085.75" cy="1781.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2101.8551" cy="1798" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="2063.75" y="1912.125" text-anchor="middle" font-size="22" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 3 RATE</text>
+<rect x="2035.75" y="1928" width="56" height="20" rx="4" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="2063.75" y="1946.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 3 TIMED</text>
+<circle cx="1851.75" cy="1820" r="52" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="1851.75" cy="1820" r="46" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<path d="M 1815.35 1820 h 72.8" fill="none" stroke="#d5a25c" stroke-width="6" stroke-linejoin="round"/>
+<text x="1851.75" y="1910.125" text-anchor="middle" font-size="22" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 3 WAVEFORM</text>
+<rect x="2721.25" y="2042" width="332" height="50" rx="8" fill="#2d1c12" stroke="#94704a" stroke-width="2"/>
+<rect x="2416.25" y="1515" width="440" height="176" rx="8" fill="#2d1c12" stroke="#94704a" stroke-width="2"/>
+<circle cx="2529.25" cy="2067" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="2529.25" cy="2067" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="2573.25" cy="2067" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2567.3551" cy="2089" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2551.25" cy="2105.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2529.25" cy="2111" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2507.25" cy="2105.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2491.1449" cy="2089" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2485.25" cy="2067" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2491.1449" cy="2045" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2507.25" cy="2028.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2529.25" cy="2023" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2551.25" cy="2028.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2567.3551" cy="2045" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="2529.25" y="2159.125" text-anchor="middle" font-size="22" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 4 FADE</text>
+<circle cx="2675.25" cy="2067" r="18.24" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="2675.25" cy="2067" r="11.856" fill="#15110d" stroke="none" stroke-width="1"/>
+<circle cx="2969.25" cy="1607" r="27" fill="#857567" stroke="#30241e" stroke-width="3"/>
+<circle cx="2969.25" cy="1607" r="18" fill="#bab4a7" stroke="#756457" stroke-width="2"/>
+<circle cx="2969.25" cy="1607" r="11" fill="#632d26" stroke="#ae7860" stroke-width="2"/>
+<rect x="2883.25" y="1653" width="101" height="32" rx="6" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="2917.25" y="1677.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 4 MONO</text>
+<rect x="2603.25" y="2164" width="101" height="32" rx="6" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="2637.25" y="2188.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 4 ON</text>
+<circle cx="2953.25" cy="1820" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="2953.25" cy="1820" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="2997.25" cy="1820" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2991.3551" cy="1842" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2975.25" cy="1858.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2953.25" cy="1864" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2931.25" cy="1858.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2915.1449" cy="1842" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2909.25" cy="1820" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2915.1449" cy="1798" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2931.25" cy="1781.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2953.25" cy="1776" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2975.25" cy="1781.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2991.3551" cy="1798" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="2953.25" y="1912.125" text-anchor="middle" font-size="22" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 4 PHASE</text>
+<rect x="2835.25" y="2164" width="101" height="32" rx="6" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="2869.25" y="2187" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 4 POLARITY (BI or UNI)</text>
+<circle cx="2741.25" cy="1820" r="54" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="2741.25" cy="1820" r="48" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<circle cx="2785.25" cy="1820" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2779.3551" cy="1842" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2763.25" cy="1858.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2741.25" cy="1864" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2719.25" cy="1858.1051" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2703.1449" cy="1842" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2697.25" cy="1820" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2703.1449" cy="1798" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2719.25" cy="1781.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2741.25" cy="1776" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2763.25" cy="1781.8949" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<circle cx="2779.3551" cy="1798" r="2" fill="#8a5229" stroke="none" stroke-width="1"/>
+<text x="2741.25" y="1912.125" text-anchor="middle" font-size="22" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 4 RATE</text>
+<rect x="2713.25" y="1928" width="56" height="20" rx="4" fill="#403028" stroke="#90745a" stroke-width="2"/>
+<text x="2741.25" y="1946.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 4 TIMED</text>
+<circle cx="2529.25" cy="1820" r="52" fill="#442318" stroke="#a27c55" stroke-width="3"/>
+<circle cx="2529.25" cy="1820" r="46" fill="#b57635" stroke="#624227" stroke-width="2"/>
+<path d="M 2492.85 1820 h 72.8" fill="none" stroke="#d5a25c" stroke-width="6" stroke-linejoin="round"/>
+<text x="2529.25" y="1910.125" text-anchor="middle" font-size="22" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO 4 WAVEFORM</text>
+<rect x="191.5" y="1923.25" width="109" height="259.5" rx="10" fill="#2e1e18" stroke="#807267" stroke-width="2"/>
+<path d="M 199.5 1935 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 1947 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 1959 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 1971 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 1983 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 1995 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2007 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2019 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2031 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2043 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2055 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2067 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2079 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2091 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2103 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2115 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2127 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2139 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2151 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 199.5 2163 H 292.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<text x="246" y="2215.25" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">MOD</text>
+<circle cx="256" cy="1553" r="27" fill="#857567" stroke="#30241e" stroke-width="3"/>
+<circle cx="256" cy="1553" r="18" fill="#bab4a7" stroke="#756457" stroke-width="2"/>
+<circle cx="256" cy="1553" r="11" fill="#632d26" stroke="#ae7860" stroke-width="2"/>
+<text x="256" y="1633.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">PRIORITY</text>
+<rect x="69.5" y="1923.25" width="109" height="259.5" rx="10" fill="#2e1e18" stroke="#807267" stroke-width="2"/>
+<path d="M 77.5 1935 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 1947 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 1959 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 1971 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 1983 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 1995 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2007 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2019 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2031 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2043 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2055 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2067 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2079 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2091 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2103 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2115 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2127 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2139 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2151 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<path d="M 77.5 2163 H 170.5" fill="none" stroke="#634432" stroke-width="3" stroke-linejoin="round"/>
+<text x="124" y="2215.25" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">PITCH</text>
+<rect x="213" y="1622" width="86" height="42" rx="7.6667" fill="#632d26" stroke="#90745a" stroke-width="2"/>
+<text x="256" y="1651.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">RETRIGGER</text>
+<circle cx="88" cy="1883" r="24.32" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="88" cy="1883" r="15.808" fill="#15110d" stroke="none" stroke-width="1"/>
+<circle cx="142.5" cy="1894" r="4.56" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="142.5" cy="1894" r="2.964" fill="#321d12" stroke="none" stroke-width="1"/>
+<circle cx="331.5" cy="1894" r="4.56" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="331.5" cy="1894" r="2.964" fill="#321d12" stroke="none" stroke-width="1"/>
+<circle cx="163.5" cy="1894" r="4.56" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="163.5" cy="1894" r="2.964" fill="#321d12" stroke="none" stroke-width="1"/>
+<circle cx="184.5" cy="1894" r="4.56" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="184.5" cy="1894" r="2.964" fill="#321d12" stroke="none" stroke-width="1"/>
+<circle cx="205.5" cy="1894" r="4.56" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="205.5" cy="1894" r="2.964" fill="#321d12" stroke="none" stroke-width="1"/>
+<circle cx="226.5" cy="1894" r="4.56" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="226.5" cy="1894" r="2.964" fill="#321d12" stroke="none" stroke-width="1"/>
+<circle cx="247.5" cy="1894" r="4.56" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="247.5" cy="1894" r="2.964" fill="#321d12" stroke="none" stroke-width="1"/>
+<circle cx="268.5" cy="1894" r="4.56" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="268.5" cy="1894" r="2.964" fill="#321d12" stroke="none" stroke-width="1"/>
+<circle cx="289.5" cy="1894" r="4.56" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="289.5" cy="1894" r="2.964" fill="#321d12" stroke="none" stroke-width="1"/>
+<circle cx="310.5" cy="1894" r="4.56" fill="#8a7965" stroke="#140e0b" stroke-width="3"/>
+<circle cx="310.5" cy="1894" r="2.964" fill="#321d12" stroke="none" stroke-width="1"/>
+<path d="M 3062 2217 L 3096 2183" fill="none" stroke="#bab4a7" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 3071 2217 L 3096 2192" fill="none" stroke="#bab4a7" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 3080 2217 L 3096 2201" fill="none" stroke="#bab4a7" stroke-width="2" stroke-linejoin="round"/>
+</g>
+</svg>

@@ -1,0 +1,18 @@
+fff4caf5f61e2d1e0b99442bbf8f459fd4d9826f338dce8ffc8cedf2a3470df2  /home/idlewile/.agents/skills/themed-3d-plugin-ui/SKILL.md
+05a85f72ba5d7190f642a8d42790c224869e56db20a9f3fb187c56abf7214c94  /home/idlewile/.agents/skills/vst-3d-ui/SKILL.md
+d0b7b40fb426eba7f960c7a68e7dcf9342dfdabf774e6dcdf19c7b3d9d0b6339  /home/idlewile/plugin-ui-themes/inputs/themes-50.md
+a91c764630418ed76c2108378bfab488a091e947f1c4ef08c8024851fb9802eb  /home/idlewile/plugin-ui-themes/inputs/overnight-brief.md
+939e2ffdd0b2f8f2f03bf6dd0ba8b6da6346010f4a365c479f83e1a8e465e35f  /home/idlewile/plugin-ui-themes/inputs/inventories/ca-72.toml
+4c8ec8ecba63156d5a5f38ad41aacf518aa28690b3444228a5367884207a4cb2  /home/idlewile/.cargo/git/checkouts/plugin-kit-18c194b6c1504a54/91faf69/crates/plugin-kit-materials/src/lib.rs
+48:17. **Deco Waterfall Radio** ★(3: O N S). Burl walnut, stepped chrome, Catalin knobs, gold sunburst, amber dial glow. **Flow:** a tall tombstone radio that reads bottom to top, rising to the filter dial at the crown. **Best:** CA-72.
+Snapshot comparison: 449 placements, 155 unique mapped parameters, 310 non-parameter rows. Zero missing, extra or duplicate.
+All 53 upper rectangles are pairwise disjoint. All 449 bounds contain their centre and preserve both snapshot dimensions.
+Official layout has 48 control IDs. Exact upper ID match after adding five fixtures.
+Surface counts: arp=15, exp=16, fx=9, fx_browser=19, fx_pins=48, global=24, keys=47, lfo=48, lfo_menu=8, macro=18, midi_list=7, modulation_overlay=16, notices=8, parameter_menu=5, preset_edit=7, preset_list=6, presets=15, rail=14, settings=19, settings_submenu=10, standalone=4, standalone_settings=15, upper=53, wheels=17, window=1
+Deco Waterfall Radio — default: 67 measured captions, smallest edge gap 0.77× the shorter ink height (SUSTAIN / EXT INPUT).
+Deco Waterfall Radio — standalone: 72 measured captions, smallest edge gap 0.77× the shorter ink height (SUSTAIN / EXT INPUT).
+Source layout and draft pack: 48 placements retain the official control definitions.
+Source rail and transport: Effects rail centres and widths agree. Transport matches the mirrored plate.
+Source keyboard: 26 white and 18 black keys with stock bounds and notches.
+17 SVGs parse. Default, minimum and fitted elevations share identical placement. All drawing links exist.
+Rust formatting check passed. Live inventory replay, native scenes, renders and independent critique pending.

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="52" viewBox="0 0 3108 116">
+<title>Compact preset rail</title>
+<rect x="0" y="0" width="3108" height="116" rx="0" fill="#34241c" stroke="none" stroke-width="2"/>
+<path d="M 25 8 H 3083 M 25 13 H 3083" fill="none" stroke="#bab4a7" stroke-width="2" stroke-linejoin="round"/>
+<rect x="2769" y="24" width="86" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="2812" y="63.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">ARP</text>
+<rect x="2869" y="24" width="86" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="2912" y="63.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">EXP</text>
+<rect x="2451" y="24" width="104" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="2503" y="63.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">GLOBAL</text>
+<rect x="2569" y="24" width="86" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="2612" y="63.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">KEYS</text>
+<rect x="2669" y="24" width="86" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="2712" y="63.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">LFO</text>
+<rect x="49" y="24" width="86" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="92" y="63.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">MACRO</text>
+<rect x="262" y="30" width="1682" height="50" rx="8" fill="#2d1c12" stroke="#94704a" stroke-width="2"/>
+<rect x="2065" y="24" width="86" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="2108" y="60.4375" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">›</text>
+<rect x="2351" y="24" width="86" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="2394" y="63.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">PANEL</text>
+<rect x="1965" y="24" width="86" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="2008" y="60.4375" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">‹</text>
+<rect x="2167" y="24" width="170" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="2252" y="63.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">SAVE AS</text>
+<rect x="2969" y="24" width="86" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<text x="3012" y="63.5" text-anchor="middle" font-size="23" font-family="URW Gothic" font-weight="600" fill="#f5dfba">SET</text>
+<rect x="149" y="24" width="86" height="62" rx="7" fill="#4c3528" stroke="#8c6d51" stroke-width="2"/>
+<path d="M 3054 105 L 3088 71" fill="none" stroke="#bab4a7" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 3063 105 L 3088 80" fill="none" stroke="#bab4a7" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 3072 105 L 3088 89" fill="none" stroke="#bab4a7" stroke-width="2" stroke-linejoin="round"/>
+</svg>

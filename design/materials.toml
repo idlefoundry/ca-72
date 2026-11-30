@@ -1,0 +1,79 @@
+# Cycles study starting points. Lengths in metres and colors in sRGB.
+[rig]
+module = "tools/panel-3d/studio_rig.py"
+projection = "front orthographic"
+color_management = "AgX / AgX - Medium High Contrast"
+meters_per_drawing_unit = 0.00020
+render_width = 3840
+minimum_print_texture_width = 5376
+print_texture_width = 6144
+
+[walnut]
+base = "#593421"
+early_wood = "#48291d"
+late_wood = "#6e452c"
+roughness = [0.46, 0.55]
+metallic = 0.0
+coat = 0.0
+veneer_thickness_m = 0.00065
+figure_scales_m = [0.018, 0.049, 0.112]
+pore_width_m = [0.00012, 0.00028]
+pore_bump_m = 0.000045
+seed = 72
+
+[enamel]
+base = "#251c18"
+roughness = [0.49, 0.58]
+metallic = 0.0
+coat = 0.0
+grain_scale_m = [0.00032, 0.00077]
+grain_bump_m = 0.000030
+
+[chrome]
+base = "#bab4a7"
+metallic = 1.0
+face_roughness = 0.21
+edge_roughness = 0.15
+edge_radius_m = 0.0007
+tier_step_m = 0.0009
+tier_count = 3
+
+[catalin]
+base = "#b57635"
+volume_tint = "#d7a05c"
+accent = "#632d26"
+accent_tint = "#985c37"
+roughness = [0.43, 0.50]
+metallic = 0.0
+coat = 0.0
+ior = 1.52
+marble_scale_m = [0.0034, 0.012]
+marble_mix_max = 0.21
+subsurface_weight = 0.08
+subsurface_scale_m = 0.00065
+rim_radius_m = 0.001
+seed = 172
+
+[gold_inlay]
+base = "#c79a51"
+metallic = 0.62
+roughness = 0.47
+line_width_m = [0.00045, 0.001]
+recess_m = 0.00008
+
+[print]
+base = "#f5dfba"
+roughness = 0.58
+coat = 0.0
+ink_height_m = 0.000018
+
+[glass]
+base = "#2d1c12"
+roughness = 0.21
+ior = 1.49
+thickness_m = 0.0018
+ambient_emission = 0.0
+
+[amber]
+base = "#f0a030"
+linear_drive_study = [0.0, 0.22, 0.55, 1.0]
