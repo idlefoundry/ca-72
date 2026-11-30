@@ -415,7 +415,7 @@ def upper(d, glyphs, standalone=False):
     d.text("FILTER CONTOUR", 1697, 663, 19, SAGE)
     d.route("M1412 663 H1588 M1806 663 H1982", control=True, width=1)
     # Feedback is the voice output fed back into the external input preamp.
-    d.route("M2663 500 H2612 V831 H1316 V738 H1307", arrow=True, width=2.2)
+    d.route("M2663 500 H2612 V831 H1338 V738 H1307", arrow=True, width=2.2)
     d.text("VOICE FEEDBACK RETURN", 2180, 804, 18, BRASS)
     d.text("VOICE OUT", 2689, 500, 18, BRASS, align="left")
     d.route("M2808 500 H3000 V797", arrow=True, width=3.5)
