@@ -480,23 +480,35 @@ fn drawers(inv: &mut Inventory) {
     ] {
         inv.screen("exp", &format!("exp.{id}"), window, DISPLAY);
     }
+    let drawer = presets::DrawerScene::default();
+    let drawer_point = |(x, y)| (x, y + presets::DRAWER_TOP);
     for key in PresetKey::ALL {
+        let (x, y) = key.centre();
+        assert_eq!(
+            presets::drawer_hit(&drawer, x, y),
+            Some(presets::DrawerTarget::Key(key))
+        );
         let id = format!("presets.{}", key.legend().to_lowercase().replace(' ', "_"));
         inv.add(
             "presets",
             &id,
             "button",
-            around(key.centre(), key.size()),
+            around(drawer_point((x, y)), key.size()),
             TAB,
         );
     }
     for tab in [Tab::All, Tab::Factory, Tab::Mine, Tab::Favourites] {
+        let (x, y) = presets::tab_centre(tab);
+        assert_eq!(
+            presets::drawer_hit(&drawer, x, y),
+            Some(presets::DrawerTarget::Tab(tab))
+        );
         let id = format!("presets.{}", format!("{tab:?}").to_lowercase());
         inv.add(
             "presets",
             &id,
             "tab",
-            around(presets::tab_centre(tab), (190.0, 31.0)),
+            around(drawer_point((x, y)), (190.0, 31.0)),
             TAB,
         );
     }
@@ -504,14 +516,14 @@ fn drawers(inv: &mut Inventory) {
         "presets",
         "presets.search",
         "field",
-        around(presets::search_centre(), (675.0, 46.0)),
+        around(drawer_point(presets::search_centre()), (675.0, 46.0)),
         VALUE,
     );
     inv.add(
         "presets",
         "presets.update",
         "button",
-        around(presets::update_centre(), (186.0, 53.0)),
+        around(drawer_point(presets::update_centre()), (186.0, 53.0)),
         TAB,
     );
     // The browser repeats its visible row, star and tag templates for user data.
@@ -688,19 +700,46 @@ fn overlays(inv: &mut Inventory, arrangement: &Arrangement) {
             TAB,
         );
         for pin in 0..fx::PINS {
+            let id = format!("{id}.pin{}", pin + 1);
+            let (x, y, w, h) = fx::pin_screen(i, pin);
             inv.add(
                 "fx_pins",
-                &format!("{id}.pin{}", pin + 1),
+                &format!("{id}.value"),
                 "field",
-                around(
-                    (330.0 + i as f64 * 760.0, 1120.0 + pin as f64 * 100.0),
-                    (410.0, 62.0),
-                ),
+                rect((x, y, w - 34.0, h)),
                 VALUE,
+            );
+            inv.add(
+                "fx_pins",
+                &format!("{id}.menu"),
+                "button",
+                rect((x + w - 34.0, y, 34.0, h)),
+                TAB,
+            );
+            let diameter = 2.0 * (art::STD.skirt + 12.0);
+            inv.add(
+                "fx_pins",
+                &id,
+                "knob",
+                around(fx::pin_at(i, pin), (diameter, diameter)),
+                &[
+                    "empty",
+                    "minimum",
+                    "interpolated",
+                    "maximum",
+                    "detent",
+                    "learning",
+                ],
             );
         }
     }
-    inv.rows("fx", &["lock"]);
+    inv.add(
+        "fx",
+        "fx.lock",
+        "button",
+        around(fx::lock_tab(), strip::TAB),
+        TAB,
+    );
     inv.rows(
         "fx_browser",
         &[
