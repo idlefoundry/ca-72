@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3108 925" width="3108" height="925">
+  <title>Pneumatic Works face and static audio manifold</title>
+  <g transform="scale(2)">
+    <rect width="1554" height="65" fill="#442a20"/>
+    <rect y="65" width="1554" height="397.5" fill="#272725"/>
+    <path d="M8 0V462.5M1546 0V462.5" stroke="#684530" stroke-width="16"/>
+    <path d="M104 104V132H417 M188 104V123H417 M272 104V114H417 M356 104H417 M520 101H670V125 M1245 125V81H670V101 M1225 283H1232V125" fill="none" stroke="#8f6d4d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M420 125H1521" fill="none" stroke="#a17b55" stroke-width="10" stroke-linecap="round"/>
+    <path d="M415 99H428V137H415Z M440 116H448V134H440Z M710 116H718V134H710Z M1046 116H1054V134H1046Z M1291 116H1299V134H1291Z" fill="#342f28" stroke="#d2aa78" stroke-width="1.2"/>
+    <path d="M404 127H417 M404 118H417 M404 109H417" fill="none" stroke="#513c2b" stroke-width="1"/>
+    <path d="M453 122L459 125L453 128 M696 122L702 125L696 128 M1032 122L1038 125L1032 128 M1206 122L1212 125L1206 128 M1509 122L1515 125L1509 128 M1134 78L1128 81L1134 84" fill="none" stroke="#272725" stroke-width="1.8"/>
+  </g>
+</svg>

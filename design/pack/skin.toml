@@ -1,0 +1,37 @@
+format = 1
+id = "org.ca72.concept.pneumatic-works"
+name = "Pneumatic Works"
+version = "0.1.0"
+plugin = "ca-72"
+summary = "A cast-iron manifold and oiled walnut case for the CA-72."
+license = "GPL-3.0-or-later"
+license_files = ["LICENSE.txt"]
+
+[[creators]]
+name = "Idle Foundry Ltd."
+role = "layout and drawing"
+
+[[assets]]
+path = "layout.toml"
+origin = "original"
+author = "Idle Foundry Ltd."
+
+[[assets]]
+path = "art/panel.svg"
+origin = "original"
+author = "Idle Foundry Ltd."
+
+[look]
+base = "classic"
+layout = "layout.toml"
+art = "art/panel.svg"
+keyboard_case = "face"
+ticks_and_titles = "quiet"
+
+[look.colours]
+lamp = "#eba353"
+drops = "#e7b775"
+tab_print = "#f2e4ca"
+key_print = "#f2e4ca"
+wheel = "#a17b55"
+velocity = "#e2a866"
