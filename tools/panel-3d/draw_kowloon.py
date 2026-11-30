@@ -367,7 +367,7 @@ class Proof:
         if not compact:
             layers.append(rect(28,1044,3052,712,"url(#smoke)","#484f56",12,2))
             layers += [path("M 365 1060 V 1730","#414c50",2),path("M 45 1747 H 3055","#252f37",2)]
-        for x in (56,3052):
+        for x in (42,3066):
             layers += [path(f"M {x} 151 V 883","#43304a",7),path(f"M {x} 151 V 883",PINK,2)]
             layers.append(path(f"M {x} 152 V 239","#fa85bb",2.8))
         for x in (446,1122,1815,2552,2935):
