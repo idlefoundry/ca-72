@@ -1,9 +1,9 @@
 format = 1
-id = "org.ca72.concept.pneumatic-works"
-name = "Pneumatic Works"
+id = "org.ca72.concept.brass-orrery"
+name = "Brass Orrery"
 version = "0.1.0"
 plugin = "ca-72"
-summary = "A cast-iron manifold and oiled walnut case for the CA-72."
+summary = "A blued-steel astrolabe with a satin-brass audio route for the CA-72."
 license = "GPL-3.0-or-later"
 license_files = ["LICENSE.txt"]
 
@@ -33,5 +33,5 @@ lamp = "#eba353"
 drops = "#e7b775"
 tab_print = "#f2e4ca"
 key_print = "#f2e4ca"
-wheel = "#a17b55"
+wheel = "#ae904d"
 velocity = "#e2a866"

@@ -1,0 +1,199 @@
+# Ink centres in full drawing coordinates, followed by nominal font size.
+[[legend]]
+text = "BRASS ORRERY"
+at = [1554, 55, 36]
+[[legend]]
+text = "OSCILLATORS"
+at = [438, 164, 26]
+[[legend]]
+text = "MIXER"
+at = [1080, 165, 25]
+[[legend]]
+text = "FILTER"
+at = [1685, 224, 30]
+[[legend]]
+text = "AMPLIFIER"
+at = [2288, 227, 26]
+[[legend]]
+text = "MAIN OUTPUT"
+at = [2785, 263, 27]
+[[legend]]
+text = "PERFORMANCE"
+at = [2775, 477, 23]
+[[legend]]
+text = "OSC 1"
+at = [540, 238, 22]
+[[legend]]
+text = "OSC 2"
+at = [470, 344, 22]
+[[legend]]
+text = "OSC 3"
+at = [554, 551, 22]
+[[legend]]
+text = "RANGE"
+at = [365, 344, 19]
+[[legend]]
+text = "RANGE"
+at = [244, 531, 19]
+[[legend]]
+text = "RANGE"
+at = [340, 749, 19]
+[[legend]]
+text = "WAVEFORM"
+at = [756, 150, 19]
+[[legend]]
+text = "WAVEFORM"
+at = [655, 355, 19]
+[[legend]]
+text = "WAVEFORM"
+at = [790, 570, 19]
+[[legend]]
+text = "FREQUENCY"
+at = [446, 574, 19]
+[[legend]]
+text = "FREQUENCY"
+at = [565, 793, 19]
+[[legend]]
+text = "OSC MOD"
+at = [134, 360, 18]
+[[legend]]
+text = "MOD MIX"
+at = [74, 449, 18]
+[[legend]]
+text = "OSC 3 CONTROL"
+at = [133, 796, 17]
+[[legend]]
+text = "VOLUME"
+at = [985, 362, 19]
+[[legend]]
+text = "VOLUME"
+at = [945, 570, 19]
+[[legend]]
+text = "VOLUME"
+at = [994, 775, 19]
+[[legend]]
+text = "ON"
+at = [1153, 218, 18]
+[[legend]]
+text = "ON"
+at = [1116, 421, 18]
+[[legend]]
+text = "ON"
+at = [1155, 634, 18]
+[[legend]]
+text = "WHITE"
+at = [904, 756, 16]
+[[legend]]
+text = "PINK"
+at = [924, 894, 16]
+[[legend]]
+text = "NOISE"
+at = [1035, 914, 19]
+[[legend]]
+text = "ON"
+at = [1198, 867, 18]
+[[legend]]
+text = "EXTERNAL INPUT"
+at = [1310, 713, 18]
+[[legend]]
+text = "ON"
+at = [1510, 867, 18]
+[[legend]]
+text = "OVERLOAD"
+at = [1625, 872, 17]
+[[legend]]
+text = "CUTOFF"
+at = [1515, 267, 19]
+[[legend]]
+text = "EMPHASIS"
+at = [1695, 253, 19]
+[[legend]]
+text = "CONTOUR AMOUNT"
+at = [1880, 268, 18]
+[[legend]]
+text = "MODE"
+at = [1387, 551, 18]
+[[legend]]
+text = "POLES"
+at = [1800, 525, 18]
+[[legend]]
+text = "FILTER MOD"
+at = [1960, 553, 18]
+[[legend]]
+text = "FILTER CONTOUR"
+at = [1820, 567, 19]
+[[legend]]
+text = "ATTACK"
+at = [1384, 638, 18]
+[[legend]]
+text = "DECAY"
+at = [1794, 749, 18]
+[[legend]]
+text = "SUSTAIN"
+at = [1908, 763, 18]
+[[legend]]
+text = "KEY CONTROL 1"
+at = [1740, 845, 17]
+[[legend]]
+text = "KEY CONTROL 2"
+at = [1915, 861, 17]
+[[legend]]
+text = "LOUDNESS CONTOUR"
+at = [2288, 269, 18]
+[[legend]]
+text = "ATTACK"
+at = [2136, 470, 19]
+[[legend]]
+text = "DECAY"
+at = [2400, 478, 19]
+[[legend]]
+text = "SUSTAIN"
+at = [2145, 664, 19]
+[[legend]]
+text = "A-440"
+at = [2376, 586, 19]
+[[legend]]
+text = "FEEDBACK"
+at = [2376, 855, 19]
+[[legend]]
+text = "VOLUME"
+at = [2548, 375, 19]
+[[legend]]
+text = "ON"
+at = [2890, 409, 19]
+[[legend]]
+text = "TUNE"
+at = [2680, 671, 19]
+[[legend]]
+text = "GLIDE"
+at = [2880, 681, 19]
+[[legend]]
+text = "QUALITY"
+at = [2645, 870, 19]
+[[legend]]
+text = "ULTRA"
+at = [2569, 721, 16]
+[[legend]]
+text = "HI"
+at = [2571, 778, 16]
+[[legend]]
+text = "LO"
+at = [2572, 835, 16]
+[[legend]]
+text = "PHONES"
+at = [2893, 856, 17]
+[[legend]]
+text = "POWER"
+at = [3002, 855, 18]
+[[legend]]
+text = "VOICE SUM / SPREAD"
+at = [2640, 212, 17]
+[[legend]]
+text = "HOST AUX"
+at = [1245, 903, 17]
+[[legend]]
+text = "FEEDBACK RETURN"
+at = [2158, 878, 17]
+[[legend]]
+text = "OUT"
+at = [3010, 300, 17]
