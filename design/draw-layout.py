@@ -118,12 +118,15 @@ def control(c, dy=0, stock_art=None):
     elif kind in {"display", "row"}:
         body = rect(l, t, width, height, "#192c30", 8, "#a5a79a")
         dot_matrix = {
-            "rail.name": ("dot-matrix", 600, 46), "keyboard_range": ("key-range", 151, 29),
+            "rail.name": ("dot-matrix", 600, 46), "keyboard_range": ("key-range", 189, 29),
             "exp.input": ("input", 190, 37), "exp.last": ("last", 190, 37),
             "exp.modulates": ("modulates", 270, 39),
+            "standalone.tempo": ("tempo", 234, 46),
         }
         if surface == "lfo" and identifier.endswith(".modulates"):
             dot_matrix[identifier] = ("modulates", 270, 39)
+        if surface == "macro":
+            dot_matrix[identifier] = ("macro-name", 138, 24)
         segments = {
             "arp_rate.readout": "sixteen", "arp_octaves.readout": "one",
             "arp_gate.readout": "fifty", "arp_swing.readout": "zero",
@@ -132,18 +135,20 @@ def control(c, dy=0, stock_art=None):
             "velocity_curve.readout": "one", "velocity_floor.readout": "zero",
             "global.auto": "on", "global.detune": "zero", "global.drive": "zero",
             "global.entropy": "zero", "global.inner": "zero", "global.level": "hundred",
-            "global.voices": "four", "global.width": "fifty", "standalone.tempo": "tempo",
+            "global.voices": "four", "global.width": "fifty",
         }
         if stock_art is not None and identifier in dot_matrix:
             name, sample_w, sample_h = dot_matrix[identifier]
             body += stock_image(stock_art / f"{name}.png", x - sample_w / 2, y - sample_h / 2, sample_w, sample_h)
         elif stock_art is not None and identifier in segments:
-            sample_w = min(width - 10, (height - 8) * 198 / 84)
-            sample_h = sample_w * 84 / 198
-            name = f"seven-{segments[identifier]}.png"
+            three = surface in {"arp", "global"}
+            glass_width = 154 if three else 198
+            sample_w = min(width - 10, (height - 8) * glass_width / 84)
+            sample_h = sample_w * 84 / glass_width
+            name = f"{'three' if three else 'seven'}-{segments[identifier]}.png"
             body += stock_image(stock_art / name, x - sample_w / 2, y - sample_h / 2, sample_w, sample_h)
-            if identifier in {"global.auto", "standalone.tempo"}:
-                body += caption(x, b + (13 if surface == "global" else 10), label, 18)
+            if identifier == "global.auto":
+                body += caption(x, b + 13, label, 18)
         else:
             label = {"rail.name": "PRESET NAME", "keyboard_range": "KEY RANGE"}.get(identifier, label)
             body += caption(x, y, label, min(23, (width - 12) / (len(label) * .61)), "#ffbe67")
