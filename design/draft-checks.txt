@@ -1,0 +1,24 @@
+Base and first commit
+a561a27e135c699823a4360534b3fca5af26348a
+1d60a1168f505af576ec13dbd71be37d8507eae8 Define Streamline Broadcast design brief
+
+Verified inputs (paths relative to home)
+d0b7b40fb426eba7f960c7a68e7dcf9342dfdabf774e6dcdf19c7b3d9d0b6339  plugin-ui-themes/inputs/themes-50.md
+6926c1c782ed2cdf2833bdaa4944d8830eda74ace40bacc0ca1e52ea9a4ef609  plugin-ui-themes/inputs/theme-entries.md
+a91c764630418ed76c2108378bfab488a091e947f1c4ef08c8024851fb9802eb  plugin-ui-themes/inputs/overnight-brief.md
+939e2ffdd0b2f8f2f03bf6dd0ba8b6da6346010f4a365c479f83e1a8e465e35f  plugin-ui-themes/inputs/inventories/ca-72.toml
+fff4caf5f61e2d1e0b99442bbf8f459fd4d9826f338dce8ffc8cedf2a3470df2  .agents/skills/themed-3d-plugin-ui/SKILL.md
+05a85f72ba5d7190f642a8d42790c224869e56db20a9f3fb187c56abf7214c94  .agents/skills/vst-3d-ui/SKILL.md
+Exact theme entry matches canonical source, synced entry and brief.
+
+Drawing and declaration comparison
+Snapshot SHA-256 939e2ffdd0b2f8f2f03bf6dd0ba8b6da6346010f4a365c479f83e1a8e465e35f
+449 unique snapshot rows across 25 inventories
+155 mapped parameter IDs of 158 source field IDs, 3 exclusions
+310 snapshot rows without parameters
+53 upper entries, in bounds, no overlapping draft primary bounding boxes
+upper: minimum caption separation 0.63 cap heights (osc1_shape_mod / osc2_waveform)
+standalone upper: minimum caption separation 0.63 cap heights (osc1_shape_mod / osc2_waveform)
+plug-in rail: minimum caption separation 0.91 cap heights (rail.panel / rail.global)
+standalone rail: minimum caption separation 0.91 cap heights (rail.panel / rail.global)
+15 SVG documents parsed with unique internal IDs. No pixel, render or runtime claims.

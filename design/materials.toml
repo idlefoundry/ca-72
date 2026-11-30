@@ -1,0 +1,75 @@
+# Draft starting values for tools/panel-3d shaders. Lengths are millimetres.
+# Hex values are sRGB; convert with studio_rig.hex_to_lin for Principled BSDF.
+[phenolic_shell]
+base = "#572634"
+dark = "#45202A"
+roughness = 0.42
+roughness_variation = 0.04
+ior = 1.54
+metallic = 0.0
+coat_weight = 0.0
+filler_pitch_mm = 0.24
+filler_bump_mm = 0.014
+edge_radius_mm = 5.0
+
+[phenolic_face]
+base = "#40202A"
+roughness = 0.52
+roughness_variation = 0.035
+ior = 1.54
+metallic = 0.0
+coat_weight = 0.0
+filler_pitch_mm = 0.22
+filler_bump_mm = 0.01
+
+[phenolic_rail]
+base = "#2B1720"
+roughness = 0.54
+ior = 1.54
+metallic = 0.0
+coat_weight = 0.0
+
+[nickel]
+base = "#B8ADA6"
+metallic = 1.0
+roughness = 0.35
+edge_roughness = 0.27
+anisotropy = 0.23
+brush_pitch_mm = 0.075
+brush_bump_mm = 0.002
+edge_radius_mm = 0.65
+rib_relief_mm = 0.40
+
+[legend]
+base = "#F5E5C5"
+roughness = 0.55
+metallic = 0.0
+coat_weight = 0.0
+ink_relief_mm = 0.012
+minimum_texture_width = 5570
+
+[knob_and_key]
+dark_base = "#32252A"
+cream_base = "#DACEB5"
+witness = "#F5E5C5"
+metallic = 0.0
+roughness = 0.48
+coat_weight = 0.0
+bevel_mm = 0.85
+white_key_travel_mm = 3.0
+black_key_travel_mm = 2.6
+rocker_throw_degrees = 7.0
+
+[glass]
+base = "#201114"
+roughness = 0.18
+ior = 1.50
+thickness_mm = 1.8
+# The blank aperture is static; the existing amber masks are composited live.
+
+[lamp]
+bezel = "#443438"
+lens = "#5C2722"
+ior = 1.48
+roughness = 0.27
+drive_samples = [0.0, 0.22, 0.55, 1.0]
