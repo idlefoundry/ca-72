@@ -676,26 +676,7 @@ fn overlays(inv: &mut Inventory, arrangement: &Arrangement) {
         art::tempo_window(arrangement.plate_at()),
         VALUE,
     );
-    inv.rows(
-        "standalone_settings",
-        &[
-            "audio_backend",
-            "output_device",
-            "output_channels",
-            "external_input",
-            "input_channels",
-            "sample_rate",
-            "buffer_size",
-            "midi_inputs",
-            "midi_channel",
-            "tempo",
-            "menu_choice",
-            "apply_done",
-            "cancel",
-            "error",
-            "tempo_source",
-        ],
-    );
+    standalone_settings(inv);
     for i in 0..fx::SLOTS {
         let id = format!("fx.slot{}", i + 1);
         inv.add(
@@ -797,4 +778,70 @@ fn overlays(inv: &mut Inventory, arrangement: &Arrangement) {
             "settings_status",
         ],
     );
+}
+
+fn standalone_settings(inv: &mut Inventory) {
+    use ca72_plugin::standalone_dialog::{self as d, Action, MenuLayout};
+
+    let mut add = |id: &str, label: &str, kind, [l, t, r, b]: d::Rect, states| {
+        let geometry = rect((l, t, r - l, b - t));
+        inv.add(
+            "standalone_settings",
+            &format!("standalone_settings.{id}"),
+            kind,
+            geometry,
+            states,
+        )
+        .label = label.into();
+    };
+    for (index, (id, label)) in d::ROWS.into_iter().enumerate() {
+        add(
+            id,
+            label,
+            "field",
+            d::row_bounds(index),
+            &["rest", "focused", "open", "selected"],
+        );
+    }
+    for action in Action::ALL {
+        let states: &[&str] = match action {
+            Action::Refresh => &["released", "focused", "pressed"],
+            Action::Cancel => &["released", "focused", "pressed"],
+            Action::ApplyDone => &[
+                "done", "apply", "applying", "disabled", "focused", "pressed",
+            ],
+        };
+        add(
+            action.id(),
+            action.label(false),
+            "button",
+            action.bounds(),
+            states,
+        );
+    }
+    // Repeatable device/menu rows: the template is the ten-row TEMPO menu.
+    // Each live menu obtains the same regions using its own row and visible count.
+    let menu = MenuLayout::new(d::ROWS.len() - 1, d::MENU_LIMIT);
+    add("menu_choice", "CHOICE", "row", menu.choice(0), ROW);
+    add(
+        "menu_previous",
+        "PREVIOUS PAGE",
+        "button",
+        menu.page(true),
+        TAB,
+    );
+    add("menu_next", "NEXT PAGE", "button", menu.page(false), TAB);
+    for (id, label, y) in [
+        ("audio_backend", "AUDIO BACKEND", d::Y + 153.0),
+        ("status", "STATUS", d::STATUS_Y),
+        ("error", "ISSUE", d::STATUS_Y + 67.0),
+    ] {
+        add(
+            id,
+            label,
+            "display",
+            [d::X + 55.0, y - 31.0, d::X + d::WIDTH - 55.0, y + 9.0],
+            &["blank", "live"],
+        );
+    }
 }

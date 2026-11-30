@@ -4,6 +4,8 @@
 from collections import Counter, defaultdict
 from functools import lru_cache
 from math import hypot, pi, sin
+from io import BytesIO
+import subprocess
 import json
 from pathlib import Path
 import sys
@@ -120,18 +122,39 @@ def inset(rect, n):
 
 
 def braided_lead(image, points, colors):
-    for a,b in zip(points,points[1:]):
-        length = hypot(b[0]-a[0],b[1]-a[1])
-        if length == 0:
+    """Round sheath with opposed helical stitches and a cast shadow."""
+    samples = [points[0]]
+    for i, (b, c) in enumerate(zip(points, points[1:])):
+        a, d = points[max(0,i-1)], points[min(i+2,len(points)-1)]
+        count = max(8, int(hypot(c[0]-b[0],c[1]-b[1])/2))
+        for n in range(1,count+1):
+            t = n/count
+            samples.append(tuple(.5*((2*b[k])+(-a[k]+c[k])*t+
+                (2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+
+                (-a[k]+3*b[k]-3*c[k]+d[k])*t*t*t) for k in (0,1)))
+    draw = ImageDraw.Draw(image)
+    coords = lambda ps: [tuple(map(px,p)) for p in ps]
+    draw.line(coords([(x+2,y+3.5) for x,y in samples]), fill=(22,17,14,185), width=px(11), joint="curve")
+    draw.line(coords(samples), fill="#3b2d24", width=px(9), joint="curve")
+    draw.line(coords(samples), fill=colors[0], width=px(6.7), joint="curve")
+    length = 0
+    next_stitch = 0
+    for a,b in zip(samples,samples[1:]):
+        distance = hypot(b[0]-a[0],b[1]-a[1])
+        if distance == 0:
             continue
-        line(image,(a,b),colors[0],3.5)
-        for step in range(0,round(length),7):
-            start = step / length
-            end = min(1,(step+4)/length)
-            def at(t):
-                return (a[0] + t*(b[0]-a[0]), a[1] + t*(b[1]-a[1]))
-            line(image,(at(start),at(end)),colors[1],1.5)
-
+        dx,dy = (b[0]-a[0])/distance,(b[1]-a[1])/distance
+        while next_stitch <= length + distance:
+            along = next_stitch-length
+            x,y = a[0]+dx*along,a[1]+dy*along
+            sign = 1 if round(next_stitch/5.0)%2 else -1
+            draw.line(coords([(x+dy*2.9-dx*2.4,y-dx*2.9-dy*2.4),
+                              (x+dx*2.4-dy*2.9,y+dy*2.4+dx*2.9)]),
+                      fill=colors[1] if sign > 0 else "#92765c", width=max(1,px(1.2)))
+            next_stitch += 5.0
+        length += distance
+    for x,y in (points[0],points[-1]):
+        draw.ellipse(pixel_box((x-5,y-5,x+5,y+5)),fill="#302b25",outline="#af8a64",width=px(1.5))
 
 def status_lamp(image, center, value):
     # Compact linear-light falloff atop the physical lens. A separate layer retains the bezel.
@@ -150,12 +173,14 @@ def status_lamp(image, center, value):
             image.putpixel((col,row), (*rgb,max(a,round(255*k))))
 
 
-def compose_hero():
-    raw = Image.open(OUT / "cycles-hero.png").convert("RGBA")
+def compose_hero(hosted=False):
+    raw = Image.open(OUT / ("cycles-hosted.png" if hosted else "cycles-hero.png")).convert("RGBA")
     assert raw.size == (W,H)
     layer = Image.new("RGBA", (W,H))
-    ink_asset(layer, "display-preset.png", (262, 955, 1844, 1005), "preset", height=34)
-    ink_asset(layer, "display-tempo.png", BY_ID["standalone.tempo"]["hit"], "tempo", height=32)
+    ink_asset(layer, "display-preset.png", (262,955,1944 if hosted else 1844,1005),
+              "host preset" if hosted else "preset", height=34)
+    if not hosted:
+        ink_asset(layer, "display-tempo.png", BY_ID["standalone.tempo"]["hit"], "tempo", height=32)
     ink_asset(layer, "display-range.png", BY_ID["keyboard_range"]["hit"], "keyboard range",
               inset=3, height=22)
     x,y = xy("quality_indicator")
@@ -164,16 +189,17 @@ def compose_hero():
     for i in range(1,7):
         status_lamp(layer, xy(f"velocity_lamp.{i}"), .42)
 
-    # The cloth lead crosses only the modulation lane, below the cast audio manifold.
-    colors = ("#57473d", "#c9aa86")
-    braided_lead(layer, [(334,820),(343,860),(552,860),(552,845)], colors)
-    braided_lead(layer, [(343,860),(351,917),(2083,917),(2083,550),(2021,550)], colors)
-    braided_lead(layer, [(2061,674),(2061,394),(2036,394)], colors)
-    braided_lead(layer, [(2444,348),(2450,348),(2450,273)], colors)
-    layer.save(OUT / "dynamic-ink.png")
-    Image.alpha_composite(raw, layer).convert("RGB").save(OUT / "hero.png")
-    return Image.open(OUT / "hero.png").convert("RGBA")
-
+    # Modulation exits the bottom side of its control, with a slack loop beside the cap.
+    colors = ("#806349", "#ceb898")
+    braided_lead(layer, [(330,829),(350,873),(414,893),(482,872),(548,851)], colors)
+    braided_lead(layer, [(350,873),(378,913),(775,919),(1370,920),(2052,918),
+                         (2080,852),(2081,658),(2076,570),(2021,550)], colors)
+    braided_lead(layer, [(2061,674),(2062,492),(2054,401),(2036,394)], colors)
+    braided_lead(layer, [(2429,350),(2445,341),(2446,313),(2445,274)], colors)
+    layer.save(OUT / ("hosted-ink.png" if hosted else "dynamic-ink.png"))
+    result = Image.alpha_composite(raw, layer)
+    result.convert("RGB").save(OUT / ("hero-hosted.png" if hosted else "hero.png"))
+    return result
 
 def paint_field(image, entry, words, size=21, *, selected=False):
     rect = inset(entry["hit"], 3)
@@ -184,7 +210,8 @@ def paint_field(image, entry, words, size=21, *, selected=False):
     else:
         box(image, rect, ("#8a6140" if selected else "#473626"), BRASS)
         ink = INK
-    caption(image,(cx,cy),words,size,ink,width=rect[2]-rect[0]-10)
+    max_size = max(13, int((rect[3]-rect[1])*.58))
+    caption(image,(cx,cy),words,min(size,max_size),ink,width=rect[2]-rect[0]-14)
 
 
 def pot(image, entry, caption_text):
@@ -214,7 +241,30 @@ def scope(image, entry, i):
     line(image,pts,"#cba37a",1.8)
 
 
+ACTIVE_RAIL = {"keys":"keys", "plugin":"keys", "global":"global", "lfo":"lfo", "exp":"exp",
+               "arp":"arp", "fx":"fx", "fx-pins":"fx", "fx-browser":"fx", "macro":"macro",
+               "presets":"name", "preset-list":"name", "preset-edit":"name", "midi-list":"name",
+               "settings":"settings", "settings-submenu":"settings", "compact":"panel",
+               "standalone":"keys", "wheels":"global"}
+
+
+def rail_state(image, target, hosted=False):
+    if target == "name":
+        box(image,(286,996,1820,1002),"#9e6840",radius=2)
+        return
+    x,y = (2512+100,980) if hosted and target == "keys" else xy("rail."+target)
+    # The light is in the upper lip, leaving both the real engraving and the face visible.
+    box(image,(x-27,y-27,x+27,y-20),"#624129",radius=3)
+    box(image,(x-18,y-25,x+18,y-22),"#f6c183",radius=2)
+    if target in {"fx","arp"}:
+        x2,y2 = xy("rail.keys")
+        box(image,(x2-15,y2-25,x2+15,y2-23),"#9a7251",radius=2)
+
+
 def save(image, name):
+    image = image.copy()
+    if name in ACTIVE_RAIL:
+        rail_state(image,ACTIVE_RAIL[name],hosted=name=="plugin")
     image = image.convert("RGB")
     image.save(OUT / "plates" / f"{name}.png", compress_level=4)
     size = (1380, round(image.height*1380/image.width))
@@ -244,6 +294,10 @@ def hardware_page(image, surface, shorts, values, title, *, x0=370, bottom=1769,
             ink_asset(result,f"digits-{values[key]}.png",inset(e["hit"],3),key,inset=5,height=37)
         elif kind in {"knob","selector"}:
             pot(result,e,"" if original_print else words)
+        elif surface == "lfo" and key.endswith("_mode"):
+            x,y = e["pos"]
+            box(result,(x-15,y-8,x+15,y+8),"#2a2118",BRASS)
+            box(result,(x-4,y-7,x+8,y+6),BRASS)
         elif kind == "jack":
             x,y = e["pos"]
             draw = ImageDraw.Draw(result)
@@ -281,29 +335,34 @@ def deck(image, x0, x1, y0, y1, title):
     caption(image,(x0+23,y0+25),title,25,align="left")
 
 
-def overlay(image, label, columns, spans=None):
-    """A set of opened menu or dialog exemplars on the lower drawer area."""
-    result = panel(image,"",x0=16)
-    spans = spans or [1]*len(columns)
-    maxw = 2990
-    x = 59
-    for (heading, rows),span in zip(columns,spans):
-        w = maxw*span/sum(spans)-20
-        y = 1085
-        deck(result,x,x+w,y,1707,heading)
-        pitch = min(56, 541 / len(rows))
+def overlay(image, name, label, columns):
+    """Contextual concept popups over the panel that opens them."""
+    x, y, max_width = {
+        "settings": (1530,1023,1510), "settings-submenu": (1070,1023,1965),
+        "parameter-menu": (426,490,1650), "lfo-menu": (455,1160,2050),
+        "modulation-overlay": (740,420,1950), "fx-browser": (435,1160,2240),
+        "preset-edit": (133,1080,2250), "preset-list": (130,1055,2440),
+        "midi-list": (190,1055,1515), "notices": (420,572,2240),
+    }[name]
+    result = image.copy()
+    if name == "notices":
+        result.alpha_composite(Image.new("RGBA",result.size,(13,10,8,104)))
+    w = max_width/len(columns)-12
+    for heading, rows in columns:
+        pitch = min(48, 500/len(rows))
+        bottom = y+86+pitch*len(rows)
+        deck(result,x,x+w,y,bottom,heading)
         for i,item in enumerate(rows):
             words,value = item if isinstance(item,tuple) else (item,"")
-            yy = y+82+pitch*i
+            yy = y+79+pitch*i
             if i % 2 == 0:
-                box(result,(x+15,yy-pitch*.43,x+w-15,yy+pitch*.43),"#2b241d",radius=4)
-            caption(result,(x+30,yy),words,24,bold=False,width=w*.62,align="left")
+                box(result,(x+12,yy-pitch*.42,x+w-12,yy+pitch*.42),"#2b241d",radius=4)
+            caption(result,(x+24,yy),words,23,bold=False,width=w*(.60 if value else .88),align="left")
             if value:
-                caption(result,(x+w*.81,yy),value,20,AMBER,width=w*.35)
-        x += w+20
-    caption(result,(61,1737),label,17,"#c8ab87",align="left")
+                caption(result,(x+w*.78,yy),value,19,AMBER,width=w*.41)
+        x += w+12
+    caption(result,(63,1741),label,17,"#c8ab87",align="left")
     return result
-
 
 def titles_for_lfo():
     labels = {}
@@ -320,40 +379,49 @@ def review_crops(image):
         ("walnut-and-brass",(60,8,925,134)),
         ("manometer-and-feedback",(1194,604,1421,891)),
         ("quality-and-power",(2508,688,3080,924)),
-        ("preset-dot-field",(852,944,1262,1016)),
+        ("preset-dot-field",(850,944,1262,1016)),
         ("filter-and-cloth",(1420,349,2101,917)),
     ]:
         image.crop(pixel_box(rect)).save(OUT / "crops" / f"{name}.png")
 
 
+def raster_captions():
+    mask_file = OUT/"caption-ink-mask.png"
+    with Image.open(mask_file) as frame:
+        alpha = frame.getchannel("A").point(lambda v: 255 if v >= 48 else 0)
+    with (OUT/"checks/caption-centering.tsv").open("w") as report:
+        print("id\tdelta_x_4k\tdelta_y_4k\tink_height_4k",file=report)
+        for entry in SURFACES["rail"] + SURFACES["standalone"]:
+            if entry["kind"] != "button":
+                continue
+            x,y = entry["pos"]
+            l,t,r,b = pixel_box(inset(entry["hit"],3))
+            a,c,d,e = alpha.crop((l,t,r,b)).getbbox()
+            dx = (l+(a+d)/2)-(x*SCALE)
+            dy = (t+(c+e)/2)-(H/2+(y-1775/2)*SCALE)
+            print(f"{entry['id']}\t{dx:.3f}\t{dy:.3f}\t{e-c}",file=report)
+            assert max(abs(dx),abs(dy)) <= 1, (entry["id"],dx,dy)
+
+
+raster_captions()
 image = compose_hero()
+hosted = compose_hero(hosted=True)
 save(image,"keys")
+save(hosted,"plugin")
+rail_states = image.copy()
+with Image.open(OUT/"rail-held.png") as held:
+    rail_states.paste(held, tuple(map(px,(2*1205,2*470))))
+rail_state(rail_states,"keys")
+x,y = xy("rail.lfo")
+box(rail_states,(x-37,y-25,x+37,y+25),None,"#e7c49b",radius=4)
+x,y = xy("rail.arp")
+box(rail_states,(x-18,y-25,x+18,y-22),"#9a7251",radius=2)
+save(rail_states,"rail-states")
 compact = image.crop((0,0,W,px(BAY_Y)))
 for n in range(3):
     x = 3071 + 7*n
     line(compact, ((x, BAY_Y-4), (x+15, BAY_Y-19)), BRASS, 2)
 save(compact,"compact")
-save(image,"standalone")
-
-# The hosted instrument has the wider native preset window and no standalone corner or FX key.
-hosted = image.copy()
-hosted.paste(hosted.crop(pixel_box((1550, 8, 2228, 120))), pixel_box((2325,8,3003,120))[:2])
-box(hosted,(15,RAIL_Y,3093,BAY_Y),WOOD,RULE,radius=2)
-fixtures = json.loads((OUT/"source-layout/lower.json").read_text())["controls"]
-for fixture in fixtures:
-    if fixture["kind"] == "rail_key":
-        x,y,w = fixture["x"],RAIL_Y+fixture["y"],fixture["w"]
-        words = {"keyboard":"KEYS","mpe":"EXP","star":"FAV","prev":"<","next":">",
-                 "settings":"SET"}.get(fixture["param"],fixture["param"].upper())
-        box(hosted,(x-w/2,y-26,x+w/2,y+26),BRASS,RULE)
-        caption(hosted,(x,y),words,18,"#241b14")
-    elif fixture.get("param") == "preset_name":
-        x,y,w,h = (fixture[key] for key in ("x","y","w","h"))
-        y += RAIL_Y
-        rect = (x-w/2,y-h/2,x+w/2,y+h/2)
-        glass(hosted,rect)
-        ink_asset(hosted,"display-preset.png",rect,"host preset",height=34)
-save(hosted,"plugin")
 review_crops(image)
 
 global_values = {f"global.{k}":v for k,v in
@@ -366,7 +434,16 @@ global_panel = hardware_page(image,"global",{
     "global.auto_gain.on":"AUTO GAIN",
 },global_values,"GLOBAL",original_print="lower-print.png")
 save(global_panel,"global")
-save(global_panel,"wheels")
+wheels = global_panel.copy()
+vx,vy = xy("velocity_jack")
+braided_lead(wheels,[(vx,vy),(112,vy+64),(137,1248),(137,1013),(101,998)],
+             ("#8a6659","#d5b49d"))
+pitch_x,pitch_y = xy("pitch_wheel")
+line(wheels,((pitch_x-32,pitch_y),(pitch_x+32,pitch_y)), "#d7b384",3)
+box(wheels,(387,1140,945,1237), "#36291f",BRASS)
+caption(wheels,(421,1166),"VELOCITY",22,align="left")
+caption(wheels,(421,1204),"Cutoff  +25%",19,AMBER,align="left")
+save(wheels,"wheels")
 
 lfo = hardware_page(image,"lfo",titles_for_lfo(),{},"LFO",original_print="page-lfo-print.png")
 save(lfo,"lfo")
@@ -400,8 +477,21 @@ for i in range(1,5):
         fx_names[f"fx.slot{i}.pin{pin}.value"] = (("MIX","TIME","FEEDBACK","COLOR")[pin-1] if i == 1 else "-")
         fx_names[f"fx.slot{i}.pin{pin}.menu"] = "+"
         fx_names[f"fx.slot{i}.pin{pin}"] = ""
-save(hardware_page(image,"fx",fx_names,{},"FX • STANDALONE",bottom=1212),"fx")
-save(hardware_page(image,"fx_pins",fx_names,{},"FX • PINNED CONTROLS",bottom=1411),"fx-pins")
+def post_output_pipe(frame):
+    line(frame,((485,1183),(2962,1183)),"#151612",15)
+    line(frame,((485,1183),(2962,1183)),"#5e5648",9)
+    for x in (955,1574,2197,2807):
+        box(frame,(x-6,1173,x+6,1193),BRASS,"#291e14",radius=2)
+        line(frame,((x+29,1178),(x+36,1183),(x+29,1188)),BRASS,2)
+    for x, label in ((475,"MAIN OUT"),(2991,"OUT")):
+        box(frame,(x-52,1168,x+54,1198),"#27241f",RULE)
+        caption(frame,(x+1,1183),label,15)
+    return frame
+
+
+fx = post_output_pipe(hardware_page(image,"fx",fx_names,{},"FX • STANDALONE",bottom=1220))
+save(fx,"fx")
+save(post_output_pipe(hardware_page(image,"fx_pins",fx_names,{},"FX • PINNED CONTROLS",bottom=1411)),"fx-pins")
 
 preset = hardware_page(image,"presets",{
     "presets.search":"SEARCH", "presets.midi_learn":"MIDI MAP","presets.favourites":"FAVORITES",
@@ -463,23 +553,51 @@ overlays = {
         ("STATUS",["Real-time audio unavailable","ULTRA mode notice","Settings saved","MIDI assigned","Update available"]),
         ("STANDALONE ERROR",["Audio output couldn't open","Close"]),
     ]),
-    "standalone-settings": ("STANDALONE AUDIO & MIDI SETTINGS", [
-        ("AUDIO",[("Backend","Default"),("Output Device","System default"),("Output Channels","1 / 2"),("External Input","None"),("Input Channels","1 / 2"),("Sample Rate","48 kHz"),("Buffer","256")]),
-        ("MIDI AND CLOCK",[("MIDI inputs","Automatic"),("Channel","All"),("Tempo Source","Internal"),("Tempo","120 BPM"),("Status","Ready"),("Cancel",""),("Apply / Done","")]),
-    ]),
+
 }
 for name,(label,columns) in overlays.items():
-    save(overlay(image,label,columns),name)
+    base = lfo if name == "lfo-menu" else fx if name == "fx-browser" else image
+    save(overlay(base,name,label,columns),name)
+
+
+def standalone_dialog(state):
+    """Use the product's checked modal SVG and its real positions, dressed in the theme palette."""
+    svg = (OUT/"native-dialog"/f"{state}.svg").read_text()
+    for native,pneumatic in {
+        "#08090b":"#100d09","#1f2228":"#2e261e","#4a4640":"#9d764f","#f0a030":"#e5ae6d",
+        "#15171b":"#211b16","#3a3022":"#55402d","#82715c":"#aa8052","#a6a5a1":"#c0aa90",
+    }.items():
+        svg = svg.replace(native,pneumatic)
+    png = subprocess.check_output(["rsvg-convert","--width",str(W),"--height",str(H)],input=svg.encode())
+    with Image.open(BytesIO(png)) as layer:
+        return Image.alpha_composite(image,layer.convert("RGBA"))
+
+
+save(standalone_dialog("refresh-focus"),"standalone-settings")
+save(standalone_dialog("tempo-list"),"standalone-settings-menu")
+save(standalone_dialog("apply-error"),"standalone-settings-error")
+
+standalone = image.copy()
+with Image.open(OUT/"standalone-held.png") as held:
+    # Native OptiX crop of the held PANIC cap and surrounding case, aligned to its source bounds.
+    standalone.paste(held, tuple(map(px,(2*1205,2*10))))
+ink_asset(standalone,"display-tempo.png",BY_ID["standalone.tempo"]["hit"],"tempo held",height=32)
+x,y = xy("standalone.panic")
+box(standalone,(x-19,y+20,x+19,y+25),"#e9b675",radius=3)
+deck(standalone,2350,3020,145,406,"TEMPO")
+for i, text in enumerate(("120 BPM","Modulates: none","Available sources")):
+    caption(standalone,(2390,231+55*i),text,22,align="left")
+save(standalone,"standalone")
 
 # Each of the canonical source surfaces appears as its own plate or in an identified composition.
 coverage = {
     "upper":"keys; compact", "wheels":"wheels", "keys":"keys", "global":"global",
     "lfo":"lfo", "macro":"macro", "exp":"exp", "arp":"arp", "fx":"fx", "fx_pins":"fx-pins",
-    "rail":"keys; plugin; compact", "window":"keys; compact", "standalone":"standalone",
+    "rail":"keys; plugin; compact; rail-states", "window":"keys; compact", "standalone":"standalone",
     "presets":"presets", "preset_list":"preset-list; presets", "preset_edit":"preset-edit",
     "midi_list":"midi-list", "settings":"settings", "settings_submenu":"settings-submenu",
     "parameter_menu":"parameter-menu", "lfo_menu":"lfo-menu", "modulation_overlay":"modulation-overlay; keys",
-    "notices":"notices", "standalone_settings":"standalone-settings", "fx_browser":"fx-browser",
+    "notices":"notices", "standalone_settings":"standalone-settings; standalone-settings-menu; standalone-settings-error", "fx_browser":"fx-browser",
 }
 assert set(coverage) == set(SURFACES), set(SURFACES) ^ set(coverage)
 with (OUT / "checks/plate-coverage.tsv").open("w") as report:
@@ -491,7 +609,7 @@ with (OUT / "checks/dot-centering.tsv").open("w") as report:
     for row in CENTERING:
         print(*row,sep="\t",file=report)
 
-for part in ("switch", "keys"):
+for part in ("switch", "keys", "keys-rake"):
     a = Image.open(OUT/f"{part}-released.png")
     b = Image.open(OUT/f"{part}-pressed.png")
     assert a.size == b.size and ImageChops.difference(a,b).getbbox()
@@ -512,6 +630,6 @@ for i,(state,label) in enumerate([("lo","LO"),("hi","HI"),("ultra","ULTRA")]):
 quality.convert("RGB").save(OUT/"quality-states.png")
 
 expected = (len(MANIFEST),len({p for c in MANIFEST for p in c["param"]}),sum(not c["param"] for c in MANIFEST))
-assert expected == (449,155,310)
+assert expected == (452,155,313)
 print(f"{expected} actual inventory; {len(coverage)} source surfaces; {len(CENTERING)} centred live ink samples.")
 print("Non-parameter types:", dict(sorted(Counter(c["kind"] for c in MANIFEST if not c["param"]).items())))
