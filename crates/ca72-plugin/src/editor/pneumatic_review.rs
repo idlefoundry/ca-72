@@ -295,8 +295,7 @@ fn pneumatic_preview_replay() {
                     c.param
                 };
                 let (_, ptr, _) = bindings.iter().find(|(key, _, _)| key == id).unwrap();
-                // The active editor owns these pointers through the test runner's Arc.
-                let before_value = unsafe { ptr.unmodulated_normalized_value() };
+                let before_value = param(&params, c.param).expect(c.param).value();
                 let [l, t, r, b] = art::bounds(&c.kind);
                 let surface = pneumatic_witness::pixels(e, [x + l, y + t, x + r, y + b]);
                 let before = window_frame(e).clone_rect(surface).expect(c.param);

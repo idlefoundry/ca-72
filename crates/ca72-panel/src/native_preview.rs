@@ -73,14 +73,14 @@ impl Hardware {
         let mut plate = Pixmap::new((r - l).try_into().ok()?, (b - t).try_into().ok()?)?;
         let scale = width as f32 / face.width() as f32;
         plate.draw_pixmap(
-            -l,
-            -t,
+            0,
+            0,
             face.as_ref(),
             &PixmapPaint {
                 quality: resvg::tiny_skia::FilterQuality::Bilinear,
                 ..PixmapPaint::default()
             },
-            Transform::from_scale(scale, scale),
+            Transform::from_row(scale, 0., 0., scale, -l as f32, -t as f32),
             None,
         );
         Some(plate)
@@ -470,6 +470,32 @@ mod review {
             let scale = width as f64 / art::W;
             let height = (art::H * scale).round() as u32;
             let bare = hardware.surface(width, height);
+            let (left, top, right, bottom) = crate::strip::macros::AREA;
+            let [l, t, r, b] = [left, top, right, bottom].map(|n| (n * scale).round() as i32);
+            let patch = hardware.macro_substrate(width, [l, t, r, b]).unwrap();
+            let mut full = Pixmap::new(width, height).unwrap();
+            full.draw_pixmap(
+                0,
+                0,
+                hardware.macro_face.as_ref().unwrap().as_ref(),
+                &PixmapPaint {
+                    quality: resvg::tiny_skia::FilterQuality::Bilinear,
+                    ..PixmapPaint::default()
+                },
+                Transform::from_scale(ratio as f32, ratio as f32),
+                None,
+            );
+            let expected = full
+                .clone_rect(IntRect::from_ltrb(l, t, r, b).unwrap())
+                .unwrap();
+            assert!(
+                patch
+                    .data()
+                    .iter()
+                    .zip(expected.data())
+                    .all(|(a, b)| a.abs_diff(*b) <= 2),
+                "macro substrate shifted at {width}"
+            );
             for c in &controls {
                 let spec = &hardware.assets.manifest.sprites[&c.sprite];
                 let atlas = &hardware.assets.atlases[&c.sprite];
