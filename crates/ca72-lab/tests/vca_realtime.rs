@@ -755,6 +755,50 @@ fn the_loudness_jack_follows_audio_rate_cv() {
     );
 }
 
+#[test]
+fn audio_rate_loudness_converges_with_shorter_steps() {
+    const FRAMES: usize = 1920;
+    let (_, bench) = calibrated();
+    let b = VcaBench {
+        j3: Some(3.0),
+        ..bench
+    };
+    let render = |oversampling: usize, depth: f64| {
+        let rate = 48_000.0 * oversampling as f64;
+        let mut v = Vca::new(circuit(&b), rate, CONTOUR_FULL);
+        v.control_every = 1;
+        let mut output = Vec::with_capacity(FRAMES);
+        for i in 0..FRAMES * oversampling {
+            let phase = 2.0 * PI * 1000.0 * i as f64 / rate;
+            v.circuit.ext = 3.0 + depth * phase.sin();
+            let y = v.tick(0.05 * phase.sin(), CONTOUR_FULL);
+            assert!(y.is_finite());
+            if i.is_multiple_of(oversampling) {
+                output.push(y);
+            }
+        }
+        output
+    };
+    let base = render(1, 2.0);
+    let finer = render(2, 2.0);
+    let reference = render(8, 2.0);
+    let steady = render(1, 0.0);
+    let rms_difference = |a: &[f64], b: &[f64]| {
+        (a.iter().zip(b).map(|(a, b)| (a - b).powi(2)).sum::<f64>() / FRAMES as f64).sqrt()
+    };
+    let modulation = rms_difference(&base, &steady);
+    let coarse_error = rms_difference(&base, &reference);
+    let fine_error = rms_difference(&finer, &reference);
+    assert!(
+        modulation > 0.01,
+        "a 4 V swing changed the output by {modulation:e} V RMS"
+    );
+    assert!(
+        coarse_error < 0.1 * modulation && fine_error < 0.8 * coarse_error,
+        "modulation {modulation:e} V RMS, errors against 8x: {coarse_error:e} V at 1x, {fine_error:e} V at 2x"
+    );
+}
+
 /// Diagnostic for the tremolo's budget: the real-time VCA at 1, 2, 4 and 8 times the
 /// voice's rate against ngspice, a 100 Hz and a 1 kHz tremolo at EXT. LOUDNESS; and at the
 /// voice's rate against ngspice with every transistor's junction capacitances and transit
