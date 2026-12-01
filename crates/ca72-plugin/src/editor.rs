@@ -956,8 +956,8 @@ impl HostKeys {
 }
 
 /// A host's key as the window's own come: a key VST3 names by its code (Backspace, Enter,
-/// Escape, the arrows and so on), else its character (a numeric keypad's digit, point or minus
-/// sign too when the host gives none); its modifiers. None for what the editor has no use for.
+/// Escape, the arrows and so on), else its character or, when omitted, its VST3 virtual letter,
+/// digit, space or supported keypad character. None for what the editor has no use for.
 pub fn host_key_event(k: HostKey) -> Option<KeyboardEvent> {
     // VST3's `VirtualKeyCodes` (pluginterfaces/base/keycodes.h).
     let named = match k.key_code {
@@ -987,6 +987,14 @@ pub fn host_key_event(k: HostKey) -> Option<KeyboardEvent> {
             24..=33 => Key::Character(char::from(b'0' + (k.key_code - 24) as u8).to_string()),
             37 => Key::Character("-".into()),
             38 => Key::Character(".".into()),
+            // The SDK's CharToVirtualKeyCode encodes digits at 128 and A through Z at 145.
+            128..=137 => Key::Character(char::from(b'0' + (k.key_code - 128) as u8).to_string()),
+            145..=170 => {
+                // VST3 carries Shift but has no Caps Lock flag. When the host supplies a
+                // character above, keep its actual case (and keyboard layout) as given.
+                let base = if k.modifiers & 1 != 0 { b'A' } else { b'a' };
+                Key::Character(char::from(base + (k.key_code - 145) as u8).to_string())
+            }
             _ => return None,
         },
     };
@@ -9090,6 +9098,7 @@ mod tests {
                 s(0, 0, 0, 6, Some(Why::NoRtkit)),
             )
         }
+        #[cfg(feature = "standalone-production")]
         pub fn audio_refused() -> (Standing, Standing) {
             (s(0, 0, 0, 1, Some(Why::RtkitRefused)), s(6, 0, 0, 0, None))
         }
@@ -16458,6 +16467,191 @@ mod tests {
         e.browser
             .drawer_press(DrawerTarget::Star(i), 0.0, &e.params, &setter);
         assert!(lib.find("Singing Drift").unwrap().favorite);
+    }
+
+    #[derive(Clone, Copy)]
+    enum PresetNameInput {
+        Vst3Character,
+        Vst3VirtualKey,
+        Window(PluginApi),
+    }
+
+    // At the editor's headless boundary: VST3's host callback and queue, or the
+    // KeyboardEvent delivered by baseview. The wrapper's ABI and X11's native
+    // conversion are tested separately.
+    fn preset_name_keys(input: PresetNameInput) {
+        let api = match input {
+            PresetNameInput::Window(api) => api,
+            _ => PluginApi::Vst3,
+        };
+        let dir = tempfile::tempdir().unwrap();
+        let (mut e, _, params) =
+            editing_for_api(Ca72Params::default(), Library::at(dir.path()), api);
+        let editor = Ca72Editor::with_notes(
+            Arc::clone(&params),
+            Arc::new(Meters::default()),
+            Arc::new(LocalNotes::default()),
+        );
+        let send = |e: &mut Editing, key: Key, code, modifiers: Modifiers| {
+            let mut event = KeyboardEvent {
+                state: KeyState::Down,
+                key,
+                modifiers,
+                ..KeyboardEvent::default()
+            };
+            if matches!(input, PresetNameInput::Window(_)) {
+                let taken = e.keyed(&event);
+                assert!(taken || modifier(&event.key), "{:?}", event.key);
+                event.state = KeyState::Up;
+                e.keyed(&event);
+            } else {
+                let character = match (&event.key, input) {
+                    (Key::Character(s), PresetNameInput::Vst3Character) => s.chars().next(),
+                    _ => None,
+                };
+                let host_key = HostKey {
+                    character,
+                    key_code: code,
+                    modifiers: i16::from(modifiers.contains(Modifiers::SHIFT)),
+                    down: true,
+                };
+                editor
+                    .host_keys
+                    .holding
+                    .store(e.holds_keys(), Ordering::Release);
+                assert!(editor.on_host_key(host_key));
+                assert!(editor.on_host_key(HostKey {
+                    down: false,
+                    ..host_key
+                }));
+                for k in editor.host_keys.take() {
+                    let taken = e.keyed(&k);
+                    assert!(taken || modifier(&k.key), "{:?}", k.key);
+                }
+            }
+        };
+        let named = |e: &mut Editing, key, code| send(e, key, code, Modifiers::empty());
+        let text = |e: &mut Editing, c: char, code, mods| {
+            send(e, Key::Character(c.to_string()), code, mods);
+        };
+        let shift = Modifiers::SHIFT;
+        let caps = Modifiers::CAPS_LOCK;
+        let none = Modifiers::empty();
+        let virtual_only = matches!(input, PresetNameInput::Vst3VirtualKey);
+        let prefix = if virtual_only { "aB 7-.5" } else { "aBCd 7-.5" };
+        for (action, previous) in [
+            (None, None),
+            (Some(PresetKey::SaveAs), Some(1)),
+            (Some(PresetKey::Rename), Some(2)),
+        ] {
+            let start = |e: &mut Editing| {
+                let setter = ParamSetter::new(e.context.as_ref());
+                match action {
+                    None => e.browser.bar_press(BarTarget::Save, &e.params, &setter),
+                    Some(k) => {
+                        e.browser
+                            .drawer_press(DrawerTarget::Key(k), 0.0, &e.params, &setter)
+                    }
+                }
+            };
+            let field = |e: &Editing| match e.browser.drawer.focus {
+                Some(FieldId::SaveName) => e.browser.drawer.save_name.text.clone(),
+                Some(FieldId::Edit) => e.browser.drawer.edit.text.clone(),
+                focus => panic!("expected a name field, got {focus:?}"),
+            };
+            let former = previous.map(|suffix| format!("{prefix}{suffix}"));
+            let type_name = |e: &mut Editing| {
+                assert_eq!(field(e), former.as_deref().unwrap_or(""));
+                for _ in 0..field(e).len() {
+                    named(e, Key::Backspace, 1);
+                }
+                named(e, Key::Shift, 54); // A modifier-only event must insert nothing.
+                for (c, code, mods) in [('a', 145, none), ('B', 146, shift)] {
+                    text(e, c, code, mods);
+                }
+                assert_eq!(field(e), "aB", "letter entry for {action:?}");
+                if !virtual_only {
+                    for (c, code, mods) in [('C', 0, caps), ('d', 148, caps | shift)] {
+                        text(e, c, code, mods);
+                    }
+                }
+                for (c, code) in [
+                    (' ', 7),
+                    ('7', 135),
+                    ('-', 37),
+                    ('.', 38),
+                    ('5', 29),
+                    ('x', 168),
+                    ('y', 169),
+                ] {
+                    text(e, c, code, none);
+                }
+                for (key, code) in [
+                    (Key::ArrowLeft, 11),
+                    (Key::Backspace, 1),
+                    (Key::Delete, 22),
+                    (Key::ArrowLeft, 11),
+                    (Key::ArrowRight, 13),
+                ] {
+                    named(e, key, code);
+                }
+                assert_eq!(field(e), prefix, "edited name for {action:?}");
+            };
+            let suffix = previous.unwrap_or(0) + 1;
+            let name = format!("{prefix}{suffix}");
+            let finish =
+                |e: &mut Editing| text(e, char::from(b'0' + suffix), 128 + i16::from(suffix), none);
+            start(&mut e);
+            type_name(&mut e);
+            finish(&mut e);
+            named(&mut e, Key::Escape, 6);
+            assert_eq!(e.browser.drawer.editing, None);
+            assert!(Library::at(dir.path()).find(&name).is_none());
+            start(&mut e);
+            type_name(&mut e);
+            finish(&mut e);
+            named(&mut e, Key::Enter, 4);
+            assert_eq!(preset(&params), name);
+
+            let library = Library::at(dir.path());
+            let saved = library
+                .find(&name.to_ascii_lowercase())
+                .expect("the saved preset");
+            assert_eq!(saved.sound.name, name);
+            assert_eq!(
+                saved.file().unwrap().file_name().unwrap(),
+                format!("{name}.toml").as_str()
+            );
+            let mut reopened = Browser::new(library);
+            reopened.show(true, &Ca72Params::default());
+            assert!(reopened.drawer.rows.iter().any(|row| row.name == name));
+            if action == Some(PresetKey::Rename) {
+                assert!(
+                    reopened
+                        .drawer
+                        .rows
+                        .iter()
+                        .all(|row| Some(&row.name) != former.as_ref())
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn preset_names_from_vst3_virtual_keys() {
+        preset_name_keys(PresetNameInput::Vst3VirtualKey);
+    }
+
+    #[test]
+    fn preset_names_from_vst3_characters() {
+        preset_name_keys(PresetNameInput::Vst3Character);
+    }
+
+    #[test]
+    fn preset_names_from_window_keys() {
+        for api in [PluginApi::Clap, PluginApi::Vst3, PluginApi::Standalone] {
+            preset_name_keys(PresetNameInput::Window(api));
+        }
     }
 
     #[test]

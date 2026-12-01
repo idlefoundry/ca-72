@@ -18574,3 +18574,19 @@ ULTRA probe at 1,024 frames also matched its offline reference with zero unheard
 but 45 of 46 callbacks exceeded their period. macOS timing and AU remain unverified.
 The regression `a_claimed_voice_can_finish_in_the_blocks_remaining_time` holds a
 claimed voice past the old cutoff and checks that the pool returns its result.
+
+## R-PRESET-NAME-KEYS. Characters in SAVE, SAVE AS and RENAME (issue #61)
+
+R53's VST3 path now accepts the SDK's virtual letter and digit codes when the host supplies
+no character. Shift selects letter case in that fallback. VST3 carries no Caps Lock flag, so
+Caps Lock and layout-specific characters depend on the host supplying the actual text or on
+the editor receiving the native window event. A supplied character keeps its case. The
+wrapper's key claim follows the drawer's existing keyboard ownership.
+
+The native window path also accounts for Caps Lock on X11 and on Windows when a host sends
+`WM_KEYDOWN` without `WM_CHAR` (baseview change 15). On X11 this applies to baseview's built-in
+US mapping. On Windows the active layout supplies the fallback translation.
+
+Headless tests exercise the VST3 view callback, X11 key events, the Windows translation
+fallback, and the editor's save and rename workflows. The preset list is read back from disk
+and checked for the typed case. The reports' host behavior still needs a real session.
