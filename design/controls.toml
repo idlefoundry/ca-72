@@ -1,0 +1,655 @@
+# All dimensions and hit rectangles are in layout units, measured from the upper left.
+# An absent param denotes a non-parameter element or an auxiliary action (operates).
+size = [1800, 680]
+
+[exclusions]
+midi_bend_range = "Host parameter without an editor hit or display at the pinned base revision."
+
+[[control]]
+id = "tune"
+kind = "knob"
+label = "TUNE"
+surface = "face"
+element = "Control.tune"
+states = ["continuous"]
+pos = [101, 176]
+hit = [66, 66]
+param = "tune"
+
+[[control]]
+id = "mod_mix"
+kind = "knob"
+label = "MOD MIX"
+surface = "face"
+element = "Control.mod_mix"
+states = ["continuous"]
+pos = [202, 176]
+hit = [66, 66]
+param = "mod_mix"
+
+[[control]]
+id = "glide"
+kind = "knob"
+label = "GLIDE"
+surface = "face"
+element = "Control.glide"
+states = ["continuous"]
+pos = [101, 263]
+hit = [66, 66]
+param = "glide"
+
+[[control]]
+id = "osc_mod"
+kind = "rocker"
+label = "OSC MOD"
+surface = "face"
+element = "Control.osc_mod"
+states = ["off", "on"]
+pos = [202, 263]
+hit = [62, 31]
+param = "osc_mod"
+
+[[control]]
+id = "glide_on"
+kind = "rocker"
+label = "GLIDE ENABLE"
+surface = "performance"
+element = "Control.glide_on"
+states = ["off", "on"]
+pos = [101, 343]
+hit = [49, 29]
+param = "glide_on"
+
+[[control]]
+id = "pitch_wheel"
+kind = "wheel"
+label = "PITCH"
+surface = "performance"
+element = "Control.pitch_wheel"
+states = ["continuous", "centre_detent", "midi_bend"]
+pos = [101, 452]
+hit = [67, 146]
+param = "pitch_wheel"
+
+[[control]]
+id = "decay_on"
+kind = "rocker"
+label = "DECAY"
+surface = "performance"
+element = "Control.decay_on"
+states = ["off", "on"]
+pos = [202, 343]
+hit = [49, 29]
+param = "decay_on"
+
+[[control]]
+id = "mod_wheel"
+kind = "wheel"
+label = "MODULATION"
+surface = "performance"
+element = "Control.mod_wheel"
+states = ["continuous", "midi_modulation"]
+pos = [202, 452]
+hit = [67, 146]
+param = "mod_wheel"
+
+[[control]]
+id = "osc1_range"
+kind = "selector"
+label = "RANGE"
+surface = "face"
+element = "Control.osc1_range"
+states = ["0", "1", "2", "3", "4", "5"]
+pos = [353, 191]
+hit = [64, 64]
+param = "osc1_range"
+legend_hits = [[304.29, 185.67, 19, 15], [315.33, 159.67, 19, 15], [338.88, 144.08, 19, 15], [367.12, 144.08, 19, 15], [390.67, 159.67, 19, 15], [401.71, 185.67, 19, 15]]
+
+[[control]]
+id = "osc1_waveform"
+kind = "selector"
+label = "WAVEFORM"
+surface = "face"
+element = "Control.osc1_waveform"
+states = ["0", "1", "2", "3", "4", "5"]
+pos = [596, 191]
+hit = [64, 64]
+param = "osc1_waveform"
+legend_hits = [[547.29, 185.67, 19, 15], [558.33, 159.67, 19, 15], [581.88, 144.08, 19, 15], [610.12, 144.08, 19, 15], [633.67, 159.67, 19, 15], [644.71, 185.67, 19, 15]]
+
+[[control]]
+id = "osc1_volume"
+kind = "knob"
+label = "LEVEL"
+surface = "face"
+element = "Control.osc1_volume"
+states = ["continuous"]
+pos = [736, 191]
+hit = [66, 66]
+param = "osc1_volume"
+
+[[control]]
+id = "osc1_on"
+kind = "rocker"
+label = "ENABLE"
+surface = "face"
+element = "Control.osc1_on"
+states = ["off", "on"]
+pos = [818, 191]
+hit = [62, 31]
+param = "osc1_on"
+
+[[control]]
+id = "osc2_range"
+kind = "selector"
+label = "RANGE"
+surface = "face"
+element = "Control.osc2_range"
+states = ["0", "1", "2", "3", "4", "5"]
+pos = [353, 313]
+hit = [64, 64]
+param = "osc2_range"
+legend_hits = [[304.29, 307.67, 19, 15], [315.33, 281.67, 19, 15], [338.88, 266.08, 19, 15], [367.12, 266.08, 19, 15], [390.67, 281.67, 19, 15], [401.71, 307.67, 19, 15]]
+
+[[control]]
+id = "osc2_frequency"
+kind = "knob"
+label = "FREQUENCY"
+surface = "face"
+element = "Control.osc2_frequency"
+states = ["continuous"]
+pos = [478, 307]
+hit = [77, 77]
+param = "osc2_frequency"
+
+[[control]]
+id = "osc2_waveform"
+kind = "selector"
+label = "WAVEFORM"
+surface = "face"
+element = "Control.osc2_waveform"
+states = ["0", "1", "2", "3", "4", "5"]
+pos = [596, 313]
+hit = [64, 64]
+param = "osc2_waveform"
+legend_hits = [[547.29, 307.67, 19, 15], [558.33, 281.67, 19, 15], [581.88, 266.08, 19, 15], [610.12, 266.08, 19, 15], [633.67, 281.67, 19, 15], [644.71, 307.67, 19, 15]]
+
+[[control]]
+id = "osc2_volume"
+kind = "knob"
+label = "LEVEL"
+surface = "face"
+element = "Control.osc2_volume"
+states = ["continuous"]
+pos = [736, 313]
+hit = [66, 66]
+param = "osc2_volume"
+
+[[control]]
+id = "osc2_on"
+kind = "rocker"
+label = "ENABLE"
+surface = "face"
+element = "Control.osc2_on"
+states = ["off", "on"]
+pos = [818, 313]
+hit = [62, 31]
+param = "osc2_on"
+
+[[control]]
+id = "osc3_range"
+kind = "selector"
+label = "RANGE"
+surface = "face"
+element = "Control.osc3_range"
+states = ["0", "1", "2", "3", "4", "5"]
+pos = [353, 435]
+hit = [64, 64]
+param = "osc3_range"
+legend_hits = [[304.29, 429.67, 19, 15], [315.33, 403.67, 19, 15], [338.88, 388.08, 19, 15], [367.12, 388.08, 19, 15], [390.67, 403.67, 19, 15], [401.71, 429.67, 19, 15]]
+
+[[control]]
+id = "osc3_frequency"
+kind = "knob"
+label = "FREQUENCY"
+surface = "face"
+element = "Control.osc3_frequency"
+states = ["continuous"]
+pos = [478, 435]
+hit = [77, 77]
+param = "osc3_frequency"
+
+[[control]]
+id = "osc3_waveform"
+kind = "selector"
+label = "WAVEFORM"
+surface = "face"
+element = "Control.osc3_waveform"
+states = ["0", "1", "2", "3", "4", "5"]
+pos = [596, 435]
+hit = [64, 64]
+param = "osc3_waveform"
+legend_hits = [[547.29, 429.67, 19, 15], [558.33, 403.67, 19, 15], [581.88, 388.08, 19, 15], [610.12, 388.08, 19, 15], [633.67, 403.67, 19, 15], [644.71, 429.67, 19, 15]]
+
+[[control]]
+id = "osc3_volume"
+kind = "knob"
+label = "LEVEL"
+surface = "face"
+element = "Control.osc3_volume"
+states = ["continuous"]
+pos = [736, 435]
+hit = [66, 66]
+param = "osc3_volume"
+
+[[control]]
+id = "osc3_on"
+kind = "rocker"
+label = "ENABLE"
+surface = "face"
+element = "Control.osc3_on"
+states = ["off", "on"]
+pos = [818, 435]
+hit = [62, 31]
+param = "osc3_on"
+
+[[control]]
+id = "osc3_control"
+kind = "rocker"
+label = "KEY CTRL"
+surface = "face"
+element = "Control.osc3_control"
+states = ["off", "on"]
+pos = [674, 435]
+hit = [34, 63]
+param = "osc3_control"
+
+[[control]]
+id = "ext_volume"
+kind = "knob"
+label = "EXT INPUT"
+surface = "face"
+element = "Control.ext_volume"
+states = ["continuous"]
+pos = [386, 525]
+hit = [66, 66]
+param = "ext_volume"
+
+[[control]]
+id = "ext_on"
+kind = "rocker"
+label = "EXT ENABLE"
+surface = "face"
+element = "Control.ext_on"
+states = ["off", "on"]
+pos = [485, 525]
+hit = [62, 31]
+param = "ext_on"
+
+[[control]]
+id = "noise_volume"
+kind = "knob"
+label = "NOISE LEVEL"
+surface = "face"
+element = "Control.noise_volume"
+states = ["continuous"]
+pos = [612, 525]
+hit = [66, 66]
+param = "noise_volume"
+
+[[control]]
+id = "noise_on"
+kind = "rocker"
+label = "NOISE ENABLE"
+surface = "face"
+element = "Control.noise_on"
+states = ["off", "on"]
+pos = [708, 525]
+hit = [62, 31]
+param = "noise_on"
+
+[[control]]
+id = "noise_type"
+kind = "rocker"
+label = "WHITE / PINK"
+surface = "face"
+element = "Control.noise_type"
+states = ["off", "on"]
+pos = [805, 525]
+hit = [29, 64]
+param = "noise_type"
+
+[[control]]
+id = "overload_lamp"
+kind = "lamp"
+label = "OVERLOAD"
+surface = "face"
+element = "Control.overload_lamp"
+states = ["dark", "proportional"]
+pos = [893, 405]
+hit = [0, 0]
+
+[[control]]
+id = "cutoff"
+kind = "knob"
+label = "CUTOFF"
+surface = "face"
+element = "Control.cutoff"
+states = ["continuous"]
+pos = [995, 321]
+hit = [66, 66]
+param = "cutoff"
+
+[[control]]
+id = "emphasis"
+kind = "knob"
+label = "EMPHASIS"
+surface = "face"
+element = "Control.emphasis"
+states = ["continuous"]
+pos = [1105, 321]
+hit = [66, 66]
+param = "emphasis"
+
+[[control]]
+id = "contour_amount"
+kind = "knob"
+label = "CONTOUR"
+surface = "face"
+element = "Control.contour_amount"
+states = ["continuous"]
+pos = [1215, 321]
+hit = [66, 66]
+param = "contour_amount"
+
+[[control]]
+id = "filter_attack"
+kind = "knob"
+label = "ATTACK"
+surface = "face"
+element = "Control.filter_attack"
+states = ["continuous"]
+pos = [995, 425]
+hit = [66, 66]
+param = "filter_attack"
+
+[[control]]
+id = "filter_decay"
+kind = "knob"
+label = "DECAY"
+surface = "face"
+element = "Control.filter_decay"
+states = ["continuous"]
+pos = [1105, 425]
+hit = [66, 66]
+param = "filter_decay"
+
+[[control]]
+id = "filter_sustain"
+kind = "knob"
+label = "SUSTAIN"
+surface = "face"
+element = "Control.filter_sustain"
+states = ["continuous"]
+pos = [1215, 425]
+hit = [66, 66]
+param = "filter_sustain"
+
+[[control]]
+id = "filter_mod"
+kind = "rocker"
+label = "FILTER MOD"
+surface = "face"
+element = "Control.filter_mod"
+states = ["off", "on"]
+pos = [995, 511]
+hit = [62, 31]
+param = "filter_mod"
+
+[[control]]
+id = "keyboard_control_1"
+kind = "rocker"
+label = "KEY TRACK 1"
+surface = "face"
+element = "Control.keyboard_control_1"
+states = ["off", "on"]
+pos = [1105, 511]
+hit = [62, 31]
+param = "keyboard_control_1"
+
+[[control]]
+id = "keyboard_control_2"
+kind = "rocker"
+label = "KEY TRACK 2"
+surface = "face"
+element = "Control.keyboard_control_2"
+states = ["off", "on"]
+pos = [1215, 511]
+hit = [62, 31]
+param = "keyboard_control_2"
+
+[[control]]
+id = "loudness_attack"
+kind = "knob"
+label = "ATTACK"
+surface = "face"
+element = "Control.loudness_attack"
+states = ["continuous"]
+pos = [1312, 321]
+hit = [66, 66]
+param = "loudness_attack"
+
+[[control]]
+id = "loudness_decay"
+kind = "knob"
+label = "DECAY"
+surface = "face"
+element = "Control.loudness_decay"
+states = ["continuous"]
+pos = [1392, 321]
+hit = [66, 66]
+param = "loudness_decay"
+
+[[control]]
+id = "loudness_sustain"
+kind = "knob"
+label = "SUSTAIN"
+surface = "face"
+element = "Control.loudness_sustain"
+states = ["continuous"]
+pos = [1472, 321]
+hit = [66, 66]
+param = "loudness_sustain"
+
+[[control]]
+id = "volume"
+kind = "knob"
+label = "MAIN VOLUME"
+surface = "face"
+element = "Control.volume"
+states = ["continuous"]
+pos = [1558, 321]
+hit = [66, 66]
+param = "volume"
+
+[[control]]
+id = "main_output"
+kind = "rocker"
+label = "MAIN ENABLE"
+surface = "face"
+element = "Control.main_output"
+states = ["off", "on"]
+pos = [1672, 321]
+hit = [62, 31]
+param = "main_output"
+
+[[control]]
+id = "feedback"
+kind = "knob"
+label = "FEEDBACK"
+surface = "face"
+element = "Control.feedback"
+states = ["continuous"]
+pos = [1558, 482]
+hit = [66, 66]
+param = "feedback"
+
+[[control]]
+id = "a440"
+kind = "rocker"
+label = "A–440"
+surface = "face"
+element = "Control.a440"
+states = ["off", "on"]
+pos = [1672, 482]
+hit = [64, 31]
+param = "a440"
+
+[[control]]
+id = "power"
+kind = "rocker"
+label = "POWER"
+surface = "face"
+element = "Control.power"
+states = ["off", "on"]
+pos = [1721, 64]
+hit = [29, 69]
+param = "bypass"
+
+[[control]]
+id = "power_lamp"
+kind = "lamp"
+label = ""
+surface = "face"
+element = "Control.power_lamp"
+states = ["dark", "lit"]
+pos = [1674, 64]
+hit = [0, 0]
+
+[[control]]
+id = "nameplate"
+kind = "plate"
+label = "CA-72"
+surface = "face"
+element = "Control.nameplate"
+states = ["ca72", "turning", "model_deez"]
+pos = [154, 55]
+hit = [218, 58]
+
+[[control]]
+id = "resize"
+kind = "grip"
+label = ""
+surface = "face"
+element = "Control.resize"
+states = ["idle", "resizing"]
+pos = [1740, 637]
+hit = [31, 31]
+
+[[control]]
+id = "poly"
+kind = "rocker"
+label = "POLY"
+surface = "strip"
+element = "Control.poly"
+states = ["off", "on"]
+pos = [180, 625]
+hit = [50, 31]
+param = "poly"
+
+[[control]]
+id = "voices"
+kind = "display"
+label = "VOICES"
+surface = "strip"
+element = "Control.voices"
+states = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "warning"]
+pos = [330, 625]
+hit = [0, 0]
+param = "voices"
+
+[[control]]
+id = "voices_down"
+kind = "button"
+label = "−"
+surface = "strip"
+element = "Control.voices_down"
+states = ["released", "pressed"]
+pos = [278, 625]
+hit = [25, 31]
+operates = "voices"
+
+[[control]]
+id = "voices_up"
+kind = "button"
+label = "+"
+surface = "strip"
+element = "Control.voices_up"
+states = ["released", "pressed"]
+pos = [382, 625]
+hit = [25, 31]
+operates = "voices"
+
+[[control]]
+id = "capacity"
+kind = "display"
+label = "REAL-TIME CAPACITY"
+surface = "strip"
+element = "Control.capacity"
+states = ["unknown", "fits", "dropout"]
+pos = [553, 625]
+hit = [0, 0]
+
+[[control]]
+id = "analog"
+kind = "slider"
+label = "ANALOG"
+surface = "strip"
+element = "Control.analog"
+states = ["continuous"]
+pos = [900, 625]
+hit = [232, 28]
+param = "analog"
+
+[[control]]
+id = "analog_restore"
+kind = "rocker"
+label = "ENABLE"
+surface = "strip"
+element = "Control.analog_restore"
+states = ["zero", "restored"]
+pos = [1070, 625]
+hit = [50, 31]
+operates = "analog"
+
+[[control]]
+id = "spread"
+kind = "slider"
+label = "SPREAD"
+surface = "strip"
+element = "Control.spread"
+states = ["continuous"]
+pos = [1381, 625]
+hit = [232, 28]
+param = "spread"
+
+[[control]]
+id = "spread_restore"
+kind = "rocker"
+label = "ENABLE"
+surface = "strip"
+element = "Control.spread_restore"
+states = ["zero", "restored"]
+pos = [1551, 625]
+hit = [50, 31]
+operates = "spread"
+
+[[control]]
+id = "tooltip"
+kind = "overlay"
+label = "CUTOFF FREQUENCY: 2.00"
+surface = "overlay"
+element = "Control.tooltip"
+states = ["hidden", "control_value"]
+pos = [1015, 270]
+hit = [0, 0]
