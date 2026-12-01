@@ -26,7 +26,9 @@ def run(points, stroke, width, dash="none"):
 
 def text(legend, fill="#f1dfb4"):
     style = "serif" if legend.title else "sans-serif"
-    elements.append(f'<text x="{legend.x:g}" y="{legend.y + legend.size * .34:g}" text-anchor="middle" font-family="{style}" font-size="{legend.size:g}" font-weight="bold" fill="{fill}">{escape(legend.value)}</text>')
+    # SVG uses an em box. Blender sizes these measured glyphs by its curve font metric.
+    size = legend.size if legend.title else legend.size * .84
+    elements.append(f'<text x="{legend.x:g}" y="{legend.y + size * .34:g}" text-anchor="middle" font-family="{style}" font-size="{size:g}" font-weight="bold" fill="{fill}">{escape(legend.value)}</text>')
 
 
 rect(0, 0, WIDTH, HEIGHT, "#653e28", radius=26)
