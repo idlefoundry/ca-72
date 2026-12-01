@@ -731,9 +731,49 @@ def build_states():
     return collection
 
 
+def build_motion():
+    global collection
+    collection = group("Performance motion and signal states")
+    study_base("PERFORMANCE  /  CONTROL TRAVEL")
+    by_id = {c["id"]:c for c in CONTROLS}
+    pen = Print()
+    def example(id, x, y, caption, value, **changes):
+        c = by_id[id] | {"pos":[x,y], "sample":value, "element":f"study.motion.{id}.{x}.{y}"} | changes
+        fixture(c)
+        pen.text(x,y+75,caption,13)
+        return c
+    pen.text(165,141,"PITCH WHEEL",16,title=True)
+    pen.text(590,141,"MOD WHEEL",16,title=True)
+    pen.text(1115,141,"NOTE PRIORITY",16,title=True)
+    for i,value in enumerate((0,.5,1)):
+        example("pitch_wheel",65+i*100,235,("DOWN","DETENT","UP")[i],value)
+        example("mod_wheel",477+i*114,235,("MINIMUM","MID","MAXIMUM")[i],value)
+        example("note_priority",983+i*132,235,("LOW","LAST","HIGH")[i],value)
+    pen.line([(54,337),(1446,337)],1.3,ACCENTS[2])
+    pen.text(197,378,"VELOCITY",16,title=True)
+    for x,text,value in [(105,"DARK",0),(191,"SIGNAL",.55),(279,"PEAK",1)]:
+        example("velocity_lamp.1",x,442,text,value,radius=11)
+    pen.text(610,378,"MODULATION OUTPUT",16,title=True)
+    jack = by_id["velocity_jack"]
+    for x,label in [(495,"OPEN"),(685,"CONNECTED")]:
+        example(jack["id"],x,442,label,0,hit=[33,33])
+    disc("Seated jack plug",685,442,DECK+2,7,18,steel)
+    rubber = material("Patch plug insulation", "#34332d", .56)
+    disc("Patch plug strain relief",685,442,DECK+16,5,16,rubber)
+    pen.text(1125,378,"KEY & NAVIGATION TRAVEL",16,title=True)
+    for i,state in enumerate(("RELEASED","PRESSED")):
+        example("rail.keys",1030+190*i,442,state,i,hit=[83,49])
+    pen.line([(54,558),(1446,558)],1.3,ACCENTS[2])
+    for x,caption,kind in [(260,"CURRENT PRESET","INIT PATCH"),(695,"HOVERED PARAMETER","CUTOFF FREQUENCY -0.50"),
+                            (1133,"REAL-TIME WARNING","EXPECT DROPOUTS")]:
+        example("rail.name",x,633,caption,kind,hit=[310,45])
+    return collection
+
+
 main = build_main()
 pages = {name:build_page(name, cs) for name,cs in page_controls().items()}
 samples = build_states()
+motion = build_motion()
 # Evaluate text in one pass. Querying the whole dependency graph after every
 # caption made the overlay studies much slower to build.
 depsgraph = bpy.context.evaluated_depsgraph_get()
@@ -806,6 +846,7 @@ views = [
     ("front-4k", main, (0,0,1.05), W*S, (3840,round(3840*H/W))),
     ("hero-angled", main, (.31,-.57,.85), .96, (2880,1863)),
     ("states", samples, (.057,-.30,1.04), .84, (3400,2170)),
+    ("states-motion", motion, (.12,-.38,1.04), .89, (2200,1460)),
 ]
 views += [(f"pages/{name}", pages[name], (0,0,1.05), .79, (1760,936)) for name in RENDER]
 (OUT/"pages").mkdir(exist_ok=True)
@@ -824,7 +865,7 @@ selection = next((arg.split("=",1)[1].split(",") for arg in ARGS if arg.startswi
 for label,visible,_,_,wh in views:
     if selection and label not in selection:
         continue
-    for bucket in [main,samples,*pages.values()]:
+    for bucket in [main,samples,motion,*pages.values()]:
         bucket.hide_render = bucket != visible
         bucket.hide_viewport = bucket != visible
     scene.camera = cameras[label]
@@ -833,7 +874,7 @@ for label,visible,_,_,wh in views:
     page_view = label.startswith("pages/")
     scene.cycles.samples = 10 if draft else ((12 if page_view else 18) if cpu else (20 if page_view else 32))
     scene.render.filepath = str(OUT/f"{label}.png")
-    if label == "hero" and not draft:
+    if (label == "hero" or "--save-scene" in ARGS) and not draft:
         bpy.context.preferences.filepaths.save_version = 0
         bpy.ops.file.pack_all()
         bpy.ops.wm.save_as_mainfile(filepath=str(OUT/"concept.blend"))
