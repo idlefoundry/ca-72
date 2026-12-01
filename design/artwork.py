@@ -65,7 +65,9 @@ def shown_value(control):
         "filter_attack": .19, "filter_decay": .43, "filter_sustain": .62,
         "loudness_attack": .10, "loudness_decay": .44, "loudness_sustain": .71,
         "volume": .73, "feedback": .24, "analog": .38, "spread": .62,
-        "osc3_on": 0., "noise_on": 0., "a440": 0., "osc_mod": 0.,
+        "osc1_on": 1., "osc2_on": 1., "osc3_on": 0., "noise_on": 0., "ext_on": 1.,
+        "power": 1., "main_output": 1., "a440": 0., "osc_mod": 0., "filter_mod": 1.,
+        "keyboard_control_1": 1., "keyboard_control_2": 0.,
     }.get(control["id"], .48)
 
 

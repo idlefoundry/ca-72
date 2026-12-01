@@ -321,12 +321,16 @@ def rocker(c, parent):
     tilt = radians(22) * (1 if on else -1)
     if vertical:
         lever.rotation_euler.x = -tilt
-        mark_y = y + (.26 if on else -.26)*h
-        lettering(Legend(x,mark_y,"I" if on else "O",20),33+abs(mark_y-y)*.36,ivory,parent)
     else:
         lever.rotation_euler.y = -tilt
-        mark_x = x + (.24 if on else -.24)*w
-        lettering(Legend(mark_x,y,"I" if on else "O",21),33+abs(mark_x-x)*.36,ivory,parent)
+    witness = lettering(Legend(x,y,"I" if on else "O",23 if vertical else 25),
+                        22,ivory,parent)
+    position = (.24*w,0,9.15) if not vertical else (0,-.25*h,9.15)
+    if not on:
+        position = (-position[0],-position[1],position[2])
+    local = witness.location - lever.location + Vector(position)*S
+    witness.location = lever.location + lever.rotation_euler.to_matrix() @ local
+    witness.rotation_euler = lever.rotation_euler
 
 
 def wheel(c, parent):
@@ -644,7 +648,7 @@ def local_rub(plate, controls):
 
 def board(page):
     controls = list(page_controls(page))
-    box("Oiled walnut case",WIDTH/2,HEIGHT/2,-63,WIDTH,HEIGHT,126,walnut,25)
+    box("Oiled walnut case",WIDTH/2,HEIGHT/2,-66,WIDTH,HEIGHT,120,walnut,25)
     plate = box("Single cast-iron face",WIDTH/2,HEIGHT/2,-5.2,WIDTH-62,HEIGHT-68,10.4,iron,3)
     for x in (54,WIDTH-54):
         for y in (62,1140):
@@ -659,6 +663,8 @@ def board(page):
     stage_labels(page,controls)
     bpy.context.view_layer.update()
     deps = bpy.context.evaluated_depsgraph_get()
+    bare_hit = scene.ray_cast(deps,xyz(84,201,200),Vector((0,0,-1)))
+    assert bare_hit[0] and bare_hit[4] == plate, f"{page}: face must sit proud of walnut"
     for c in controls:
         parent = parents[c["id"]]
         assert parent.children and bpy.data.objects.get(c["element"]) == parent, c["element"]

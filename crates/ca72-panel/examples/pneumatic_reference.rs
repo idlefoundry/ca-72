@@ -8,48 +8,33 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     let out = Path::new(&args[0]);
     std::fs::create_dir_all(out)?;
-    let mut renderer = Renderer::new(3.0, 1.0);
+    let mut renderer = Renderer::with_skin(ca72_panel::skin::Skin::Worn, 3.0, 1.0);
     let (x, y) = renderer.arrangement().ultra_at();
     let rect = IntRect::from_xywh((x * 3.0) as i32 - 156, (y * 3.0) as i32 - 156, 312, 312)
         .expect("opening crop");
-    for (name, opening) in [
-        (
-            "lo",
-            Opening {
-                hamster: 1.0,
-                run: 0.8,
-                level: 0.65,
-                ..Opening::default()
-            },
-        ),
-        (
-            "hi",
-            Opening {
-                lamp: 1.0,
-                level: 0.65,
-                ..Opening::default()
-            },
-        ),
-        (
-            "ultra",
-            Opening {
-                coil: 1.0,
-                level: 0.65,
-                spark: 1.0,
-                ..Opening::default()
-            },
-        ),
-    ] {
-        renderer.render(&Scene {
-            opening,
-            ..Scene::default()
-        });
-        renderer
-            .frame()
-            .clone_rect(rect)
-            .expect("opening in face")
-            .save_png(out.join(format!("quality-source-{name}.png")))?;
-    }
+    renderer.render(&Scene {
+        opening: Opening {
+            hamster: 1.0,
+            run: 0.8,
+            level: 0.65,
+            ..Opening::default()
+        },
+        ..Scene::default()
+    });
+    renderer
+        .frame()
+        .clone_rect(rect)
+        .expect("opening in face")
+        .save_png(out.join("quality-source-lo.png"))?;
+    // Reuse the actual inserts. The stock animated lamp composites them at runtime.
+    std::fs::write(
+        out.join("quality-source-hi.png"),
+        include_bytes!("../assets/worn/ultra-lens-on.png"),
+    )?;
+    std::fs::write(
+        out.join("quality-source-ultra.png"),
+        include_bytes!("../assets/worn/tesla-lens-on.png"),
+    )?;
 
     let dot_font = (' '..='~')
         .map(|c| {
