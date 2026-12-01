@@ -26,6 +26,8 @@ parser.add_argument("--check-only", action="store_true", help="Build and check t
 parser.add_argument("--wait-for-gpu", action="store_true", help="Wait until other GPU batches exit")
 parser.add_argument("--pages", action="store_true", help="Render all concept surface witnesses")
 parser.add_argument("--assets", type=Path, help="Folder from pneumatic_reference")
+parser.add_argument("--page", action="append", default=[], choices=sorted(SURFACES - PRIMARY),
+                    help="Re-render a selected additional surface")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 args.out.mkdir(parents=True, exist_ok=True)
 assets = args.assets or args.out
@@ -430,8 +432,16 @@ def display(c,parent,w,h):
                black,3,parent)
     if kind == "display" and is_segment(c):
         unit = min(10,h*.13,w*.11)
-        for points in segment_marks("6" if id_.endswith("voices") else "24",x,y,unit):
+        values = {"global.voices":"6","global.auto":"00","global.drive":"32",
+                  "global.detune":"08","global.entropy":"12","global.level":"84","global.width":"85"}
+        for points in segment_marks(values.get(id_,"24"),x,y,unit):
             mark("Seven-segment filament",points,8,unit*.21,screen_ink,parent)
+    elif id_ == "global.voice_field":
+        for i in range(6):
+            dx = (.12*i-.30)*w
+            dy = (i%2-.5)*h*.21
+            metal_round("Amber voice-position drop",x+dx,y+dy,7.7,5+(i%3)*2,1,
+                        screen_ink,sides=16,parent=parent)
     elif kind == "display" and c["surface"] in {"rail","standalone","macro","lfo","keys","fx","exp"}:
         title = cap_label(c).replace("–","-") if "scope" not in id_ else " "
         pitch = min(5.0,h/9,(w-14)/max(6*len(title),1))
@@ -781,7 +791,7 @@ scene.render.resolution_x, scene.render.resolution_y = 3840, 1512
 scene.render.resolution_percentage = args.scale
 
 lights_and_cameras = set(scene.objects)
-all_pages = sorted(SURFACES - PRIMARY) if args.pages else []
+all_pages = sorted(SURFACES - PRIMARY) if args.pages else args.page
 seen = set()
 
 

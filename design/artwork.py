@@ -147,7 +147,7 @@ def control_legend(c):
     default = c["label"].upper()
     if kind in {"button","tab","display","field","row","action","plate","white_key","black_key","grip","tooltip","quality"}:
         return None
-    label = SPEC["legends"].get(id_, default)
+    label = "VOICES" if id_ == "voices" else SPEC["legends"].get(id_, default)
     if c["surface"] == "rail" or not label or id_.startswith("velocity_lamp."):
         return None
     if id_ == "mod_mix":
@@ -161,7 +161,7 @@ def control_legend(c):
     dy = {"selector": 68,"knob": 80,"large_knob": 85,"switch":53,
           "vertical_switch":79,"jack":49,"gauge":62,"lamp":48,"wheel":146,"toggle":84}[kind]
     if c["surface"] == "lfo":
-        label, dy = default.split(" · ")[-1], min(dy, 56)
+        label, dy = id_.split("_",1)[-1].upper(), min(dy, 56)
     return Legend(x,y+dy,label,25)
 
 
@@ -177,6 +177,8 @@ def legends(page, controls):
     else:
         yield Legend(WIDTH/2, 110, PAGE_TITLES.get(page, page.replace("_"," ").upper()), 66, True)
     for c in controls:
+        if page == "lfo" and c["id"].endswith(".scope"):
+            yield Legend(c["pos"][0],186,c["id"][:3].upper()+" "+c["id"][3],31)
         if mark := control_legend(c):
             yield mark
 
@@ -184,12 +186,14 @@ def legends(page, controls):
 def cap_label(control):
     ident = control["id"]
     replacement = {
-        "rail.prev":"<", "rail.next":">", "rail.star":"FAV", "rail.name":"INIT CA-72",
+        "global.auto_gain.on":"AUTO GAIN", "rail.prev":"<", "rail.next":">", "rail.star":"FAV", "rail.name":"INIT CA-72",
         "standalone.tempo":"120 BPM", "octave_up":"+ OCT", "octave_down":"− OCT",
         "keyboard_range":"F2 – C6", "fx.lock":"LOCK", "standalone_settings.apply_done":"APPLY / DONE",
         "notices.ultra_notice_dismiss":"ULTRA · HIGH FIDELITY",
         "modulation_overlay.tooltip":"Cutoff frequency  ·  0.6"
     }
+    if control["surface"] == "lfo" and ident.split("_")[-1] in {"mono","on","timed","polarity"}:
+        return {"mono":"MONO","on":"ON","timed":"SYNC","polarity":"BIPOLAR"}[ident.split("_")[-1]]
     if ident.endswith("_shape_mod"):
         return "MOD"
     if ident.endswith("_timed"):
