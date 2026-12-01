@@ -645,7 +645,20 @@ impl Editing {
             // (One cycle across the scope from PHASE: the owner, 2026-10-20, "it should be 1";
             // a source moving its PHASE, shape or LEVEL, the cycle as the engine plays it now.)
             let (drawn, level) = drawn_settings(&set, &r);
-            let trace = trace_of(&drawn, level, r.moved);
+            let editing = self.modulating.stroke.is_some_and(|(slot, _)| slot == n);
+            let trace = if editing {
+                // The pointer edits the stored bipolar cycle, before playback transforms.
+                trace_of(
+                    &lfo::Settings {
+                        curve: set.curve,
+                        ..Default::default()
+                    },
+                    1.0,
+                    false,
+                )
+            } else {
+                trace_of(&drawn, level, r.moved)
+            };
             let v = |k: usize| self.scene.values[lfo_index(n, k)];
             let continuous = q.shape_mode.value() == WaveMode::Continuous;
             let keys = self.params.lfo_keys(n);
@@ -675,7 +688,7 @@ impl Editing {
                 mono: q.mono.value(),
                 trace,
                 // (Muted and faded out: none.)
-                orb,
+                orb: if editing { None } else { orb },
                 uni: keys.polarity.value() == lfo::Polarity::Uni,
                 on,
                 orb_fade: gain,

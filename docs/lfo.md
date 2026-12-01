@@ -427,3 +427,15 @@ Unavailable pins keep their names, rings and assignments, dimmed, refusing turns
 a parameter no longer found reads MISSING. REPLACEâ€¦ and UNPIN are in each pin's menu, followed by MIDI Learn.
 The learning list names pins by parameter and effect on the standalone's effects rail, never
 on the plug-ins' rail. Both built-in skins and LARGE lettering use the same geometry.
+
+
+## Drawing a waveform
+
+Right-click an LFO scope and select **DRAW ON SCOPE**. Drag across the scope to set
+the shape for that slot. Each cycle has twelve evenly spaced points. Dragging fills
+the points between pointer positions, and playback interpolates between them.
+During a drag the scope shows the stored bipolar shape. On release it shows the
+waveform with the slot’s playback settings applied.
+
+Toggle **DRAW ON SCOPE** again to use the slot’s WAVEFORM knob. The drawing stays
+with that slot and is saved with the preset or host session.

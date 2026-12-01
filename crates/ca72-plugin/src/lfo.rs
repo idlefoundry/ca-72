@@ -1417,6 +1417,7 @@ impl Patch {
         for s in Source::all() {
             let prefix = format!("{}_to_", s.id());
             let edges = format!("{}_edges", s.id());
+            let curve = format!("{}_curve", s.id());
             let mut to: Vec<(Target, f32)> = values
                 .iter()
                 .filter_map(|(k, v)| {
@@ -1433,7 +1434,7 @@ impl Patch {
                     .collect(),
                 curve: values
                     .iter()
-                    .find(|(k, _)| k == &format!("{}_curve", s.id()))
+                    .find(|(k, _)| k == &curve)
                     .map_or(0, |(_, v)| *v as u64),
                 sharp: values.iter().any(|(k, v)| *k == edges && *v >= 0.5),
             });
