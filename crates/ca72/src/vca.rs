@@ -1189,6 +1189,97 @@ impl Vca {
 mod bench {
     use super::*;
 
+    #[test]
+    fn moving_loudness_bias_agrees_with_a_fresh_solve() {
+        let mut c = VcaCircuit::default().calibrated();
+        c.r_j3 = 0.0;
+        c.ext = 0.0;
+        let cont = 4.0;
+        let mut v = Vca::new(c, 48e3, cont);
+        v.control_every = 1;
+        for ext in (0..=8).chain((0..8).rev()) {
+            v.circuit.ext = f64::from(ext);
+            for _ in 0..64 {
+                assert!(v.tick(0.0, cont).is_finite());
+            }
+            // Compare at the live chain voltages: the chain's capacitors legitimately
+            // retain history, but the bias solve should agree from a fresh start.
+            let mut reference = Vca::new(v.circuit, 48e3, cont);
+            (reference.s4, reference.bb) = (v.s4, v.bb);
+            reference.solve_bias(cont);
+            assert!(v.tick(0.0, cont).is_finite());
+            let (actual, expected) = (v.bias(), reference.bias());
+            for (a, b) in [(actual.i_b, expected.i_b), (actual.i_c, expected.i_c)] {
+                assert!(
+                    (a - b).abs() <= 0.002 * b.abs().max(1e-6),
+                    "EXT {ext} V: warm tail {a:e} A, reference {b:e} A"
+                );
+            }
+            // The second pair conducts in the active part of J3's range and cuts
+            // off at both ends. Check this on the way up and back down.
+            if ext == 5 {
+                assert!(actual.i_b > 1e-3, "EXT {ext} V: tail {:.3e} A", actual.i_b);
+            }
+            if ext == 0 || ext == 8 {
+                assert!(actual.i_b < 1e-6, "EXT {ext} V: tail {:.3e} A", actual.i_b);
+            }
+        }
+    }
+
+    #[test]
+    fn potato_drive_tracks_the_solve_on_and_between_grid_points() {
+        let c = VcaCircuit::default().calibrated();
+        let mut model = Vca::new(c, 48e3, 4.0);
+        model.prepare_potato();
+        model.potato_on = true;
+        for (cont, ext) in [
+            (4.0, None),
+            (4.025, None),
+            (4.0, Some(4.0)),
+            (4.05, Some(5.05)),
+        ] {
+            let mut potato = model.clone();
+            if let Some(ext) = ext {
+                potato.circuit.r_j3 = 0.0;
+                potato.circuit.ext = ext;
+            }
+            potato.settle(cont);
+            let a = potato.drive();
+            let b = potato.control(cont);
+            assert!(potato.solved_cont.is_nan(), "control used the full solve");
+            for (a, b) in [(a.i_a, b.i_a), (a.i_b, b.i_b), (a.i_c, b.i_c)] {
+                assert!(
+                    (a - b).abs() < 0.01 * a.abs().max(1e-6),
+                    "EXT {ext:?}, contour {cont}: solved tail {a:e} A, table tail {b:e} A"
+                );
+            }
+        }
+
+        model.circuit.r_j3 = 0.0;
+        model.circuit.ext = 4.0;
+        model.settle(4.0);
+        let mut full = model.clone();
+        full.potato_on = false;
+        full.control_every = 1;
+        let mut peak = 0.0f64;
+        let mut error = 0.0f64;
+        for i in 0..2048 {
+            let phase = std::f64::consts::TAU * i as f64 / 2048.0;
+            let ext = 4.0 + 4.0 * phase.sin();
+            full.circuit.ext = ext;
+            model.circuit.ext = ext;
+            let x = 0.5 * (10.0 * phase).sin();
+            let (a, b) = (full.tick(x, 4.0), model.tick(x, 4.0));
+            assert!(a.is_finite() && b.is_finite());
+            peak = peak.max(a.abs());
+            error = error.max((a - b).abs());
+        }
+        assert!(
+            peak > 0.1 && error < 0.05 * peak,
+            "peak {peak} V, error {error} V"
+        );
+    }
+
     /// The full solve swept slowly up EXT. LOUDNESS and down again: the tails at the same
     /// voltages each way (a difference: more than one solution, the solve's warm start
     /// choosing).

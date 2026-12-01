@@ -778,6 +778,31 @@ mod bench {
     use super::*;
 
     #[test]
+    fn the_active_solver_glides_in_both_directions() {
+        let mut k = Keyboard::new(KeyboardCircuit::default(), 48_000.0);
+        k.set_glide(150e3);
+        k.contacts(Some((20, 20)), true);
+        k.settle().unwrap();
+        let low = k.out();
+        let high = k.static_out(32).unwrap();
+        for (key, from, to) in [(32, low, high), (20, high, low)] {
+            let iterations = k.circuit().total_iterations;
+            for _ in 0..48 {
+                assert!(k.tick(Some((key, key)), true).is_finite());
+            }
+            assert!(k.circuit().total_iterations >= iterations + 48 * SUBSTEPS as u64);
+            let progress = (k.out() - from) / (to - from);
+            assert!(
+                (0.001..0.25).contains(&progress),
+                "key {key}: moved {progress:.3} of the interval in 1 ms"
+            );
+            k.settle().unwrap();
+            assert!((k.out() - to).abs() < 1e-4);
+        }
+        assert_eq!(k.failed, 0);
+    }
+
+    #[test]
     #[ignore]
     fn solver_parts() {
         let mut k = Keyboard::new(KeyboardCircuit::default(), 48_000.0);

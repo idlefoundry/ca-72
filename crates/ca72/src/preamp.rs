@@ -436,6 +436,30 @@ mod plain_tests {
 mod lamp_decay {
     use super::*;
 
+    #[test]
+    fn the_lamp_holds_then_goes_dark() {
+        let mut circuit = Preamp::new(PreampCircuit::default(), 48e3, 100e3).unwrap();
+        let mut plain = circuit.clone();
+        plain.set_quality(crate::voice::Quality::Potato);
+        for preamp in [&mut circuit, &mut plain] {
+            assert!(preamp.tick(0.0).lamp < 0.05);
+            for i in 0..2400 {
+                // 50 ms of 1 kHz drive
+                let phase = std::f64::consts::TAU * i as f64 / 48.0;
+                preamp.tick(0.2 * phase.sin());
+            }
+            for i in 1..14_400 {
+                let lamp = preamp.tick(0.0).lamp;
+                if i == 960 {
+                    assert!(lamp > 0.5, "lamp after 20 ms: {lamp}");
+                }
+            }
+            let lamp = preamp.tick(0.0).lamp;
+            assert!(lamp < 0.05, "lamp after 300 ms: {lamp}");
+            assert_eq!(preamp.failed, 0);
+        }
+    }
+
     /// The circuit's lamp after a 1 kHz drive stops (a strong one and a light one): its level
     /// every 20 ms.
     #[test]
@@ -520,6 +544,42 @@ mod plain_harmonics {
 #[cfg(test)]
 mod plain_calibration {
     use super::*;
+
+    #[test]
+    fn clipping_harmonics_follow_the_circuit() {
+        let rate = 48e3;
+        let mut circuit = Preamp::new(PreampCircuit::default(), rate, 100e3).unwrap();
+        let mut plain = circuit.clone();
+        plain.set_quality(crate::voice::Quality::Potato);
+        let mut spectrum = [[[0.0f64; 2]; 2]; 2];
+        for i in 0..2400 {
+            let phase = std::f64::consts::TAU * i as f64 / 48.0; // 1 kHz
+            let x = 0.2 * phase.sin();
+            for (out, bins) in [circuit.tick(x), plain.tick(x)]
+                .into_iter()
+                .zip(&mut spectrum)
+            {
+                assert!(out.i_bus.is_finite());
+                if i >= 1920 {
+                    for (bin, harmonic) in bins.iter_mut().zip([1.0, 3.0]) {
+                        let (sin, cos) = (phase * harmonic).sin_cos();
+                        bin[0] += out.i_bus * cos;
+                        bin[1] += out.i_bus * sin;
+                    }
+                }
+            }
+        }
+        let [[fund, third], [plain_fund, plain_third]] =
+            spectrum.map(|bins| bins.map(|[re, im]| 2.0 / 480.0 * re.hypot(im)));
+        assert!(
+            fund > 1e-4 && third > 0.1 * fund,
+            "fundamental {fund:e} A, third {third:e} A"
+        );
+        for (a, b) in [(fund, plain_fund), (third, plain_third)] {
+            assert!((a - b).abs() < 0.15 * a, "circuit {a:e} A, plain {b:e} A");
+        }
+        assert_eq!(circuit.failed, 0);
+    }
 
     /// Potato's plain preamplifier follows the circuit: its gain from sources of 0 to 500K
     /// within 0.1 dB at 220 Hz, its clipping levels within 0.05 V, and its lamp dark at an

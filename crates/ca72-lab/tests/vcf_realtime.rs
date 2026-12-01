@@ -416,6 +416,34 @@ fn oscillation_reference_converges() {
     assert!(c(f[2], f[1]).abs() < 0.1);
 }
 
+#[test]
+fn resonance_peak_is_stable_when_oversampling_increases() {
+    const N: usize = 4096;
+    // A ladder corner at 1 kHz with two emphasis settings used by capacitance_budget.
+    let i0 = 4.0 * 0.068e-6 * ca72::devices::vt(25.0) * 2.0 * PI * 1000.0;
+    let freqs: Vec<_> = (40..=140).map(|k| k as f64 * SR / N as f64).collect();
+    let response = |r14, os| {
+        let curve: Vec<_> = freqs
+            .iter()
+            .copied()
+            .zip(rt_complex(i0, r14, &freqs, os, N).into_iter().map(db))
+            .collect();
+        peak(&curve)
+    };
+    let (f4, gain4) = response(700.0, 4);
+    let (f8, gain8) = response(700.0, 8);
+    let (_, lower_emphasis) = response(1500.0, 4);
+    assert!((800.0..1200.0).contains(&f4), "resonance at {f4:.1} Hz");
+    assert!(
+        gain4 > lower_emphasis + 3.0,
+        "stronger emphasis: {gain4:.2} vs {lower_emphasis:.2} dB"
+    );
+    assert!(
+        (f4 - f8).abs() < 20.0 && (gain4 - gain8).abs() < 0.2,
+        "4x: {f4:.1} Hz, {gain4:.2} dB; 8x: {f8:.1} Hz, {gain8:.2} dB"
+    );
+}
+
 /// Diagnostic for the documented budget: the resonance against ngspice with the transistor
 /// capacitances removed from the output stage (Q8, Q6, Q7, Q5), the ladder, or both.
 /// `cargo test -p ca72-lab --test vcf_realtime capacitance_budget -- --ignored --nocapture`
