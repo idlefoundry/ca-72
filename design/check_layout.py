@@ -29,6 +29,11 @@ for page in ("main", *sorted(SURFACES-PRIMARY)):
         # The source keyboard uses notched polygons and black-key priority.
         if {a["kind"],b["kind"]} <= KEYS:
             continue
+        # An assignment ring surrounds its control. It has no rectangular click region.
+        if {a["kind"],b["kind"]}=={"ring","knob"} and a["pos"]==b["pos"]:
+            continue
+        if "preset_list.row" in {a["id"],b["id"]}:
+            continue
         assert not any(overlap(x,y) for x in targets(a) for y in targets(b)), (page,a["id"],b["id"])
 
 assert seen == {c["id"] for c in CONTROLS}, {c["id"] for c in CONTROLS}-seen

@@ -72,7 +72,7 @@ def hardware(c):
     if kind in {"knob","large_knob","selector"}:
         for start,end in dial_marks(c):
             run([start,end],"#d8c5a1",2.5)
-        rad = knob_radius(kind)
+        rad = c.get("radius",knob_radius(kind))
         circle(x,y,rad,"#95744b","#e1c598")
         circle(x,y,rad*.78,"#534332","#382c20")
         angle = dial_angle(c)
@@ -88,6 +88,11 @@ def hardware(c):
         fill = "#dfa75d" if kind in {"lamp","quality"} else "#171a18"
         circle(x,y,rad,"#b79a66","#4f3b25")
         circle(x,y,rad*.78,fill)
+        if c["id"]=="quality":
+            for tick,(angle,word) in zip(dial_marks(c),((-60,"LO"),(0,"HI"),(60,"ULTRA"))):
+                run(tick,"#f1dfb4",3)
+                px,py=polar(x,y,106,angle)
+                text(Legend(px,py,word,23))
         if kind == "gauge":
             circle(x,y,rad*.78,"#d9cfaa")
             run([(x,y),(x+rad*.37,y-rad*.35)],"#953d26",3)

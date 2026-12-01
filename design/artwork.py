@@ -5,6 +5,8 @@ from math import cos, radians, sin
 from pathlib import Path
 import tomllib
 
+from drawers import records
+
 DESIGN = Path(__file__).resolve().parent
 ROOT = DESIGN.parent
 SPEC = json.loads((DESIGN / "spec.json").read_text())
@@ -14,6 +16,9 @@ LABEL_FONT = ROOT / "third_party/urw-gothic/URWGothic-Demi.otf"
 TITLE_FONT = Path("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf")
 SURFACES = {c["surface"] for c in CONTROLS}
 PRIMARY = {"upper", "standalone", "rail", "window"}
+DRAWERS = {"presets","preset_list","preset_edit","settings","settings_submenu",
+           "midi_list","modulation_overlay","parameter_menu","lfo_menu","fx_browser",
+           "notices","standalone_menu","standalone_status"}
 PAGE_TITLES = {"exp": "EXPRESSION", "arp": "ARPEGGIATOR", "keys": "KEYBOARD",
                "presets": "PRESET BROWSER", "fx": "STANDALONE EFFECTS",
                "macro": "MACRO CONTROLLERS", "wheels": "PERFORMANCE WHEELS"}
@@ -94,57 +99,126 @@ def moved(control, pos, size=None):
     return result
 
 
+def rail_controls(y):
+    x = 120
+    additions = {"rail.macro":54, "rail.global":39, "rail.settings":80}
+    for c in sorted((c for c in CONTROLS if c["surface"]=="rail"),key=lambda c:c["pos"][0]):
+        w,h = hardware_size(c)
+        w += additions.get(c["id"],0)
+        yield moved(c,(x+w/2,y),(w,h))
+        x += w+10
+
+
+def keyboards(c):
+    if c["kind"].endswith("_key"):
+        sx,sy = c["pos"]
+        l,t,r,b = c["hit"]
+        def at(x,y):
+            return 150+(x-414)*1.195, 350+(y-1122)*1.10
+        return {**c,"pos":at(sx,sy),"hit":[*at(l,t),*at(r,b)],
+                **({"polygon":[at(x,y) for x,y in c["polygon"]]} if "polygon" in c else {})}
+    x,w,h = {
+        "octave_down":(1185,240,85), "keyboard_range":(1719,730,92), "octave_up":(2253,240,85)
+    }[c["id"]]
+    return moved(c,(x,252),(w,h))
+
+
 def page_controls(page):
     if page == "main":
         for c in CONTROLS:
-            if c["surface"] in {"upper", "window", "standalone"}:
-                yield moved(c, SPEC["positions"][c["id"]])
-            elif c["surface"] == "rail":
-                yield moved(c, (c["pos"][0]+100, SPEC["rail"]))
+            if c["surface"] in {"upper","window","standalone"}:
+                yield moved(c,SPEC["positions"][c["id"]],(191,128) if c["id"]=="quality" else None)
+        yield from rail_controls(SPEC["rail"])
         return
-    entries = [c for c in CONTROLS if c["surface"] == page]
-    if page in {"global","keys","lfo","exp","arp","fx","fx_pins","presets","macro","wheels"}:
-        for c in entries:
-            x,y = c["pos"]
-            if page == "wheels":
-                x = WIDTH/2+(x-170)*2.6
-                if c["id"] == "velocity_jack":
-                    x -= 62
-            elif page == "macro":
-                # Keep each knob, name and source socket together on a 3 × 2 bay.
-                i = int(c["id"][5])-1
-                centre = 730+(i%3)*980
-                row = 352+(i//3)*460
-                x, y = (centre,row+842)
-                if c["id"].endswith(".jack"):
-                    x += 110
-                elif c["id"].endswith(".name"):
-                    y -= 132
+    entries = [c for c in CONTROLS if c["surface"]==page]
+    if page in DRAWERS:
+        by_id = {c["id"]:c for c in entries}
+        for token,label,kind,pos,size in records(page):
+            id_ = token if token in by_id else f"{page}.{token}"
+            yield moved({**by_id.pop(id_),"kind":kind,"label":label,"caption":label},pos,size)
+        assert not by_id, (page,list(by_id))
+        return
+
+    wheel_layout = {
+        "pitch_wheel":(615,616,290,520), "mod_wheel":(1060,616,290,520),
+        "note_priority":(1710,431,178,116), "retrigger":(1710,692,192,80),
+        "glide_on":(2160,432,192,80), "decay_on":(2760,432,192,80),
+        "glide_jack":(2160,722,92,92), "decay_jack":(2760,722,92,92),
+        "velocity_jack":(1690,974,86,86),
+    }
+    for c in entries:
+        id_ = c["id"]
+        x,y = c["pos"]
+        if page == "keys":
+            yield keyboards(c)
+        elif page == "wheels":
+            if id_.startswith("velocity_lamp."):
+                i = int(id_.rsplit(".",1)[1])
+                yield moved(c,(1960+(i-1)*114,974),(70,33))
             else:
-                x += 165
-            if page == "lfo" and c["id"].endswith("_mono"):
+                x,y,w,h = wheel_layout[id_]
+                yield moved(c,(x,y),(w,h))
+        elif page == "macro":
+            i = int(id_[5])-1
+            x,y = 730+(i%3)*980,400+(i//3)*480
+            if id_.endswith(".jack"):
+                yield moved(c,(x+194,y),(77,77))
+            elif id_.endswith(".name"):
+                names = ("Brightness","Sweep","Body","Drift","Space","Motion")
+                yield moved({**c,"caption":names[i]},(x,y-171),(440,70))
+            else:
+                yield moved({**c,"kind":"large_knob","radius":101},(x,y),(220,220))
+        elif page == "arp":
+            groups = ("arp.on","arp.hold","arp.up","arp.up_down","arp.down","arp.order","arp.random")
+            if id_ in groups:
+                i = groups.index(id_)
+                yield moved(c,(366+i*451,347),(330,94))
+            else:
+                stem = id_.split(".")[0]
+                col = ("arp_rate","arp_gate","arp_swing","arp_octaves").index(stem)
+                x = 550+col*779
+                if id_.endswith(".readout"):
+                    yield moved(c,(x,934),(352,115))
+                else:
+                    yield moved({**c,"kind":"large_knob","radius":106},(x,656),(232,232))
+        elif page == "fx":
+            if id_ == "fx.lock":
+                yield moved(c,(1719,1040),(440,92))
+            else:
+                i = int(id_[7])-1
+                x = 555+i*775
+                y = 476 if id_.endswith(".name") else 756
+                size = (570,151) if id_.endswith(".name") else (320,108)
+                names = ("Room Echo","Spring Tank","Tape Colour","Empty")
+                yield moved({**c,"caption":names[i] if id_.endswith(".name") else
+                             ("Bypassed" if i==3 else "Enabled")},(x,y),size)
+        elif page == "standalone_settings":
+            fields = sorted((c for c in entries if c["kind"]=="field"),key=lambda c:c["pos"][1])
+            pos = (WIDTH/2,208+fields.index(c)*96) if c["kind"]=="field" else (x+165,1090)
+            yield moved(c,pos)
+        else:
+            if page == "lfo" and id_.endswith("_mono"):
                 y += 15
-            yield moved(c,(x,y-842))
-    elif page == "standalone_settings":
-        fields = sorted((c for c in entries if c["kind"] == "field"), key=lambda c:c["pos"][1])
-        for i,c in enumerate(fields):
-            yield moved(c, (WIDTH/2, 208+i*96))
-        for c in entries:
-            if c["kind"] == "button":
-                yield moved(c,(c["pos"][0]+165,1090))
-    else:
-        for i,c in enumerate(entries):
-            if c["id"] == "modulation_overlay.tooltip":
-                yield moved({**c,"kind":"tooltip"}, (WIDTH/2, 886), (580,96))
-                continue
-            x = 420 + (i % 4) * 865
-            y = 250 + (i // 4) * 177
-            yield moved(c, (x,y), (680,82))
+            yield moved(c,(x+165,y-842))
 
 
 def control_legend(c):
     id_, kind, (x,y) = c["id"],c["kind"],c["pos"]
     default = c["label"].upper()
+    if c["surface"] == "wheels":
+        labels = {"pitch_wheel":("PITCH",294), "mod_wheel":("MODULATION",294),
+                  "note_priority":("NOTE PRIORITY",98),"retrigger":("RETRIGGER",75),
+                  "glide_on":("GLIDE",75),"decay_on":("DECAY",75),
+                  "glide_jack":("GLIDE PEDAL",78),"decay_jack":("DECAY PEDAL",78),
+                  "velocity_jack":("VELOCITY IN",79)}
+        if id_ in labels:
+            label,dy=labels[id_]
+            return Legend(x,y+dy,label,33)
+        return None
+    if c.get("radius"):
+        return Legend(x,y+c["radius"]+44,default.replace("ARP ",""),34)
+    if c["surface"] in DRAWERS and kind not in {"knob","jack"}:
+        return None
     if kind in {"button","tab","display","field","row","action","plate","white_key","black_key","grip","tooltip","quality"}:
         return None
     label = "VOICES" if id_ == "voices" else SPEC["legends"].get(id_, default)
@@ -154,6 +228,8 @@ def control_legend(c):
         return Legend(x-106,y,label,27)
     if id_ == "osc3_control":
         return Legend(x-116,y,label,26)
+    if id_ == "overload":
+        return Legend(x-106,y+23,"OVERLOAD",25)
     if id_ == "noise_type":
         return Legend(x,y+75,label,23)
     if id_ in {"filter_mod","keyboard_control_1","keyboard_control_2"}:
@@ -176,6 +252,11 @@ def legends(page, controls):
         yield Legend(1650, 796, "P", 20)
     else:
         yield Legend(WIDTH/2, 110, PAGE_TITLES.get(page, page.replace("_"," ").upper()), 66, True)
+    if page == "wheels":
+        yield Legend(2450,889,"VELOCITY METER",35)
+    if page == "arp":
+        yield Legend(593,228,"PLAYBACK",32)
+        yield Legend(2315,228,"DIRECTION",32)
     for c in controls:
         if page == "lfo" and c["id"].endswith(".scope"):
             yield Legend(c["pos"][0],186,c["id"][:3].upper()+" "+c["id"][3],31)
@@ -185,6 +266,8 @@ def legends(page, controls):
 
 def cap_label(control):
     ident = control["id"]
+    if "caption" in control:
+        return control["caption"]
     replacement = {
         "global.auto_gain.on":"AUTO GAIN", "rail.prev":"<", "rail.next":">", "rail.star":"FAV", "rail.name":"INIT CA-72",
         "standalone.tempo":"120 BPM", "octave_up":"+ OCT", "octave_down":"− OCT",
@@ -213,6 +296,7 @@ def segment_marks(value, x, y, unit):
     # Segment order and glyph table from ca72-panel/src/strip/worn.rs::seven.
     digits = dict(zip("0123456789", ("abcdef","bc","abged","abgcd","fgbc",
                   "afgcd","afgedc","abc","abcdefg","abcdfg")))
+    digits["-"] = "g"
     edges = {"a":((-1,-2),(1,-2)), "b":((1,-1.7),(1,-.3)),
              "c":((1,.3),(1,1.7)), "d":((-1,2),(1,2)),
              "e":((-1,.3),(-1,1.7)), "f":((-1,-1.7),(-1,-.3)), "g":((-1,0),(1,0))}
@@ -235,6 +319,10 @@ def dial_marks(control):
     """Yield engraved tick segments, then either six names or six waveform paths."""
     kind = control["kind"]
     x, y = control["pos"]
+    if control["id"] == "quality":
+        for angle in (-60,0,60):
+            yield polar(x,y,65,angle), polar(x,y,78,angle)
+        return
     if kind == "selector":
         from math import atan2, degrees
         for dx,dy in control["detents"]:
@@ -242,7 +330,7 @@ def dial_marks(control):
             dist = (dx*dx+dy*dy)**.5
             yield polar(x,y,55,angle), polar(x,y,min(65,dist-13),angle)
         return
-    r = knob_radius(kind)
+    r = control.get("radius",knob_radius(kind))
     for i in range(11):
         angle = -132 + i * 26.4
         yield polar(x, y, r + 9, angle), polar(x, y, r + (19 if i % 5 == 0 else 14), angle)
