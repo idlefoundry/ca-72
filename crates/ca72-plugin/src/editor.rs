@@ -9090,6 +9090,7 @@ mod tests {
                 s(0, 0, 0, 6, Some(Why::NoRtkit)),
             )
         }
+        #[cfg(feature = "standalone-production")]
         pub fn audio_refused() -> (Standing, Standing) {
             (s(0, 0, 0, 1, Some(Why::RtkitRefused)), s(6, 0, 0, 0, None))
         }
