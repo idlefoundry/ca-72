@@ -13,6 +13,10 @@
 // (Linked for its `clap_entry`, which nothing else here names.)
 extern crate ca72_plugin;
 
+#[cfg(target_os = "linux")]
+#[path = "common/cpu_matrix.rs"]
+mod cpu_matrix;
+
 use std::ffi::{CStr, c_char, c_void};
 use std::ptr::{null, null_mut};
 
@@ -253,6 +257,18 @@ impl Instance {
 
     /// [`Instance::audio`], both channels.
     fn stereo(&self, frames: u32, events: &[In]) -> (Vec<Out>, Vec<f32>, Vec<f32>) {
+        self.stereo_with(frames, events, |process| {
+            process();
+        })
+    }
+
+    /// Let a measurement bracket only the CLAP callback, outside host preparation and checks.
+    fn stereo_with(
+        &self,
+        frames: u32,
+        events: &[In],
+        call: impl FnOnce(&dyn Fn() -> clap_sys::process::clap_process_status),
+    ) -> (Vec<Out>, Vec<f32>, Vec<f32>) {
         assert!(frames <= self.block);
         let mut ev = Events {
             headers: Vec::new(),
@@ -406,10 +422,10 @@ impl Instance {
             in_events: &in_events,
             out_events: &out_events,
         };
-        // SAFETY: a process call as CLAP has it, everything it points to alive through it.
-        unsafe {
-            ((*self.plugin).process.unwrap())(self.plugin, &process);
-        }
+        call(&|| {
+            // SAFETY: a process call as CLAP has it, everything it points to alive through it.
+            unsafe { ((*self.plugin).process.unwrap())(self.plugin, &process) }
+        });
         assert!(out_l.iter().chain(&out_r).all(|x| x.is_finite()));
         (told, out_l, out_r)
     }
