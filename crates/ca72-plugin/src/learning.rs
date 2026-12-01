@@ -808,14 +808,7 @@ impl Learning {
         fonts: &Fonts,
         (x, y): (f64, f64),
         size: f64,
-        (skin, (lettering, print), law, source, agents, (cables, pitch_snap)): (
-            Skin,
-            (Lettering, TicksTitles),
-            Law,
-            Source,
-            Option<AgentsMenu>,
-            (bool, bool),
-        ),
+        (settings, source, agents): (&crate::settings::Settings, Source, Option<AgentsMenu>),
         (packs, pack): (&[(String, bool)], Option<usize>),
         realtime: Option<&str>,
     ) {
@@ -853,16 +846,16 @@ impl Learning {
             (Item::WhatsNew, "WHAT'S NEW…"),
             // (A row that toggles it, the menu already taller than the window: R-VELOCITY.)
             (
-                Item::HoverCables(!cables),
-                if cables {
+                Item::HoverCables(!settings.hover_cables),
+                if settings.hover_cables {
                     "HOVER CABLES: ON"
                 } else {
                     "HOVER CABLES: OFF"
                 },
             ),
             (
-                Item::PitchWheelSnapBack(!pitch_snap),
-                if pitch_snap {
+                Item::PitchWheelSnapBack(!settings.pitch_wheel_snap_back),
+                if settings.pitch_wheel_snap_back {
                     "PITCH WHEEL SNAP BACK: ON"
                 } else {
                     "PITCH WHEEL SNAP BACK: OFF"
@@ -917,11 +910,11 @@ impl Learning {
         let current = |it: &Item| {
             let look = match pack {
                 Some(p) => *it == Item::Pack(p),
-                None => *it == Item::Look(skin),
+                None => *it == Item::Look(settings.skin),
             };
-            look || *it == Item::Lettering(lettering)
-                || *it == Item::TicksTitles(print)
-                || *it == Item::Dials(law)
+            look || *it == Item::Lettering(settings.lettering)
+                || *it == Item::TicksTitles(settings.ticks_titles)
+                || *it == Item::Dials(settings.frequency)
                 || agents
                     .as_ref()
                     .is_some_and(|a| *it == Item::Agents(a.allowed))
@@ -1591,12 +1584,9 @@ mod tests {
                 (800.0, 40.0),
                 12.0,
                 (
-                    Skin::Worn,
-                    (Lettering::Standard, TicksTitles::Standard),
-                    Law::Semitones,
+                    &crate::settings::Settings::default(),
                     Source::DEFAULT,
                     Some(agents),
-                    (true, false),
                 ),
                 (&[], None),
                 None,

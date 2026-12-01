@@ -2111,17 +2111,7 @@ impl Editing {
             self.renderer.fonts(),
             settings_menu_corner(),
             size,
-            (
-                self.settings.skin,
-                (self.settings.lettering, self.settings.ticks_titles),
-                self.settings.frequency,
-                self.params.midi_map.wheel_source(),
-                agents,
-                (
-                    self.settings.hover_cables,
-                    self.settings.pitch_wheel_snap_back,
-                ),
-            ),
+            (&self.settings, self.params.midi_map.wheel_source(), agents),
             (&packs, pack),
             self.realtime.warning.as_ref().map(|w| w.row),
         );
@@ -13576,6 +13566,8 @@ mod tests {
             ("PITCH WHEEL SNAP BACK: OFF", false),
             ("PITCH WHEEL SNAP BACK: ON", true),
         ] {
+            // These are separate drags, regardless of how quickly the test runs.
+            e.last_press = None;
             go(&mut e, wheel);
             e.mouse(MouseEvent::ButtonPressed {
                 button: MouseButton::Left,
@@ -13590,7 +13582,10 @@ mod tests {
             );
             let drag = host.take();
             assert_eq!(drag.first(), Some(&Call::Begin(w)));
-            assert!(matches!(drag.last(), Some(Call::Set(p, v)) if *p == w && *v > 0.54));
+            assert!(
+                matches!(drag.last(), Some(Call::Set(p, v)) if *p == w && *v > 0.54),
+                "{label}: {drag:?}"
+            );
 
             release(&mut e);
             let expected = if centre_on_release {
