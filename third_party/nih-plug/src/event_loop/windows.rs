@@ -7,11 +7,9 @@ use std::mem;
 use std::ptr;
 use std::sync::Weak;
 use std::thread::{self, ThreadId};
-use windows::core::PCSTR;
+use windows::core::{GUID, PCSTR};
 use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, WPARAM};
-use windows::Win32::System::{
-    LibraryLoader::GetModuleHandleA, Performance::QueryPerformanceCounter,
-};
+use windows::Win32::System::LibraryLoader::GetModuleHandleA;
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExA, DefWindowProcA, DestroyWindow, GetWindowLongPtrA, PostMessageA,
     RegisterClassExA, SetWindowLongPtrA, UnregisterClassA, CREATESTRUCTA, GWLP_USERDATA, HMENU,
@@ -67,11 +65,10 @@ where
     fn new_and_spawn(executor: Weak<E>) -> Self {
         let (tasks_sender, tasks_receiver) = channel::bounded(super::TASK_QUEUE_CAPACITY);
 
-        // Window classes need to have unique names or else multiple plugins loaded into the same
-        // process will end up calling the other plugin's callbacks
-        let mut ticks = 0i64;
-        assert!(unsafe { QueryPerformanceCounter(&mut ticks).as_bool() });
-        let class_name = CString::new(format!("nih-event-loop-{ticks}"))
+        // Two instances can be created on the same performance-counter tick. Give each window
+        // class a GUID so registration also stays independent across plugin DLLs in one host.
+        let id = GUID::new().expect("Could not generate a window class ID");
+        let class_name = CString::new(format!("nih-event-loop-{id:?}"))
             .expect("Where did these null bytes come from?");
         let class_name_ptr = PCSTR(class_name.as_bytes_with_nul().as_ptr());
 
@@ -83,7 +80,12 @@ where
             lpszClassName: class_name_ptr,
             ..Default::default()
         };
-        assert_ne!(unsafe { RegisterClassExA(&class) }, 0);
+        assert_ne!(
+            unsafe { RegisterClassExA(&class) },
+            0,
+            "Could not register the message window class: {}",
+            std::io::Error::last_os_error()
+        );
 
         // This will be called by the hidden event loop when it gets woken up to process events. We
         // can't pass the tasks queue and the executor to it directly, so this is a simple type

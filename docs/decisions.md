@@ -18590,3 +18590,24 @@ US mapping. On Windows the active layout supplies the fallback translation.
 Headless tests exercise the VST3 view callback, X11 key events, the Windows translation
 fallback, and the editor's save and rename workflows. The preset list is read back from disk
 and checked for the typed case. The reports' host behavior still needs a real session.
+
+## CLAP note-off and choke addresses (#57)
+
+CA-72 resolves CLAP's port, channel, key and note ID before processing a release. The one
+input note port accepts index 0 or a wildcard on a release. Wildcard channel and key
+addresses can release several physical keys at the event's sample. A release with a note
+ID leaves any other press on the same key held. An explicitly addressed release without an
+ID, including a MIDI note-off, releases all presses at that channel and key. The voice
+engine still takes gates by pitch, so stacked IDs on one pitch share key-up when the last
+source lets go. The physical key state, MIDI mappings and per-key expression are all
+updated only when that channel/key goes up.
+
+The audio thread tracks up to 2048 simultaneous tagged presses in preallocated storage and
+declines additional tagged attacks if the host does not release any. Reset, panic and MIDI
+All Notes/Sound Off clear that storage. A choke with no key, channel or ID uses the existing
+All Sound Off path, including for keys whose release tails are still sounding. Selective
+choke retains CA-72's existing envelope-release behavior for the matched key.
+
+The same-pitch release and wildcard failures reproduce in offline CLAP rendering, where
+the engine waits for its workers. They can shorten or prolong sustain, though the original
+reporter's host and note addresses are still unknown. The sustain pedal follows R-ARP.
