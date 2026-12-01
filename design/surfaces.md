@@ -1,0 +1,14 @@
+# CA-72 editor surfaces
+
+Source is the local mirror's `origin/main` at `edf1c721`. The editor assembles the panel and strip through `Editing::update_scene` and `Editing::draw` in [editor.rs](../crates/ca72-plugin/src/editor.rs). The [standalone example](../crates/ca72-plugin/examples/standalone.rs) opens this same editor through nih-plug.
+
+| Surface | Source and states | Stage 1 evidence |
+| --- | --- | --- |
+| Upper instrument | [CONTROLS](../crates/ca72-panel/src/controls.rs) and [hit dispatch](../crates/ca72-panel/src/interact.rs). Three oscillator ranges and waveform families, osc 2/3 frequency, osc 3 control, mixer inputs and levels, noise colour, filter and loudness controls, keyboard tracking, modulation, A-440, feedback, output and controllers. Six clickable legends per selector stay part of each selector. | Orthographic proof and both heroes |
+| Left-hand controller | `Place::Column` in [controls.rs](../crates/ca72-panel/src/controls.rs) and `wheel_shown` in [art.rs](../crates/ca72-panel/src/art.rs). Pitch and modulation wheels follow MIDI and pointer position. Pitch has a centre detent. Glide and decay have switches and dim passive sockets. The themed housing places them at the right below the main signal trace. | Orthographic proof and both heroes |
+| POWER and OVERLOAD | `Target::Power` and `Editing::set_power` in [editor.rs](../crates/ca72-plugin/src/editor.rs). POWER inversely operates host bypass and drives the jewel. Variable OVERLOAD reports the external preamp. | Power-on and low-overload studies. Other states listed in manifest |
+| Name board and passive PHONES fixture | `plate`, `plate_turn` and `panel` in [art.rs](../crates/ca72-panel/src/art.rs). Badge flips between CA-72 and Model DEEZ. Phones remains a dim socket. Feedback has its own knob. | CA-72 face in both heroes. Reverse face in the proof's state study |
+| Fixed performance strip | [strip.rs](../crates/ca72-panel/src/strip.rs) and `strip_press` in [editor.rs](../crates/ca72-plugin/src/editor.rs). POLY, VOICES -/+, count 2–10, block/capacity hint and dropout warning, ANALOG and SPREAD sliders, percent readouts and switches with remembered amounts. | Orthographic proof and both heroes. Warning and switch states in the manifest |
+| Resize and value overlay | `Target::Grip`, `Editing::resize`, `tip` and `Operated::text` in [editor.rs](../crates/ca72-plugin/src/editor.rs). Aspect-locked resize, including host refusal, and value tooltip during hover/gesture. | Grip in both heroes. Tooltip in the proof's state study |
+
+The requested base has no preset browser, settings overlay, QUALITY indicator, keyboard view, or GLOBAL / LFO / MACRO / EXP / ARP pages. It has dim legacy sockets and an internal feedback circuit. The layout has no patch bay. The bend range parameter has no control. Panel gestures, MIDI state and text behavior are represented in the inventory for later runtime work.

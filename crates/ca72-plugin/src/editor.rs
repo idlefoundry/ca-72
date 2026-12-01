@@ -1618,3 +1618,6 @@ mod tests {
         assert!(!e.resize(1500));
     }
 }
+
+#[cfg(test)]
+mod orrery;

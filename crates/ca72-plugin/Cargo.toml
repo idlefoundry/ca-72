@@ -46,6 +46,8 @@ winapi = { version = "0.3.9", features = ["winuser", "windef"] }
 x11 = { version = "2.21", features = ["xlib"] }
 
 [dev-dependencies]
+serde.workspace = true
+toml = "0.7"
 ca72-analysis.workspace = true
 ca72-rt.workspace = true
 
