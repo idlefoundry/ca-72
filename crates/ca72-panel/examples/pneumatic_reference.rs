@@ -2,7 +2,10 @@
 use std::path::Path;
 
 use ca72_panel::{Renderer, Scene, fonts::Fonts, ultra::Opening};
-use resvg::{tiny_skia::IntRect, usvg};
+use resvg::{
+    tiny_skia::{IntRect, Pixmap, Transform},
+    usvg,
+};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
@@ -67,6 +70,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             out.join("layout-proof.svg"),
             tree.to_string(&usvg::WriteOptions::default()),
         )?;
+        let size = tree.size();
+        let scale = 3840.0 / size.width();
+        let height = (size.height() * scale).round() as u32;
+        let mut raster = Pixmap::new(3840, height).expect("proof raster");
+        resvg::render(
+            &tree,
+            Transform::from_scale(scale, scale),
+            &mut raster.as_mut(),
+        );
+        raster.save_png(out.join("layout-proof.png"))?;
     }
     Ok(())
 }

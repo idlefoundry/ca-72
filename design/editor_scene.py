@@ -128,7 +128,7 @@ def build(page, box, text, line, control, materials, plate):
         line("Route card partition",[(2140,341),(2140,1080)],1.8,1.25,brass)
         label(638,328,"LFO 1 SEND",30)
         label(1610,328,"FILTER CUTOFF",30)
-        label(2440,329,"ROUTE AND VALUE",28)
+        label(2440,319,"ROUTE AND VALUE",28)
         line("Depth tap lead",[(1118,571),(1125,604),(1125,697)],6,2.6,brass)
     elif page=="fx":
         for i in range(4):
