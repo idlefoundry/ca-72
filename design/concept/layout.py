@@ -356,7 +356,7 @@ def page_proofs(folder):
             if kind=="readout" and not c["sample"]:
                 h=min(h,47)
                 pen.poly(rectangle(x-w/2,y-h/2,w,h),INK)
-                pen.line(trace_points(x,y,w,h,"graph" in c["id"]),1.2,PAPER)
+                pen.line(trace_points(x,y,w,h,c["id"]=="exp.response"),1.2,PAPER)
                 pen.text(x,y-h/2-7,c["label"],8)
                 continue
             svg_fixture(pen,c)

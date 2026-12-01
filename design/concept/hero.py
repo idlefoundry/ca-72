@@ -465,7 +465,7 @@ def fixture(c):
         w,h = max(13,w-4),max(11,min(47,h-4))
         obj = box(name,x,y,w,h,DECK,DECK+2.35,blue,min(1.5,h*.15))
         if not value:
-            graph = "graph" in c["id"]
+            graph = c["id"]=="exp.response"
             Print(DECK+2.40,pale).line(trace_points(x,y,w,h,graph),.85)
         else:
             print_readout(c,x,y,w,h)

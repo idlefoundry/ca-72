@@ -18,7 +18,13 @@ TITLES = {
 FIXED = {"global", "keys", "lfo", "exp", "arp", "macro", "fx", "presets", "standalone"}
 RENDER = ("global","keys","lfo","macro","exp","arp","presets","settings","standalone_settings","fx")
 SAMPLE = {
-    "rail.name": "INIT PATCH", "keyboard_range": "F2 – C6", "global.voices": "4",
+    "rail.name": "INIT PATCH", "exp.input": "PRESSURE", "exp.last": "CH 01",
+    "arp_gate.readout": "68%", "arp_octaves.readout": "2", "arp_rate.readout": "1/8",
+    "arp_swing.readout": "56%", "pressure_filter.readout": "0.42", "pressure_mod.readout": "0.00",
+    "timbre_filter.readout": "0.30", "timbre_mod.readout": "0.15",
+    "velocity_curve.readout": "1.0", "velocity_floor.readout": "0.08",
+    "fx.slot1.name": "TAPE DELAY", "fx.slot2.name": "EMPTY", "fx.slot3.name": "EMPTY",
+    "fx.slot4.name": "EMPTY", "keyboard_range": "F2 – C6", "global.voices": "4",
     "global.width": "40", "global.drive": "0.0", "global.level": "0.0",
     "global.inner": "28", "global.detune": "12", "global.entropy": "33",
     "global.auto": "ON", "global.voice_field": "4 VOICES  •  EVEN",
@@ -48,7 +54,7 @@ def label_for(c):
         return {"waveform":"WAVE", "timed":"TIME / SYNC", "level":"LEVEL / OUT"}.get(short, short.upper())
     for raw, draw in [("WAVEFORM","WAVE"), ("FREQUENCY","FREQ")]:
         label = label.replace(raw,draw)
-    return label.upper()
+    return "" if id.endswith(".readout") else label.upper()
 
 
 def page_controls():
@@ -86,7 +92,7 @@ def mapped_page(name, controls):
                 hit = (665, 24)
             key = c["id"].split(".")[-1]
             if key in ("audio_backend","status","error"):
-                pos=(765, {"audio_backend":167,"status":622,"error":652}[key])
+                pos=(765, {"audio_backend":167,"status":587,"error":617}[key])
                 hit=(350,23)
             if key.startswith("menu_"):
                 pos=(1275,{"menu_choice":350,"menu_previous":391,"menu_next":425}[key])
@@ -128,7 +134,7 @@ def mapped_page(name, controls):
 
 def display_sample(c):
     id = c["id"]
-    if id.endswith(".scope") or "graph" in id:
+    if id.endswith(".scope") or id=="exp.response":
         return ""
     if id.endswith(".modulates"):
         return "MODULATES   0"
