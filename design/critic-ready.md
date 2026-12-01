@@ -1,7 +1,7 @@
 # Brass Orrery concept review
 
 - **Branch** `ui3d/ca-72/themed-brass-orrery-rework`
-- **Review commit** `6a5f0d7d8cfd7f8913d38e1001a47435a9b62584`
+- **Review commit** `a75e828464c2edf2a9767132305c58acf4cd1ad5`
 - **Base** Local `origin/main` at `edf1c7213d19254e5146123959be00fc7cfb2ede`
 - **Target** Stage 1 themed preview
 
@@ -59,7 +59,7 @@ blender -b -t 8 --python-exit-code 1 -P design/orrery/hero.py -- "$out" --cpu
 | 08 | Fitted dark petrol velvet in the wheel wells. |
 | 09 | Routed the feedback return around the right side of the caption. |
 | 10 | Put MIXER on the shared spiral and moved OSC 2's LEVEL caption beside its knob. |
-| 11 | Moved the tuning and loudness headings away from the knob silhouettes, raised the title, and put FILTER beside the aperture. |
+| 11 | Moved the tuning and loudness headings away from the knob silhouettes, raised the title, put FILTER beside the aperture and adjusted the angled camera. |
 | 12 | Changed the badge face to blackened brass. |
 | 13 | Kept the engraved degree scale on the lower arc, clearing the upper selector legends. |
 | 14 | Used a broad neutral key and reduced off-axis fill to even the steel illumination across the face. |
