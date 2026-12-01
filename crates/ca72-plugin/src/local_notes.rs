@@ -216,6 +216,83 @@ impl Sources {
     }
 }
 
+/// CLAP addresses individual note presses. The instrument still takes one held state
+/// per pitch, so each physical channel/key stays down until its last matching press ends.
+#[derive(Debug)]
+pub(crate) struct ClapNotes {
+    untagged: [u128; 16],
+    tagged: Vec<(u8, u8, i32)>,
+}
+
+impl Default for ClapNotes {
+    fn default() -> Self {
+        Self {
+            untagged: [0; 16],
+            // Preallocate on the host's main thread. In the event of an unmatched stream
+            // that fills this, decline new tagged attacks rather than create stuck notes.
+            tagged: Vec::with_capacity(16 * 128),
+        }
+    }
+}
+
+impl ClapNotes {
+    pub fn press(&mut self, channel: u8, key: u8, id: Option<i32>) -> bool {
+        let Some(id) = id else {
+            self.untagged[usize::from(channel)] |= 1 << key;
+            return true;
+        };
+        let press = (channel, key, id);
+        if !self.tagged.contains(&press) {
+            if self.tagged.len() == self.tagged.capacity() {
+                return false;
+            }
+            self.tagged.push(press);
+        }
+        true
+    }
+
+    /// Remove matching presses and return channel masks for keys that went up. The wrapper
+    /// encodes CLAP's -1 as u8::MAX for channel/key, and None for the ID.
+    pub fn release(&mut self, channel: u8, key: u8, id: Option<i32>) -> [u128; 16] {
+        let mask = if key == u8::MAX {
+            u128::MAX
+        } else {
+            1_u128.checked_shl(u32::from(key)).unwrap_or(0)
+        };
+        let matches_channel = |ch| channel == u8::MAX || channel == ch;
+        let mut released = [0; 16];
+        if id.is_none() {
+            for (ch, held) in self.untagged.iter_mut().enumerate() {
+                if matches_channel(ch as u8) {
+                    released[ch] = *held & mask;
+                    *held &= !mask;
+                }
+            }
+        }
+
+        let mut remaining = self.untagged;
+        self.tagged.retain(|&(ch, key, voice)| {
+            let bit = 1 << key;
+            let matches = matches_channel(ch) && mask & bit != 0 && id.is_none_or(|id| id == voice);
+            if matches {
+                released[usize::from(ch)] |= bit;
+            } else {
+                remaining[usize::from(ch)] |= bit;
+            }
+            !matches
+        });
+        for (released, remaining) in released.iter_mut().zip(remaining) {
+            *released &= !remaining;
+        }
+        released
+    }
+
+    pub fn clear(&mut self) {
+        self.tagged.clear();
+        self.untagged.fill(0);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
