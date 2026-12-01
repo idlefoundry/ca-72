@@ -353,6 +353,8 @@ dependencies = [
  "nih_plug",
  "raw-window-handle 0.5.2",
  "raw-window-handle 0.6.2",
+ "serde",
+ "serde_json",
  "softbuffer",
  "winapi",
  "x11",
