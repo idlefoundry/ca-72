@@ -1294,6 +1294,16 @@ impl ContourLaw {
     /// (`which` 0 the filter's, 1 the loudness's: their laws and levels differ) and the rate,
     /// Hz (made when the knobs change: not on every sample).
     pub fn new(k: ContourKnobs, decay_switch: bool, which: usize, rate: f64) -> ContourLaw {
+        Self::with_snap(k, decay_switch, which, rate, None)
+    }
+
+    fn with_snap(
+        k: ContourKnobs,
+        decay_switch: bool,
+        which: usize,
+        rate: f64,
+        snap_ms: Option<f64>,
+    ) -> ContourLaw {
         type Law = [(f64, f64)];
         let (attack_law, decay_law): (&Law, &Law) = if which == 0 {
             (&FILTER_ATTACK, &FILTER_DECAY)
@@ -1328,9 +1338,25 @@ impl ContourLaw {
             let tau = rk * c * ck / (c + ck);
             (per(tau), ck / (c + ck), c / (c + ck))
         });
+        let adjust = |time: f64, base: f64| match snap_ms {
+            Some(ms) => time - base + ms.clamp(0.1, 1.0) * 0.001,
+            None => time,
+        };
+        let tau_a = adjust(tau_a, laws::ATTACK_TIME[which].2);
+        let tau_r = adjust(
+            tau_r,
+            if decay_switch {
+                laws::RELEASE_TIME[which].2
+            } else {
+                laws::RELEASE_OFF[which][0]
+            },
+        );
         ContourLaw {
             attack: per(tau_a * ka),
-            decay: per(time(laws::DECAY_TIME[which], r_decay) * kd),
+            decay: per(adjust(
+                time(laws::DECAY_TIME[which], r_decay),
+                laws::DECAY_TIME[which].2,
+            ) * kd),
             release: per(tau_r * kr),
             aim,
             stop: peak - (aim - peak) * laws::ATTACK_ESR[which] / tau_a,
@@ -2316,8 +2342,8 @@ impl Light {
         self.set.glide = (step, step * laws::GLIDE_FALLING);
         self.set.beyond = (-(CONTROL_EVERY as f64 / self.rate) / (ohms * farads)).exp();
         self.set.contours = [
-            ContourLaw::new(p.filter_contour, p.decay, 0, self.rate),
-            ContourLaw::new(p.loudness_contour, p.decay, 1, self.rate),
+            ContourLaw::with_snap(p.filter_contour, p.decay, 0, self.rate, p.snap_min_ms),
+            ContourLaw::with_snap(p.loudness_contour, p.decay, 1, self.rate, p.snap_min_ms),
         ];
     }
 
@@ -2971,6 +2997,37 @@ pub fn oscillator_alone(rate: f64, hz: f64, wave: Waveform, n: usize) -> Vec<f32
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn snap_minimum_matches_the_selected_or_original_time_constants() {
+        let p = Panel::default();
+        assert_eq!(p.snap_min_ms, None);
+        let rate = 48000.0;
+        for (which, knobs) in [p.filter_contour, p.loudness_contour]
+            .into_iter()
+            .enumerate()
+        {
+            for decay_on in [true, false] {
+                for snap in [None, Some(0.1), Some(0.55), Some(1.0)] {
+                    let law = ContourLaw::with_snap(knobs, decay_on, which, rate, snap);
+                    let original = [
+                        [0.0007, 0.0008][which],
+                        0.0003,
+                        if decay_on { 0.0003 } else { 0.0005 },
+                    ];
+                    for ((actual, base), scale) in [law.attack, law.decay, law.release]
+                        .into_iter()
+                        .zip(original)
+                        .zip(laws::ABSORB_TIME_SCALE)
+                    {
+                        let tau = snap.map_or(base, |ms| ms * 0.001);
+                        let expected = 1.0 - (-1.0 / (tau * scale * rate)).exp();
+                        assert_eq!(actual.to_bits(), expected.to_bits());
+                    }
+                }
+            }
+        }
+    }
 
     #[test]
     fn reverse_hybrid_keeps_the_same_calibrated_network_in_lo() {

@@ -818,6 +818,14 @@ impl Plugin for Ca72 {
                 state.params.entry(id).or_insert(v);
             }
         }
+        state
+            .params
+            .entry("env_snap".into())
+            .or_insert(ParamValue::Bool(false));
+        state
+            .params
+            .entry("env_snap_ms".into())
+            .or_insert(ParamValue::F32(0.1));
         // And before GLIDE's LONG range: NORMAL, the instrument's capacitor (R-GLIDE-LONG).
         state
             .params

@@ -419,7 +419,7 @@ pub struct Contours {
     /// trigger section's C7 and reset line, and each section in decay or sustain, once they
     /// move less than [`SETTLED`] a tick with the inputs unchanged. Any change of the key,
     /// the panel, the loads, the temperature or V-trig wakes them.
-    inputs: Option<(bool, Panel, Loads, u64)>,
+    inputs: Option<(bool, Panel, Loads, u64, Option<u64>)>,
     trig_settled: bool,
     sec_settled: [bool; 2],
     /// In High Fidelity and Potato (`lean`): the trigger section woken only by what it
@@ -859,9 +859,31 @@ impl Contours {
 
     /// One sample: the key (held or not) and the settings in; the contours out.
     pub fn tick(&mut self, key: bool, panel: &Panel) -> ContourOut {
+        self.tick_snap(key, panel, None)
+    }
+
+    pub(crate) fn tick_snap(
+        &mut self,
+        key: bool,
+        panel: &Panel,
+        snap_ms: Option<f64>,
+    ) -> ContourOut {
+        let mut panel = *panel;
+        let mut c = self.circuit;
+        if let Some(ms) = snap_ms {
+            // R*C sets the zero-pot time constant. ESR is in series on both paths.
+            for (section, controls) in [
+                (&mut c.filter, &mut panel.filter),
+                (&mut c.loudness, &mut panel.loudness),
+            ] {
+                let resistance = ms.clamp(0.1, 1.0) * 0.001 / section.c - section.esr;
+                section.r7 = resistance;
+                controls.decay += resistance - 5.0;
+            }
+        }
+        let panel = &panel;
         let mut laps = crate::prof::Laps::start();
         let setup = self.setup(panel);
-        let c = self.circuit;
         let h = self.h;
         let (tol, tol_decay) = (self.tol, self.tol_decay);
         let ([npn, pnp, q12d], [ge_at, si_at]) = self.devices_and_diodes();
@@ -878,7 +900,13 @@ impl Contours {
         let t2_old = self.t2;
         self.t2 = t2_inf + (self.t2 - t2_inf) * crate::ulp::exp(-h / tau);
         let kb = if key { c.vp } else { self.t2 };
-        let inputs = Some((key, *panel, self.loads, self.celsius.to_bits()));
+        let inputs = Some((
+            key,
+            *panel,
+            self.loads,
+            self.celsius.to_bits(),
+            snap_ms.map(f64::to_bits),
+        ));
         let same = inputs == self.inputs;
         let trig_inputs = Some((key, panel.s_trig, self.celsius.to_bits()));
         let same_trig = if self.lean {
