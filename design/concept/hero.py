@@ -314,7 +314,7 @@ def rocker(c):
     n = len(profile)
     faces = [tuple(range(n-1,-1,-1)),tuple(range(n,2*n))]
     faces += [(i, (i+1)%n, (i+1)%n+n, i+n) for i in range(n)]
-    if (across and direction>0) or (not across and direction<0):
+    if direction < 0:
         faces = [tuple(reversed(face)) for face in faces]
     cap = mesh("Hinged ivory rocker",verts,faces,ivory)
     bevel(cap,1.25)
