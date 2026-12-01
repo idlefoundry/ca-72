@@ -425,7 +425,7 @@ def lamp_glass(level):
     key = f"Indicator lens / {level:.2f}"
     if (existing := bpy.data.materials.get(key)):
         return existing
-    tint = material(key,"#483428", .32, specular=.24)
+    tint = material(key,"#241913", .42, specular=.09)
     nodes, links = tint.node_tree.nodes, tint.node_tree.links
     bsdf = nodes.get("Principled BSDF")
     # Generated XY is normalized to this individual lens. Project its centre to
@@ -447,7 +447,7 @@ def lamp_glass(level):
     ramp.color_ramp.elements.new(.15).color = (1,.25,.026,1)
     ramp.color_ramp.elements.new(.35).color = (.64,.09,.004,1)
     links.new(ramp.outputs["Color"],bsdf.inputs["Emission Color"])
-    bsdf.inputs["Emission Strength"].default_value = 44*level**2.55
+    bsdf.inputs["Emission Strength"].default_value = 44*level**4 + 2.8*level*(1-level)
     return tint
 
 
