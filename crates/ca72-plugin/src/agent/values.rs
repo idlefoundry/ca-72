@@ -443,6 +443,8 @@ pub fn table(p: &Ca72Params) -> Vec<Entry<'_>> {
         e("feedback", "FEEDBACK", OUT, &p.feedback, Plain),
         e("quality", "QUALITY", OUT, &p.quality, Plain),
         e("glide_on", "GLIDE (switch)", L, &p.glide_on, Plain),
+        e("env_snap", "ENVELOPE SNAP", L, &p.env_snap, Plain),
+        e("env_snap_ms", "SNAP MINIMUM", L, &p.env_snap_ms, Plain),
         e("decay_on", "DECAY (switch)", L, &p.decay_on, Plain),
         e("note_priority", "NOTE PRIORITY", L, &p.note_priority, Plain),
         e("retrigger", "RETRIGGER", L, &p.retrigger, Plain),
