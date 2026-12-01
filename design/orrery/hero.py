@@ -7,17 +7,17 @@ import sys
 
 import bpy
 from mathutils import Vector
+import numpy as np
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from layout import BY_ID, CENTER, COLORS, CONTROLS, HEIGHT, INK, LIP, RADIUS, SIDE, STRIP, WIDTH
-from layout import polar, verify_layout
+from layout import BY_ID, CENTER, COLORS, CONTROLS, HEIGHT, INK, CASE_OUTLINE, FONT_PATHS, RADIUS, SIDE, STRIP, WIDTH
+from layout import lettering_size, polar, verify_layout
 
 M = .00030
 FACE = .035
 STRIP_FACE = .024
 APERTURE = (792, 724)
-REPO = Path(__file__).resolve().parents[2]
 
 
 def point(x, y, z):
@@ -80,6 +80,100 @@ def material(name, color, metallic, rough, *, wear=None, grain=None, anisotropy=
         bump.inputs["Distance"].default_value = .000062
         links.new(abrasion.outputs["Fac"], bump.inputs["Height"])
         links.new(bump.outputs[0], shader.inputs["Normal"])
+    return mat
+
+
+def steel():
+    """Millimetre-scale brushing and oxide on a single world-aligned blued finish."""
+    mat = material("Blued steel / draw-filed and hand burnished", "283b48", .80, .46)
+    nodes = mat.node_tree.nodes
+    link = mat.node_tree.links.new
+    shader = nodes["Principled BSDF"]
+    shader.inputs["Specular IOR Level"].default_value = .15
+    world = nodes.new("ShaderNodeNewGeometry").outputs["Position"]
+
+    def texture(name, axes, detail):
+        scale = nodes.new("ShaderNodeVectorMath")
+        scale.operation = "MULTIPLY"
+        scale.inputs[1].default_value = axes
+        link(world, scale.inputs[0])
+        tex = nodes.new("ShaderNodeTexNoise")
+        tex.label = name
+        tex.inputs["Scale"].default_value = 1.0
+        tex.inputs["Detail"].default_value = detail
+        link(scale.outputs[0], tex.inputs["Vector"])
+        return tex.outputs["Fac"]
+
+    def remap(source, low, high):
+        node = nodes.new("ShaderNodeMapRange")
+        node.inputs["To Min"].default_value = low
+        node.inputs["To Max"].default_value = high
+        link(source, node.inputs["Value"])
+        return node.outputs[0]
+
+    oxide = texture("Bluing mottles", (37, 53, 34), 3)
+    scratches = texture("Draw-file scratches", (340, 2100, 640), 2)
+    pitting = texture("Fine oxide pits", (1600, 1400, 900), 1)
+    ramp = nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = .20
+    ramp.color_ramp.elements[0].color = rgb("1d2b36")
+    ramp.color_ramp.elements[1].position = .78
+    ramp.color_ramp.elements[1].color = rgb("2b4050")
+    link(oxide, ramp.inputs[0])
+    tint = nodes.new("ShaderNodeMixRGB")
+    tint.blend_type = "MULTIPLY"
+    tint.inputs[0].default_value = 1
+    link(ramp.outputs[0], tint.inputs[1])
+    link(remap(scratches, .47, 1.47), tint.inputs[2])
+    link(tint.outputs[0], shader.inputs["Base Color"])
+
+    # Rub marks are concentrated just beyond the moving parts, where fingers reach the plate.
+    # One packed mask is sampled in world space by all of the chassis pieces.
+    rows, cols = 480, 744
+    x = (np.arange(cols) + .5)[None, :] * WIDTH/cols
+    y = HEIGHT - (np.arange(rows) + .5)[:, None] * HEIGHT/rows
+    polish = np.zeros((rows, cols), dtype=np.float32)
+    for c in CONTROLS:
+        if c["kind"] not in {"knob", "selector", "switch", "wheel"}:
+            continue
+        cx,cy = c["pos"]
+        w,h = c["hit"]
+        radius = np.hypot((x-cx)/(w*.56), (y-cy)/(h*.56))
+        touch = np.exp(-((radius-1.08)/.37)**2) * (.45 + .3*np.cos((x-cx)/(w*.3) + 1))
+        np.maximum(polish, touch, out=polish)
+    # The circular rim and the apron lip are burnished by handling and assembly.
+    edge = np.exp(-((np.hypot(x-CENTER[0], y-CENTER[1])-(RADIUS-18))/8)**2)
+    np.maximum(polish, edge*.54, out=polish)
+    image = bpy.data.images.new("Burnish / finger and rim wear", cols, rows, alpha=True)
+    image.colorspace_settings.name = "Non-Color"
+    pixels = np.ones((rows, cols, 4), dtype=np.float32)
+    pixels[:, :, :3] = polish[:, :, None]
+    image.pixels.foreach_set(pixels.ravel())
+    image.pack()
+    uv = nodes.new("ShaderNodeVectorMath")
+    uv.operation = "MULTIPLY_ADD"
+    uv.inputs[1].default_value = (1/(WIDTH*M), 1/(HEIGHT*M), 0)
+    uv.inputs[2].default_value = (.5,.5,0)
+    link(world, uv.inputs[0])
+    mask = nodes.new("ShaderNodeTexImage")
+    mask.image = image
+    link(uv.outputs[0], mask.inputs["Vector"])
+    rough = nodes.new("ShaderNodeMath")
+    rough.operation = "SUBTRACT"
+    link(remap(oxide, .42, .53), rough.inputs[0])
+    link(remap(mask.outputs["Color"], 0, .16), rough.inputs[1])
+    link(rough.outputs[0], shader.inputs["Roughness"])
+
+    normal = None
+    for tex, depth, strength in [(pitting, .000070, .37), (scratches, .000154, .52)]:
+        bump = nodes.new("ShaderNodeBump")
+        bump.inputs["Distance"].default_value = depth
+        bump.inputs["Strength"].default_value = strength
+        link(tex, bump.inputs["Height"])
+        if normal is not None:
+            link(normal, bump.inputs["Normal"])
+        normal = bump.outputs[0]
+    link(normal, shader.inputs["Normal"])
     return mat
 
 
@@ -248,15 +342,20 @@ def selector(c, angle):
     r = c["hit"][0]*.46
     under(name+" / counterbore", x,y,r+1,FACE-.002, VELVET)
     lathe(name, x,y,FACE,
-          [(0,.001,0),(r*.96,.001,1),(r,.003,1),(r*.96,.005,0),
-           (r*.59,.007,1),(r*.49,.013,2),(r*.44,.017,2),(0,.017,2)],
-          [DARK_BRASS, BRASS, CAP])
-    outline = [(-11,-12), (11,-12), (10,15), (0,37), (-10,15)]
+          [(0,.001,0),(r*.92,.001,1),(r,.002,1),(r,.0046,1),(r*.96,.006,2),
+           (r*.77,.007,1),(r*.56,.008,1),(r*.49,.014,2),(r*.44,.017,2),(0,.017,2)],
+          [DARK_BRASS, TURNED_BRASS, EDGE], n=192, flutes=48, band=1.8, turned=(2,3))
+    for fraction in (.72, .80, .87):
+        rr = r*fraction
+        z = FACE + .007 + (.77-fraction)*(.001/.19)
+        lathe(name+" / tool groove", x,y,z,
+              [(rr,0,0),(rr+.42,0,0),(rr+.42,.00011,0),(rr,.00011,0)], [DARK_BRASS])
+    outline = [(-10,-12), (10,-12), (9,15), (0,37), (-9,15)]
     lever = extrude(name+" / pointer", [(u*M,v*M) for u,v in outline],
-                   point(x,y,FACE+.015), .005, BRASS, .0010)
+                   point(x,y,FACE+.014), .0047, BONE, .00065)
     lever.rotation_euler.z = -radians(angle)
     ix, iy = polar(x,y,24,angle)
-    marker = block(name+" / index", ix,iy,3,14,FACE+.020,.00045,IVORY,1.3,.00015)
+    marker = block(name+" / index", ix,iy,2.6,12,FACE+.0187,.00038,DARK_BRASS,1.2,.00013)
     marker.rotation_euler.z = -radians(angle)
 
 
@@ -267,20 +366,21 @@ def rocker(c):
     vertical = h > w
     on = c["id"] in {"power", "osc1_on", "osc2_on", "main_output", "osc3_control",
                        "keyboard_control_1", "decay_on", "filter_mod"}
-    block(name+" / brass frame", x,y,w*.98,h*.91,FACE-.0002,.0025,BRASS,7)
-    block(name+" / hinge recess", x,y,w*.85,h*.76,FACE+.0024,.0008,VELVET,4)
-    obj = block(name,x,y,w*.73,h*.64,FACE+.005,.0035,CAP if on else DARK_BRASS,4)
-    tilt = radians(12 if on else -12)
+    block(name+" / brass frame", x,y,w*.98,h*.94,FACE-.0003,.0036,TURNED_BRASS,7)
+    block(name+" / deep black recess", x,y,w*.88,h*.82,FACE+.0033,.0006,VELVET,4)
+    # The raised end overhangs the pivot. The dropped end opens a visible black slot.
+    throw = (1 if on else -1) * max(w,h)*.053
+    px, py = (x, y+throw) if vertical else (x+throw, y)
+    tilt = radians(19 if on else -19)
+    obj = block(name,px,py,w*.69,h*.67,FACE+.007,.0036,TURNED_BRASS,3.5)
     obj.rotation_euler.x = tilt if vertical else 0
-    obj.rotation_euler.y = 0 if vertical else tilt
-    # Four grip flutes sit on the lever surface and move with it.
-    for k in range(-2, 3):
-        dx, dy = (0, k*4.0) if vertical else (k*4, 0)
-        flute = block(name+" / grip", x+dx,y+dy,w*.48 if vertical else 1.8,
-                      1.8 if vertical else h*.40,FACE+.0082,.00055,
-                      EDGE if on else BRASS,.65,.00016)
-        flute.rotation_euler = obj.rotation_euler
-        flute.location.z -= sin(tilt)*(dx+dy)*M
+    obj.rotation_euler.y = tilt if vertical else -tilt
+    for k in (-2,-1,0,1,2):
+        dx, dy = (0,k*3.1) if vertical else (k*3.1,0)
+        fluting = block(name+" / grip",px+dx,py+dy,w*.50 if vertical else 1.35,
+                        1.35 if vertical else h*.40,FACE+.0104,.00042,DARK_BRASS,.60,.00015)
+        fluting.rotation_euler = obj.rotation_euler
+        fluting.location.z += sin(tilt)*(dx-dy)*M
 
 
 def wheel(c):
@@ -288,7 +388,7 @@ def wheel(c):
     x,y = c["pos"]
     w,h = c["hit"]
     block(name+" / frame", x,y,w,h*.98,FACE-.001,.003,BRASS,9)
-    block(name+" / well", x,y,w*.87,h*.92,FACE+.002,.001,VELVET,8)
+    block(name+" / well", x,y,w*.87,h*.92,FACE+.002,.001,WHEEL_VELVET,8)
     # A drum turns around the horizontal axle below the face. Only the upper arc projects.
     obj = lathe(name,x,y,FACE-.002,[(0,-w*.29*M,0),(h*.42,-w*.29*M,1),
                 (h*.45,-w*.26*M,0),(h*.45,w*.26*M,1),(h*.42,w*.29*M,0),(0,w*.29*M,0)],
@@ -367,7 +467,7 @@ def set_cycles(scene):
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 18
     scene.cycles.use_denoising = True
-    scene.cycles.adaptive_threshold = .052
+    scene.cycles.adaptive_threshold = .040
     scene.cycles.max_bounces = 7
     scene.cycles.diffuse_bounces = 2
     scene.cycles.glossy_bounces = 4
@@ -393,8 +493,10 @@ def set_cycles(scene):
 
 
 def make_body():
-    plate("Case / blued steel deck",LIP,54,.0005,.018,CASE)
-    plate("Case / lower machined seam",(50,63,2352,1524),51,.005,.002,DARK_BRASS)
+    outline = [point(x,y,0)[:2] for x,y in reversed(CASE_OUTLINE)]
+    extrude("Case / continuous blued steel deck", outline, (0,0,.0005), .018, STEEL, .003)
+    seam = [(x*1.0025, y*1.0025) for x,y in outline]
+    extrude("Case / brass lower seam", seam, (0,0,.004), .0018, DARK_BRASS, .0028)
     plate("Sidecar / brass edge",(1406,61,2359,1356),35,.018,.004,BRASS)
     plate("Sidecar / blued face",SIDE,34,.022,FACE-.0224,STEEL)
     plate("Voice strip / brass flange",(43,1376,2359,1531),28,.018,.003,BRASS)
@@ -405,6 +507,21 @@ def make_body():
            (r+3,.009,0),(r,.011,0),(r,.014,1),(r-4,.016,1),(r-7,.018,2),
            (r-13,.018,2),(r-17,.016,0),(r-20,.017,0),(0,.018,0)],
           [STEEL,BRASS,VELVET],n=480)
+    # Pierced outer chapter flange. Separate spokes leave real open slots over the
+    # recessed velvet, between two turned brass rails.
+    for inner, outer in ((624,627),(633,638)):
+        lathe("Chapter flange / turned rail", *CENTER, FACE,
+              [(inner,0,0),(outer,0,0),(outer,.0014,0),
+               (outer-.7,.0018,0),(inner+.5,.0018,0),(inner,.0011,0)], [TURNED_BRASS], n=480)
+    cx,cy = CENTER
+    for angle in range(0, 360, 6):
+        if angle == 90:  # radial audio takeoff
+            continue
+        corners = [polar(cx,cy,r,a) for r,a in
+                   ((625,angle+.65),(635,angle+.42),(635,angle-.42),(625,angle-.65))]
+        outline = [((x-cx)*M,(cy-y)*M) for x,y in corners]
+        extrude("Chapter flange / milled web", outline, point(cx,cy,FACE+.0002),
+                .0015, TURNED_BRASS, .00013)
     for k,a in enumerate((15,55,106,142,182,218,257,308,346)):
         x,y = polar(*CENTER,RADIUS-10,a)
         screw(f"Chapter ring screw {k+1}",x,y,FACE+.0007,7,radians(17+k*41))
@@ -442,11 +559,7 @@ def substrate(x, y):
 
 
 def make_ink():
-    fonts = {
-        "bold": bpy.data.fonts.load(str(REPO/"third_party/tex-gyre-adventor/texgyreadventor-bold.otf")),
-        "stock": bpy.data.fonts.load(str(REPO/"third_party/tex-gyre-adventor/texgyreadventor-regular.otf")),
-        "title": bpy.data.fonts.load("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"),
-    }
+    fonts = {role: bpy.data.fonts.load(str(path)) for role, path in FONT_PATHS.items()}
     inks = {tone: material("Inlaid "+tone,color,.30,.51,emission=.21 if tone!="muted" else .055)
             for tone,color in COLORS.items()}
     for mark in INK:
@@ -457,12 +570,11 @@ def make_ink():
                 z = STRIP_FACE + (.00365 if value in ("MONO","OFF","+","−") else .002)
             elif value == "CA-72":
                 z = FACE+.003
-            elif value in ("CUTOFF","FILTER"):
+            elif value == "CUTOFF":
                 z = FACE+.0066
             # Adventor's Blender curve size is larger than its cap height. Keep the
             # engraved captions readable when the orthographic frame is fit to 1380 px.
-            scale = 1.0 if font == "title" else (1.13 if font == "stock" or size < 16 else 1.27)
-            letters("Inlay / "+value,value,x,y,z,size*scale,inks[tone],fonts[font])
+            letters("Inlay / "+value,value,x,y,z,lettering_size(size,font),inks[tone],fonts[font])
         else:
             pts,tone,width = mark[1:]
             # The feedback trace crosses from the sidecar onto the deck and dial.
@@ -510,12 +622,12 @@ def make_controls():
         elif kind == "lamp":
             lamp(c)
         elif kind == "badge":
-            block(c["element"],x,y,w,h,FACE,.0026,VELVET,7)
+            block(c["element"],x,y,w,h,FACE,.0026,BADGE,7)
             block(c["element"]+" / rim",x,y,w+10,h+10,FACE-.0009,.001,BRASS,9)
             screw("Badge screw left",x-w/2+17,y,FACE+.0026,5,.4)
             screw("Badge screw right",x+w/2-17,y,FACE+.0026,5,1.8)
         elif kind == "grip":
-            block(c["element"],x,y,w,h,STRIP_FACE,.0012,CASE,5)
+            block(c["element"],x,y,w,h,STRIP_FACE,.0012,STEEL,5)
             for delta in (10,20,30):
                 wire("Resize grip / ridge",[(x+16-delta,y+16),(x+16,y+16-delta)],2.2,BRASS,STRIP_FACE+.0015)
         elif kind != "tooltip":
@@ -528,9 +640,13 @@ if __name__ == "__main__":
     verify_layout()
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete(use_global=False)
-    CASE = material("Case hardened blue steel","18262d",.64,.52,wear="15232a",grain=(1600,2300,400))
-    STEEL = material("Blued steel • intermittent dark oxide","253944",.88,.47,wear="20333f",
-                     grain=(580,2100,230),anisotropy=.23)
+    STEEL = steel()
+    TURNED_BRASS = material("Satin instrument brass","ab8856",.89,.39)
+    BONE = material("Matte bone pointer","d9c9a6",0,.74)
+    BONE.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = .14
+    WHEEL_VELVET = material("Wheel welt / dark petrol velvet","101b1c",0,.93)
+    WHEEL_VELVET.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = .12
+    BADGE = material("Blackened brass name plate","24221c",.67,.60)
     BRASS = material("Satin turned brass • patinated","b39360",.91,.33,wear="8c7248",
                      grain=(132,530,335),anisotropy=.32)
     EDGE = material("Hand-polished brass chamfers","d0b07b",.88,.24,wear="997749",grain=(98,420,170))
@@ -542,7 +658,10 @@ if __name__ == "__main__":
                       grain=(342,401,500),sheen=.62)
     IVORY = material("Ivory index enamel","efe1c5",.12,.38,emission=.19)
     GLASS_DARK = material("Smoked readout glass","17272e",.28,.28)
-    BLUE_GLASS = material("Blue smoke optical glass","99c0c6",0,.084,transmission=.96)
+    BLUE_GLASS = material("Blue smoke optical glass","6f9da1",0,.115,transmission=.94)
+    glass = BLUE_GLASS.node_tree.nodes["Principled BSDF"]
+    glass.inputs["Specular IOR Level"].default_value = .12
+    glass.inputs["IOR"].default_value = 1.35
     LENS = material("Amber jewel glass","eaac60",0,.22,transmission=.84)
     AMBER = material("Dark amber reflector","6f3916",.65,.34,emission=.18)
     LIT = material("Lit amber reflector","f39a31",.36,.35,emission=2.8)
@@ -558,15 +677,14 @@ if __name__ == "__main__":
 
     backdrop = material("Studio cloth","1a2026",.03,.86,wear="10161c",grain=(665,615,100))
     block("Studio ground",WIDTH/2,HEIGHT/2,10000,10000,-.012,.009,backdrop,75,.001)
-    light("Warm oblong key",(-.37,.13,.44),(.02,-.03,.01),9,.53,.29,(1,.89,.75))
-    light("Cool broad fill",(.22,.21,.57),(.02,.04,.02),7,.62,.37,(.79,.9,1))
-    light("Low raking rim",(.15,-.37,.22),(.02,.01,.015),6,.61,.14,(1,.78,.55))
-    light("Silver edge",(.52,-.03,.36),(.06,-.08,0),5,.27,.47,(.78,.87,1))
+    light("Broad neutral key",(-.04,.06,.68),(0,0,.02),8.6,.95,.67,(1,.975,.94))
+    light("Low satin-brass rake",(-.23,-.51,.27),(0,0,.025),4.1,.64,.18,(1,.92,.79))
+    light("Neutral shoulder fill",(.26,.39,.52),(0,0,.02),3.5,.72,.42,(1,.985,.95))
 
     scene = bpy.context.scene
     world = scene.world.node_tree.nodes["Background"]
-    world.inputs["Color"].default_value = (.34,.39,.48,1)
-    world.inputs["Strength"].default_value = .19
+    world.inputs["Color"].default_value = (.34,.34,.34,1)
+    world.inputs["Strength"].default_value = .083
     set_cycles(scene)
     front = camera("Front · 0° orthographic",(0,0,1.6),(0,0,0),WIDTH*M)
     angled = camera("Angled · hardware study",(.49,-.89,1.56),(0,0,.018),.88)

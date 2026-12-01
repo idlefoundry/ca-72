@@ -1,4 +1,5 @@
 """Shared 2400 × 1550 layout, ink and component footprints for the concept."""
+from functools import lru_cache
 from html import escape
 from itertools import combinations
 from math import atan2, cos, hypot, radians, sin
@@ -12,7 +13,16 @@ CENTER = (792, 710)
 RADIUS = 642
 SIDE = (1410, 65, 2355, 1352)
 STRIP = (47, 1380, 2355, 1527)
-LIP = (47, 58, 2355, 1527)
+# Narrow upper apron follows the circular chassis; the wider toe carries the voice rail.
+CASE_OUTLINE = ((126, 32), (2352, 32), (2383, 63), (2383, 1508),
+                (2352, 1540), (48, 1540), (17, 1508), (17, 1394),
+                (109, 1352), (109, 65))
+FONT_DIR = DESIGN.parent / "third_party/tex-gyre-adventor"
+FONT_PATHS = {
+    "bold": FONT_DIR / "texgyreadventor-bold.otf",
+    "stock": FONT_DIR / "texgyreadventor-regular.otf",
+    "title": Path("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"),
+}
 COLORS = {
     "ivory": "#efe1c5",
     "brass": "#d9b775",
@@ -86,26 +96,25 @@ def route(points, *, arrow=True, signal=True, width=None):
               (x - 16*cos(direction + .52), y - 16*sin(direction + .52))], tone, width or 4)
 
 
-# Concentric chapter rings and the dial divisions are quieter than the audio inlay.
-for radius in (589, 608, 619):
-    arc(*CENTER, radius, tone="muted", width=1)
-for degree in range(0, 360, 3):
-    line([polar(*CENTER, 617, degree), polar(*CENTER, 599 if degree % 15 == 0 else 611, degree)],
+# Upper legend pockets are intentionally open. The lower chapter scale is independent
+# of the narrow pierced brass flange around the instrument.
+for radius in (592, 608):
+    arc(*CENTER, radius, 112, 247, tone="muted", width=1)
+for degree in range(114, 247, 3):
+    line([polar(*CENTER, 607, degree), polar(*CENTER, 594 if degree % 15 == 0 else 602, degree)],
          "dim" if degree % 15 == 0 else "muted", 1.4)
-for degree in range(0, 360, 30):
-    if degree != 90:
-        x, y = polar(*CENTER, 576, degree)
-        text(str(degree), x, y, 13, "muted")
+for degree in range(120, 241, 30):
+    x, y = polar(*CENTER, 576, degree)
+    text(str(degree), x, y, 13, "muted")
 
 # Source groups orbit the upper circumference. Each arrow enters a level and switch pair.
 for x, start, end in [(414, 533, 572), (792, 335, 375), (1180, 533, 572)]:
     route([(x, start), (x, end)])
 for title, x, y in [("OSCILLATOR 1", 393, 375), ("OSCILLATOR 2", 792, 153),
-                    ("OSCILLATOR 3", 1145, 277)]:
+                    ("OSCILLATOR 3", 1134, 259)]:
     text(title, x, y, 23 if title.endswith("3") else 30, "brass")
-text("LEVEL", 733, 499, 19)
-text("MIXER", 637, 406, 28, "brass")
-text("MIX BUS", 585, 803, 19, "brass")
+text("LEVEL", 644, 430, 20)
+text("MIXER", 601, 782, 25, "brass")
 
 # One continuous brass curl. The shorter channel and aux branches join it at rivets.
 bus = curve((792, 478), (711, 478), (547, 486), (577, 602),
@@ -130,8 +139,8 @@ route([(1456, 710), (1815, 710)])
 route([(1826, 710), (2268, 710)])
 text("VCA", 1560, 676, 33, "brass")
 text("OUTPUT", 2045, 676, 33, "brass")
-text("FILTER", 792, 650, 29, "brass")
-text("LOUDNESS CONTOUR", 1682, 478, 25, "brass")
+text("FILTER", 624, 711, 26, "brass")
+text("LOUDNESS CONTOUR", 1682, 461, 25, "brass")
 text("FILTER CONTOUR", 826, 1090, 25, "brass")
 route([(1682, 638), (1682, 695)], signal=False)
 route(curve((1997, 620), (1977, 652), (1828, 610), (1770, 695)), signal=False)
@@ -143,19 +152,19 @@ for x in (661, 792, 923):
 
 # The internal feedback control returns the per-voice VCA output into External Input.
 route(curve((1762, 725), (1774, 829), (1728, 925), (1987, 988)), signal=False)
-route(curve((2058, 1061), (2058, 1156), (2180, 1286), (1924, 1305),
+route(curve((2117, 1023), (2197, 1102), (2222, 1288), (1924, 1305),
             (1512, 1335), (917, 1293), (527, 1257),
             (299, 1236), (248, 1082), (351, 971)), signal=False)
 text("INTERNAL RETURN", 1188, 1290, 18, "dim")
 text("EXTERNAL INPUT", 402, 806, 25, "brass")
 text("NOISE", 408, 981, 25, "brass")
-text("TUNING & MODULATION", 1759, 302, 23, "brass")
+text("TUNING & MODULATION", 1759, 289, 23, "brass")
 text("PERFORMANCE", 1663, 984, 23, "brass")
-text("Brass Orrery", 1840, 150, 64, "brass", "title")
+text("Brass Orrery", 1840, 123, 64, "brass", "title")
 text("POWER", 2214, 166, 22)
 
 # Keep the switch and readout groups visually distinct without adding a second face material.
-for y in (277, 448, 941):
+for y in (277, 440, 941):
     line([(1454, y), (2307, y)], "muted", 1.7)
 for x in (1043, 1700):
     line([(x, 1408), (x, 1497)], "muted", 1.6)
@@ -202,12 +211,14 @@ for control in CONTROLS:
             line([polar(x, y, r, a), polar(x, y, r + (5 if n % 5 == 0 else 2), a)],
                  "dim", 1.8)
         if id != "osc2_volume":
-            text(control["label"], x, y + w/2 + 16, 22 if id != "cutoff" else 21)
+            caption_gap = 9 if id == "osc3_frequency" else 16
+            text(control["label"], x, y + w/2 + caption_gap, 22 if id != "cutoff" else 21)
     elif kind == "switch" and control["surface"] != "strip" and id != "power":
         caption_y = y + h/2 + 17
         if id in ("osc3_control", "filter_mod", "keyboard_control_1", "keyboard_control_2"):
             caption_y = y - h/2 - 16
-        text(control["label"], x, caption_y, 17 if id.startswith(("filter_", "keyboard_", "noise_")) else 21)
+        size = 17 if id.startswith(("filter_", "keyboard_", "noise_")) or id == "osc3_control" else 21
+        text(control["label"], x, caption_y, size)
     elif kind == "wheel":
         text(control["label"], x, y + h/2 + 24, 18)
     elif kind == "socket" or id == "overload":
@@ -241,6 +252,38 @@ def verify_layout():
     print(f"Layout bounds and clearances passed for {len(hits)} face footprints, including {len(LEGEND_HITS)} selector legends.")
 
 
+def lettering_size(size, font):
+    return size * (1.0 if font == "title" else (1.13 if font == "stock" or size < 16 else 1.27))
+
+
+@lru_cache
+def proof_font(font):
+    from fontTools.ttLib import TTFont
+    return TTFont(FONT_PATHS[font])
+
+
+@lru_cache
+def glyph_outline(value, font):
+    from fontTools.pens.boundsPen import BoundsPen
+    from fontTools.pens.svgPathPen import SVGPathPen
+    from fontTools.pens.transformPen import TransformPen
+
+    source = proof_font(font)
+    glyphs = source.getGlyphSet()
+    cmap = source.getBestCmap()
+    path, bounds = SVGPathPen(glyphs), BoundsPen(glyphs)
+    advance = 0
+    for char in value:
+        glyph = glyphs[cmap[ord(char)]]
+        transform = (1, 0, 0, 1, advance, 0)
+        glyph.draw(TransformPen(path, transform))
+        glyph.draw(TransformPen(bounds, transform))
+        advance += glyph.width
+    # Blender normalizes curve size to the full font bounding box height.
+    head = source["head"]
+    return path.getCommands(), bounds.bounds, head.yMax - head.yMin
+
+
 def proof(path, overlay=False):
     svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}">']
 
@@ -252,20 +295,32 @@ def proof(path, overlay=False):
         svg.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="{stroke}" stroke-width="2"/>')
 
     def print_text(value, x, y, size, tone, font):
-        family = "DejaVu Serif" if font == "title" else "DejaVu Sans"
-        weight = "bold" if font == "bold" else "normal"
-        svg.append(f'<text x="{x}" y="{y + size*.34}" font-family="{family}" font-size="{size}" '
-                   f'font-weight="{weight}" fill="{COLORS[tone]}" text-anchor="middle">{escape(value)}</text>')
+        # Bake the actual word outlines into the SVG so renders on other hosts cannot fall
+        # back to a different font. Match Blender's optical sizing and vertical centring.
+        commands, bounds, units = glyph_outline(value, font)
+        x0, y0, x1, y1 = bounds
+        scale = lettering_size(size, font) / units
+        tx = x - scale * (x0 + x1) / 2
+        ty = y + scale * (y0 + y1) / 2
+        svg.append(f'<path aria-label="{escape(value, quote=True)}" d="{commands}" '
+                   f'transform="translate({tx:.5f},{ty:.5f}) scale({scale:.7f},{-scale:.7f})" '
+                   f'fill="{COLORS[tone]}"/>')
 
     def plate(bounds, fill, radius=20):
         x0, y0, x1, y1 = bounds
         rect((x0+x1)/2, (y0+y1)/2, x1-x0, y1-y0, fill, radius, "#886e47")
 
     rect(WIDTH/2, HEIGHT/2, WIDTH, HEIGHT, "#10171b")
-    plate(LIP, "#131f26", 55)
-    plate(SIDE, "#243744", 32)
-    plate(STRIP, "#243744", 18)
-    circle(*CENTER, RADIUS, "#243744", "#ae8950")
+    outline = " ".join(f"{x},{y}" for x, y in CASE_OUTLINE)
+    svg.append(f'<polygon points="{outline}" fill="#1e2e38" stroke="#886e47" stroke-width="2"/>')
+    plate(SIDE, "#293c49", 32)
+    plate(STRIP, "#293c49", 18)
+    circle(*CENTER, RADIUS, "#293c49", "#ae8950")
+    circle(*CENTER, 636, "none", "#9b7847")
+    circle(*CENTER, 624, "none", "#9b7847")
+    for angle in range(0, 360, 6):
+        (x1, y1), (x2, y2) = (polar(*CENTER, r, angle) for r in (624, 636))
+        svg.append(f'<path d="M{x1:.2f},{y1:.2f} L{x2:.2f},{y2:.2f}" stroke="#ae8950" stroke-width="2"/>')
     circle(792, 724, 123, "#172729", "#ae8950")
     circle(792, 724, 106, "#1f343c", "#71949a")
     for c in CONTROLS:
