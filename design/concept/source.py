@@ -274,6 +274,7 @@ def check_fixed_geometry(rows):
             assert row["kind"] == "white_key"
             assert row["pos"][1] > top+(bottom-top)*.66+5
             whites += 1
+        assert len(row["hit"]) == len(expected), row
         assert all(math.isclose(a,b,abs_tol=1e-7) for a,b in zip(expected,row["hit"])), row
     print("Verified 44 source key bounds and white-key centres below the sharp-key notches.")
     print("Compact grip: 44-unit square at the rounded compact view's bottom-right corner.")
