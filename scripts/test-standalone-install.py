@@ -173,6 +173,11 @@ class Installation(unittest.TestCase):
 
 class LinuxArchive(unittest.TestCase):
     def test_packaged_standalone_installs_its_companion_executables(self):
+        for size in (1, 257, 4097):
+            with self.subTest(payload_bytes=size):
+                self.check_archive(size)
+
+    def check_archive(self, size):
         with tempfile.TemporaryDirectory(prefix="ohr-linux-package-") as directory:
             root = Path(directory)
             package_script = root / "scripts/package.sh"
@@ -187,8 +192,12 @@ class LinuxArchive(unittest.TestCase):
             (bundles / "CA-72.vst3").mkdir()
             (bundles / "CA-72.clap").touch()
             companions = ("ca72-mcp", "ca72-fx-helper")
-            for name in companions:
-                (bundles / name).write_text(name + "\n")
+            payloads = {
+                name: bytes((offset + index * 127) % 256 for offset in range(size))
+                for index, name in enumerate(companions)
+            }
+            for name, contents in payloads.items():
+                (bundles / name).write_bytes(contents)
 
             # The archive uses prebuilt bundles. Skip only the unrelated retired-preset build.
             cargo = root / "cargo"
@@ -230,7 +239,7 @@ class LinuxArchive(unittest.TestCase):
                         f"Missing {name}. Include it in scripts/package.sh and install it "
                         "from scripts/installer/install.sh beside the standalone.",
                     )
-                    self.assertEqual(executable.read_text(), name + "\n")
+                    self.assertEqual(executable.read_bytes(), payloads[name])
                     self.assertTrue(os.access(executable, os.X_OK))
 
 

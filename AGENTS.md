@@ -48,5 +48,5 @@ CONTRIBUTING.md and the README.
 
 | Rule | What enforces it |
 | --- | --- |
-| Put standalone installer test payload changes in `stage_standalone_payload`. | Both Linux installer suites use `scripts/installer_fixture.py`. The window identity test runs the installer and reports missing inputs with the fixture location. |
-| Ship the MCP bridge and effects helper beside the standalone. | `scripts/test-standalone-install.py` packages, extracts, and installs the Linux archive. `scripts/test-windows-zip.py` checks the manual Windows ZIP and its CI artifact inputs. |
+| Put standalone installer test payload changes in `stage_standalone_payload`. | Both Linux installer suites use `scripts/installer_fixture.py`. The window identity property runs the installer across four prefix forms and reports missing inputs with the fixture location. |
+| Ship the MCP bridge and effects helper beside the standalone. | The Linux archive property in `scripts/test-standalone-install.py` verifies exact companion bytes and execute permissions across three binary payload sizes. `scripts/test-windows-zip.py` checks the manual Windows ZIP and its CI artifact inputs. |

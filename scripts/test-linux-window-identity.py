@@ -32,11 +32,16 @@ def window_backend(feature, target):
 
 class WindowIdentity(unittest.TestCase):
     def test_installed_desktop_id_and_icon_agree(self):
+        for name in ("ordinary", "spaces %", 'quote " and dollar $', "Unicode café"):
+            with self.subTest(prefix=name):
+                self.check_installed_desktop_id_and_icon(name)
+
+    def check_installed_desktop_id_and_icon(self, name):
         with tempfile.TemporaryDirectory(prefix="ca72-identity-") as temporary:
             root = Path(temporary)
             payload = root / "payload"
             stage_standalone_payload(payload)
-            prefix = root / "prefix with spaces %"
+            prefix = root / name
             # A custom prefix must be an existing folder (R-INSTALL-DESTINATION).
             prefix.mkdir()
             # The menu entry and icon go to the user's data folder whatever the app's prefix
