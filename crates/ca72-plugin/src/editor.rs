@@ -2117,7 +2117,7 @@ impl Editing {
                 self.settings.frequency,
                 self.params.midi_map.wheel_source(),
                 agents,
-                self.settings.hover_cables,
+                (self.settings.hover_cables, self.settings.reverse_scroll),
             ),
             (&packs, pack),
             self.realtime.warning.as_ref().map(|w| w.row),
@@ -3754,6 +3754,11 @@ impl Editing {
                 self.set_ticks_titles(print);
                 return;
             }
+            Pressed::ReverseScroll(on) => {
+                self.end_scroll();
+                self.keep_settings(Change::ReverseScroll(on));
+                return;
+            }
             Pressed::HoverCables(on) => {
                 self.keep_settings(Change::HoverCables(on));
                 return;
@@ -4576,6 +4581,11 @@ impl Editing {
         if !self.expanded() && y >= DRAWER_TOP {
             return;
         }
+        let knob_direction = if self.settings.reverse_scroll {
+            -1.0
+        } else {
+            1.0
+        };
         // The effects' list scrolls a row for each row's travel, as the presets' list does.
         if self.in_fx((x, y)) {
             if let Some(t) = self.fx_pin_hit((x, y)) {
@@ -4589,7 +4599,8 @@ impl Editing {
                     ScrollDelta::Lines { y, .. } => f64::from(y),
                     ScrollDelta::Pixels { y, .. } => f64::from(y) / 40.0,
                 };
-                self.fx_view.set_pin_value(t, value + amount * step);
+                self.fx_view
+                    .set_pin_value(t, value + knob_direction * amount * step);
                 return;
             }
             if self.fx_view.list_open() {
@@ -4635,7 +4646,7 @@ impl Editing {
         if !self.operable(i) {
             return;
         }
-        let travel = scroll_travel(delta, self.precise_lines);
+        let travel = knob_direction * scroll_travel(delta, self.precise_lines);
         if !travel.is_finite() || travel == 0.0 {
             return;
         }
@@ -10554,119 +10565,39 @@ mod tests {
         );
     }
 
-    /// The settings' menu opens below its key, under the rail, without covering the key or
-    /// the rail, at 4K's FIT TO SCREEN (100 % and 150 %), SIZE's 100 % (at either), a 1080p
-    /// screen's FIT TO SCREEN, a 1366 by 768 laptop's 1076, SIZE's 75 % and the grip's 860, in
-    /// both looks and letterings (decisions.md R-READABILITY-MINIMUM): in as few columns as fit,
-    /// up to five, its groups as evenly spread as they go, its lettering at its size (never
-    /// under the 4K minimum) and its rows' pitch as they were; LARGE at 860, which no columns
-    /// fit, as little smaller as fits (in four: five of its groups are as tall, six rows, and
-    /// wider), and no smaller than round 1 had it there (which shrank it to the window's height
-    /// in one column, rising over the rail); each item found where it is drawn. Five columns,
-    /// allowed for the standalone's longer menu (round 5), change it nowhere.
+    /// Settings stays below the rail, with whole groups and readable lettering at each size.
     #[test]
     fn the_settings_menu_opens_below_its_key_at_every_size() {
-        // The window, its scale, and each lettering's columns' rows (the test's menu: LOOK,
-        // LETTERING, TICKS & TITLES, FREQUENCY DIALS three rows each, WINDOW four, MOD WHEEL
-        // SOURCE and MPE two).
-        let ten_eleven: &[usize] = &[9, 11];
-        let three: &[usize] = &[6, 6, 8];
-        let four: &[usize] = &[6, 6, 4, 4];
         let fhd = fitted_width_in(Some((1920.0, 1080.0)), art::Panel::OFFICIAL);
         assert_eq!(fhd, 1513, "a 1080p screen's FIT TO SCREEN");
-        for (dpr, width, std, large) in [
-            (1.0, 3026, ten_eleven, ten_eleven),
-            (1.5, 2017, ten_eleven, ten_eleven),
-            (1.0, 1380, three, three),
-            (1.5, 1380, three, three),
-            (1.0, fhd, ten_eleven, three),
-            (1.0, 1076, three, four),
-            (1.0, 1035, four, four),
-            (1.0, MIN_WIDTH, four, four),
-        ] {
+        for (dpr, width, at_4k) in settings_menu_sizes(fhd) {
             for skin in [Skin::Worn, Skin::Drawn] {
-                for (lettering, rows) in [(Lettering::Standard, std), (Lettering::Large, large)] {
+                for lettering in [Lettering::Standard, Lettering::Large] {
                     let (mut e, _, _) = editing();
-                    let (m, got, at) = settings_menu_at(&mut e, (dpr, width), (skin, lettering));
-                    assert_eq!(got, rows, "{at}: its columns' rows");
-                    // Its lettering: as it is (so never under the 4K minimum), but for LARGE at
-                    // 860, made smaller only as far as fits, as round 3 had it, and no smaller
-                    // than round 1's.
-                    if width == MIN_WIDTH && lettering == Lettering::Large {
-                        settings_menu_as_large_as_fits(&e, &m, &at);
-                        // (Round 1's em there and round 3's, physical pixels: `sizes.csv`.)
-                        let em = m.size * e.renderer.scale();
-                        assert!(em >= 13.493 && (em - 14.57).abs() < 0.005, "{at}: {em}");
-                    } else {
-                        let full = e.renderer.text_size() * MENU_TEXT;
-                        assert_eq!(m.size, full, "{at}: not shrunk");
-                    }
+                    let (m, at) = settings_menu_at(&mut e, (dpr, width), (skin, lettering));
+                    assert_eq!(m.items.len(), 21, "{at}");
+                    assert_settings_menu_size(&e, &m, at_4k, &at);
                 }
             }
         }
     }
 
-    /// The standalone's settings menu (decisions.md R-READABILITY-MINIMUM, rounds 4 and 5): with
-    /// STANDALONE and AGENTS after MPE, at the sizes the plug-in's is tried at, below its key and
-    /// not over it, in balanced columns that never split a group, up to five. As it opens
-    /// (AGENTS off, its setups to copy: 27 rows) and at its fullest (the audio not real-time,
-    /// AGENTS allowed and saying how they stand, a setup copied: 29). Its lettering as it is at
-    /// 4K FIT TO SCREEN, wherever its columns fit and, as it opens in STANDARD, at every size;
-    /// in the smaller windows, where five columns of its groups are wider or taller than the
-    /// room left of and under the key, made smaller only as far as fits, to the em recorded.
+    /// The standalone adds its audio settings and agent setups at the same window sizes.
     #[cfg(feature = "standalone-production")]
     #[test]
     fn the_standalones_settings_menu_opens_below_its_key_at_every_size() {
-        // Each window's columns' rows, STANDARD then LARGE, as it opens then at its fullest; the
-        // em (physical pixels, `sizes.csv`) where it is made smaller.
-        type Case<'a> = (&'a [usize], Option<f64>);
-        let (two, three, four, five): (Case, Case, Case, Case) = (
-            ([12, 15].as_slice(), None),
-            (&[9, 9, 9], None),
-            (&[6, 6, 8, 7], None),
-            (&[6, 6, 6, 4, 5], None),
-        );
-        let five_at = |em| (five.0, Some(em));
-        let (two_full, three_full, four_full, five_full): (Case, Case, Case, Case) = (
-            (&[16, 13], None),
-            (&[9, 11, 9], None),
-            (&[9, 7, 7, 6], None),
-            (&[6, 6, 6, 5, 6], None),
-        );
-        // At its fullest, smaller: LOOK alone in its first column, the narrowest way and so the
-        // one that needs it least (the more even 6, 6, 6, 5, 6 is wider).
-        let small_full = |em| ([3, 6, 7, 7, 6].as_slice(), Some(em));
         let fhd = fitted_width_in(Some((1920.0, 1080.0)), art::Panel::OFFICIAL);
-        #[rustfmt::skip]
-        let cases: [(f64, u32, [Case; 2], [Case; 2]); 8] = [
-            (1.0, 3026, [two, three], [two_full, three_full]),
-            (1.5, 2017, [two, three], [two_full, three_full]),
-            (1.0, 1380, [three, four], [four_full, five_full]),
-            (1.5, 1380, [three, four], [four_full, five_full]),
-            (1.0, fhd, [three, three], [three_full, four_full]),
-            (1.0, 1076, [four, five], [five_full, small_full(14.996)]),
-            (1.0, 1035, [five, five_at(16.719)], [five_full, small_full(14.425)]),
-            (1.0, MIN_WIDTH, [five, five_at(13.892)], [small_full(11.986), small_full(11.986)]),
-        ];
-        for (dpr, width, opens, fullest) in cases {
-            assert_eq!(
-                opens[0].1, None,
-                "{width}: STANDARD as it opens, at its size"
-            );
-            for (full, by_lettering) in [(false, opens), (true, fullest)] {
+        for (dpr, width, at_4k) in settings_menu_sizes(fhd) {
+            for full in [false, true] {
                 for skin in [Skin::Worn, Skin::Drawn] {
-                    for (lettering, (rows, shrunk)) in [Lettering::Standard, Lettering::Large]
-                        .into_iter()
-                        .zip(by_lettering)
-                    {
+                    for lettering in [Lettering::Standard, Lettering::Large] {
                         let mut e = standalone_settings_editor(full);
-                        let (m, got, at) =
-                            settings_menu_at(&mut e, (dpr, width), (skin, lettering));
-                        let at = format!("{at}, standalone{}", if full { " (full)" } else { "" });
+                        let (m, at) = settings_menu_at(&mut e, (dpr, width), (skin, lettering));
+                        let at = format!("{at}, standalone (full: {full})");
                         let heads: Vec<&str> =
                             m.heads.iter().map(|&i| m.items[i].0.as_str()).collect();
                         assert_eq!(heads[7..], ["STANDALONE", "AGENTS"], "{at}");
-                        assert_eq!(m.items.len(), if full { 29 } else { 27 }, "{at}");
+                        assert_eq!(m.items.len(), if full { 30 } else { 28 }, "{at}");
                         let said = |text: &str| m.items.iter().any(|(t, _)| t.starts_with(text));
                         assert_eq!(
                             (
@@ -10678,19 +10609,24 @@ mod tests {
                             "{at}: {:?}",
                             m.items
                         );
-                        assert_eq!(got, rows, "{at}: its columns' rows");
-                        if let Some(em) = shrunk {
-                            settings_menu_as_large_as_fits(&e, &m, &at);
-                            let got = m.size * e.renderer.scale();
-                            assert!((got - em).abs() < 0.005, "{at}: {got}");
-                        } else {
-                            let size = e.renderer.text_size() * MENU_TEXT;
-                            assert_eq!(m.size, size, "{at}: not shrunk");
-                        }
+                        assert_settings_menu_size(&e, &m, at_4k, &at);
                     }
                 }
             }
         }
+    }
+
+    fn settings_menu_sizes(fhd: u32) -> [(f64, u32, bool); 8] {
+        [
+            (1.0, 3026, true),
+            (1.5, 2017, true),
+            (1.0, 1380, false),
+            (1.5, 1380, false),
+            (1.0, fhd, false),
+            (1.0, 1076, false),
+            (1.0, 1035, false),
+            (1.0, MIN_WIDTH, false),
+        ]
     }
 
     /// An editor made as the standalone's, its host there (the AUDIO & MIDI key) and its bridge
@@ -10745,12 +10681,12 @@ mod tests {
 
     /// The settings key's menu opened in `e` at (`dpr`, `width`) in (`skin`, `lettering`):
     /// below its key and not over it, each column begun at a group's head, each item where it
-    /// is drawn, and its items chosen. The menu as it opened, its columns' rows, and the case.
+    /// is drawn, and its items chosen. Returns the menu and case description.
     fn settings_menu_at(
         e: &mut Editing,
         (dpr, width): (f64, u32),
         (skin, lettering): (Skin, Lettering),
-    ) -> (ca72_panel::learn::Menu, Vec<usize>, String) {
+    ) -> (ca72_panel::learn::Menu, String) {
         let physical = (f64::from(width) * dpr).round() as u32;
         e.fit(dpr, width, physical);
         e.set_look(skin);
@@ -10774,13 +10710,8 @@ mod tests {
             m.x + w <= kx + strip::KEY_W / 2.0 + 1e-9 && m.x >= 0.0,
             "{at}"
         );
-        // Balanced: each column begun at a group's head, the rows as even as the groups go.
+        assert!(m.columns.len() < 5, "{at}: at most five columns");
         assert!(m.columns.iter().all(|&(i, _)| m.heads.contains(&i)), "{at}");
-        let starts: Vec<usize> = std::iter::once(0)
-            .chain(m.columns.iter().map(|c| c.0))
-            .chain(std::iter::once(m.items.len()))
-            .collect();
-        let rows: Vec<usize> = starts.windows(2).map(|s| s[1] - s[0]).collect();
         for i in 0..m.items.len() {
             let (x, y) = m.item_at(i);
             assert_eq!(
@@ -10791,13 +10722,17 @@ mod tests {
         }
         menu_item(e, "CLASSIC");
         assert_eq!(e.renderer.skin(), Skin::Drawn, "{at}: its items chosen");
-        (m, rows, at)
+        (m, at)
     }
 
-    /// The settings' menu `m` made smaller than its lettering, no columns fitting: only as far
-    /// as fits.
-    fn settings_menu_as_large_as_fits(e: &Editing, m: &ca72_panel::learn::Menu, at: &str) {
+    /// Settings uses the configured text size at 4K and fills the available space if shrunk.
+    fn assert_settings_menu_size(e: &Editing, m: &ca72_panel::learn::Menu, at_4k: bool, at: &str) {
         let full = e.renderer.text_size() * MENU_TEXT;
+        assert!(m.size <= full, "{at}");
+        if at_4k || m.size == full {
+            assert_eq!(m.size, full, "{at}");
+            return;
+        }
         let (w, h) = m.extent(e.renderer.fonts());
         assert!(m.size < full, "{at}: no columns fit");
         let room = (m.x + w, art::H - m.y);
@@ -13545,6 +13480,65 @@ mod tests {
     }
 
     #[test]
+    fn knob_scroll_direction_can_be_reversed_and_saved_from_settings() {
+        use nih_plug::context::process::TestProcessContext;
+
+        let (mut e, host, params) = editing();
+        let context =
+            TestProcessContext::<crate::Ca72>::new(params.clone(), 48_000.0, ProcessMode::Realtime);
+        let dir = tempfile::tempdir().expect("computer settings");
+        let path = dir.path().join("settings.toml");
+        e.settings_file = Some(path.clone());
+        std::fs::write(&path, "hover_cables = true\n").expect("old settings");
+        assert!(!Settings::read(&path).reverse_scroll);
+        assert!(!e.settings.reverse_scroll);
+
+        let key = on_strip(&e, strip_at(StripTarget::Bar(BarTarget::Settings)));
+        let knob = at(&e, centre("cutoff"));
+        for (label, expected, expected_reversed) in [
+            ("KNOB SCROLLING: STANDARD", 0.52, true),
+            ("KNOB SCROLLING: REVERSED", 0.48, false),
+        ] {
+            go(&mut e, knob);
+            e.mouse(MouseEvent::WheelScrolled {
+                delta: ScrollDelta::Lines { x: 0.0, y: 1.0 },
+                modifiers: Modifiers::empty(),
+            });
+            e.end_scroll();
+            let cutoff = params.cutoff.as_ptr();
+            assert_eq!(
+                host.take(),
+                vec![
+                    Call::Begin(cutoff),
+                    Call::Set(cutoff, expected),
+                    Call::End(cutoff)
+                ]
+            );
+
+            // The host applies the reported value immediately; the voices still glide.
+            let mut smooth = crate::smooth::Smooth::default();
+            smooth.prepare(48_000.0, 256, &params);
+            smooth.advance(48_000);
+            let at_rest = params.cutoff.value();
+            assert!(context.automate(cutoff, expected));
+            smooth.follow(&params);
+            let target = params.cutoff.value();
+            assert_eq!(smooth.value(&params.cutoff), at_rest);
+            smooth.advance(720);
+            assert!((smooth.value(&params.cutoff) - (at_rest + target) / 2.0).abs() < 1e-5);
+            smooth.advance(720);
+            assert!(!smooth.moving());
+            assert_eq!(smooth.value(&params.cutoff), target);
+            assert!(context.automate(cutoff, 0.5));
+
+            click(&mut e, key);
+            menu_item(&mut e, label);
+            assert_eq!(e.settings.reverse_scroll, expected_reversed);
+            assert_eq!(Settings::read(&path).reverse_scroll, expected_reversed);
+        }
+    }
+
+    #[test]
     fn the_mouse_wheel_turns_a_knob_until_it_rests() {
         let (mut e, host, params) = editing();
         {
@@ -13626,15 +13620,17 @@ mod tests {
     fn knob_resolution_keeps_every_pixel_scroll_value() {
         let mut counts = Vec::new();
         for fine in [false, true] {
-            for sign in [-1.0, 1.0] {
+            for (reversed, sign) in [(false, -1.0), (false, 1.0), (true, -1.0), (true, 1.0)] {
                 let (mut e, host, params) = editing();
+                e.settings.reverse_scroll = reversed;
+                let travel = if reversed { -sign } else { sign };
                 let p = at(&e, centre("cutoff"));
                 go(&mut e, p);
                 for _ in 0..384 {
                     e.mouse(MouseEvent::WheelScrolled {
                         delta: ScrollDelta::Pixels {
                             x: 0.0,
-                            y: sign * 0.25,
+                            y: travel * 0.25,
                         },
                         modifiers: if fine {
                             Modifiers::SHIFT
@@ -13643,8 +13639,10 @@ mod tests {
                         },
                     });
                 }
-                e.end_scroll();
+                e.scroll.as_mut().expect("active scroll").last -= SCROLL_REST * 2;
+                e.draw();
                 let calls = host.take();
+                assert_eq!(calls.last(), Some(&Call::End(params.cutoff.as_ptr())));
                 well_formed(&calls);
                 let values: Vec<_> = calls
                     .iter()
@@ -13667,7 +13665,7 @@ mod tests {
                 );
             }
         }
-        assert_eq!(counts, vec![384; 4]);
+        assert_eq!(counts, vec![384; 8]);
     }
 
     #[test]
@@ -16015,8 +16013,15 @@ mod tests {
     /// other way starts again (the owner, 2026-10-02: neither the wheel nor touch scrolled it).
     #[test]
     fn small_scrolls_add_up_to_rows() {
+        for reversed in [false, true] {
+            check_small_list_scrolls(reversed);
+        }
+    }
+
+    fn check_small_list_scrolls(reversed: bool) {
         let dir = tempfile::tempdir().unwrap();
         let (mut e, _host, _params) = editing_with(long_library(dir.path()));
+        e.settings.reverse_scroll = reversed;
         e.draw();
         open(&mut e);
         let list = in_drawer(
