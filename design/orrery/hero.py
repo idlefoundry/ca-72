@@ -743,7 +743,9 @@ if __name__ == "__main__":
                                  metal=.55,rough=.46,relief=.00013)
     BLUE_GLASS = brushed_finish("Blue smoke optical glass","688f94","3c626a","77989a",
                                (2100,1350,730),metal=0,rough=.16,relief=.000041,transmission=.96)
-    OPTICAL_BED = material("Oxidised optical bed","152526",.20,.59)
+    OPTICAL_BED = brushed_finish("Blue-black optical bed / fine tool marks","263e40",
+                                  "15292c","3c6268",(620,1850,730),
+                                  metal=.38,rough=.48,relief=.000105)
     RETICLE = material("Bright engraved brass graticule","c3a36d",.58,.48,emission=.55)
     GLASS_BEVEL = material("Polished smoked glass bevel","73999d",0,.10,transmission=.92)
     glass = BLUE_GLASS.node_tree.nodes["Principled BSDF"]
