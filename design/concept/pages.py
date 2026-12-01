@@ -64,7 +64,8 @@ def page_controls():
         if c["id"] in main:
             continue
         groups.setdefault(c["surface"], []).append(c)
-    return {name: mapped_page(name, controls) for name, controls in groups.items()}
+    return {name: (in_bay(name, mapped_page(name, controls)) if name in RENDER
+                   else mapped_page(name, controls)) for name, controls in groups.items()}
 
 
 def mapped_page(name, controls):
@@ -149,3 +150,174 @@ def trace_points(x,y,w,h,graph=False):
     return [(x-w*.43+i*w*.86/64,
              y+h*(.27-(i/64)**.72*.55) if graph else y+h*.25*math.sin(i*math.tau/64))
             for i in range(65)]
+
+# Lower bay coordinates start under the rail. Source hit boxes are scaled by the
+# same factor as the upper face, then expanded where the bay gives room.
+BAY = 420
+STOCK_SCALE = W / 3108
+ARP_MODES = ("up", "down", "up_down", "random", "order")
+ARP_AMOUNTS = ("rate", "swing", "gate", "octaves")
+
+def bay_pose(name, c, i):
+    id = c["id"]
+    x, y = c["pos"]
+    w, h = c["hit"]
+    if name == "keys":
+        return ((x-217)*1.081+53, y-102), (w*1.081, h)
+    if name == "arp":
+        if id in ("arp.on", "arp.hold"):
+            return (131 if id.endswith(".on") else 288, 110), (132, 40)
+        if id.startswith("arp."):
+            return (100 + 104*ARP_MODES.index(id[4:]), 240), (94, 43)
+        n = ARP_AMOUNTS.index(id.split(".")[0][4:])
+        col, row = n%2,n//2
+        return (700 + 384*col + (136 if id.endswith(".readout") else 0), 128+164*row), (96,48) if id.endswith(".readout") else (72,72)
+    if name == "macro":
+        n = int(id[5])-1
+        return (149+240*n, 110 if id.endswith(".name") else 316 if id.endswith(".jack") else 209), (144,40) if id.endswith(".name") else (w,h)
+    if name == "fx":
+        if id=="fx.lock":
+            return (1380,44), (100,35)
+        n = int(id[7])-1
+        return (207+362*n, 251 if id.endswith(".on") else 148), (122,45) if id.endswith(".on") else (258,49)
+    if name == "global":
+        return ((x-220)*1.17+80, (y-236)*1.22+108), (w,h)
+    if name == "exp":
+        return ((x-205)*1.15+96, (y-256)*1.24+120), (w,h)
+    if name == "lfo":
+        lane = int(id[3])-1
+        x0 = 196+315.04*lane
+        y = 98 + (y-234)*1.02
+        if id.endswith(".scope"):
+            y += 17
+        if id.endswith("_timed"):
+            y += 3
+        if id.endswith("_mono"):
+            return (39+355*lane+279, 156), (w,h)
+        return (39+355*lane+(x-x0)*1.09, y), (w,h)
+    if name == "presets":
+        if id[8:] in ("all","factory","mine","favourites"):
+            n=("all","factory","mine","favourites").index(id[8:])
+            return (438+n*151,73), (max(122,w),34)
+        if id=="presets.search":
+            return (x,73), (w,34)
+        if id=="presets.init":
+            return (x,73), (w,34)
+        if id=="presets.update":
+            return (1283,350), (110,34)
+        return (x,(y-198)*1.21+147), (w,max(h,30))
+    if name == "settings":
+        return (x,93+((i//3)*47)), (w,36)
+    if name == "standalone_settings":
+        rows = ("output_device","output_channels","external_input","input_channels",
+                "sample_rate","buffer_request","midi_inputs","midi_channel","tempo")
+        key = id.split(".")[-1]
+        if key in rows:
+            n=rows.index(key)
+            return (559, 69+34*n), (min(w,635), 28)
+        positions = {"audio_backend":(1190,72), "status":(1190,123), "error":(1190,174),
+                     "menu_choice":(1190,224), "menu_previous":(1093,274), "menu_next":(1290,274),
+                     "refresh":(1030,345), "cancel":(1200,345), "apply_done":(1370,345)}
+        widths={"menu_choice":455,"audio_backend":455,"status":455,"error":455}
+        return positions[key], (widths.get(key,151), 35)
+    return (x,y), (w,h)
+
+
+def in_bay(name, controls):
+    result = []
+    for i,c in enumerate(controls):
+        f = dict(c)
+        pos,hit = bay_pose(name,c,i)
+        l,t,r,b = next_hit[c["id"]]
+        # The tall, notched front keys preserve the original footprint as a polygon.
+        f["pos"] = list(pos)
+        f["hit"] = [max(hit[0],(r-l)*STOCK_SCALE), max(hit[1],(b-t)*STOCK_SCALE)]
+        if name=="standalone_settings" and f["kind"]=="readout":
+            # Dialog rows are mutually exclusive with the device picker. The study reflows
+            # these destinations alongside the settings rather than layering the open chooser.
+            f["hit"] = list(hit)
+        if name=="keys" and c["id"].startswith("key."):
+            f["hit"] = list(hit)
+            if "polygon" in c:
+                f["polygon"] = [((x-217)*1.081+53,y-102) for x,y in c["polygon"]]
+        if f["kind"] in ("knob","selector"):
+            f["radius"] = min(26,max(20,f["hit"][0]*.34))
+        result.append(f)
+    return result
+
+
+next_hit = {c["id"]: c["hit"] for c in INVENTORY}
+
+
+def page_ink(pen, name, controls):
+    """Same print pass in the vector proofs and on the enamel."""
+    from layout import ACCENTS, arrow
+    cool = ACCENTS[2]
+
+    def heading(x,y,text):
+        pen.text(x,y,text,14,title=True,color=cool)
+
+    def border(x0,y0,x1,y1):
+        pen.line([(x0,y0),(x1,y0),(x1,y1),(x0,y1),(x0,y0)],1.05,cool)
+
+    heading(750,26,page_name(name))
+    pen.line([(35,45),(1465,45)],1.5,cool)
+    if name=="global":
+        for a,b,title in [(47,420,"VOICE BANK"),(434,1133,"STEREO FIELD"),(1147,1452,"OUTPUT")]:
+            heading((a+b)/2,65,title)
+            border(a,80,b,400)
+    if name=="lfo":
+        for i in range(4):
+            a=38+i*355
+            heading(a+175,56,f"LFO {i+1}")
+            border(a,65,a+350,397)
+            cs={c["id"].split("_")[-1]: c for c in controls if c["id"].startswith(f"lfo{i+1}")}
+            x,y=cs["level"]["pos"]
+            arrow(pen,[(x,y+25),(x,y+43),(a+338,y+43),(a+338,y+13)],width=1.2,color=cool)
+    if name=="macro":
+        for i in range(6):
+            x=149+i*240
+            border(x-107,60,x+107,364)
+            heading(x,78,f"MACRO {i+1}")
+            heading(x,373,"MODULATION OUT")
+            arrow(pen,[(x,249),(x,288)],width=1.2,color=cool)
+    if name=="arp":
+        border(44,64,580,379)
+        heading(312,77,"GATE CONTROL")
+        heading(312,191,"PLAY ORDER")
+        arrow(pen,[(94,310),(520,310)],width=1.4,color=cool)
+        heading(307,337,"HELD NOTES  /  PATTERN")
+        border(607,64,1448,379)
+        heading(1028,78,"CLOCK & ARTICULATION")
+        pen.line([(620,200),(1433,200)],1.25,cool)
+        pen.line([(1026,96),(1026,364)],1.25,cool)
+    if name=="fx":
+        for i in range(4):
+            x=207+i*362
+            border(x-161,78,x+161,356)
+            heading(x,103,f"SLOT {i+1}")
+            heading(x,303,"POST-SYNTH")
+        for i in range(3):
+            x=365+i*362
+            arrow(pen,[(x,215),(x+40,215)],width=1.55,color=cool)
+    if name=="exp":
+        border(48,64,827,380)
+        border(842,64,1452,380)
+        heading(438,79,"PRESSURE & RESPONSE")
+        heading(1147,79,"TIMBRE & VELOCITY")
+        pen.line([(862,205),(1437,205)],1.1,cool)
+        arrow(pen,[(519,392),(813,392),(813,369)],width=1.2,color=cool)
+    if name=="presets":
+        border(47,101,1098,392)
+        border(1107,101,1456,392)
+        heading(570,121,"PATCH RESULTS")
+        heading(1280,121,"LIBRARY ACTIONS")
+    if name=="keys":
+        heading(1175,92,"44 KEYS")
+        pen.line([(54,122),(1407,122)],1.35,cool)
+    if name=="settings":
+        for x in (59,520,981):
+            border(x,63,x+450,397)
+    if name=="standalone_settings":
+        border(42,49,900,385)
+        border(923,49,1450,385)

@@ -14,7 +14,7 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from placement import INVENTORY
-from pages import RENDER, page_controls, page_name, trace_points
+from pages import BAY, RENDER, page_controls, page_ink, page_name, trace_points
 from layout import (ACCENTS, CONTROLS, ENAMEL, H, INK, IVORY, PAPER, PLATES, RAIL, ROOT, W, artwork,
                     body_radius, dial_marks, legends, plate_shapes, rectangle, switch_size)
 
@@ -27,10 +27,12 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 collection = scene.collection
 ink_text = []
+cap_labels = {}
+page_y = 0
 
 
 def point(x, y, z):
-    return ((x-W/2)*S, (H/2-y)*S, z*S)
+    return ((x-W/2)*S, (H/2-y-page_y)*S, z*S)
 
 
 def srgb(code):
@@ -102,7 +104,8 @@ red = material("Smoked orange overload lens", "#a45c33", .29, emit=.08)
 button_mat = material("Oxidized switch metal", "#9caaa5", .38, .72)
 enamel = material("Limestone baked enamel", ENAMEL, .45, grain=(940, .00036),
                   specular=.27, saturation=1.03)
-printed = {tint: material("Route ink "+tint,tint,.8,specular=.025) for tint in set(ACCENTS)}
+printed = {tint: material("Route ink "+tint,tint,.8,specular=.025) for tint in {*ACCENTS,"#d5a167","#b56a59","#6f9dad"}}
+black_key = material("Satin black key resin", "#151719", .32, grain=(2600,.000045), specular=.28)
 
 
 def mesh(name, verts, faces, mat):
@@ -200,7 +203,10 @@ class Print:
         self.mat = mat
 
     def poly(self, points, color=None):
-        return mesh("Printed graphic", [point(x,y,self.z) for x,y in points],
+        ink_depth = 0
+        if self.z == DECK+.028:
+            ink_depth = {"#d5a167":.006,"#b56a59":.024,"#6f9dad":.024}.get(color,.055)
+        return mesh("Printed graphic", [point(x,y,self.z+ink_depth) for x,y in points],
                     [tuple(range(len(points)))], printed[color] if color else self.mat)
 
     def line(self, points, width, color=None):
@@ -415,6 +421,64 @@ def quality(c):
     return ring_obj
 
 
+def lamp_glass(level):
+    key = f"Indicator lens / {level:.2f}"
+    if (existing := bpy.data.materials.get(key)):
+        return existing
+    tint = material(key,"#483428", .32, specular=.24)
+    nodes, links = tint.node_tree.nodes, tint.node_tree.links
+    bsdf = nodes.get("Principled BSDF")
+    # Generated XY is normalized to this individual lens. Project its centre to
+    # the glass to mimic the focused filament and the scattered amber fringe.
+    coord = nodes.new("ShaderNodeTexCoord")
+    radius = nodes.new("ShaderNodeVectorMath")
+    radius.operation = "DISTANCE"
+    plane = nodes.new("ShaderNodeVectorMath")
+    plane.operation = "MULTIPLY"
+    plane.inputs[1].default_value = (1,1,0)
+    links.new(coord.outputs["Generated"],plane.inputs[0])
+    links.new(plane.outputs[0],radius.inputs[0])
+    radius.inputs[1].default_value=(.5,.5,0)
+    ramp = nodes.new("ShaderNodeValToRGB")
+    links.new(radius.outputs["Value"],ramp.inputs["Fac"])
+    ramp.color_ramp.elements[0].color = (1,.83,.51,1)
+    ramp.color_ramp.elements[1].position = .49
+    ramp.color_ramp.elements[1].color = (.12,.013,.001,1)
+    ramp.color_ramp.elements.new(.15).color = (1,.25,.026,1)
+    ramp.color_ramp.elements.new(.35).color = (.64,.09,.004,1)
+    links.new(ramp.outputs["Color"],bsdf.inputs["Emission Color"])
+    bsdf.inputs["Emission Strength"].default_value = 44*level**2.55
+    return tint
+
+
+def key_profile(c):
+    x,y = c["pos"]
+    w,h = c["hit"]
+    is_black = c["kind"]=="black_key"
+    outline = c.get("polygon",rectangle(x-w/2,y-h/2,w,h))
+    if sum(a*d-b*cc for (a,b),(cc,d) in zip(outline,outline[1:]+outline[:1])) > 0:
+        outline = outline[::-1]
+    # Ring section: sidewall, overhanging front lip and broad chamfer. The slope
+    # remains exposed to the orthographic camera, so depth reads in the editor.
+    if is_black:
+        rings = [(6,.94,1),(26,.94,1),(31,.91,.992),(39,.64,.938)]
+    else:
+        rings = [(4,.92,.998),(10,.92,.998),(13,.95,.997),(19,.88,.956)]
+    n=len(outline)
+    verts = []
+    for z,sx,sy in rings:
+        for a,b in outline:
+            motion=7*(b-(y-h/2))/h if c["sample"] else 0
+            verts.append(point(x+(a-x)*sx,y+(b-y)*sy,DECK+z-motion))
+    last=n*(len(rings)-1)
+    faces=[tuple(reversed(range(n))), tuple(range(last,last+n))]
+    for start in range(0,last,n):
+        faces.extend((start+i,start+(i+1)%n,start+(i+1)%n+n,start+i+n) for i in range(n))
+    obj=mesh(c["element"],verts,faces,black_key if is_black else ivory)
+    bevel(obj,.55)
+    return obj
+
+
 def fixture(c):
     x,y = c["pos"]
     name,kind,value = c["element"],c["kind"],c["sample"]
@@ -434,14 +498,11 @@ def fixture(c):
         if c["id"] == "quality_indicator":
             return quality(c)
         r = c.get("radius",11)
-        brightness = float(value)
-        lens_key = f"Amber lens • {brightness:.2f}"
-        glass = bpy.data.materials.get(lens_key)
-        if glass is None:
-            glass = material(lens_key,"#65381c",.38,emit=brightness*3.0,specular=.10)
-        spin("Amber lens",x,y,DECK+.65,[(r*.645,0,0),(r*.64,r*.25,0),
-             (r*.52,r*.52,0),(r*.35,r*.64,0),(r*.09,r*.72,0)],glass)
-        return ring(name,x,y,DECK,r,r*.63,min(2.8,r*.35),steel)
+        light = float(value)
+        ring_obj = ring(name,x,y,DECK,r,r*.65,min(2.8,r*.35),steel)
+        spin("Smoked lamp lens",x,y,DECK+.65,[(r*.66,0,0),(r*.65,r*.26,0),
+             (r*.55,r*.51,0),(r*.38,r*.67,0),(r*.04,r*.74,0)], lamp_glass(light))
+        return ring_obj
     if kind == "slider":
         track = c["hit"][0]-8
         slot = box(name,x,y,track,9,DECK,DECK+.8,recess,1.1)
@@ -452,17 +513,20 @@ def fixture(c):
             Print(DECK+13.04).line([(thumb-5,y+dy),(thumb+5,y+dy)],1.2)
         return slot
     if kind == "button":
-        w,h = c["hit"]
-        w,h = max(14,w-6),max(12,h-5)
-        stem = box(name,x,y,w+2,h+2,DECK,DECK+2.1,steel,.9)
-        z = DECK+(3.7 if value==1 else 8.3)
-        box("Traveling button cap",x,y,w-2,h-2,DECK+1.9,z,skirt,1.55)
+        width,height = c["hit"]
+        w,h = max(14,width-4),max(12,height-4)
+        stem = box(name,x,y,w+1,h+1,DECK,DECK+2.3,steel,1.1)
+        z = DECK+(4.8 if value==1 else 11)
+        box("Traveling button shoulder",x,y,w-1,h-1,DECK+2,z-1.4,skirt,1.45)
+        box("Chamfered button cap",x,y,w-4,h-4,z-3,z,black_key,1.35)
         if c["label"]:
-            Print(z+.045,pale).text(x,y,c["label"],min(15,h*.63,w/max(3,len(c["label"]))*1.37))
+            row = ("rail",0) if c.get("rail") else (collection.name,round(y/13))
+            obj = Print(z+.04,pale).text(x,y,c["label"],13)
+            cap_labels.setdefault(row,[]).append((obj,w-4,h-4))
         return stem
     if kind == "readout":
         w,h = c.get("hit") or (240,32)
-        w,h = max(13,w-4),max(11,min(47,h-4))
+        w,h = max(13,w-4),max(11,min(86,h-4))
         obj = box(name,x,y,w,h,DECK,DECK+2.35,blue,min(1.5,h*.15))
         if not value:
             graph = c["id"]=="exp.response"
@@ -483,24 +547,7 @@ def fixture(c):
             Print(DECK+.59).line([(x+d-10,y+6),(x+10,y+d-10)],1.4)
         return obj
     if kind in ("white_key","black_key"):
-        w,h = c["hit"]
-        is_black = kind=="black_key"
-        z = DECK+(13 if is_black else 6)
-        y0,y1 = y-h/2,y+h/2
-        half = w/2-1
-        outline = rectangle(x-half,y0,2*half,h)
-        if "polygon" in c:
-            outline = c["polygon"]
-        n = len(outline)
-        if sum(a*d-b*cc for (a,b),(cc,d) in zip(outline,outline[1:]+outline[:1])) > 0:
-            outline = outline[::-1]
-        verts = [point(a,b,DECK+.15) for a,b in outline]
-        verts += [point(a,b,z-(3.5*(b-y0)/h if value else 0)) for a,b in outline]
-        faces=[tuple(reversed(range(n))),tuple(range(n,2*n))]
-        faces.extend((i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n))
-        obj = mesh(name,verts,faces,skirt if is_black else ivory)
-        bevel(obj,.65)
-        return obj
+        return key_profile(c)
     if kind == "overlay":
         obj = box(name,x,y,243,33,DECK,DECK+2.4,blue,.9)
         text = Print(DECK+2.44,pale).text(x,y,c["label"],14)
@@ -636,46 +683,46 @@ def study_base(title):
 
 
 def build_page(name, controls):
-    global collection
+    global collection, page_y
     collection = group(page_name(name))
-    study_base(page_name(name))
+    attached = name in RENDER
+    page_y = H if attached else 0
+    if attached:
+        box("Lower chassis",W/2,BAY/2,W,BAY,-34,-1,chassis,3.5)
+        box("Continuous lower enamel",W/2,BAY/2,1458,BAY-16,-.65,DECK,enamel,.8)
+        page_ink(Print(),name,controls)
+    else:
+        study_base(page_name(name))
     pen = Print()
-    if name=="lfo":
-        for i in range(4):
-            x = 24+(.465*(370+677.5*(i+.5)))
-            pen.text(x,151,f"LFO {i+1}",17,title=True)
-            if i:
-                divider=24+(.465*(370+677.5*i))
-                pen.line([(divider,162),(divider,543)],1.1,ACCENTS[2])
-    elif name=="global":
-        for x,label in [(344,"VOICES"),(799,"STEREO"),(1280,"OUTPUT")]:
-            pen.text(x,151,label,17,title=True)
+    if name=="keys":
+        box("Recessed key well",713,267,1350,278,DECK,DECK+2.7,recess,2.4)
+        for x in (41,1383):
+            box("Beveled keyboard cheek",x,267,23,276,DECK,DECK+24,chassis,3.2)
+        box("Key retainer",712,129,1345,13,DECK,DECK+26,chassis,2)
+        box("Recessed front key rail",712,409,1345,13,DECK,DECK+11,chassis,2.8)
     elif name=="presets":
-        pen.text(80,236,"PATCH RESULTS",13,title=True,align="left")
         for i,label in enumerate(("INIT PATCH", "BRASS ENVELOPE", "CERULEAN DRONE", "NOISE STUDY")):
-            cy=275+i*42
-            box("Preset matrix row",594,cy,1015,32,DECK,DECK+2.35,blue,1)
-            dot_text(label,330,cy,430,25)
-            dot_text("FACTORY" if i<2 else "MY PATCHES",869,cy,193,25)
-        pen.line([(87,250),(1102,250)],1.2,ACCENTS[2])
-    elif name=="macro":
-        pen.text(630,145,"ASSIGN  /  NAME  /  ROUTE",15)
+            cy=163+i*58
+            box("Preset matrix row",574,cy,1015,39,DECK,DECK+2.35,blue,1)
+            dot_text(label,310,cy,430,28)
+            dot_text("FACTORY" if i<2 else "MY PATCHES",849,cy,193,28)
     for c in controls:
         x,y = c["pos"]
         kind = c["kind"]
-        if kind in ("knob","selector","toggle","rocker","wheel"):
+        if c["label"] and kind in ("knob","selector","toggle","rocker","wheel"):
             if kind in ("selector","knob"):
-                pen.text(x,y+body_radius(c)+14,c["label"],9)
+                pen.text(x,y+body_radius(c)+13,c["label"],12 if attached else 9)
             else:
-                pen.text(x,y+c["hit"][1]/2+8,c["label"],9)
-        if kind=="jack" and c["label"]:
-            pen.text(x,y+17,c["label"],8)
+                pen.text(x,y+c["hit"][1]/2+7,c["label"],10)
+        if kind=="jack" and c["label"] and name!="macro":
+            pen.text(x,y+17,c["label"],10)
         if kind=="readout" and c["sample"]!=c["label"] and c["label"]:
-            if name=="standalone_settings" and c["surface"]==name and c["sample"]:
-                pen.text(140,y,c["label"],12,align="left")
-            else:
-                pen.text(x,y-c["hit"][1]/2-8,c["label"],10)
+            if name=="standalone_settings" and c["hit"][0]>450 and c["kind"]=="readout" and x<900:
+                pen.text(62,y,c["label"],13,align="left")
+            elif name not in ("macro","fx","presets") and not (name=="lfo" and c["id"].endswith((".scope",".modulates"))):
+                pen.text(x,y-c["hit"][1]/2-7,c["label"],11)
         register(c)
+    page_y = 0
     return collection
 
 
@@ -724,7 +771,7 @@ def build_states():
     for i,(label,v) in enumerate((("MIN",0),("MID",.5),("MAX",1))):
         example(129+i*85,554,"cutoff",label,v)
         example(446+i*151,554,"fader_demo",label,v,kind="slider",hit=[130,25])
-    example(215,662,"nameplate","ROUND 1 REVERSE STUDY",0,label="Model DEEZ")
+    example(215,662,"nameplate","REVERSE",0,label="Model DEEZ")
     example(618,662,"value_tip","HOVER / VALUE","CUTOFF FREQUENCY   −0.50",hit=[284,33])
     example(1040,662,"capacity","CAPACITY WARNING","4 IN REAL TIME  ·  EXPECT DROPOUTS",hit=[310,33])
     example(1360,655,"quality_indicator","",0,quality="SHUTTER")
@@ -777,12 +824,30 @@ motion = build_motion()
 # Evaluate text in one pass. Querying the whole dependency graph after every
 # caption made the overlay studies much slower to build.
 depsgraph = bpy.context.evaluated_depsgraph_get()
-baselines = []
+bounds = {}
 for obj in ink_text:
-    ys = [v[1] for v in obj.evaluated_get(depsgraph).bound_box]
-    baselines.append((obj,(min(ys)+max(ys))/2))
-for obj,dy in baselines:
-    obj.location.y -= dy
+    corners = obj.evaluated_get(depsgraph).bound_box
+    xs,ys = [v[0] for v in corners],[v[1] for v in corners]
+    bounds[obj.name] = (min(xs),max(xs),min(ys),max(ys))
+capped = set()
+for row in cap_labels.values():
+    factor=1
+    for obj,w,h in row:
+        l,r,b,t=bounds[obj.name]
+        if r>l and t>b:
+            factor=min(factor,w*S*.76/(r-l),h*S*.59/(t-b))
+    for obj,w,h in row:
+        l,r,b,t=bounds[obj.name]
+        obj.scale *= factor
+        obj.location.x -= (l+r)*factor/2
+        obj.location.y -= (b+t)*factor/2
+        capped.add(obj.name)
+        assert (r-l)*factor <= w*S*.761
+for obj in ink_text:
+    _,_,bottom,top = bounds[obj.name]
+    if obj.name not in capped:
+        obj.location.y -= (bottom+top)/2
+print(f"Cap lettering audit: {len(capped)} measured labels, shared row sizes, at least 12% side padding",flush=True)
 expected = {c["id"] for c in INVENTORY}
 mapped = [o["manifest_id"] for o in scene.objects if "manifest_id" in o]
 assert len(mapped) == len(set(mapped)), "duplicate canonical elements in scene"
@@ -841,6 +906,19 @@ scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGB"
 scene.render.resolution_percentage = 100
 
+compositor = bpy.data.node_groups.new("Indicator glow", "CompositorNodeTree")
+scene.compositing_node_group = compositor
+compositor.interface.new_socket(name="Image",in_out="OUTPUT",socket_type="NodeSocketColor")
+source = compositor.nodes.new("CompositorNodeRLayers")
+glare = compositor.nodes.new("CompositorNodeGlare")
+glare.inputs["Type"].default_value = "Fog Glow"
+glare.inputs["Threshold"].default_value = 2.0
+glare.inputs["Size"].default_value = .22
+glare.inputs["Strength"].default_value = .32
+output = compositor.nodes.new("NodeGroupOutput")
+compositor.links.new(source.outputs["Image"],glare.inputs["Image"])
+compositor.links.new(glare.outputs["Image"],output.inputs["Image"])
+
 views = [
     ("hero", main, (0,0,1.05), .788, (3000,1570)),
     ("front-4k", main, (0,0,1.05), W*S, (3840,round(3840*H/W))),
@@ -848,14 +926,15 @@ views = [
     ("states", samples, (.057,-.30,1.04), .84, (3400,2170)),
     ("states-motion", motion, (.12,-.38,1.04), .89, (2200,1460)),
 ]
-views += [(f"pages/{name}", pages[name], (0,0,1.05), .79, (1760,936)) for name in RENDER]
+views += [(f"pages/{name}", pages[name], (0,-BAY*S/2,1.05), W*S,
+           (3840,round(3840*(H+BAY)/W))) for name in RENDER]
 (OUT/"pages").mkdir(exist_ok=True)
 cameras = {}
 for label,_,location,scale,_ in views:
     camera = bpy.data.objects.new(label,bpy.data.cameras.new(label))
     scene.collection.objects.link(camera)
     camera.location = location
-    if location[0]:
+    if abs(location[0])>1e-6:
         aim(camera,(0,0,-.005))
     camera.data.type = "ORTHO"
     camera.data.ortho_scale = scale
@@ -866,13 +945,14 @@ for label,visible,_,_,wh in views:
     if selection and label not in selection:
         continue
     for bucket in [main,samples,motion,*pages.values()]:
-        bucket.hide_render = bucket != visible
-        bucket.hide_viewport = bucket != visible
+        showing = bucket == visible or (bucket == main and label.startswith("pages/"))
+        bucket.hide_render = not showing
+        bucket.hide_viewport = not showing
     scene.camera = cameras[label]
     scene.render.resolution_x,scene.render.resolution_y = wh
     scene.render.resolution_percentage = 38 if draft else 100
     page_view = label.startswith("pages/")
-    scene.cycles.samples = 10 if draft else ((12 if page_view else 18) if cpu else (20 if page_view else 32))
+    scene.cycles.samples = 9 if draft else (10 if page_view else 18) if cpu else (18 if page_view else 28)
     scene.render.filepath = str(OUT/f"{label}.png")
     if (label == "hero" or "--save-scene" in ARGS) and not draft:
         bpy.context.preferences.filepaths.save_version = 0

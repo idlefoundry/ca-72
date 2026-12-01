@@ -24,10 +24,10 @@ EXTRA_UPPER = {
     "filter_poles": ("filter", 853, 312, "POLES", (55,52)),
     "quality": ("output", 1364, 420, "QUALITY", (37,42)),
     "quality_indicator": ("output", 1442, 420, "", (60,60)),
-    "retrigger": ("performance", 163, 460, "RETRIGGER", (51,23)),
-    "note_priority": ("performance", 76, 462, "PRIORITY", (45,23)),
-    "velocity_jack": ("performance", 38, 482, "", (19,19)),
-    **{f"velocity_lamp.{i+1}": ("performance", 63+i*12, 484, "", (7,7))
+    "retrigger": ("performance", 159, 453, "RETRIGGER", (51,23)),
+    "note_priority": ("performance", 77, 453, "PRIORITY", (45,23)),
+    "velocity_jack": ("performance", 38, 508, "", (19,19)),
+    **{f"velocity_lamp.{i+1}": ("performance", 63+i*12, 508, "", (7,7))
        for i in range(10)},
 }
 RAIL_TEXT = {"name": "INIT PATCH", "prev": "‹", "next": "›", "star": "FAV", "settings": "SET"}
@@ -55,7 +55,11 @@ def upper_controls():
         elif id.startswith("filter_") and c["kind"] == "knob":
             c["pos"] = [c["pos"][0],430]
         elif id in ("pitch_wheel", "mod_wheel"):
-            c["pos"] = [c["pos"][0],552]
+            c["pos"] = [c["pos"][0],573]
+        elif id in ("glide_on", "decay_on", "glide_jack", "decay_jack"):
+            c["pos"] = [c["pos"][0],406]
+        elif id=="overload":
+            c["sample"] = 0  # Idle patch, no clipping at the external-input preamp.
         elif id == "osc3_control":
             c["pos"] = [376,580]
             c["label"] = "OSC 3 KYBD"
@@ -75,15 +79,16 @@ def upper_controls():
             c["radius"] = 3.4
             c["sample"] = .8 if int(id.split(".")[-1]) < 7 else 0
         result.append(c)
-    for c in INVENTORY:
-        if c["surface"] != "rail":
-            continue
-        left,top,right,bottom = c["hit"]
-        x = 22 + c["pos"][0] * 1456/STOCK_WIDTH
-        key = c["id"].split(".")[-1]
-        f = fixture(c,(x,700),((right-left)*1456/STOCK_WIDTH,42),
-                    RAIL_TEXT.get(key,key.upper()))
-        f["sample"] = f["label"] if key=="name" else 0
+    caps = {"macro":(55,64),"star":(128,64),"name":(412,487)}
+    x=666
+    for key,width in zip(("prev","next","save","panel","global","keys","lfo","arp","fx","exp","settings"),
+                         (50,50,84,74,82,66,63,64,50,64,68)):
+        caps[key]=(x+width/2,width)
+        x+=width+8
+    for key,(x,width) in caps.items():
+        label=RAIL_TEXT.get(key,key.upper())
+        f = fixture(SOURCE["rail."+key],(x,700),(width,42),label)
+        f["sample"] = label if key=="name" else 0
         f["rail"] = True
         result.append(f)
     result.append(fixture(SOURCE["resize_grip"],(1456,742),(25,25),""))

@@ -165,19 +165,23 @@ def artwork(pen):
     pen.text(925, 47, "AUDIO PATH", 13, align="left")
     dotted(pen, 865, 909, 67)
     pen.text(925, 67, "FEEDBACK", 13, align="left")
-    # Survey vignette, drawn for this concept.
-    for points in (
-        [(1137,70),(1162,67),(1192,44),(1208,45),(1222,58),(1251,60),(1267,51),(1289,66),(1327,70)],
-        [(1157,71),(1188,54),(1208,53),(1214,61),(1236,66),(1251,60)],
-        [(1171,72),(1191,64),(1198,62),(1213,64),(1238,71)],
-        [(1274,60),(1280,65),(1296,71),(1306,71)],
-    ):
-        pen.line(points,.9,ACCENTS[0])
-    pen.circle(1289,40,5,ACCENTS[1])
+    # Baked ink illustration: flat land bands bounded with the same contour as the bus.
+    landscape = [
+        ([(1120,73),(1150,68),(1181,39),(1202,39),(1221,57),(1245,58),
+          (1261,50),(1280,66),(1328,73),(1328,79),(1120,79)],"#d5a167"),
+        ([(1131,74),(1165,69),(1190,56),(1205,56),(1226,70),(1252,66),
+          (1264,60),(1287,72),(1326,75),(1326,79),(1131,79)],"#b56a59"),
+    ]
+    for silhouette, fill in landscape:
+        pen.poly(silhouette,fill)
+        pen.line(silhouette+[silhouette[0]],1.3)
+    pen.circle(1293,42,8,"#6f9dad")
+    pen.line([(1286,46),(1292,41),(1299,39)],1.2)
     for i in range(9):
-        px=1192+i*13
-        py=37 - 11*math.sin(i/8*math.pi)
-        pen.line([(px,py),(px+4,py-.75)],.85,ACCENTS[2])
+        px=1188+i*12
+        py=36 - 10*math.sin(i/8*math.pi)
+        pen.line([(px,py),(px+4,py-.75)],1.1,ACCENTS[2])
+    pen.text(126,488,"VELOCITY",11)
     pen.text(1410, 56, "IDLE FOUNDRY", 14, title=True)
 
 
@@ -207,6 +211,15 @@ def legends(pen, c):
         else:
             gap = 15 if sel else (19 if c.get("dial") == "freq" else 21)
             pen.text(x, y + r + gap, label, 12.5)
+    elif c["id"] == "note_priority":
+        pen.text(x,y-26,"PRIORITY",11)
+        pen.text(x,y-13,"LAST",8)
+        pen.text(x-29,y+15,"LOW",8)
+        pen.text(x+29,y+15,"HIGH",8)
+    elif c["id"] == "quality":
+        pen.text(x+10,y-31,"QUALITY",12)
+        for dy,state in [(-14,"ULTRA"),(0,"HI"),(14,"LO")]:
+            pen.text(x+15,y+dy,state,9,align="left")
     elif kind in ("rocker","toggle") and label:
         if c["id"] == "noise_type":
             pen.text(x-20, y-9, "W", 9)
@@ -215,6 +228,8 @@ def legends(pen, c):
             _, h = switch_size(c)
             down = c["id"] in ("power", "osc3_control")
             pen.text(x, y + (1 if down else -1)*(h/2+15), label, 12)
+            if c["id"] in ("glide_on","decay_on","retrigger"):
+                pen.text(x+30,y,"ON",8.5)
     elif kind == "wheel":
         pen.text(x, y+59, label, 12)
     elif kind == "lamp" and label and c["id"] != "quality_indicator":
@@ -329,15 +344,28 @@ def proof(out):
 
 
 def page_proofs(folder):
-    from pages import page_controls, page_name, trace_points
+    from pages import BAY, RENDER, page_controls, page_ink, page_name, trace_points
 
     folder.mkdir(parents=True, exist_ok=True)
     for page, controls in page_controls().items():
         pen = Svg()
-        pen.poly(rectangle(0,0,W,H),RAIL)
-        pen.poly(rectangle(31,32,W-62,H-64),ENAMEL)
-        pen.text(58,78,page_name(page),29,title=True,align="left")
-        pen.line([(56,110),(W-56,110)],1.6,ACCENTS[2])
+        attached = page in RENDER
+        if attached:
+            pen.poly(rectangle(0,0,W,H+BAY),RAIL)
+            for name,outline in plate_shapes():
+                pen.poly(outline,PLATES[name])
+            artwork(pen)
+            for c in CONTROLS:
+                legends(pen,c)
+                svg_fixture(pen,c)
+            pen.parts.append(f'<g transform="translate(0,{H})">')
+            pen.poly(rectangle(21,8,W-42,BAY-16),ENAMEL)
+            page_ink(pen,page,controls)
+        else:
+            pen.poly(rectangle(0,0,W,H),RAIL)
+            pen.poly(rectangle(31,32,W-62,H-64),ENAMEL)
+            pen.text(58,78,page_name(page),29,title=True,align="left")
+            pen.line([(56,110),(W-56,110)],1.6,ACCENTS[2])
         for c in controls:
             x,y = c["pos"]
             w,h = c["hit"]
@@ -354,13 +382,15 @@ def page_proofs(folder):
                 pen.text(x,y+r+14,c["label"],9)
                 continue
             if kind=="readout" and not c["sample"]:
-                h=min(h,47)
+                h=min(h,86)
                 pen.poly(rectangle(x-w/2,y-h/2,w,h),INK)
                 pen.line(trace_points(x,y,w,h,c["id"]=="exp.response"),1.2,PAPER)
                 pen.text(x,y-h/2-7,c["label"],8)
                 continue
             svg_fixture(pen,c)
-        pen.write(folder/f"{page}.svg",H)
+        if attached:
+            pen.parts.append("</g>")
+        pen.write(folder/f"{page}.svg",H+BAY if attached else H)
 
 
 if __name__ == "__main__":
