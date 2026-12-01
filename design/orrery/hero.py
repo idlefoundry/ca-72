@@ -687,7 +687,7 @@ if __name__ == "__main__":
     world.inputs["Strength"].default_value = .083
     set_cycles(scene)
     front = camera("Front · 0° orthographic",(0,0,1.6),(0,0,0),WIDTH*M)
-    angled = camera("Angled · hardware study",(.49,-.89,1.84),(0,0,.018),.88)
+    angled = camera("Angled · hardware study",(.49,-.89,1.84),(0,0,.018),.935)
     scene.camera = front
     scene.render.resolution_x = 3840
     scene.render.resolution_y = 2480
