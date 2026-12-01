@@ -360,7 +360,7 @@ surface = "face"
 param = "osc3_control"
 element = "face/osc3_control"
 states = ["off", "on", "hover", "pressed"]
-pos = [1225, 370]
+pos = [1190, 370]
 hit = [46, 85]
 
 [[controls]]

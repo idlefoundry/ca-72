@@ -11,12 +11,13 @@ DESIGN = Path(__file__).resolve().parents[1]
 WIDTH, HEIGHT = 2400, 1550
 CENTER = (792, 710)
 RADIUS = 642
+CHAPTER_RAILS = ((624, 627), (633, 638))
+APERTURE = (792, 724)
 SIDE = (1410, 65, 2355, 1352)
 STRIP = (47, 1380, 2355, 1527)
-# Narrow upper apron follows the circular chassis; the wider toe carries the voice rail.
-CASE_OUTLINE = ((126, 32), (2352, 32), (2383, 63), (2383, 1508),
-                (2352, 1540), (48, 1540), (17, 1508), (17, 1394),
-                (109, 1352), (109, 65))
+# One full-width apron, with matching chamfers at both ends of the voice rail.
+CASE_OUTLINE = ((48, 32), (2352, 32), (2383, 63), (2383, 1508),
+                (2352, 1540), (48, 1540), (17, 1508), (17, 63))
 FONT_DIR = DESIGN.parent / "third_party/tex-gyre-adventor"
 FONT_PATHS = {
     "bold": FONT_DIR / "texgyreadventor-bold.otf",
@@ -98,14 +99,18 @@ def route(points, *, arrow=True, signal=True, width=None):
 
 # Upper legend pockets are intentionally open. The lower chapter scale is independent
 # of the narrow pierced brass flange around the instrument.
-for radius in (592, 608):
-    arc(*CENTER, radius, 112, 247, tone="muted", width=1)
-for degree in range(114, 247, 3):
-    line([polar(*CENTER, 607, degree), polar(*CENTER, 594 if degree % 15 == 0 else 602, degree)],
-         "dim" if degree % 15 == 0 else "muted", 1.4)
-for degree in range(120, 241, 30):
-    x, y = polar(*CENTER, 576, degree)
-    text(str(degree), x, y, 13, "muted")
+# Leave open pockets at both return crossings and at the radial output takeoff.
+SCALE_SECTORS = ((112, 155), (175, 194), (212, 226))
+for start, end in SCALE_SECTORS:
+    for radius in (592, 608):
+        arc(*CENTER, radius, start, end, tone="muted", width=1)
+    for degree in range(start, end+1):
+        if degree % 3 == 0:
+            line([polar(*CENTER, 607, degree),
+                  polar(*CENTER, 594 if degree % 15 == 0 else 602, degree)],
+                 "dim" if degree % 15 == 0 else "muted", 1.4)
+for degree in (120, 150, 220):
+    text(str(degree), *polar(*CENTER, 576, degree), 13, "muted")
 
 # Source groups orbit the upper circumference. Each arrow enters a level and switch pair.
 for x, start, end in [(414, 533, 572), (792, 335, 375), (1180, 533, 572)]:
@@ -139,7 +144,7 @@ route([(1456, 710), (1815, 710)])
 route([(1826, 710), (2268, 710)])
 text("VCA", 1560, 676, 33, "brass")
 text("OUTPUT", 2045, 676, 33, "brass")
-text("FILTER", 624, 711, 26, "brass")
+text("FILTER", APERTURE[0], 787, 26, "brass")
 text("LOUDNESS CONTOUR", 1682, 461, 25, "brass")
 text("FILTER CONTOUR", 826, 1090, 25, "brass")
 route([(1682, 638), (1682, 695)], signal=False)
@@ -155,7 +160,7 @@ route(curve((1762, 725), (1774, 829), (1728, 925), (1987, 988)), signal=False)
 route(curve((2117, 1023), (2197, 1102), (2222, 1288), (1924, 1305),
             (1512, 1335), (917, 1293), (527, 1257),
             (299, 1236), (248, 1082), (351, 971)), signal=False)
-text("INTERNAL RETURN", 1188, 1290, 18, "dim")
+text("INTERNAL RETURN", 1188, 1290, 20, "dim")
 text("EXTERNAL INPUT", 402, 806, 25, "brass")
 text("NOISE", 408, 981, 25, "brass")
 text("TUNING & MODULATION", 1759, 289, 23, "brass")
@@ -212,24 +217,26 @@ for control in CONTROLS:
                  "dim", 1.8)
         if id != "osc2_volume":
             caption_gap = 9 if id == "osc3_frequency" else 16
-            text(control["label"], x, y + w/2 + caption_gap, 22 if id != "cutoff" else 21)
+            caption_y = 813 if id == "cutoff" else y + w/2 + caption_gap
+            text(control["label"], x, caption_y, 22 if id != "cutoff" else 20)
     elif kind == "switch" and control["surface"] != "strip" and id != "power":
         caption_y = y + h/2 + 17
         if id in ("osc3_control", "filter_mod", "keyboard_control_1", "keyboard_control_2"):
             caption_y = y - h/2 - 16
-        size = 17 if id.startswith(("filter_", "keyboard_", "noise_")) or id == "osc3_control" else 21
+        size = 19 if id.startswith(("filter_", "keyboard_", "noise_")) or id == "osc3_control" else 21
         text(control["label"], x, caption_y, size)
     elif kind == "wheel":
         text(control["label"], x, y + h/2 + 24, 18)
     elif kind == "socket" or id == "overload":
         text(control["label"], x, y + h/2 + 16, 19, "dim")
     elif kind in ("display", "button"):
-        text(control["label"], x, y, 19 if id == "realtime_status" else 25,
+        text(control["label"], x, y, 21 if id == "realtime_status" else 25,
              "dim" if id == "realtime_status" else "ivory", "stock")
 
 
 def verify_layout():
     """Check all face footprints and selector subtargets at one common scale."""
+    assert set(CASE_OUTLINE) == {(WIDTH-x, y) for x,y in CASE_OUTLINE}, "asymmetric apron"
     hits = [(c["id"], *c["pos"], *c["hit"]) for c in CONTROLS if c["surface"] != "overlay"]
     hits += LEGEND_HITS
     by_name = {hit[0]: hit for hit in hits}
@@ -250,6 +257,21 @@ def verify_layout():
         else:
             assert abs(x-u) >= (w+p)/2 or abs(y-v) >= (h+q)/2, (a, b)
     print(f"Layout bounds and clearances passed for {len(hits)} face footprints, including {len(LEGEND_HITS)} selector legends.")
+
+
+def verify_caption_flange_clearance():
+    inner = CHAPTER_RAILS[0][0]
+    for kind, *mark in INK:
+        if kind != "text":
+            continue
+        label, x, y, size, _, font = mark
+        if label != BY_ID["osc3_control"]["label"] and hypot(x-CENTER[0], y-CENTER[1]) >= inner:
+            continue
+        _, (x0,y0,x1,y1), units = glyph_outline(label,font)
+        scale = lettering_size(size,font)/units
+        dx,dy = (x1-x0)*scale/2, (y1-y0)*scale/2
+        assert max(hypot(x+sx*dx-CENTER[0], y+sy*dy-CENTER[1])
+                   for sx in (-1,1) for sy in (-1,1)) < inner-4, label
 
 
 def lettering_size(size, font):
@@ -291,8 +313,8 @@ def proof(path, overlay=False):
         svg.append(f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" fill="{fill}" '
                    f'rx="{radius}" stroke="{stroke}" stroke-width="2"/>')
 
-    def circle(x, y, r, fill, stroke):
-        svg.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="{stroke}" stroke-width="2"/>')
+    def circle(x, y, r, fill, stroke, stroke_width=2):
+        svg.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{fill}" stroke="{stroke}" stroke-width="{stroke_width}"/>')
 
     def print_text(value, x, y, size, tone, font):
         # Bake the actual word outlines into the SVG so renders on other hosts cannot fall
@@ -316,13 +338,13 @@ def proof(path, overlay=False):
     plate(SIDE, "#293c49", 32)
     plate(STRIP, "#293c49", 18)
     circle(*CENTER, RADIUS, "#293c49", "#ae8950")
-    circle(*CENTER, 636, "none", "#9b7847")
-    circle(*CENTER, 624, "none", "#9b7847")
+    for inner, outer in CHAPTER_RAILS:
+        circle(*CENTER, (inner+outer)/2, "none", "#9b7847", outer-inner)
     for angle in range(0, 360, 6):
         (x1, y1), (x2, y2) = (polar(*CENTER, r, angle) for r in (624, 636))
         svg.append(f'<path d="M{x1:.2f},{y1:.2f} L{x2:.2f},{y2:.2f}" stroke="#ae8950" stroke-width="2"/>')
-    circle(792, 724, 123, "#172729", "#ae8950")
-    circle(792, 724, 106, "#1f343c", "#71949a")
+    circle(*APERTURE, 123, "#172729", "#ae8950")
+    circle(*APERTURE, 106, "#1f343c", "#71949a")
     for c in CONTROLS:
         x, y = c["pos"]
         w, h = c["hit"]
@@ -366,6 +388,7 @@ def proof(path, overlay=False):
 
 if __name__ == "__main__":
     verify_layout()
+    verify_caption_flange_clearance()
     output = Path(sys.argv[1])
     output.mkdir(parents=True, exist_ok=True)
     proof(output / "layout-proof.svg")
