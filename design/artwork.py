@@ -10,9 +10,13 @@ ROOT = DESIGN.parent
 SPEC = json.loads((DESIGN / "spec.json").read_text())
 WIDTH, HEIGHT = SPEC["panel"]
 CONTROLS = tomllib.loads((DESIGN / "controls.toml").read_text())["controls"]
-LABEL_FONT = ROOT / "third_party/tex-gyre-adventor/texgyreadventor-bold.otf"
+LABEL_FONT = ROOT / "third_party/urw-gothic/URWGothic-Demi.otf"
 TITLE_FONT = Path("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf")
-assert {c["id"]: c["pos"] for c in CONTROLS} == SPEC["positions"], "Regenerate controls.toml"
+SURFACES = {c["surface"] for c in CONTROLS}
+PRIMARY = {"upper", "standalone", "rail", "window"}
+PAGE_TITLES = {"exp": "EXPRESSION", "arp": "ARPEGGIATOR", "keys": "KEYBOARD",
+               "presets": "PRESET BROWSER", "fx": "STANDALONE EFFECTS",
+               "macro": "MACRO CONTROLLERS", "wheels": "PERFORMANCE WHEELS"}
 
 # Legend paths reproduce the six waveform shapes in ca72-panel/src/art.rs.
 WAVEFORMS = (
@@ -62,46 +66,163 @@ def shown_value(control):
         "loudness_attack": .10, "loudness_decay": .44, "loudness_sustain": .71,
         "volume": .73, "feedback": .24, "analog": .38, "spread": .62,
         "osc3_on": 0., "noise_on": 0., "a440": 0., "osc_mod": 0.,
-    }.get(control["id"], .7)
+    }.get(control["id"], .48)
 
 
 def dial_angle(control):
     value = shown_value(control)
-    return -83.75 + 167.5 * value if control["kind"] == "selector" else -132 + 264 * value
+    if control["kind"] == "selector":
+        from math import atan2, degrees
+        dx, dy = control["detents"][round(value * (len(control["detents"]) - 1))]
+        return degrees(atan2(dx, -dy))
+    return -132 + 264 * value
 
 
-def legends():
-    yield Legend(1660, 101, "PNEUMATIC WORKS", 68, True)
-    for title, x, _ in SPEC["stages"]:
-        yield Legend(x, 181, title, 38, True)
-    for x, y, value in SPEC["captions"]:
-        yield Legend(x, y, value, 28)
-    for c in CONTROLS:
-        id_, kind = c["id"], c["kind"]
-        x, y = c["pos"]
-        label = SPEC["legends"].get(id_, c["label"].upper())
-        if not label or id_ in {"analog", "spread"}:
-            continue
-        if kind == "wheel":
-            yield Legend(x, y + 151, label, 25)
-        elif id_ in {"glide_on", "decay_on"}:
-            yield Legend(x - 26, y - 41, label, 28)
-        elif id_ == "mod_mix":
-            yield Legend(x - 115, y, label, 25)
-        elif id_ == "osc3_control":
-            yield Legend(x - 125, y, label, 25)
-        elif id_ == "poly":
-            yield Legend(x - 77, y, label, 28)
-        elif id_ == "noise_type":
-            yield Legend(x, y + 75, label, 25)
-            yield Legend(x + 44, y - 40, "W", 20)
-            yield Legend(x + 44, y + 39, "P", 20)
-        else:
-            dy = {
-                "selector": 69, "knob": 79, "large_knob": 86, "switch": 54,
-                "vertical_switch": 77, "socket": 64, "gauge": 73, "lamp": 48,
-            }[kind]
-            yield Legend(x, y + dy, label, 28)
+def moved(control, pos, size=None):
+    x, y = pos
+    sx, sy = control["pos"]
+    l, t, r, b = control["hit"]
+    hit = [x + l - sx, y + t - sy, x + r - sx, y + b - sy]
+    if size:
+        w, h = size
+        hit = [x-w/2,y-h/2,x+w/2,y+h/2]
+    result = {**control, "pos": [x, y], "hit": hit}
+    if "polygon" in control:
+        result["polygon"] = [[px+x-sx, py+y-sy] for px,py in control["polygon"]]
+    return result
+
+
+def page_controls(page):
+    if page == "main":
+        for c in CONTROLS:
+            if c["surface"] in {"upper", "window", "standalone"}:
+                yield moved(c, SPEC["positions"][c["id"]])
+            elif c["surface"] == "rail":
+                yield moved(c, (c["pos"][0]+100, SPEC["rail"]))
+        return
+    entries = [c for c in CONTROLS if c["surface"] == page]
+    if page in {"global","keys","lfo","exp","arp","fx","fx_pins","presets","macro","wheels"}:
+        for c in entries:
+            x,y = c["pos"]
+            if page == "wheels":
+                x = WIDTH/2+(x-170)*2.6
+                if c["id"] == "velocity_jack":
+                    x -= 62
+            elif page == "macro":
+                # Keep each knob, name and source socket together on a 3 × 2 bay.
+                i = int(c["id"][5])-1
+                centre = 730+(i%3)*980
+                row = 352+(i//3)*460
+                x, y = (centre,row+842)
+                if c["id"].endswith(".jack"):
+                    x += 110
+                elif c["id"].endswith(".name"):
+                    y -= 132
+            else:
+                x += 165
+            if page == "lfo" and c["id"].endswith("_mono"):
+                y += 15
+            yield moved(c,(x,y-842))
+    elif page == "standalone_settings":
+        fields = sorted((c for c in entries if c["kind"] == "field"), key=lambda c:c["pos"][1])
+        for i,c in enumerate(fields):
+            yield moved(c, (WIDTH/2, 208+i*96))
+        for c in entries:
+            if c["kind"] == "button":
+                yield moved(c,(c["pos"][0]+165,1090))
+    else:
+        for i,c in enumerate(entries):
+            if c["id"] == "modulation_overlay.tooltip":
+                yield moved({**c,"kind":"tooltip"}, (WIDTH/2, 886), (580,96))
+                continue
+            x = 420 + (i % 4) * 865
+            y = 250 + (i // 4) * 177
+            yield moved(c, (x,y), (680,82))
+
+
+def control_legend(c):
+    id_, kind, (x,y) = c["id"],c["kind"],c["pos"]
+    default = c["label"].upper()
+    if kind in {"button","tab","display","field","row","action","plate","white_key","black_key","grip","tooltip","quality"}:
+        return None
+    label = SPEC["legends"].get(id_, default)
+    if c["surface"] == "rail" or not label or id_.startswith("velocity_lamp."):
+        return None
+    if id_ == "mod_mix":
+        return Legend(x-106,y,label,27)
+    if id_ == "osc3_control":
+        return Legend(x-116,y,label,26)
+    if id_ == "noise_type":
+        return Legend(x,y+75,label,23)
+    if id_ in {"filter_mod","keyboard_control_1","keyboard_control_2"}:
+        return Legend(x,y+48,label,23)
+    dy = {"selector": 68,"knob": 80,"large_knob": 85,"switch":53,
+          "vertical_switch":79,"jack":49,"gauge":62,"lamp":48,"wheel":146,"toggle":84}[kind]
+    if c["surface"] == "lfo":
+        label, dy = default.split(" · ")[-1], min(dy, 56)
+    return Legend(x,y+dy,label,25)
+
+
+def legends(page, controls):
+    if page == "main":
+        yield Legend(1660, 101, "PNEUMATIC WORKS", 68, True)
+        for title, x, _ in SPEC["stages"]:
+            yield Legend(x, SPEC["stage_y"], title, 38, True)
+        for x, y, value in SPEC["captions"]:
+            yield Legend(x, y, value, 26)
+        yield Legend(1650, 730, "W", 20)
+        yield Legend(1650, 796, "P", 20)
+    else:
+        yield Legend(WIDTH/2, 110, PAGE_TITLES.get(page, page.replace("_"," ").upper()), 66, True)
+    for c in controls:
+        if mark := control_legend(c):
+            yield mark
+
+
+def cap_label(control):
+    ident = control["id"]
+    replacement = {
+        "rail.prev":"<", "rail.next":">", "rail.star":"FAV", "rail.name":"INIT CA-72",
+        "standalone.tempo":"120 BPM", "octave_up":"+ OCT", "octave_down":"− OCT",
+        "keyboard_range":"F2 – C6", "fx.lock":"LOCK", "standalone_settings.apply_done":"APPLY / DONE",
+        "notices.ultra_notice_dismiss":"ULTRA · HIGH FIDELITY",
+        "modulation_overlay.tooltip":"Cutoff frequency  ·  0.6"
+    }
+    if ident.endswith("_shape_mod"):
+        return "MOD"
+    if ident.endswith("_timed"):
+        return "TIMED"
+    if ident.startswith("standalone_settings."):
+        return replacement.get(ident, control["label"].upper())
+    return replacement.get(ident, control["label"].upper())
+
+
+def is_segment(control):
+    id_, surface = control["id"], control["surface"]
+    return (surface == "global" and id_ not in {"global.voice_field"}
+            or id_.endswith(".readout"))
+
+
+def segment_marks(value, x, y, unit):
+    # Segment order and glyph table from ca72-panel/src/strip/worn.rs::seven.
+    digits = dict(zip("0123456789", ("abcdef","bc","abged","abgcd","fgbc",
+                  "afgcd","afgedc","abc","abcdefg","abcdfg")))
+    edges = {"a":((-1,-2),(1,-2)), "b":((1,-1.7),(1,-.3)),
+             "c":((1,.3),(1,1.7)), "d":((-1,2),(1,2)),
+             "e":((-1,.3),(-1,1.7)), "f":((-1,-1.7),(-1,-.3)), "g":((-1,0),(1,0))}
+    for i,digit in enumerate(value):
+        cx = x + (i-(len(value)-1)/2)*3*unit
+        for label, points in edges.items():
+            if label in digits.get(digit,""):
+                yield tuple((cx + dx*unit-dy*unit*.12, y+dy*unit) for dx,dy in points)
+
+
+def dot_marks(font, value, x, y, pitch):
+    for i, letter in enumerate(value):
+        for row,bits in enumerate(font.get(letter, ())):
+            for col in range(5):
+                if bits & (1 << (4-col)):
+                    yield x + (i*6 + col -(len(value)*6-2)/2)*pitch, y + (row-3)*pitch
 
 
 def dial_marks(control):
@@ -109,9 +230,11 @@ def dial_marks(control):
     kind = control["kind"]
     x, y = control["pos"]
     if kind == "selector":
-        for i in range(6):
-            angle = -83.75 + i * 33.5
-            yield polar(x, y, 56, angle), polar(x, y, 68, angle)
+        from math import atan2, degrees
+        for dx,dy in control["detents"]:
+            angle = degrees(atan2(dx,-dy))
+            dist = (dx*dx+dy*dy)**.5
+            yield polar(x,y,55,angle), polar(x,y,min(65,dist-13),angle)
         return
     r = knob_radius(kind)
     for i in range(11):
@@ -124,18 +247,11 @@ def selector_legends(control):
     range_selector = control["id"].endswith("_range")
     for i, (dx, dy) in enumerate(control["detents"]):
         px, py = x + dx, y + dy
-        if range_selector:
+        if control["id"] in {"filter_mode","filter_poles"}:
+            labels = ("LO","BP","HP","N") if control["id"] == "filter_mode" else ("1","2","3","4")
+            yield Legend(px,py,labels[i],17)
+        elif range_selector:
             yield Legend(px, py, ("LO", "32′", "16′", "8′", "4′", "2′")[i], 20)
-        else:
+        elif control["id"].endswith("_waveform") and len(control["detents"]) == 6:
             wave = REVERSE_SAW if i == 1 and control["id"] == "osc3_waveform" else WAVEFORMS[i]
             yield [(px + 1.15 * u, py + 1.15 * v) for u, v in wave]
-
-
-def readout(control):
-    return {
-        "voices": "6",
-        "analog_value": "38 %",
-        "spread_value": "62 %",
-        "realtime_hint": "8 in real time here (256-sample blocks)",
-        "tooltip": "Cutoff frequency · 0.6",
-    }[control["id"]]

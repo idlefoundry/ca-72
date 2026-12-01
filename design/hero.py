@@ -12,9 +12,9 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artwork import (  # noqa: E402
-    CONTROLS, HEIGHT, LABEL_FONT, SPEC, TITLE_FONT, WIDTH, Legend,
-    dial_angle, dial_marks, hardware_size, knob_radius, legends, readout,
-    polar, selector_legends, shown_value,
+    CONTROLS, HEIGHT, LABEL_FONT, SPEC, TITLE_FONT, WIDTH, SURFACES, PRIMARY, Legend,
+    cap_label, dial_angle, dial_marks, dot_marks, hardware_size, is_segment, knob_radius,
+    legends, page_controls, polar, segment_marks, selector_legends, shown_value,
 )
 
 S = SPEC["metres_per_unit"]
@@ -24,8 +24,15 @@ parser.add_argument("--samples", type=int, default=32)
 parser.add_argument("--scale", type=int, default=100, help="Resolution percentage")
 parser.add_argument("--check-only", action="store_true", help="Build and check the scene without rendering")
 parser.add_argument("--wait-for-gpu", action="store_true", help="Wait until other GPU batches exit")
+parser.add_argument("--pages", action="store_true", help="Render all concept surface witnesses")
+parser.add_argument("--assets", type=Path, help="Folder from pneumatic_reference")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 args.out.mkdir(parents=True, exist_ok=True)
+assets = args.assets or args.out
+dot_font = {}
+for line in (assets / "dot-font.txt").read_text().splitlines():
+    char, *rows = map(int, line.split())
+    dot_font[chr(char)] = rows
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
@@ -90,7 +97,37 @@ def grained(name, dark, light, metal, rough, grain, coarse_scale, fine_scale, de
     return mat
 
 
-iron = grained("Sand-cast iron, rubbed", "202120", "343632", .24, .71, (1,1,1), 52, 4200, .00013)
+iron = grained("Sand-cast iron, rubbed", "1b1d1c", "30322e", .31, .73, (1,1,1), 71, 1090, .00053)
+# Casting pits are large enough to survive native 4K sampling. The ambient-occlusion
+# term and the locally burnished mask modulate the same iron across every zone.
+cast = iron.node_tree
+cast_bsdf = cast.nodes.get("Principled BSDF")
+cast_tex = next(n for n in cast.nodes if n.bl_idname == "ShaderNodeTexCoord")
+cast_base = cast_bsdf.inputs["Base Color"].links[0].from_socket
+pores = cast.nodes.new("ShaderNodeTexVoronoi")
+pores.inputs["Scale"].default_value = 1450
+cast.links.new(cast_tex.outputs["Object"], pores.inputs["Vector"])
+pore_ramp = cast.nodes.new("ShaderNodeValToRGB")
+pore_ramp.color_ramp.elements[0].position = .19
+pore_ramp.color_ramp.elements[0].color = (.11,.095,.08,1)
+pore_ramp.color_ramp.elements[1].position = .49
+pore_ramp.color_ramp.elements[1].color = (1,1,1,1)
+cast.links.new(pores.outputs["Distance"], pore_ramp.inputs["Fac"])
+pit_mix = cast.nodes.new("ShaderNodeMixRGB")
+pit_mix.blend_type = "MULTIPLY"
+pit_mix.inputs[0].default_value = .81
+cast.links.new(cast_base, pit_mix.inputs[1])
+cast.links.new(pore_ramp.outputs["Color"], pit_mix.inputs[2])
+ao = cast.nodes.new("ShaderNodeAmbientOcclusion")
+ao.samples = 8
+ao.inputs["Distance"].default_value = .009
+cast.links.new(pit_mix.outputs[0], ao.inputs["Color"])
+cast.links.new(ao.outputs["Color"], cast_bsdf.inputs["Base Color"])
+rough = cast.nodes.new("ShaderNodeMapRange")
+rough.inputs["To Min"].default_value = .48
+rough.inputs["To Max"].default_value = .88
+cast.links.new(pores.outputs["Distance"], rough.inputs[0])
+cast.links.new(rough.outputs[0], cast_bsdf.inputs["Roughness"])
 pipe_iron = grained("Pipe iron and mill scale", "35322c", "6b6253", .78, .44, (1,1,1), 115, 2800, .00010)
 walnut = grained("Oiled American black walnut", "1e100a", "56301d", 0, .48, (.27, 17, 14), 38, 170, .00015)
 brass = grained("Tarnished yellow brass", "624320", "ac8044", .84, .42, (1,1,1), 190, 3400, .00006)
@@ -100,6 +137,10 @@ braid = grained("Oiled cloth braid", "364335", "7f8e78", .02, .81, (1.5, 1.5, 1)
 ivory, _ = material("Ivory-filled iron legends", "ded1ae", .08, .65)
 soot, _ = material("Darkened engraved cuts", "18150f", .12, .74)
 paper, _ = material("Yellowed gauge paper", "ddc390", 0, .79)
+key_white, _ = material("Key ivory", "e1cda5", 0, .47)
+screen_ink, light_shader = material("Amber display filament", "ff872e", 0, .57)
+light_shader.inputs["Emission Color"].default_value = (*rgb("ff852b"), 1)
+light_shader.inputs["Emission Strength"].default_value = 1.7
 needle_red, _ = material("Lead-red scale mark", "9d341f", .18, .44)
 glass, glass_shader = material("Clear gauge glass", "fff8e6", 0, .055)
 glass_shader.inputs["Transmission Weight"].default_value = 1.0
@@ -178,7 +219,7 @@ def mark(name, points, z, r, mat, parent=None):
     return trace(name, [(x, y, z) for x, y in points], r, mat, parent)
 
 
-def lettering(legend, z, mat, parent=None):
+def lettering(legend, z, mat, parent=None, width=None):
     data = bpy.data.curves.new(legend.value, "FONT")
     data.body = legend.value
     data.font = title_font if legend.title else label_font
@@ -189,6 +230,12 @@ def lettering(legend, z, mat, parent=None):
     obj.parent = parent
     bpy.context.view_layer.update()
     bounds = obj.bound_box
+    if width:
+        actual = max(p[0] for p in bounds) - min(p[0] for p in bounds)
+        if actual > width * S:
+            ratio = width * S / actual
+            obj.scale = (ratio, ratio, ratio)
+            bounds = [tuple(n*ratio for n in p) for p in bounds]
     x = (min(p[0] for p in bounds) + max(p[0] for p in bounds)) / 2
     y = (min(p[1] for p in bounds) + max(p[1] for p in bounds)) / 2
     obj.location = xyz(legend.x, legend.y, z) - Vector((x, y, 0))
@@ -270,16 +317,16 @@ def rocker(c, parent):
         on = False
     box("Cast switch frame", x, y, 5, w, h, 10, brass, 6, parent)
     box("Recess under lever", x, y, 10.1, w-15, h-14, 2, soot, 4, parent)
-    lever = box("Pivoted switch lever", x, y, 17, w-26, h-22, 17, black, 4, parent)
-    tilt = radians(12) * (1 if on else -1)
+    lever = box("Blackened pivoted lever",x,y,22,w-23,h-20,18,black,2.1,parent)
+    tilt = radians(22) * (1 if on else -1)
     if vertical:
-        lever.rotation_euler.x = tilt
-        line_y = y + (.28 if on else -.28)*h
-        mark("Switch witness", [(x-6,line_y),(x+6,line_y)], 29, 1.5, brass_rim, parent)
+        lever.rotation_euler.x = -tilt
+        mark_y = y + (.26 if on else -.26)*h
+        lettering(Legend(x,mark_y,"I" if on else "O",20),33+abs(mark_y-y)*.36,ivory,parent)
     else:
         lever.rotation_euler.y = -tilt
-        line_x = x + (.28 if on else -.28)*w
-        mark("Switch witness", [(line_x,y-6),(line_x,y+6)], 31, 1.55, brass_rim, parent)
+        mark_x = x + (.24 if on else -.24)*w
+        lettering(Legend(mark_x,y,"I" if on else "O",21),33+abs(mark_x-x)*.36,ivory,parent)
 
 
 def wheel(c, parent):
@@ -320,7 +367,115 @@ def gauge(x, y, parent):
     metal_round("Gauge glass", x, y, 22.5, 43, 1.8, glass, parent=parent)
 
 
-def build_control(c):
+def quality_witness(x,y,mode,parent):
+    if mode == "hidden":
+        return
+    metal_round("Quality aperture rim",x,y,8,58,16,brass,parent=parent)
+    metal_round("Shallow iron well",x,y,16,52,2,black,parent=parent)
+    image = bpy.data.images.load(str(assets / f"quality-source-{mode}.png"), check_existing=True)
+    mat, bsdf = material(f"{mode.upper()} stock insert", "aa947a", 0, .68)
+    nodes, link = mat.node_tree.nodes, mat.node_tree.links.new
+    tex = nodes.new("ShaderNodeTexImage")
+    tex.image = image
+    link(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    link(tex.outputs["Color"], bsdf.inputs["Emission Color"])
+    bsdf.inputs["Emission Strength"].default_value = .65
+    # Circular UV mesh leaves the flange and its contact shadow in the actual model.
+    r = 50
+    mesh = bpy.data.meshes.new("Circular quality insert")
+    ring = [(cos(i*pi/32), sin(i*pi/32)) for i in range(64)]
+    mesh.from_pydata([(u*r*S,v*r*S,0) for u,v in ring], [], [tuple(range(64))])
+    uv = mesh.uv_layers.new()
+    for loop in mesh.loops:
+        u,v = ring[loop.vertex_index]
+        uv.data[loop.index].uv = (.5 + u*.48,.5 + v*.48)
+    obj = bpy.data.objects.new("Original stock opening",mesh)
+    scene.collection.objects.link(obj)
+    obj.location = xyz(x,y,18)
+    finish(obj,"Original stock opening",mat,parent)
+
+
+def pixel_filaments(positions,pitch,parent):
+    vertices,faces = [],[]
+    ring = [(cos(i*pi/4)*pitch*.37,sin(i*pi/4)*pitch*.37) for i in range(8)]
+    for x,y in positions:
+        start = len(vertices)
+        vertices.extend(xyz(x+dx,y+dy,7.6) for dx,dy in ring)
+        faces.append(tuple(reversed(range(start,start+8))))
+    if not vertices:
+        return
+    mesh = bpy.data.meshes.new("Stock dot matrix")
+    mesh.from_pydata(vertices,[],faces)
+    obj = bpy.data.objects.new("Amber pixel filaments",mesh)
+    scene.collection.objects.link(obj)
+    finish(obj,"Amber pixel filaments",screen_ink,parent)
+
+
+def display(c,parent,w,h):
+    x,y = c["pos"]
+    id_,kind = c["id"],c["kind"]
+    if kind == "tooltip":
+        box("Aged ivory service tag",x,y,17,w,h,14,paper,8,parent)
+        for side in (-1,1):
+            screw(x+side*(w/2-25),y,25,8,parent=parent)
+        lettering(Legend(x,y,cap_label(c),31),24.2,soot,parent,width=w-100)
+        return
+    raised = kind in {"button","tab","row","action"}
+    box("Beveled inset rim",x,y,3,w,h,6,brass,4,parent)
+    box("Inset amber glass or cap",x,y,8 if raised else 5.6,w-6,h-6,8 if raised else 3,
+               black,3,parent)
+    if kind == "display" and is_segment(c):
+        unit = min(10,h*.13,w*.11)
+        for points in segment_marks("6" if id_.endswith("voices") else "24",x,y,unit):
+            mark("Seven-segment filament",points,8,unit*.21,screen_ink,parent)
+    elif kind == "display" and c["surface"] in {"rail","standalone","macro","lfo","keys","fx","exp"}:
+        title = cap_label(c).replace("–","-") if "scope" not in id_ else " "
+        pitch = min(5.0,h/9,(w-14)/max(6*len(title),1))
+        pixel_filaments(dot_marks(dot_font,title,x,y,pitch),pitch,parent)
+        if "scope" in id_ or id_ in {"exp.response","global.voice_field"}:
+            pts = [(x+w*(i/28-.5)*.87,y+sin(i*pi/7)*h*.30) for i in range(29)]
+            mark("Oscillographic trace",pts,8,1.4,screen_ink,parent)
+    else:
+        text = cap_label(c)
+        lettering(Legend(x,y,text,min(30,h*.62)),12.3 if raised else 8,ivory,parent,width=w-13)
+
+
+def keycap(c,parent):
+    x,y = c["pos"]
+    w,h = hardware_size(c)
+    l,t,r,b = c["hit"]
+    if c["kind"] == "black_key":
+        box("Raised black key",x,(t+b)/2,23,w-3,h-4,30,black,4,parent)
+        return
+    shell = c["polygon"]
+    cx,cy = (l+r)/2,(t+b)/2
+    shell = [(px*.985+cx*.015,py*.996+cy*.004) for px,py in shell]
+    vertices = [xyz(px,py,z) for z in (2,17) for px,py in shell]
+    n = len(shell)
+    faces = [tuple(range(n)),tuple(reversed(range(n,2*n)))]
+    faces += [(i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n)]
+    mesh = bpy.data.meshes.new("Source white-key profile")
+    mesh.from_pydata(vertices,[],faces)
+    obj = bpy.data.objects.new("Ivory key",mesh)
+    scene.collection.objects.link(obj)
+    bevel(obj,1.4,2)
+    finish(obj,"Ivory key",key_white,parent)
+
+
+def cut_grip(x,y,parent,plate):
+    for i in (-16,0,16):
+        cutter = box("Grip groove cutter",x+i,y,0.4,7,41,5,iron,2)
+        cutter.rotation_euler.z = -.58
+        cutter.hide_render = True
+        cut = plate.modifiers.new("Cast-in grip groove","BOOLEAN")
+        cut.object = cutter
+        cut.operation = "DIFFERENCE"
+        cut.solver = "EXACT"
+        floor_ = box("Dark iron in grip groove",x+i,y,-2.3,6.5,37,.65,iron,.3,parent)
+        floor_.rotation_euler.z = -.58
+
+
+def build_control(c,plate):
     x, y = c["pos"]
     w, h = hardware_size(c)
     kind = c["kind"]
@@ -328,26 +483,39 @@ def build_control(c):
     assert parent.name == c["element"]
     scene.collection.objects.link(parent)
     parent["states"] = " | ".join(c["states"])
-    parent["source"] = c.get("param", c["id"])
+    parent["source"] = ", ".join(c["param"]) or c["id"]
     if kind in {"knob", "large_knob", "selector"}:
         rotary(c, parent)
     elif kind in {"switch", "vertical_switch"}:
         rocker(c, parent)
+    elif kind == "toggle":
+        metal_round("Toggle socket",x,y,5,min(w,h)*.32,10,brass,parent=parent)
+        metal_round("Blackened throw lever",x,y,24,9,35,black,axis=(.24,.48,1),parent=parent)
+        metal_round("Turned handle tip",x+4,y-8,41,10,9,brass,parent=parent)
+        if c["id"] == "quality":
+            for dx,word in [(-83,"LO"),(-52,"HI"),(69,"ULTRA")]:
+                lettering(Legend(x+dx,y-51,word,20),1,ivory,parent)
     elif kind == "wheel":
         wheel(c, parent)
+    elif kind == "quality":
+        quality_witness(x,y,"hi",parent)
+    elif kind in {"white_key","black_key"}:
+        keycap(c,parent)
     elif kind == "gauge":
         gauge(x, y, parent)
-    elif kind == "socket":
+    elif kind == "jack":
         r = min(w, h) / 2
         metal_round("Socket nut", x, y, 5, r*.88, 10, brass, sides=6, parent=parent)
         metal_round("Socket lip", x, y, 11, r*.65, 6, black, parent=parent)
         metal_round("Socket opening", x, y, 14, r*.47, .8, soot, parent=parent)
     elif kind == "lamp":
-        metal_round("Pilot screw ring", x, y, 7, 25, 14, brass, parent=parent)
+        r = min(25,min(w,h)*.43)
+        metal_round("Pilot screw ring", x, y, 5, r, 10, brass, parent=parent)
         bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=1,
                                              location=xyz(x,y,15))
         obj = bpy.context.object
-        obj.scale = (18*S,18*S,13*S)
+        obj.scale = (r*.74*S,r*.74*S,r*.48*S)
+        obj.location.z = (9 if r>12 else 6)*S
         for face in obj.data.polygons:
             face.use_smooth = True
         finish(obj, "Amber glass jewel", amber, parent)
@@ -359,21 +527,14 @@ def build_control(c):
         for d in (-5, 0, 5):
             mark("Thumb grip", [(hx+d,y-14),(hx+d,y+14)], 23.3, .8, soot, parent)
     elif kind == "grip":
-        box("Recessed grip fitting", x, y, 2, w, h, 4, black, 5, parent)
-        for d in (-11, 0, 11):
-            mark("Grip flute", [(x-10+d,y+9),(x+10+d,y-9)], 5, 1.8, brass_rim, parent)
+        cut_grip(x,y,parent,plate)
     elif kind == "plate":
         box("Reversible brass plaque", x, y, 4, w, h, 8, brass, 5, parent)
         for side in (-1, 1):
             screw(x+side*(w/2-19),y,9,6, parent=parent)
         lettering(Legend(x,y,"CA-72",54,True),8.2,soot,parent)
-    elif kind in {"display", "tooltip", "button"}:
-        button = kind == "button"
-        box("Inset frame", x,y, 3, w, h, 6, brass, 4, parent)
-        box("Inset surface", x,y, 7 if button else 6, w-7, h-7, 9 if button else 3,
-            black, 3, parent)
-        content = c["label"] if button else readout(c)
-        lettering(Legend(x,y,content,31 if button else 29),12 if button else 8,ivory,parent)
+    elif kind in {"display","tooltip","button","tab","field","row","action"}:
+        display(c,parent,w,h)
     else:
         raise ValueError(kind)
     return parent
@@ -399,10 +560,12 @@ def pipework():
         mark("Raised arrow", [(x-13,216),(x+3,223),(x-13,230)], 42.4, 1.85, soot)
     mark("Mixer input collector", SPEC["mixer_feed"], 11, 8, pipe_iron)
     metal_round("Collector tee", 1690,223,19,18,20,pipe_iron)
-    for x, y in SPEC["mixer_branches"]:
-        mark("Source inlet", [(x,y),(1690,y)], 9, 5.5, pipe_iron)
-        metal_round("Branch ferrule", x,y,9,8,12,brass,axis=(1,0,0))
-        metal_round("Branch tee", 1690,y,10,10,16,pipe_iron)
+    for points in SPEC["mixer_branches"]:
+        x,y = points[0]
+        _,end_y = points[-1]
+        mark("Mixer inlet branch",points,9,5.5,pipe_iron)
+        metal_round("Branch ferrule",x,y,9,8,12,brass,axis=(1,0,0))
+        metal_round("Branch tee",1690,end_y,10,10,16,pipe_iron)
     mark("External feed", SPEC["external_feed"], 10, 6.6, brass)
     # Lift the return over the cloth crossing, leaving clearance around both fittings.
     route = [(x,y,11) for x,y in SPEC["return"][:-2]]
@@ -417,51 +580,110 @@ def pipework():
         box("Return flow index", x+6,1019,19,38,16,4,brass_rim,3)
         mark("Return arrow", [(x+12,1014),(x,1019),(x+12,1024)], 21.4, 1.6, soot)
     for points in SPEC["modulation"]:
-        trace("Cloth modulation lead", [(x,y,7) for x,y in points], 4.1, braid, smooth=True)
-        for x, y in (points[0], points[-1]):
-            metal_round("Braid ferrule", x,y,5,7.3,10,brass)
+        trace("Cloth modulation lead",[(x,y,22 if y==223 else 7) for x,y in points],
+              4.1,braid,smooth=True)
+    for x,y,role in SPEC["terminals"]:
+        mount_z = 25 if y == 223 else 5
+        metal_round(f"{role} fixed socket",x,y,mount_z,12,10,brass,sides=12)
+        metal_round(f"{role} strain relief",x,y,mount_z+6,7.8,8,black)
 
 
-def stage_labels():
-    for legend in legends():
-        if legend.title and legend.y == 181:
-            width = max(140, 28 * len(legend.value))
-            box("Engraved station plaque", legend.x, legend.y, 2.4, width, 42, 4.8, brass, 4)
-            for side in (-1, 1):
-                screw(legend.x + side*(width/2-11),legend.y,6,4.3)
-            lettering(legend, 5.1, soot)
+def stage_labels(page, controls):
+    for legend in legends(page,controls):
+        if page == "main" and legend.title and legend.y == SPEC["stage_y"]:
+            width = max(140,28*len(legend.value))
+            box("Engraved station plaque",legend.x,legend.y,2.4,width,42,4.8,brass,4)
+            for side in (-1,1):
+                screw(legend.x+side*(width/2-11),legend.y,6,4.3)
+            lettering(legend,5.1,soot,width=width-34)
         else:
-            lettering(legend, 1.0, ivory)
+            lettering(legend,1,ivory)
 
 
-box("Oiled walnut case", WIDTH/2, HEIGHT/2, -63, WIDTH, HEIGHT, 126, walnut, 25)
-box("Single cast-iron face", WIDTH/2, HEIGHT/2, -5.2, WIDTH-62, HEIGHT-68, 10.4, iron, 3)
-for x in (54, WIDTH-54):
-    for y in (62, 992, 1143):
-        screw(x, y, 1.8, 8, -33 if x == 54 else 24)
-for _, _, x in SPEC["stages"][:-1]:
-    mark("Scribed vertical guide", [(x,273),(x,933)], .09, .7, pipe_iron)
-mark("Scribed rail break", [(66,1051),(3372,1051)], .2, 1, brass)
-pipework()
-parents = {c["id"]: build_control(c) for c in CONTROLS}
-stage_labels()
+def local_rub(plate, controls):
+    """Scatter finish wear at handled bosses using the panel's existing local UV space."""
+    import numpy as np
+    w,h = 1536,540
+    xx, yy = np.meshgrid(np.linspace(31,WIDTH-31,w), np.linspace(HEIGHT-34,34,h))
+    mask = np.zeros((h,w),dtype=np.float32)
+    for c in controls:
+        if c["kind"] not in {"knob","large_knob","selector"}:
+            continue
+        x,y = c["pos"]
+        r = knob_radius(c["kind"]) + 5
+        dist = np.hypot(xx-x,yy-y)
+        asym = np.clip(.55+(xx-x)/(2*r),.12,1)
+        mask = np.maximum(mask,np.exp(-((dist-r)/10)**2)*asym)
+    pixels = np.ones((h,w,4),dtype=np.float32)
+    pixels[:,:,:3] = mask[:,:,None]
+    image = bpy.data.images.new("Fixed wear around control spindles",width=w,height=h,float_buffer=True)
+    image.colorspace_settings.name = "Non-Color"
+    image.pixels.foreach_set(pixels.ravel())
+    image.pack()
+    mat = iron.copy()
+    mat.name = "Cast iron with local burnish"
+    tree = mat.node_tree
+    bsdf = tree.nodes.get("Principled BSDF")
+    tex = tree.nodes.new("ShaderNodeTexImage")
+    tex.image = image
+    coords = next(n for n in tree.nodes if n.bl_idname=="ShaderNodeTexCoord")
+    tree.links.new(coords.outputs["Generated"],tex.inputs[0])
+    for key,target,factor in [("Base Color",(*rgb("47443b"),1),.40),("Roughness",.47,.58)]:
+        previous = bsdf.inputs[key].links[0].from_socket
+        strength = tree.nodes.new("ShaderNodeMath")
+        strength.operation = "MULTIPLY"
+        strength.inputs[1].default_value = factor
+        tree.links.new(tex.outputs["Color"],strength.inputs[0])
+        mix = tree.nodes.new("ShaderNodeMixRGB")
+        tree.links.new(strength.outputs[0],mix.inputs[0])
+        tree.links.new(previous,mix.inputs[1])
+        mix.inputs[2].default_value = target if isinstance(target,tuple) else (target,target,target,1)
+        tree.links.new(mix.outputs[0],bsdf.inputs[key])
+    plate.data.materials[0] = mat
 
-# Each manifest item must resolve to hardware at its orthographic centre. The floating
-# tooltip has its own witness in the proof and is hidden for the representative still.
-bpy.context.view_layer.update()
-depsgraph = bpy.context.evaluated_depsgraph_get()
-for c in CONTROLS:
-    parent = parents[c["id"]]
-    assert bpy.data.objects.get(c["element"]) == parent and parent.children
-    found, _, _, _, obj, _ = scene.ray_cast(depsgraph, xyz(*c["pos"], 200), Vector((0, 0, -1)))
-    assert found and obj.parent == parent, f'{c["id"]} centre hits {obj.name if found else "nothing"}'
-    if c["kind"] == "tooltip":
-        for child in parent.children:
-            child.hide_render = True
-print(f"Verified {len(parents)} named scene elements and centre rays", flush=True)
 
-if args.check_only:
-    sys.exit(0)
+def board(page):
+    controls = list(page_controls(page))
+    box("Oiled walnut case",WIDTH/2,HEIGHT/2,-63,WIDTH,HEIGHT,126,walnut,25)
+    plate = box("Single cast-iron face",WIDTH/2,HEIGHT/2,-5.2,WIDTH-62,HEIGHT-68,10.4,iron,3)
+    for x in (54,WIDTH-54):
+        for y in (62,1140):
+            screw(x,y,1.8,8,-33 if x==54 else 24)
+    if page == "main":
+        for _,_,x in SPEC["stages"][:-1]:
+            mark("Scribed vertical rule",[(x,273),(x,933)],.09,.7,pipe_iron)
+        mark("Scribed rail edge",[(60,1070),(3378,1070)],.2,1,brass)
+        pipework()
+        local_rub(plate, controls)
+    parents = {c["id"]:build_control(c,plate) for c in controls}
+    stage_labels(page,controls)
+    bpy.context.view_layer.update()
+    deps = bpy.context.evaluated_depsgraph_get()
+    for c in controls:
+        parent = parents[c["id"]]
+        assert parent.children and bpy.data.objects.get(c["element"]) == parent, c["element"]
+        x,y = c["pos"]
+        found,_,_,_,obj,_ = scene.ray_cast(deps,xyz(x,y,200),Vector((0,0,-1)))
+        # Cutter geometry is transparent to the render, but participates in ray casts.
+        if c["kind"] == "grip":
+            continue
+        assert found and obj.parent == parent, f'{c["id"]} centre hits {obj.name if found else "nothing"}'
+    print(f"{page}: verified {len(parents)} named scene elements",flush=True)
+    return set(parents)
+
+
+def quality_board():
+    box("Quality witness array",WIDTH/2,HEIGHT/2,-5.2,WIDTH-62,HEIGHT-68,10.4,iron,3)
+    lettering(Legend(WIDTH/2,246,"QUALITY",76,True),1,ivory)
+    for x,mode in zip((850,1430,2010,2590),("lo","hi","ultra","hidden")):
+        fixture = bpy.data.objects.new(f"quality.{mode}",None)
+        scene.collection.objects.link(fixture)
+        quality_witness(x,630,mode,fixture)
+        for obj in fixture.children:
+            obj.location = xyz(x,630)+(obj.location-xyz(x,630))*3
+            obj.scale *= 3
+        lettering(Legend(x,868,mode.upper(),52,True),1,ivory)
+
 
 floor, _ = material("Workshop backdrop", "292b2b", 0, .89)
 box("Studio tabletop", WIDTH/2,HEIGHT/2,-135, 14000, 14800, 16, floor, edge=0)
@@ -484,9 +706,9 @@ def area(name, location, target, power, size, height, color):
     obj.rotation_euler = (Vector(target)-obj.location).to_track_quat("-Z", "Y").to_euler()
 
 
-area("Warm workshop key", (-.24,.39,.50), (-.02,0,0), 34, .67,.30, (1,.85,.67))
-area("Overhead reflected fill", (.24,-.28,.59), (.03,0,0), 16, .82,.40, (.85,.90,1))
-area("Soft rim on iron and walnut", (.44,.33,.29), (.22,0,0), 10, .56,.12, (1,.89,.76))
+area("Warm workshop key",(-.16,.35,.62),(0,.01,0),35,.94,.54,(1,.89,.73))
+area("Warm reflected fill",(-.11,-.33,.61),(0,-.03,0),29,.94,.52,(1,.90,.77))
+area("Pipe and walnut rim",(.42,.25,.36),(.15,0,0),7,.57,.15,(1,.90,.77))
 
 
 def camera(name, position, target, width):
@@ -516,9 +738,17 @@ def wait_for_gpu():
     announced = False
     while True:
         processes = subprocess.check_output(
-            ["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader"], text=True
-        ).split()
-        if all(pid == str(os.getpid()) for pid in processes):
+            ["nvidia-smi","--query-compute-apps=pid,process_name","--format=csv,noheader"],
+            text=True,
+        ).splitlines()
+        cycles_busy = any(
+            pid.strip() != str(os.getpid()) and "blender" in Path(name.strip().split()[0]).name
+            for pid, name in (row.split(",",1) for row in processes if "," in row)
+        )
+        usage = subprocess.check_output(
+            ["nvidia-smi","--query-gpu=utilization.gpu","--format=csv,noheader,nounits"],text=True
+        ).strip()
+        if not cycles_busy and all(int(n) < 35 for n in usage.split()):
             return
         if not announced:
             print("GPU busy with another batch; waiting for it to finish", flush=True)
@@ -526,9 +756,10 @@ def wait_for_gpu():
         time.sleep(2)
 
 
-wait_for_gpu()
 prefs = bpy.context.preferences.addons["cycles"].preferences
-if any(kind[0] == "OPTIX" for kind in prefs.get_device_types(bpy.context)):
+if not args.check_only and args.wait_for_gpu:
+    wait_for_gpu()
+if not args.check_only and any(kind[0] == "OPTIX" for kind in prefs.get_device_types(bpy.context)):
     prefs.compute_device_type = "OPTIX"
     prefs.refresh_devices()
     for device in prefs.devices:
@@ -543,13 +774,44 @@ scene.render.image_settings.color_mode = "RGB"
 scene.render.resolution_x, scene.render.resolution_y = 3840, 1512
 scene.render.resolution_percentage = args.scale
 
-scene.camera = front
-if args.scale == 100:
-    bpy.ops.file.pack_all()
-    bpy.context.preferences.filepaths.save_version = 0
-    bpy.ops.wm.save_as_mainfile(filepath=str(args.out / "pneumatic-works.blend"))
-wait_for_gpu()
-for cam, filename in ((front,"hero.png"), (angled,"hero-angled.png")):
-    scene.camera = cam
+lights_and_cameras = set(scene.objects)
+all_pages = sorted(SURFACES - PRIMARY) if args.pages else []
+seen = set()
+
+
+def clear_board():
+    for obj in list(scene.objects):
+        if obj not in lights_and_cameras:
+            bpy.data.objects.remove(obj,do_unlink=True)
+
+
+def render(camera,filename):
+    scene.camera = camera
     scene.render.filepath = str(args.out / filename)
     bpy.ops.render.render(write_still=True)
+
+
+if not args.check_only:
+    wait_for_gpu()
+seen.update(board("main"))
+if not args.check_only:
+    scene.camera = front
+    if args.scale == 100:
+        bpy.ops.file.pack_all()
+        bpy.context.preferences.filepaths.save_version = 0
+        bpy.ops.wm.save_as_mainfile(filepath=str(args.out / "pneumatic-works.blend"))
+    render(front,"hero.png")
+    render(angled,"hero-angled.png")
+    clear_board()
+    quality_board()
+    render(front,"quality.png")
+for page in all_pages:
+    clear_board()
+    seen.update(board(page))
+    if not args.check_only:
+        scene.cycles.samples = max(8, args.samples // 2)
+        scene.render.resolution_percentage = min(70,args.scale)
+        render(front,f"{page.replace('_','-')}.png")
+if args.pages:
+    assert seen == {c["id"] for c in CONTROLS}, set(c["id"] for c in CONTROLS)-seen
+    print(f"All {len(seen)} manifest entries witnessed across {len(all_pages)+1} plates",flush=True)

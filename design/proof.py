@@ -1,13 +1,17 @@
-"""Draw the flat layout and a tooltip witness from the checked layout."""
+"""Draw layout proofs using the same centres, profiles and legends as the concept model."""
+import argparse
 from html import escape
 from pathlib import Path
-import sys
 
 from artwork import (
-    CONTROLS, HEIGHT, SPEC, WIDTH, Legend, dial_angle, dial_marks,
-    hardware_size, knob_radius, legends, polar, readout, selector_legends, shown_value,
+    HEIGHT, SPEC, WIDTH, Legend, cap_label, dial_angle, dial_marks, hardware_size,
+    knob_radius, legends, page_controls, polar, selector_legends,
 )
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("out", type=Path)
+parser.add_argument("--page", default="main")
+args = parser.parse_args()
 elements = []
 
 
@@ -24,98 +28,102 @@ def run(points, stroke, width, dash="none"):
     elements.append(f'<polyline points="{points}" fill="none" stroke="{stroke}" stroke-width="{width}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="{dash}"/>')
 
 
+def polygon(points, fill):
+    points = " ".join(f"{x:g},{y:g}" for x, y in points)
+    elements.append(f'<polygon points="{points}" fill="{fill}" stroke="#2a251c" stroke-width="2"/>')
+
+
 def text(legend, fill="#f1dfb4"):
-    style = "serif" if legend.title else "sans-serif"
-    # SVG uses an em box. Blender sizes these measured glyphs by its curve font metric.
-    size = legend.size if legend.title else legend.size * .84
-    elements.append(f'<text x="{legend.x:g}" y="{legend.y + size * .34:g}" text-anchor="middle" font-family="{style}" font-size="{size:g}" font-weight="bold" fill="{fill}">{escape(legend.value)}</text>')
+    font = "DejaVu Serif" if legend.title else "URW Gothic"
+    size = legend.size if legend.title else legend.size * .86
+    elements.append(f'<text x="{legend.x:g}" y="{legend.y + size * .34:g}" aria-label="{escape(legend.value)}" text-anchor="middle" font-family="{font}" font-size="{size:g}" font-weight="{400 if legend.title else 600}" fill="{fill}">{escape(legend.value)}</text>')
 
 
-rect(0, 0, WIDTH, HEIGHT, "#653e28", radius=26)
-rect(27, 32, WIDTH - 54, HEIGHT - 64, "#303331", "#141715", 15)
-run([(44, 1051), (3394, 1051)], "#8d7656", 2)
-for _, _, x in SPEC["stages"][:-1]:
-    run([(x, 262), (x, 947)], "#555247", 2)
+def pipework():
+    for _, _, x in SPEC["stages"][:-1]:
+        run([(x, 262), (x, 947)], "#555247", 2)
+    run(SPEC["pipe"], "#b8996b", 26)
+    for x in SPEC["flanges"]:
+        rect(x - 11, 200, 22, 46, "#b8996b", "#201b15", 4)
+        for y in (204, 242):
+            circle(x, y, 3.5, "#34271d")
+    for x in SPEC["flow_arrows"]:
+        run([(x - 14, 215), (x, 223), (x - 14, 231)], "#241f16", 4)
+    run(SPEC["mixer_feed"], "#a28c67", 13)
+    for points in SPEC["mixer_branches"]:
+        run(points, "#a28c67", 9)
+        circle(*points[-1], 8, "#c3a578")
+    for points in SPEC["modulation"]:
+        run(points, "#a2a98c", 6, "4 5")
+    for x,y,_ in SPEC["terminals"]:
+        circle(x,y,11,"#937a53","#281f16")
+        circle(x,y,5,"#221e16")
+    run(SPEC["return"], "#b08a58", 12)
+    run(SPEC["external_feed"], "#b08a58", 12)
+    for x in (1380, 2210):
+        run([(x + 13, 1011), (x, 1019), (x + 13, 1027)], "#211c14", 3.5)
 
-run(SPEC["pipe"], "#b8996b", 26)
-for x in SPEC["flanges"]:
-    rect(x - 11, 200, 22, 46, "#b8996b", "#201b15", 4)
-    for y in (204, 242):
-        circle(x, y, 3.5, "#34271d")
-for x in SPEC["flow_arrows"]:
-    run([(x - 14, 215), (x, 223), (x - 14, 231)], "#241f16", 4)
-run(SPEC["mixer_feed"], "#a28c67", 13)
-for x, y in SPEC["mixer_branches"]:
-    run([(x, y), (1690, y)], "#a28c67", 9)
-    circle(1690, y, 8, "#c3a578")
-run(SPEC["return"], "#b08a58", 12)
-run(SPEC["external_feed"], "#b08a58", 12)
-for x in (1380, 2210):
-    run([(x + 13, 1011), (x, 1019), (x + 13, 1027)], "#211c14", 3.5)
-for points in SPEC["modulation"]:
-    run(points, "#a2a98c", 6, "4 5")
 
-for c in CONTROLS:
-    x, y = c["pos"]
-    id_, kind = c["id"], c["kind"]
-    w, h = hardware_size(c)
-    if kind in {"knob", "large_knob", "selector"}:
-        for start, end in dial_marks(c):
-            run([start, end], "#d8c5a1", 2.5)
-        r = knob_radius(kind)
-        circle(x, y, r, "#95744b", "#e1c598")
-        circle(x, y, r * .78, "#534332", "#382c20")
+def hardware(c):
+    x,y = c["pos"]
+    kind = c["kind"]
+    l,t,r,b = c["hit"]
+    w,h = hardware_size(c)
+    if kind in {"knob","large_knob","selector"}:
+        for start,end in dial_marks(c):
+            run([start,end],"#d8c5a1",2.5)
+        rad = knob_radius(kind)
+        circle(x,y,rad,"#95744b","#e1c598")
+        circle(x,y,rad*.78,"#534332","#382c20")
         angle = dial_angle(c)
-        run([polar(x, y, r * .35, angle), polar(x, y, r * .84, angle)], "#f0dfb8", 5)
+        run([polar(x,y,rad*.35,angle),polar(x,y,rad*.84,angle)],"#f0dfb8",5)
         if kind == "selector":
             for item in selector_legends(c):
-                if isinstance(item, Legend):
+                if isinstance(item,Legend):
                     text(item)
                 else:
-                    run(item, "#f1dfb4", 2)
-    elif kind in {"button", "switch", "vertical_switch", "wheel"}:
-        w, h = w - 10, h - 10
-        if kind == "wheel":
-            w, h = 103, 229
-        rect(x - w / 2, y - h / 2, w, h, "#6b5138", "#ad9066", 8)
-        if kind == "wheel":
-            rect(x - 38, y - 100, 76, 200, "#1d2522", "#ac9166", 12)
-            for py in range(-80, 85, 13):
-                run([(x - 27, y + py), (x + 27, y + py)], "#6a6350", 2)
-        elif kind == "button":
-            text(Legend(x, y, c["label"], 29))
-        else:
-            horizontal = kind == "switch"
-            hx, hy = (20, 14) if horizontal else (13, 26)
-            x += (1 if shown_value(c) > .5 else -1) * (w * .22 if horizontal else 0)
-            y += (h * .21 if shown_value(c) > .5 else -h * .21) if not horizontal else 0
-            rect(x - hx, y - hy, 2 * hx, 2 * hy, "#211e18", "#c0a17a", 5)
-    elif kind in {"lamp", "socket", "gauge"}:
-        r = {"lamp": 22, "socket": min(w, h) / 2, "gauge": 53}[kind]
-        circle(x, y, r, "#a4855d", "#dcc399")
-        circle(x, y, r * .80, {"lamp": "#d49a4e", "socket": "#1b1714", "gauge": "#e8d2aa"}[kind])
+                    run(item,"#f1dfb4",2)
+    elif kind in {"lamp","quality","jack","gauge","toggle"}:
+        rad = min(w,h)*.43
+        fill = "#dfa75d" if kind in {"lamp","quality"} else "#171a18"
+        circle(x,y,rad,"#b79a66","#4f3b25")
+        circle(x,y,rad*.78,fill)
         if kind == "gauge":
-            for i in range(9):
-                angle = -130 + 32.5 * i
-                run([polar(x, y, 30, angle), polar(x, y, 37, angle)], "#3a3022", 2)
-            run([(x, y), polar(x, y, 34, 44)], "#9d311c", 4)
-    elif kind == "slider":
-        rect(x - w / 2 + 13, y - 6, w - 26, 12, "#181916", "#af946f", 6)
-        thumb = x + (shown_value(c) - .5) * (w - 30)
-        rect(thumb - 12, y - 21, 24, 42, "#b08a58", "#e6c59b", 4)
-    elif kind in {"display", "tooltip", "plate"}:
-        rect(x - w / 2, y - h / 2, w, h, "#9f7b50" if kind == "plate" else "#20231d", "#ab916a", 5)
-        text(Legend(x, y, "CA-72" if kind == "plate" else readout(c),
-                    50 if kind == "plate" else 20, kind == "plate"),
-             "#231a12" if kind == "plate" else "#f1dfb4")
+            circle(x,y,rad*.78,"#d9cfaa")
+            run([(x,y),(x+rad*.37,y-rad*.35)],"#953d26",3)
     elif kind == "grip":
-        for d in (-12, 0, 12):
-            run([(x - 12 + d, y + 12), (x + 12 + d, y - 12)], "#b2a17f", 3)
+        for d in (-16,0,16):
+            run([(x-10+d,y+16),(x+10+d,y-16)],"#191b19",5)
+    elif kind == "white_key":
+        polygon(c["polygon"],"#e0caa0")
+    elif kind == "black_key":
+        rect(l,t,w,h,"#24211b","#090909",3)
     else:
-        raise ValueError(f"Unknown part: {kind}")
+        fill = "#94724b" if kind in {"plate","tooltip"} else "#24251f"
+        rect(l,t,w,h,fill,"#a18654",4)
+        if kind == "wheel":
+            for dy in range(-86,86,12):
+                run([(x-w*.34,y+dy),(x+w*.34,y+dy)],"#706553",3)
+        elif kind in {"switch","vertical_switch"}:
+            rect(x-w*.32,y-h*.28,w*.64,h*.56,"#544636","#655644",3)
+        else:
+            label = cap_label(c)
+            if kind == "row":
+                label = label.replace("_"," ")
+            size = min(29,h*.65,w/(len(label)*.66+1))
+            text(Legend(x,y,label,size,kind=="plate"),
+                 "#201710" if kind in {"plate","tooltip"} else "#f1dfb4")
 
-for legend in legends():
-    text(legend)
-out = Path(sys.argv[1])
-out.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}">\n'
-               + "\n".join(elements) + '\n</svg>\n')
+
+rect(0,0,WIDTH,HEIGHT,"#653e28",radius=26)
+rect(31,34,WIDTH-62,HEIGHT-68,"#303331","#141715",15)
+controls = list(page_controls(args.page))
+if args.page == "main":
+    run([(60,1070),(3378,1070)],"#8d7656",2)
+    pipework()
+for c in sorted(controls,key=lambda c: c["kind"]=="black_key"):
+    hardware(c)
+for label in legends(args.page,controls):
+    text(label)
+args.out.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img">\n'
+                    +"\n".join(elements)+"\n</svg>\n")

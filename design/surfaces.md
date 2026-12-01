@@ -1,22 +1,25 @@
 # CA-72 editor surface census
 
-The source is `origin/main` at `edf1c7213d19254e5146123959be00fc7cfb2ede`. The hosted and standalone example editors use the same `Ca72Editor`. The source is an earlier editor than the overnight reference. See the [concept specification](spec.json) for stage boundaries and routes, and the [control manifest](controls.toml) for all placements, bindings and states.
+Source authority is GitHub main at `7f8ffe37314b1cc7cffe1be9e624083f54e93d7a`. The [manifest](controls.toml) records source positions and hit bounds. The concept spec moves the upper placements and the rail into the Pneumatic Works case. The separate lower plates preserve keyboard shapes and the established page groupings. Menus and list rows are shown as representative instances, with conditional states listed in the manifest.
 
-| Live surface | Source | Stage 1 coverage |
+| Surface | Source and coverage | Concept render |
 | --- | --- | --- |
-| Upper panel | `controls::CONTROLS`, `interact::hit`, `art::control` | All instrument controls, including all six positions and individual hit centres of the RANGE/WAVEFORM legends. Mixer switches, noise color, both contours and keyboard tracking. A-440, output switch, main volume, feedback and the passive PHONES socket. |
-| Left-hand controller | `controls::Place::Column`, `art::wheel_shown`, `art::background` | Pitch and modulation wheels, MIDI positions, pitch centre detent, glide and decay switches and two passive jack fittings. |
-| POWER and OVERLOAD | `Editing::set_power`, `art::{power,lamp,overload}` | POWER operates inverse host bypass. The amber jewel follows power. The level driving the overload lamp moves a needle beneath a glass cover, with a red peak zone. |
-| Reversible nameplate | `Target::Plate`, `art::{PLATE_NAMES,plate_turn}` | Clickable brass plate, CA-72 and Model DEEZ faces, with turning state in the manifest. Hero shows CA-72. |
-| Performance strip | `strip::{hit,StripScene,StripRenderer}`, `Editing::strip_press` | POLY, VOICES with separate −/+ actions, real-time capacity and warning, ANALOG and SPREAD sliders, value readouts and restore switches. The controls that share a parameter use one binding and separate mapped actions. |
-| Tooltip overlay | `Editing::tip`, `art::tip` | Floating overlay with pointer-relative placement, hidden and shown on hover, drag or scroll. The geometry is a single template. |
-| Resizing | `Target::Grip`, `Editing::{moved,resize}` | Dedicated grip area on the lower edge. Preserve the aspect ratio and persisted width. |
-| Standalone host | `examples/standalone.rs` | The same body and strip. Device selection is a command-line option of the nih-plug wrapper. |
+| Upper panel | `controls::CONTROLS`, `Arrangement`, `interact::hit`. All three oscillator rows, TIMED and MOD keys, mixer, both contours, filter shape and poles, feedback, output and fixed nameplate. | `hero.png`, `hero-angled.png` |
+| POWER and OVERLOAD | `art::{power,lamp,overload}`. Instrument power lever, separate pilot jewel and manometer driven by input overload. | Heroes |
+| QUALITY | `ultra::{Opening,ultra_worn}`. Three quality choices, original LO hamster, HI lamp and ULTRA coil in a brass aperture, and a hidden witness. | Heroes, `quality.png` |
+| Rail and frame | `strip::Rail`, `presets::BarTarget`, `art::GRIP`. Preset name, navigation, favourite and save, page tabs, settings and resize. Standalone rail variant includes FX. Cast grip stays within the single iron face. | Heroes |
+| GLOBAL | `strip::{Bank,Readout}`. Voice mode and count, stereo options and field, drive, level, auto gain, entropy, detune, width and inner. | `global.png` |
+| Wheels | `art::jacks`, `strip::velocity`, `Place::Column`. Pitch and mod wheels, glide and decay, priority/retrigger, velocity jack and ten lamps. | `wheels.png` |
+| KEYS | `keyboard::{rect,white_shape,hit,OCTAVE_BUTTONS}`. 44 keys, both octave buttons and range display. | `keys.png` |
+| LFO and lane options | `strip::lfo`, `editor/lfo_page.rs`. Four lanes, scopes, wave and sync controls, MODULATES, reverse and wave mode. | `lfo.png`, `lfo-menu.png` |
+| MACRO | `strip::macros`, `editor/macros.rs`. Six named pots and source sockets. MACRO replaces the wheels independently of the active bay page. | `macro.png` |
+| EXP | `strip::mpe`. Input, last value, response, modulation display, pressure and timbre assignments and velocity response. | `exp.png` |
+| ARP | `strip::arp`. On, hold, five directions, rate, swing, gate and octave span with readouts. Opens in the lower drawer slot. | `arp.png` |
+| Preset drawer | `presets::{PresetKey,Tab,drawer_hit}`. Search, filters, list and star/tag templates, metadata, save, rename, tags, delete, restore, revert, init and close. | `presets.png`, `preset-list.png`, `preset-edit.png` |
+| Settings and MIDI Learn | `editor.rs::open_settings`, `learn`, `learning`. Looks, lettering, window, dials, wheel and MPE options, QUALITY shutter, MIDI Learn actions and list, What's New and standalone options. | `settings.png`, `settings-submenu.png`, `midi-list.png` |
+| Context and value overlays | `editor.rs::context_menu`, `modulation`, `value_entry`. Parameter choices, route endpoints, depth and removal, edit states and weathered ivory tooltip. | `parameter-menu.png`, `modulation-overlay.png` |
+| Standalone corner and device settings | `art::TempoKey`, `standalone_settings.rs`. Tempo, typing, panic and MIDI activity. Audio and MIDI device fields, menus, refresh, cancel, apply and status. | Heroes, `standalone-settings.png`, `standalone-menu.png`, `standalone-status.png` |
+| Standalone FX | `strip::fx`, `fx_view`, `editor/fx_pins.rs`. Four slots, bypass and lock, chooser and sort, pin controls and their editor templates. The post-synth effects are a separate drawer. | `fx.png`, `fx-pins.png`, `fx-browser.png` |
+| Notices | `whats_new`, `standalone_error`, `Editing::ultra_note`. Release notes, update, realtime, error and status templates, and ULTRA first-use dismiss. | `notices.png` |
 
-## Requested surfaces absent at this base
-
-There is no preset rail or browser, no GLOBAL/KEYS/LFO/MACRO/EXP/ARP page selection, and no editor QUALITY or settings surface. In this source the performance strip is always visible, MIDI notes come from the host, and the plug-in uses its real-time circuit quality. The later overnight editor's controls have no entry point on this revision.
-
-`midi_bend_range` is the only excluded host parameter. It has no in-editor control or readout. POWER, by contrast, is an existing editor action on the `bypass` parameter.
-
-The orthographic proof lays out the live front and performance strip with a tooltip witness. The heroes show a single set of illustrative values and the first nameplate face. State lists describe the Stage 1 design contract.
+The three host exclusions are `bypass` (host facility), `filter_mode` (legacy compatibility parameter behind the visible `filter_shape` selector) and `lock` (circuit lock for presets or automation). The instrument's POWER parameter and standalone FX lock have their own mapped targets.

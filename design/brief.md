@@ -11,7 +11,7 @@ Themed preview, Stage 1. An instrument built into a single sand-cast iron front 
 | Glass and pilot light | `#c99151`, `#a64b28` | Clear gauge cover, amber power lens and red overload indication |
 | Modulation braid | `#829789` | Desaturated woven sleeve and ferrules |
 
-Use period serif capitals on the name and stage titles. Keep CA-72's bundled TeX Gyre Adventor for control legends and numeric readouts. The stock editor at this revision has no seven-segment or dot-matrix displays. A common warm key and soft fill will light the orthographic and angled views. Knurled brass pots, raised selector handles, blackened lever handles and slotted fasteners should show real profiles and contact shadows.
+Use period serif capitals on the name and stage titles. Use CA-72's bundled URW Gothic for control legends and preserve its seven-segment numerals and amber dot-matrix glyphs. A broad warm key and reflected fill light both views. Knurled turned brass pots, raised selector handles, blackened lever handles and slotted fasteners keep visible profiles and contact shadows.
 
 ```text
 OSC 1 / OSC 2 / OSC 3 ──────────╮
@@ -24,7 +24,7 @@ NOISE / EXTERNAL INPUT ──────────┴─ MIXER ══ FILTER 
 
 The top pipe passes through the five stage names. A narrower return below the controls runs from the voice output to External Input. A-440 enters at the VCA. Use slim cloth leads for the modulation connections. The sidechain is the host's External Input. The overload lamp becomes a glass-covered dial with a red overload region while retaining the same source signal. Keep the power jewel separate.
 
-The specified `origin/main` editor at `edf1c721` exposes the front, wheels and their passive fittings, power and overload, reversible nameplate, resize and tooltips, and the always-visible performance strip. The requested preset rail/browser, KEYS, LFO, MACRO, EXP, ARP, QUALITY and settings are absent at this revision. Treat the overnight branch as read-only reference and use the base editor as the completeness authority. The same editor is used by the standalone example. Assume the original width in panel units and retain the source hit sizes in the concept. Use a concept spec in this revision, which predates the skin-pack loader.
+Round 2 uses GitHub main at `7f8ffe37314b1cc7cffe1be9e624083f54e93d7a`. The scope includes the upper panel, the preset rail and drawer, GLOBAL, KEYS, LFO, MACRO, EXP, ARP, QUALITY, POWER, settings, tooltips and resizing. Standalone adds the tempo corner, audio and MIDI settings, and the effects chain and browser. Dynamic menus and lists use representative template instances in the concept plates. The lower bays retain the native control and display groupings. The separate concept layout widens the upper face to preserve the hardware clearances.
 
 ## Mood references
 
