@@ -23,7 +23,7 @@ Census for the GitHub editor at `7f8ffe37`. The concept scene has 456 mapped obj
 | Standalone FX | Four slots, bypass, locking, search, sorting, replacement, parameter pinning and modulation | `pages/fx.png`, browser and pin proofs |
 | Notices | Release notes, updates, real-time capacity, standalone error and first-use ULTRA dismissal | Notices proof and warning on the state sheet |
 
-GLOBAL, KEYS, LFO and EXP are alternate lower pages. MACRO replaces the wheels independently. ARP and FX share the sliding drawer slot. The preset drawer spans the lower area. The isolated page renders show representative layouts and sample values. Context menus and repeatable rows are templates.
+GLOBAL, KEYS, LFO and EXP are alternate lower pages. MACRO replaces the wheels independently. ARP and FX share the sliding drawer slot. The preset drawer spans the lower area. The ten native-width page renders show representative layouts and sample values in place below the shared upper instrument and rail. Context menus and repeatable rows are templates.
 
 `controls.toml` records canonical source poses and hit bounds. `upper-placement.json` and `concept/placement.py` move the instruments' fixtures into the concept. `concept/pages.py` preserves source axes for fixed pages and lays out study templates for overlays. The Rust check walks `Params::param_map()`, `Arrangement::official()`, rail banks, keyboard and drawer APIs, and editor routes. Hosted bypass, circuit lock and the legacy filter mode are the three documented host-only or compatibility parameters.
 
