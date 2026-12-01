@@ -1,4 +1,4 @@
-//! Where the voice's time goes, part by part, for `ca72-lab perf` (the `profile` feature; DMM,
+//! Where the voice's time goes, part by part, for `ca72-lab perf` (the `profile` feature;
 //! performance). Without the feature a lap is nothing and the voice carries no timing.
 
 /// The parts timed: the voice's stages, the contour generator's, the nodal solver's (the

@@ -1,5 +1,6 @@
 //! Listening, for the lab and the tests: measurements of a rendered signal (taken from
-//! DAW-v3's `daw-analysis`, without its device-emulation measurements).
+//! the analysis library of the DAW the model was developed in, without its
+//! device-emulation measurements).
 //!
 //! - loudness per ITU-R BS.1770-4 / EBU R 128 ([`loudness`]),
 //! - sample and true peak ([`peak`]),
@@ -13,6 +14,7 @@
 pub mod compare;
 pub mod fft;
 pub mod loudness;
+pub mod matching;
 pub mod onsets;
 pub mod peak;
 pub mod pitch;

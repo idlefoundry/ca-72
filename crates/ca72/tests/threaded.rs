@@ -5,7 +5,7 @@
 //! a sample to more than a pass. A worker that stops leaves silence, counted, and never a caller waiting.
 
 use ca72::threaded::{CHUNK, Threaded};
-use ca72::voice::{Jacks, Quality, Voice, Waveform};
+use ca72::voice::{Jacks, Quality, Swept, Voice, Waveform};
 
 fn noop() {}
 
@@ -29,7 +29,7 @@ fn threads_give_the_same_samples_as_one() {
             filter: plugged.then(|| 2.0 * libm::sin(tau * 3.0 * t)),
             loudness: plugged.then(|| 5.0 + 4.0 * libm::sin(tau * 7.0 * t)),
             s_trig: plugged && t.rem_euclid(0.2) < 0.01,
-            // The plug-in's ANALOG from 0.9 s: each oscillator and the cutoff moving.
+            // The plug-in's ENTROPY from 0.9 s: each oscillator and the cutoff moving.
             detune: if t > 0.9 {
                 [
                     4.0 * libm::sin(tau * 0.5 * t),
@@ -43,6 +43,18 @@ fn threads_give_the_same_samples_as_one() {
                 0.04 * libm::sin(tau * 0.3 * t)
             } else {
                 0.0
+            },
+            timed: [None; 3],
+            // The plug-in's LFOs' glides from 1.1 s (decisions.md R-LFO-STRESS).
+            swept: if t > 1.1 {
+                let x = libm::sin(tau * 40.0 * t);
+                Swept {
+                    cutoff: 0.05 * x,
+                    tune: 0.1 * x,
+                    freq: [0.02 * x, -0.03 * x],
+                }
+            } else {
+                Swept::default()
             },
         }
     };
@@ -71,6 +83,7 @@ fn threads_give_the_same_samples_as_one() {
             11 => both(&|p| p.quality = Quality::HighFidelity),
             13 => both(&|p| p.quality = Quality::Potato),
             17 => both(&|p| p.quality = Quality::NoCompromises),
+            19 => both(&|p| p.quality = Quality::HighFidelity),
             _ => {}
         }
         // (Keys beyond the 44 too: the plug-in's extension of the string.)
@@ -130,10 +143,10 @@ fn a_stopped_worker_leaves_silence_not_a_wait() {
         }
     }
     fn stop_contours() {
-        stop("minimoog-contours");
+        stop("ca72-contours");
     }
     fn stop_bias() {
-        stop("minimoog-vca-bias");
+        stop("ca72-vca-bias");
     }
     for start in [stop_contours as fn(), stop_bias] {
         let (tx, rx) = std::sync::mpsc::channel();

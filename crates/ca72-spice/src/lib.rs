@@ -1,4 +1,4 @@
-//! ngspice as the offline circuit reference (DMM, `docs/circuit/`).
+//! ngspice as the offline circuit reference (`docs/circuit/`).
 //!
 //! The model is derived from transcribed netlists of the instrument's boards
 //! (`circuits/boards/`). ngspice solves those netlists at the circuit level; the
@@ -13,9 +13,9 @@
 //! - Anything ngspice reports as an error (a singular matrix, a timestep too small, an
 //!   unknown model, a failed analysis) is an [`Error`], never a partial result.
 //!
-//! Tests that need ngspice call [`for_test`]: without ngspice it says so and the test
-//! returns early, unless `CA72_REQUIRE_NGSPICE` is set (the Linux reference machine),
-//! where a missing ngspice fails the test.
+//! Tests that need ngspice call [`for_test`]: without ngspice 47 ([`REFERENCE`]) it says
+//! so and the test returns early, unless `CA72_REQUIRE_NGSPICE` is set (the Linux
+//! reference machine), where a missing or other ngspice fails the test.
 
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -204,19 +204,23 @@ impl Ngspice {
     }
 }
 
-/// ngspice for a test: `None` (after saying why) when it is not installed, unless
-/// `CA72_REQUIRE_NGSPICE` is set, when a missing ngspice panics.
+/// The ngspice the reference measurements were made with: another version's answers may
+/// differ in the last digits the tests compare.
+pub const REFERENCE: &str = "ngspice-47";
+
+/// ngspice for a test: `None` (after saying why) when it is not installed or is not
+/// [`REFERENCE`], unless `CA72_REQUIRE_NGSPICE` is set, when either panics.
 pub fn for_test(test: &str) -> Option<Ngspice> {
-    match Ngspice::find() {
-        Ok(n) => Some(n),
-        Err(e) => {
-            if std::env::var_os("CA72_REQUIRE_NGSPICE").is_some() {
-                panic!("{test}: CA72_REQUIRE_NGSPICE is set and {e}");
-            }
-            eprintln!("SKIPPED {test}: {e}");
-            None
-        }
+    let why = match Ngspice::find() {
+        Ok(n) if n.version == REFERENCE => return Some(n),
+        Ok(n) => format!("{} is {}, not {REFERENCE}", n.path.display(), n.version),
+        Err(e) => e.to_string(),
+    };
+    if std::env::var_os("CA72_REQUIRE_NGSPICE").is_some() {
+        panic!("{test}: CA72_REQUIRE_NGSPICE is set and {why}");
     }
+    eprintln!("SKIPPED {test}: {why}");
+    None
 }
 
 fn version_of(path: &Path) -> Option<String> {

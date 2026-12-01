@@ -1,10 +1,17 @@
 # No Compromises: what was tried for real time
 
+**A record of 2026-09-29, kept as it was written** (one note under "Tools" is of 2026-09-30).
+No Compromises was the plug-in's QUALITY ULTRA before R-ULTRA-HIFI; ULTRA now uses
+High Fidelity, with No Compromises retained as the numerical reference. The figures below are that day's, on the
+machine named below, and the model and its threads have changed since. Two things it says no
+longer hold, each corrected where it stands: the keyboard as the only thread overrunning
+("Where it stands"), and the 1e-7 rule ("Constraints").
+
 A list for a fresh look (2026-09-29): what was done to make the Minimoog model run in real
 time in its No Compromises mode, what worked, what did not, and what was left. The full
 record, with every figure, is in [numerics.md](numerics.md) ("No Compromises") and
-[history.md](../history.md) (the DMM section). The owner stopped the optimisation here
-("we've optimized enough"); these notes are for ideas, not a plan.
+[history.md](../history.md). The owner stopped the optimisation here, judging it optimised
+enough; these notes are for ideas, not a plan.
 
 ## Context
 
@@ -13,9 +20,13 @@ record, with every figure, is in [numerics.md](numerics.md) ("No Compromises") a
 - **The goal (No Compromises mode):** one voice in real time at 256-frame blocks
   (5.33 ms at 48 kHz) under a worst-case load (`ca72-lab worst`). That load has every knob
   moving, the external input on, every rear jack driven, and fast notes with glide.
-- **Machine:** Ryzen 7 7800X3D, 8 cores / 16 threads on one chiplet, Linux (omarchy).
+- **Machine:** Ryzen 7 7800X3D, 8 cores / 16 threads on one chiplet, Linux (the Linux
+  reference machine).
 
 **Constraints**
+
+(2026-10-30: the first of these, the 1e-7 rule, is retired as an acceptance standard and stays
+only as a regression tripwire: [decisions.md](../decisions.md), R-TRIPWIRE.)
 
 - Output must stay within 1e-7 of full scale of a recorded reference. `ca72-lab perf check
   target/mm-perf/nc-ref-vca` judges this.
@@ -34,8 +45,8 @@ record, with every figure, is in [numerics.md](numerics.md) ("No Compromises") a
 - `unsafe` is denied workspace-wide.
 - Math uses the `libm` crate (FreeBSD-style `exp`, which contains a division) so results
   match across platforms.
-- The DAW runs devices on a 32-sample control grid, so the voice is driven in 32-sample
-  passes.
+- The DAW the model was developed in runs devices on a 32-sample control grid, so the
+  voice is driven in 32-sample passes.
 
 ## Where it stands
 
@@ -47,6 +58,13 @@ record, with every figure, is in [numerics.md](numerics.md) ("No Compromises") a
   (`crates/ca72/src/keyboard.rs`, solved by the general nodal solver in
   `crates/ca72/src/mna.rs`), in its heaviest blocks: up to about 24 µs a sample
   against the 20.8 a sample lasts.
+  - **Corrected 2026-10-30: no longer so.** On `ca72-lab worst` at `cfd5859`, built with
+    `--features profile`, on an Intel i9-13900HX laptop (not the machine above, so not
+    comparable with these figures), the heaviest blocks are the contours' thread's: 30 to
+    34 µs a sample at its peak, with the keyboard at about 13 in those same blocks, and over
+    the 20.8 budget alone. 17 of 2,813 blocks were late, the worst 197 %. The keyboard's own
+    heaviest blocks come elsewhere and reach about 21 µs, so it still can overrun, but it is
+    not the only thread that does, nor the heaviest.
   - Circuit size: 31 solved nodes, 58 parts (36 resistors, 3 capacitors, 5 diodes, 6
     junction capacitances, 3 diffusion charges, 3 BJTs, 2 JFETs). It is one connected
     component; 14 of its nodes touch only linear parts.
@@ -145,8 +163,8 @@ record, with every figure, is in [numerics.md](numerics.md) ("No Compromises") a
    - in the threaded worst case, 97 late blocks against 38.
    - A measured core-to-core round trip with the payload is about 240 ns (95 ns with
      almost none), as much as the work it moves.
-   - The code is in a git stash on the `minimoog` branch: `git stash list` shows "keyboard
-     helper thread (measured slower)"; `git stash show -p stash@{0}` shows it.
+   - The code was kept aside, uncommitted, in the DAW the model was developed in; it is
+     not in this repository.
 
 ## Findings that matter
 
@@ -197,7 +215,7 @@ record, with every figure, is in [numerics.md](numerics.md) ("No Compromises") a
 - **Solver statistics:** `ca72-lab solvers` gives iterations, the iteration histogram,
   eliminations re-recorded, and keyboard subdivisions.
 - **Fidelity:** `ca72-lab perf check target/mm-perf/nc-ref-vca` is the pass/fail rule. The
-  reference is not in git; it is recorded with twins from the build of commit ce36dcc9,
+  reference is not in git; it is recorded with twins from the build of that day's model,
   and again (2026-09-30, the owner's decision) once the contours' transistor solves
   converged: its old copy is `target/mm-perf/nc-ref-vca-until-2026-09-30`.
 - **Keyboard bench:** `cargo test --release -p ca72 --lib solver_parts -- --ignored

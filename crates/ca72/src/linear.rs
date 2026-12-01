@@ -192,7 +192,7 @@ impl Discrete {
         let n = self.n;
         let s = u + self.u_prev;
         // Four rows at a time: each row's sum in the same order as alone (the same result),
-        // the four chains of additions overlapping (DMM, performance).
+        // the four chains of additions overlapping (performance).
         let mut i = 0;
         while i + 4 <= n {
             let rows = &self.a[i * n..(i + 4) * n];

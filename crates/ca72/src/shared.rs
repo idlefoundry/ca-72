@@ -1,5 +1,5 @@
-//! Tables every voice would otherwise make a copy of, made once a process and shared (DMM,
-//! performance: a voice carried about 400 KB of tables that every voice has the same of,
+//! Tables every voice would otherwise make a copy of, made once a process and shared
+//! (performance: a voice carried about 400 KB of tables that every voice has the same of,
 //! which crowded the caches when many play).
 
 use std::sync::{Arc, Mutex, PoisonError};

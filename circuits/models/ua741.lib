@@ -1,9 +1,11 @@
-* uA741 operational amplifier: Boyle macromodel (DMM)                                DS
+* uA741 operational amplifier: Boyle macromodel                                      DS
 *
 * Method: G. R. Boyle, B. M. Cohn, D. O. Pederson, J. E. Solomon, "Macromodeling of
 * integrated circuit operational amplifiers", IEEE J. Solid-State Circuits SC-9(6),
 * 353-364, Dec. 1974. Parameters computed here from the uA741's typical data-sheet
-* values (Fairchild uA741 data sheet; TI SLOS094 repeats them), at 25 C, +-15 V:
+* values (Fairchild uA741 data sheet; TI SLOS094 repeats them), at 25 C, +-15 V. The
+* netlist's layout (its nodes, element names and order) follows TI's PSpice uA741
+* macromodel, UA741.301 in TI's sloj138; its values are computed here:
 *   input bias current Ib = 80 nA          slew rate SR = 0.5 V/us (both edges)
 *   open-loop gain Avd = 200 000           unity-gain frequency fu = 1 MHz
 *   CMRR = 90 dB                           excess phase at fu = 30 degrees (assumed)

@@ -17,7 +17,7 @@ Reference designators are Figure 9-11's (S-F911); the parts list is Table 7-8.
 - The VCA's input attenuator R2, the output stage's emitter resistors R8/R28 and the A-440's
   feed R40 exist in three documented states (1970: 47K, 27 ohm, 1K; Folkman's July 1973 kit:
   160K, 4.7 ohm, 10K; Figure 9-11: 82K, 8.2 ohm, 22K). The owner chose Folkman's for the
-  default (history.md, DMM); all three are parameters.
+  default (history.md); all three are parameters.
 
 ## How it works (from the drawing, checked in ngspice)
 
@@ -54,7 +54,8 @@ Reference designators are Figure 9-11's (S-F911); the parts list is Table 7-8.
    pins 7 and 6 (Figure 9-17), then the REGEN CAL trimpot R73 1K and R76 330 into Q30's base.
 7. **VCAs**: the filter's output reaches the first pair Q16/Q15 (TIS97) through R2 and C6
    0.33 uF, attenuated by R34 820 against the bias node (R22 120, R36 510, C15 220 uF): R2
-   sets how hard the first VCA is driven. Q18's current (R37 6.8K, R43 270K to -10 V),
+   sets how hard the first VCA is driven. Q18's current (R37 6.8K, R43 270K to -10 V; the
+   model's 180K, B4-10),
    driven by the loudness contour through R59 68K, is its tail. Its collectors drive the
    second pair Q14/Q13 (tail Q21 from the EXT. LOUDNESS input, R51 33K, R42 3.3K; the rear
    jack J3 normally ties that input to +10 V through 33K: about 1.4 mA, fully on). The
@@ -111,7 +112,7 @@ Derived from circuit No. 7 and checked against it (`crates/ca72-lab/tests/vca_re
 | Signal path | Three pairs (Q16/Q15, Q14/Q13, the PNP Q12/Q17), each a tanh behind its series drop (RB, RE, and R8 for the output pair) and its per-side source resistances against its base currents (so the balance trims act as they do in the circuit); the input through R2, C6 and R34 (C6's reference moves with bb); the A-440's R40 and C8 on Q14's collector; the output node Q17's collector across R29 and, through C2, R77 and the load; the output pair's Early effect (its collectors swing volts) | Circuit equations; `QTIS97`, `Q2N4058` |
 | Tails | Q18 from the loudness contour (it saturates near 5 V: the gain peaks there), Q21 from EXT. LOUDNESS (J3's 33K to +10 V), Q1 from the chain's node nl: full Gummel-Poon transistors | Circuit equations |
 | Supply chain | R10 with C4, R11, R13, R22, R36 with C15, loaded by the pairs: the first pair's tail lowers nl and raises Q1's current, so the output's resting voltage rises 0.2 V with the contour (C4, about 23 ms): the circuit's thump, about 117 mV at the output after C2 for a 5 V contour | Circuit equations |
-| Balance trims | The factory procedure (service manual 5.24.1, 5.25; Folkman 1973) run on the model: R12 nulls EXT. LOUDNESS feedthrough with the first VCA off (0.670), R14 at full sustain (0.558) | `VcaCircuit::calibrated` |
+| Balance trims | The factory procedure (service manual 5.24.1, 5.25; Folkman 1973) run on the model: R12 nulls EXT. LOUDNESS feedthrough with the first VCA off (0.670), R14 at full sustain (0.560 with R43 180K). The voice takes the hardware reference's instead, R14 0.564 and R12 0.496, fitted to the 2nd harmonic its VCA adds and to its thump (docs/calibration, change 32; a departure from the procedure, not from the drawing) | `VcaCircuit::calibrated`, `reference_trims` |
 | Numerics | Couplings (C6, C8, C2) by the trapezoidal rule, the chain by backward Euler; each tail solved together with the pair it feeds (their three junctions by Newton's method, Kirchhoff's law at the pair's emitters), passes over the three until they agree to 1e-12; Q18 and Q21 (which follow the contour, directly or through nn) every sample, warm-started Newton steps to convergence; Q1 and the pairs' base-current ratios (which follow the chain) every 1/3000 s, interpolated, and at once whenever the contour has moved 2 mV since (a fast attack or release), or every sample while EXT. LOUDNESS is plugged | numerics.md |
 
 Agreement with ngspice (2026-09-28):
@@ -125,7 +126,7 @@ Agreement with ngspice (2026-09-28):
 | Thump | Contour 0 to 5 V in 5, 1 and 0.3 ms, 350 ms, back as fast; no signal | Peak 117 mV; within 1.3 mV at each (2026-09-29; before, 2.0, 446 and 2125 mV: a click at every fast attack, numerics.md) |
 | EXT. LOUDNESS at audio rate | 1 kHz at 50 mV in, J3 between 1 and 5 V at 0, 5, 100 Hz and 1 kHz, bias every sample | 41.2, 36.7, 38.8 dB below the output; 27.9 dB at 1 kHz, the model's step (35.2 dB at 8 times the rate; numerics.md) |
 | EXT. LOUDNESS overdriven | J3 from 5 to 9 V, the contour at -0.35, 0, 2 and 5 V (each tail solved with its pair, 2026-09-29) | Tails within 0.1 %, output at rest within 0.1 mV, gain within 0.06 dB while the VCA is on and off where the circuit shuts it (above about 6.4 to 6.6 V); every bias solve settles (before: tails up to 1,360 % off, gain up to 140 dB, between 6.2 and 7 V) |
-| Drive distortion | 1 kHz, 0.5..5 V into R2, contour 5 and 2 V | H1 within 0.08 dB, H2 and H3 within 0.51 dB, higher harmonics above -50 dB within 1.3 dB |
+| Drive distortion | 1 kHz, 0.5..5 V into R2, contour 5 and 2 V | H1 within 0.08 dB, H2 and H3 within 0.51 dB, higher harmonics above -50 dB within 1.3 dB. With R43 180K and the reference's trims (2026-10-09): H1 within 0.09 dB, H3 within 0.52, the 2nd harmonic (-50 to -46 dBc) within 0.79 (its error -67 dBc), the 5th at 3 V 1.58 (-59.8 dBc) |
 
 Found on the way: with the trims at mid-travel the circuit leaks EXT. LOUDNESS into the
 output at 0.067 V/V; Q18 saturates above about 4.5 V of contour (its collector sits under
@@ -140,10 +141,11 @@ the first pair's emitters), so the gain peaks at 5 V (+1.9 dB) and falls slightl
 2. **The preamplifier** ("a 200 gain amplifier", 2.12): R78 1K and C23 .1 uF into Q27 (R66
    100K to ground), paired with Q32 (TIS97; tail R58 150K to -10 V); Q27's collector (R65
    27K, with R64 100 and C22 100 pF to +10 V) drives Q33 (2N4058), whose collector is the
-   output with R57 10K to -10 V. R61 200K against R62 1K, AC-grounded by C26 220 uF, and
-   R63 1K close the loop on Q32's base (C21 10 pF): a gain of 201 in the audio band, 1 at
-   DC. In ngspice from a 100K source: 37.7 dB, within 1 dB of flat from 100 Hz to 20 kHz
-   (-0.9 dB at 20 kHz, -4 dB at 50 kHz). It clips at about -7.3 and +9.9 V.
+   output with R57 10K to -10 V. R61 200K (232K in the model: B4-8) against R62 1K,
+   AC-grounded by C26 220 uF, and R63 1K close the loop on Q32's base (C21 10 pF): a gain of
+   201 (233) in the audio band, 1 at DC. In ngspice from a 100K source: 37.7 dB (38.7), within 1 dB of flat from 100 Hz to 20 kHz
+   (-0.9 dB at 20 kHz, -4 dB at 50 kHz). It clips at about -7.3 and +9.9 V (+12.9 in the model:
+   B4-11).
 3. **The lamp driver**: Q25 (2N3392, R53 10K from the output) charges C14 .47 uF with the
    output's positive peaks; R56 100K and R48 680K divide it toward -10 V onto Q31 (TIS93),
    which follows into Q34 (TIS92), sinking the lamp B1 (from +15 V, pin 19) through R72 47
@@ -194,15 +196,23 @@ CUTOFF above 440 Hz (5.18: about 2); three octaves track within 2.3 cents; regen
 starts between EMPHASIS 7.4 and 7.6. CUTOFF -1 ends at 430.8 Hz (Range is set before
 Scale, which moves it; the procedure does not return to it).
 
+**The voice's trims** (`CALIBRATED`, 2026-10-08): Folkman's, with R39 at 0.559, where the
+hardware reference's RANGE sits: 0.31 octave higher at a given control voltage
+([calibration](../calibration/README.md), change 3). The procedure's own result stays
+`FACTORY`, and the test above checks it.
+
 ## The real-time preamplifier, lamp and A-440
 
-- **Preamplifier and lamp** (`preamp.rs`): solved as their circuit by the nodal solver.
+- **Preamplifier and lamp** (`preamp.rs`): solved as their circuit; the lamp driver by the
+  nodal solver, the preamplifier with its linear nodes eliminated (`preamp/reduced.rs`,
+  decisions.md R-PREAMP-SOLVE), the nodal solver's equations and iterates to rounding.
   The preamplifier runs four substeps a sample by the trapezoidal rule (backward Euler's
   damping upset its loop near its bandwidth: -9 dB at 20 kHz), its input upsampled and its
   outputs decimated by the halfband resamplers. The lamp driver runs once a sample from
   the preamplifier's output (R53's load on that output, a few ohms in the loop, is left
   out). The lamp is a 200 ohm resistor from +15 V, fully lit at 60 mA (its type is not
-  documented). Both run only while SW10 is on. In the DAW the device reports the lamp's
+  documented). Both run only while SW10 is on. In the DAW the model was developed in, the
+  device reports the lamp's
   level (its peak, falling over 50 ms, for a reader polling now and then) and the panel
   lights its jewel by it (voice.md).
 - **A-440** (`a440.rs`): its unloaded waveform's steady state (24 harmonics) and its start
@@ -215,7 +225,7 @@ Scale, which moves it; the procedure does not return to it).
 | `board4ext_realtime.rs`: the preamplifier against ngspice from a 100K source | Gain within 0.003 dB at 100 Hz, 0.002 at 1 kHz, 0.024 at 10 kHz, 0.027 at 20 kHz; driven 20 V into clipping, its levels within 0.010 V; the lamp over half its current from 0.5 ms to 263.1 ms (ngspice 0.04 to 262.6 ms), 60.2 mA |
 | `derived_data.rs`: `the_a440_table_matches_the_circuit` | The committed table equals a fresh ngspice run |
 | `ca72/tests/a440.rs` | The played steady state's harmonics within 0.6 uV of the table, its mean exact; the start within 0.02 of the table at 20 and 100 ms |
-| `voice.rs`: `the_a440_and_the_external_input_meet_the_service_manual` | The A-440 at 440.00 Hz and -5.3 dB at the output (5.7: -8 +- 2: 0.7 dB above, B4-7); -30 dB at 1 kHz into the external input: the lamp lights at VOLUME 9.5 while the output's distortion is the filter's soft overdrive (4.4 %), before the preamplifier clips (20 % at 10) (5.26) |
+| `voice.rs`: `the_a440_and_the_external_input_meet_the_service_manual` | The A-440 at 440.00 Hz and -5.3 dB at the output (5.7: -8 +- 2: 0.7 dB above, B4-7); -30 dB at 1 kHz into the external input: the lamp lights at VOLUME 9.2 (searched in steps of 0.1) while the output's distortion is the filter's soft overdrive (4.4 %), before the preamplifier clips (5.26) |
 | `filter_cal.rs` | As above |
 
 ## Discrepancies and open items
@@ -242,3 +252,52 @@ Scale, which moves it; the procedure does not return to it).
   The model therefore plays the unloaded waveform, as through an ideal buffer, at 440 Hz
   (assumptions A26). At the output it reads -5.3 dB, 0.7 dB above 5.7's window. For the
   owner's comparison.
+- **B4-8** (2026-10-08) R61 is 232K in the model, not the drawing's 200K: the hardware
+  reference's external input is 0.92 dB more sensitive, against its oscillators at the mixer,
+  than the CA-72's was, and its filter overdrives at as much less input. With R61 at 232K
+  (1 %, E96) the preamplifier gains 0.97 dB more (ngspice: 38.69 against 37.72 dB from a
+  100K source at 1 kHz); its clipping, set by its output's swing, is unchanged
+  (docs/calibration, change 9).
+- **B4-9** (2026-10-08) R74 is 48.1K in the model, not the drawing's 47K: at AMOUNT OF
+  CONTOUR 10 the hardware reference's filter moves 3.08 octaves for 1.465 V of contour (its
+  FILT CONT jack, calibrated; the filter self-oscillating at CUTOFF -2), the drawing's value
+  3.14 through the CA-72's control node. 48.1K (0.5 %, E192) gives 3.07. (45.3K at first,
+  from the contour as read before its input was calibrated: 5.9 % low.) The voice, the
+  bench's netlist (a parameter of `mm_vcf`, 47K by default) and the converter's test take
+  `vcf::R74`; Folkman's procedure keeps 47K (docs/calibration, changes 14 and 20).
+- **B4-10** (2026-10-09) R43 is 180K in the model, not the drawing's 270K: the hardware
+  reference's VCA opens from a lower loudness contour. Over a slow release its output fell
+  -15.9 dB at 1.0 V of contour (its LOUD CONT jack, less the jack's 0.18 V), -25.2 at 0.6,
+  -34.0 at 0.45 and -48.3 at 0.35 against SUSTAIN 10's level, the drawing's values -17.9,
+  -30.3, -47.5 and -75. Q18's emitter returns to -10 V through R43, so a smaller one lets
+  it conduct sooner; 180K (E24) puts the law within 0.6 dB from SUSTAIN 10 to 48 dB under it,
+  and Q18's tail at full SUSTAIN 2 % higher, the 3rd harmonic of a driven VCA with it
+  (docs/calibration, change 31). With EXT. LOUDNESS overdriven to 9 V and the contour at 2 V,
+  ngspice now runs Q21 backwards by 1.8 uA while the VCA is off; the real-time tail stays 0.
+- **B4-11** (2026-10-23) C23 is 82 nF in the model, not the drawing's .1 uF, and the
+  preamplifier's positive supply (p10: Q32's collector, Q33's emitter, R65, C22) is +13 V,
+  not +10: the hardware reference's FEEDBACK loop alone (comparison session-001, round 053:
+  EXT. INPUT VOLUME 10, the oscillators and noise off, the internal return, A4 held) runs at
+  56.1 Hz falling to 55.5 within a second, its 2nd, 4th and 6th harmonics -10, -12 and -17
+  dB, the 3rd and 5th -15 and -30. The drawn circuit's ran at 50.9 Hz (-150 cents), its odd
+  harmonics stronger (H2 -14, H3 -11, H5 -20). The loop runs as a relaxation oscillator: its
+  rate follows C23 (0.8 of it, +150 cents; C20 and C26 a few cents), its even harmonics the
+  clip's asymmetry (the negative limit, -7.3 V, set by R57 against the load; both supplies
+  scaled together change nothing). 82 nF (E12) and +13 V leave the rate within -26 to +9
+  cents of the reference's over the hold, the harmonics within 2.3 dB RMS (6.9 before); R57
+  doubled matched the harmonics only half as well and moved the rate the other way. The
+  preamplifier now clips at +12.9 and -7.24 V (+9.9 and -7.3); its small-signal gain is
+  unchanged, and its input's high-pass at EXT. INPUT VOLUME 10 moves from 16 to 19 Hz. One
+  take, of a reference whose preamplifier is not this circuit (docs/calibration, change 34).
+- **B4-HP** (2026-10-09) FILTER MODE, which the original does not have: the hardware
+  reference's switch (decisions.md R46). At HI the VCA takes the mixer's output less the
+  filter's in place of the filter's: the bus's Norton current through 23.6K (the filter's
+  own passband at EMPHASIS 0, the voice's trims and the whole mixer on the bus) and a 3 Hz
+  coupling, less the output (`filter-mode.lib`, behavioural; `vcf::MODE_RT`, `MODE_HZ`).
+  At LO the circuit is the drawing's.
+
+
+HI's VCA, like ULTRA's, runs at the filter's rate (4x) from 2026-10-30. With FEEDBACK and
+EXTERNAL INPUT on, its preamplifier uses the exact reduced circuit solve at every filter
+step, with HI's tolerance; only its OVERLOAD lamp uses the plain detector. This closes the
+loop with a quarter-sample return instead of the resamplers' delay (R-HI-FEEDBACK).

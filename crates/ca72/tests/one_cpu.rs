@@ -27,7 +27,7 @@ fn the_voice_goes_on_with_all_its_threads_on_one_cpu() {
     let cpus = std::thread::available_parallelism().map_or(1, |n| n.get());
     CPU.store(cpus - 1, Ordering::Relaxed);
     let caller = std::thread::spawn(|| {
-        // Built first, at ordinary priority (its calibration is long work), as the DAW does.
+        // Built first, at ordinary priority (its calibration is long work), as a plug-in does.
         let mut v = Threaded::new(Voice::prototype(48_000.0), start).unwrap();
         v.panel.quality = Quality::HighFidelity;
         v.note(57, true);
@@ -35,7 +35,7 @@ fn the_voice_goes_on_with_all_its_threads_on_one_cpu() {
         ca72_rt::pin(0, CPU.load(Ordering::Relaxed)).unwrap();
         let t = Instant::now();
         let mut sink = 0.0;
-        // 16 of the DAW's 32-sample passes (a debug build is slow; the parts' waiting on
+        // 16 passes of 32 samples (a debug build is slow; the parts' waiting on
         // each other shows from the first).
         for _ in 0..16 {
             v.process(32, |_| Jacks::default(), |_, y| sink += y);

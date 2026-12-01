@@ -1,6 +1,6 @@
 [package]
 name = "ca72-rt"
-description = "Real-time threads for the lab and the tests: promotion to the audio threads' scheduling, CPU pinning, and a watchdog that demotes a starving thread"
+description = "Real-time threads for POLY's workers, the lab and the tests: promotion to the audio threads' scheduling, CPU pinning, and a watchdog that demotes a starving thread"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

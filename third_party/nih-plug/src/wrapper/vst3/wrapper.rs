@@ -659,6 +659,11 @@ impl<P: Vst3Plugin> IEditController for Wrapper<P> {
     }
 
     unsafe fn get_param_normalized(&self, id: u32) -> f64 {
+        // The editor's edit not yet set is the controller's value (PATCHES.md, change 12)
+        if let Some(held) = self.inner.held_edit(id) {
+            return held as f64;
+        }
+
         match self.inner.param_by_hash.get(&id) {
             Some(param_ptr) => param_ptr.modulated_normalized_value() as f64,
             _ => 0.5,
@@ -666,17 +671,22 @@ impl<P: Vst3Plugin> IEditController for Wrapper<P> {
     }
 
     unsafe fn set_param_normalized(&self, id: u32, value: f64) -> tresult {
-        // If the plugin is currently processing audio, then this parameter change will also be sent
-        // to the process function
-        if self.inner.is_processing.load(Ordering::SeqCst) {
-            return kResultOk;
-        }
-
         let sample_rate = self
             .inner
             .current_buffer_config
             .load()
             .map(|c| c.sample_rate);
+
+        // If the plugin is currently processing audio, then this parameter change will also be sent
+        // to the process function. Unless the host has stopped calling it without saying so: then
+        // the value is set now, after any edit the editor made and is held (PATCHES.md, change 17)
+        if self.inner.is_processing.load(Ordering::SeqCst) {
+            if !self.inner.host_stopped_calling() {
+                return kResultOk;
+            }
+            self.inner.set_held_edits(sample_rate);
+        }
+
         self.inner
             .set_normalized_value_by_hash(id, value as f32, sample_rate)
     }
@@ -870,14 +880,6 @@ impl<P: Vst3Plugin> IAudioProcessor for Wrapper<P> {
             vst3_sys::vst::SymbolicSampleSizes::kSample32 as i32
         );
 
-        // This is needed when activating the plugin and when restoring state
-        self.inner.current_buffer_config.store(Some(BufferConfig {
-            sample_rate: setup.sample_rate as f32,
-            min_buffer_size: None,
-            max_buffer_size: setup.max_samples_per_block as u32,
-            process_mode: self.inner.current_process_mode.load(),
-        }));
-
         let mode = match setup.process_mode {
             n if n == ProcessModes::kRealtime as i32 => ProcessMode::Realtime,
             n if n == ProcessModes::kPrefetch as i32 => ProcessMode::Buffered,
@@ -888,6 +890,15 @@ impl<P: Vst3Plugin> IAudioProcessor for Wrapper<P> {
             }
         };
         self.inner.current_process_mode.store(mode);
+
+        // This is needed when activating the plugin and when restoring state. (The mode is the
+        // one just set, not the one before it.)
+        self.inner.current_buffer_config.store(Some(BufferConfig {
+            sample_rate: setup.sample_rate as f32,
+            min_buffer_size: None,
+            max_buffer_size: setup.max_samples_per_block as u32,
+            process_mode: mode,
+        }));
 
         // Initializing the plugin happens in `IAudioProcessor::set_active()` because the host may
         // still change the channel layouts at this point
@@ -900,7 +911,22 @@ impl<P: Vst3Plugin> IAudioProcessor for Wrapper<P> {
 
         // Always reset the processing status when the plugin gets activated or deactivated
         self.inner.last_process_status.store(ProcessStatus::Normal);
+        // The wait for the first process call starts now (PATCHES.md, change 17)
+        if state {
+            self.inner.mark_process(false);
+        }
         self.inner.is_processing.store(state, Ordering::SeqCst);
+
+        // Edits the editor made while processing, which no process call will now set
+        // (PATCHES.md, change 12)
+        if !state {
+            self.inner.set_held_edits(
+                self.inner
+                    .current_buffer_config
+                    .load()
+                    .map(|c| c.sample_rate),
+            );
+        }
 
         // This function is also used to reset buffers on the plugin, so we should do the same
         // thing. We don't call `reset()` in `setup_processing()` for that same reason.
@@ -933,9 +959,12 @@ impl<P: Vst3Plugin> IAudioProcessor for Wrapper<P> {
     unsafe fn process(&self, data: *mut vst3_sys::vst::ProcessData) -> tresult {
         check_null_ptr!(data);
 
+        // For the editor's thread to know when the host has stopped calling (PATCHES.md, change 17)
+        self.inner.mark_process(true);
+
         // Panic on allocations if the `assert_process_allocs` feature has been enabled, and make
         // sure that FTZ is set up correctly
-        process_wrapper(|| {
+        let result = process_wrapper(|| {
             // We need to handle incoming automation first
             let data = &*data;
             let sample_rate = self
@@ -978,6 +1007,10 @@ impl<P: Vst3Plugin> IAudioProcessor for Wrapper<P> {
             // and now. We'll also need to store the note events in the same vector because MIDI CC
             // messages are sent through parameter changes. This vector gets sorted at the end so we
             // can treat it as a sort of queue.
+            // The editor's edits held since the last call come first, at the call's start, so that
+            // the host's own changes at its first sample follow them (PATCHES.md, change 12)
+            self.inner.set_held_edits(Some(sample_rate));
+
             let mut process_events = self.inner.process_events.borrow_mut();
             process_events.clear();
 
@@ -1163,10 +1196,15 @@ impl<P: Vst3Plugin> IAudioProcessor for Wrapper<P> {
             //       on the exclusive end index) of the block.
             // FIXME: Apparently stable sort allcoates if the slice is large enough. This should be
             //        fixed at some point.
+            // At the same time, every parameter change before every event, whatever the host's
+            // order: the MIDI CCs come from parameter queues too, in the host's queue order, so a
+            // CC could otherwise land before or after an automation point at its sample, and a
+            // plugin setting that parameter from the CC (PATCHES.md, change 10) win or lose by
+            // chance. Now the automation is set first, and the event follows it.
             permit_alloc(|| {
                 process_events.sort_by_key(|event| match event {
-                    ProcessEvent::ParameterChange { timing, .. } => *timing,
-                    ProcessEvent::NoteEvent(event) => event.timing(),
+                    ProcessEvent::ParameterChange { timing, .. } => (*timing, 0),
+                    ProcessEvent::NoteEvent(event) => (event.timing(), 1),
                 })
             });
 
@@ -1266,7 +1304,9 @@ impl<P: Vst3Plugin> IAudioProcessor for Wrapper<P> {
                                     .enumerate()
                                 {
                                     let aux_input_idx = aux_input_no + aux_input_start_idx;
-                                    if aux_input_idx > data.num_outputs as usize {
+                                    // (The host's input buses, not its outputs, and none past
+                                    // the last.)
+                                    if aux_input_idx >= data.num_inputs as usize {
                                         break;
                                     }
 
@@ -1290,7 +1330,7 @@ impl<P: Vst3Plugin> IAudioProcessor for Wrapper<P> {
                                     .enumerate()
                                 {
                                     let aux_output_idx = aux_output_no + aux_output_start_idx;
-                                    if aux_output_idx > data.num_outputs as usize {
+                                    if aux_output_idx >= data.num_outputs as usize {
                                         break;
                                     }
 
@@ -1397,13 +1437,42 @@ impl<P: Vst3Plugin> IAudioProcessor for Wrapper<P> {
                             inputs: buffers.aux_inputs,
                             outputs: buffers.aux_outputs,
                         };
-                        let mut context = self.inner.make_process_context(transport);
+                        let mut context = self
+                            .inner
+                            .make_process_context(transport, !data.output_param_changes.is_null());
                         let result = plugin.process(buffers.main_buffer, &mut aux, &mut context);
                         self.inner.last_process_status.store(result);
                         result
                     } else {
                         ProcessStatus::Normal
                     };
+
+                    // The parameters the plugin set itself in this run, told to the host at their
+                    // sample offsets (PATCHES.md, change 10). A queue's points are added in time
+                    // order: the runs follow one another and the plugin sets them in order.
+                    let mut own = self.inner.own_param_changes.borrow_mut();
+                    if let Some(out) = data.output_param_changes.upgrade() {
+                        for change in own.iter() {
+                            let mut queue_index = 0;
+                            if let Some(queue) = out
+                                .add_parameter_data(&change.hash, &mut queue_index)
+                                .upgrade()
+                            {
+                                let offset = clamp_output_event_timing(
+                                    change.timing + block_start as u32,
+                                    total_buffer_len as u32,
+                                );
+                                let mut point_index = 0;
+                                queue.add_point(
+                                    offset as i32,
+                                    change.normalized as f64,
+                                    &mut point_index,
+                                );
+                            }
+                        }
+                    }
+                    own.clear();
+                    drop(own);
 
                     match result {
                         ProcessStatus::Error(err) => {
@@ -1667,7 +1736,10 @@ impl<P: Vst3Plugin> IAudioProcessor for Wrapper<P> {
             }
 
             result
-        })
+        });
+
+        self.inner.mark_process(false);
+        result
     }
 
     unsafe fn get_tail_samples(&self) -> u32 {

@@ -1,0 +1,167 @@
+# The bundled highlights, condensed from the matching Markdown files in this folder.
+# On-screen text uses American spelling. Keep all three lists, even when empty.
+# See docs/whats-new.md when preparing a release.
+
+[[release]]
+version = "0.2.3"
+features = [
+  "Play without a DAW in the standalone application. Open AUDIO & MIDI in Settings to choose your audio and MIDI devices.",
+  "The keyboard button switches the lower panel to playable keys. In standalone, TYPING plays from your computer keyboard, with Z/X choosing its octave.",
+  "The standalone application remembers your sound, MIDI Learn and device choices between sessions.",
+]
+performance_improvements = []
+bug_fixes = [
+  "Audio and MIDI selectors follow device changes and keep the last good MIDI list if discovery fails.",
+]
+
+[[release]]
+version = "0.2.4"
+features = [
+  "Choose LETTERING > LARGE in Settings for larger panel lettering, menus and tips in either look.",
+  "Choose WINDOW > SIZE in Settings to set the window size or fit it to your screen.",
+]
+performance_improvements = []
+bug_fixes = [
+  "The resize grip is visible in both looks, with a DRAG TO RESIZE tip and resize arrows on Windows and Linux.",
+  "Menus fit inside small windows.",
+]
+
+[[release]]
+version = "0.2.5"
+features = []
+performance_improvements = [
+  "New instances start at LO, 30 to 45 times lighter than HI. Existing projects keep their QUALITY setting; presets don't change it.",
+]
+bug_fixes = [
+  "The pitch wheel now works in the Audio Unit, bending by MIDI BEND RANGE as the other formats do.",
+  "The resize grip shows resize arrows on macOS too.",
+]
+
+[[release]]
+version = "0.2.6"
+features = [
+  "The preset browser is easier to read, with clearer lettering, stronger contrast and the current preset marked in gold.",
+]
+performance_improvements = [
+  "Same sound, lighter on your computer. Every preset and project renders bit-identical to 0.2.5.",
+  "HI uses up to 17 % less CPU on a Mac and up to 9 % less on Windows and Linux when you play several voices.",
+  "The panel does less work when you can't see it, saving CPU while your track plays. Audio Units keep drawing as before.",
+  "An instance playing HI voices uses about a fifth of a core less on Mac while it waits for work.",
+  "With six or more fast cores, ULTRA spreads each voice across several cores. It's still best for offline renders.",
+]
+bug_fixes = [
+  "Several CA-72 instances play smoothly together, without the later ones stuttering, and computers with more cores put them to use.",
+]
+
+[[release]]
+version = "0.2.7"
+features = [
+  "INIT in the preset drawer resets the sound to the fresh-instance patch; your settings stay as they are.",
+  "ENTROPY reaches steady pitch at 0 %. 5 % sounds as the old 0 % did, and new instances start there.",
+  "Earlier presets and projects move to the new ENTROPY scale automatically. Old automation uses the new scale.",
+  "Settings shows the version you're running, and this note shows what changed after an update.",
+  "Choose where the standalone app installs, an external drive included. Plug-ins stay where hosts look.",
+]
+performance_improvements = []
+bug_fixes = [
+  "Mac: on a non-Retina monitor beside a Retina screen, the panel fills its window instead of a corner.",
+  "Mac: the app opens at its window's size on any screen instead of being cut off on the right.",
+  "Windows: the app's window is exactly its panel at every display scale, with no black space.",
+  "Linux: docks show the CA-72's own icon instead of a gear.",
+  "CLAP: a note sent at velocity zero through CLAP's note events now plays.",
+]
+
+[[release]]
+version = "0.2.8"
+features = []
+performance_improvements = []
+bug_fixes = [
+  "AUTO GAIN no longer moves the level a second after you change a preset or a knob; only DRIVE changes it.",
+  "Presets play at their own AUTO GAIN level the moment you choose them.",
+  "The standalone asks for the microphone only when you choose an external input, and keeps playing while it asks.",
+  "An audio device that doesn't answer is named instead of leaving AUDIO & MIDI empty; MIDI keeps working.",
+  "Mac: MIDI controllers plugged in while the app runs now appear.",
+  "The standalone quits with Command-Q on a Mac and Ctrl+Q on Linux, saving your session.",
+]
+
+[[release]]
+version = "0.3.0"
+features = [
+  "23 new factory presets, 42 in all: organ, bell, acid and sub basses, arpeggios, tempo gates, a drone and LFO loops.",
+  "GLOBAL, KEYS and LFO select the three lower pages; any page key shows PANEL if hidden.",
+  "An arpeggiator: press ARP on the rail for ON, HOLD, DIRECTION, RATE, OCTAVES, GATE and SWING, in time with your host.",
+  "HOLD with the arpeggiator off keeps your notes sounding as a drone until you play a new chord.",
+  "MPE: each note's pressure, timbre and bend move its own voice; press EXP on the rail to set how far.",
+  "Four LFOs: press LFO on the rail, then drag from an LFO's OUT jack to a knob to modulate it.",
+  "Each LFO's FADE knob is off at its centre: turn it right to fade the LFO in after each note, left to fade it out.",
+  "Six macros: press MACRO at the rail's left, name a macro on its screen, and drag from its jack to the knobs it should move.",
+  "Velocity: drag from the VELOCITY jack under DECAY to a knob; CURVE and FLOOR in the EXP drawer shape it.",
+  "LFOs and macros move the LFOs too: drag a cord to an LFO's RATE, PHASE, FADE or WAVEFORM, or to its OUT jack for its LEVEL, even in loops.",
+  "Standalone: LFOs and macros can move the tempo; the arpeggiator, timed LFOs and oscillators and your effects follow it.",
+  "Screens of modulated controls, and LFO scopes, show the values as they play.",
+  "GLIDE goes five times longer: right-click it and choose LONG.",
+  "Oscillators 2 and 3 at LO can be timed: a key under RANGE locks the cycle to a note value of your host's tempo.",
+  "Right-click a WAVEFORM switch and choose CONTINUOUS to sweep smoothly through every waveform to a narrow pulse, with a MOD key to modulate the shape.",
+  "Standalone: press FX for four slots of your own CLAP and VST3 effects; one that crashes never stops the synth.",
+  "Standalone: each effect’s label strip offers the control you last touched; pin it in one click, or replace a pin while keeping its LFOs, macros and MIDI Learn.",
+  "Standalone presets save effects. CHAIN > LOCK keeps yours while browsing; unlock to hear the preset's.",
+  "Standalone: FIND searches effects by name, maker or type; RECENT keeps your last six choices across launches.",
+  "Standalone: SETTINGS > AGENTS > ALLOW lets an AI agent play and set up the CA-72 through MCP, on this computer only.",
+  "Standalone: SETTINGS > AGENTS copies the setup for Claude Code or another MCP app to your clipboard.",
+  "The Left and Right arrow keys, or MIDI pads you assign, choose the previous and next preset.",
+  "Standalone: press MIDI, click a control, then move a knob or press a key on your controller to map it.",
+  "Settings > MOD WHEEL SOURCE chooses the CC or aftertouch that moves the MOD wheel.",
+  "Command-click (Ctrl-click on Windows and Linux) a knob to type an exact value.",
+  "Skin packs: the editor's looks are now packs in one open format.",
+]
+performance_improvements = [
+  "Much cleaner high notes in every QUALITY mode; ULTRA's VCA now runs at four times the sample rate.",
+  "One latency in every QUALITY mode, so switching QUALITY never shifts your timing.",
+  "Triangle and pulse waves, pink noise, contours and ULTRA's FEEDBACK calibrated closer to the hardware.",
+  "QUALITY LO shares its voices with spare processor cores on Mac and Linux, and on Windows when the computer is busy.",
+]
+bug_fixes = [
+  "Knobs move smoothly from the mouse, a trackpad and automation, in offline renders too; choosing a preset still changes the sound at once.",
+  "Drawer digits, legends and titles match the panel in both looks, with LARGE lettering too.",
+  "Fewer dropouts in POLY with DOUBLE at QUALITY HI on a busy computer.",
+  "Hosts that load the CA-72 on a smaller thread no longer crash.",
+  "Linux standalone: fewer dropouts on a busy computer; it takes real-time priority, asking RTKit if need be, and says so when it cannot.",
+  "Linux standalone: a held computer key plays its note once, and Z and X move one octave a press.",
+  "The Audio Unit no longer crashes when a host prepares it on a thread with a small stack.",
+  "A standalone left hidden on a Mac with no audio running quits cleanly, its session saved, instead of stopping at an error.",
+  "An agent that stops reading replies no longer prevents closing the standalone or switching AGENTS off.",
+  "Modulation-depth pop-ups hide when you press a main control and stay hidden while you drag it.",
+]
+
+[[release]]
+version = "0.3.1"
+features = []
+performance_improvements = [
+  "ULTRA uses less CPU with revised numerics; its sound can differ from 0.3.0, especially with FEEDBACK.",
+  "HI reduces high-note and driven-output aliasing; it uses more CPU, especially with FEEDBACK.",
+  "LO reduces aliasing from audio-rate filter modulation. Latency stays 86 samples in every quality mode.",
+  "Circuit solving and exact oscillator conversion caching avoid repeated calculations.",
+]
+bug_fixes = [
+  "Contour and trigger solves no longer hit the previous numerical spikes and caps.",
+  "LO keeps its resonance limit intact when DRIVE updates.",
+  "Factory HI AUTO GAIN is recalibrated; shared curves also change some newly selected ULTRA preset levels.",
+  "Windows: worker-template cloning fits a host thread with a small stack, including debug builds.",
+  "Switching HI and ULTRA during a held note no longer resumes stale VCA output histories.",
+  "RETRIGGER's tooltip explains NOTE PRIORITY; the retrigger policy stays the same.",
+]
+
+[[release]]
+version = "0.3.2"
+features = [
+  "FILTER POLES selects the slope; FILTER MODE offers LO, BAND, STEEP HIGH and NOTCH.",
+  "Clearer 4K lettering and tips, a column settings menu, and TICKS & TITLES: QUIET improve readability.",
+  "Modulation tips explain their routes. The quick-start guide introduces the controls.",
+  "The standalone PITCH menu sets bend range. New instances remember your window size.",
+]
+performance_improvements = []
+bug_fixes = [
+  "POWER can switch off and on repeatedly in REAPER CLAP. Host bypass may need its own control.",
+  "VST3 editor changes stay applied when the host stops processing or bypasses the instrument.",
+  "Short-block processing, first-event CLAP automation, and ULTRA setup on small stacks are corrected.",
+]

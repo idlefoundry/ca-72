@@ -75,7 +75,7 @@ pub struct RevSawOut {
 /// network folded around them, C10 and Q37's junctions' charges (the emitter junction's
 /// depletion and diffusion charges, the collector junction's depletion charge: the Miller
 /// capacitance R175's feedback multiplies) backward Euler states as the nodal solver steps
-/// them: the circuit's equations without its node-by-node solve (DMM, Potato).
+/// them: the circuit's equations without its node-by-node solve (Potato).
 #[derive(Debug, Clone, Copy)]
 struct Plain {
     /// C10's voltage; Q37's internal junctions (base-emitter, base-collector), V.

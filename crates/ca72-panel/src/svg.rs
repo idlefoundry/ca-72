@@ -17,7 +17,10 @@ impl Display for N {
     }
 }
 
-/// Text made safe for an element's content or an attribute.
+/// Text made safe for an element's content or an attribute: what XML escapes, escaped, and
+/// what XML 1.0 forbids (control characters but tab and the line ends; U+FFFE, U+FFFF)
+/// left out. One in a preset's name or tag made the parser refuse the whole document, and
+/// the drawer or the strip drew blank (decisions.md R18).
 pub fn escape(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for c in s.chars() {
@@ -27,15 +30,17 @@ pub fn escape(s: &str) -> String {
             '>' => out.push_str("&gt;"),
             '"' => out.push_str("&quot;"),
             '\'' => out.push_str("&apos;"),
+            '\t' | '\n' | '\r' => out.push(c),
+            '\u{0}'..='\u{1f}' | '\u{fffe}' | '\u{ffff}' => {}
             _ => out.push(c),
         }
     }
     out
 }
 
-/// An SVG document being written.
+/// An SVG document being written, and the size its lettering is printed at.
 #[derive(Debug, Default)]
-pub struct Svg(pub String);
+pub struct Svg(pub String, pub crate::art::Lettering);
 
 impl Svg {
     /// Writes formatted text.
@@ -51,7 +56,7 @@ macro_rules! put {
 }
 pub(crate) use put;
 
-/// The panel's colours (the DAW's `mm` tokens).
+/// The panel's colours (as the DAW the model was developed in drew its panel).
 pub mod colour {
     pub const PANEL: &str = "#1d1b1a";
     pub const LEGEND: &str = "#ebe6d8";
@@ -81,7 +86,7 @@ pub mod colour {
     pub const LAMP: &str = "#ec2b1c";
     pub const LAMP_OFF: &str = "#4c1914";
     pub const OVERLOAD: &str = "#58231a";
-    /// The hover tip's (the DAW's panel and text colours).
+    /// The hover tip's (that DAW's panel and text colours).
     pub const TIP: &str = "#1f2228";
     pub const TIP_BORDER: &str = "#30343c";
     pub const TIP_TEXT: &str = "#d7dae0";
@@ -246,4 +251,20 @@ pub fn defs() -> String {
     }
     s.0.push_str("</defs>");
     s.0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// What XML escapes, escaped; what XML 1.0 forbids, left out.
+    #[test]
+    fn text_is_made_safe_for_xml() {
+        assert_eq!(
+            escape("Tom's <Bass> & \"Lead\""),
+            "Tom&apos;s &lt;Bass&gt; &amp; &quot;Lead&quot;"
+        );
+        assert_eq!(escape("A\u{1}B\u{7}\u{1b}C\u{fffe}\u{ffff}"), "ABC");
+        assert_eq!(escape("a\tb\nc\u{7f}é\u{10000}"), "a\tb\nc\u{7f}é\u{10000}");
+    }
 }

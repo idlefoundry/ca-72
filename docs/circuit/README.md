@@ -3,8 +3,15 @@
 The CA-72's voice is a circuit-derived emulation of a Minimoog Model D of about 1972-73
 with the CA3046 ("old") oscillator board. Start with [plan.md](plan.md); the decisions
 made along the way are in [history.md](../history.md). These documents were written while
-the model was a device of DAW-v3, where it was developed, and still mention that project
-here and there.
+the model was a device of the digital audio workstation (DAW) it was developed in, and
+still mention that DAW here and there.
+
+**"Potato" has two meanings.** `Quality::Potato`, `--quality potato` and "Potato" in these
+documents are the circuit's model at its real-time setting: the plug-in's QUALITY HI.
+"Potato mode", `CA72_POTATO` and the plug-in's `potato_*.rs` tests are QUALITY LO, the light
+model (`ca72::light::Light`, decisions.md R47), which is not the circuit's. High Fidelity is
+QUALITY ULTRA; No Compromises remains the numerical reference in the model and lab
+(decisions.md R-ULTRA-HIFI).
 
 | Document | Contents |
 |---|---|
@@ -20,6 +27,7 @@ here and there.
 | [no-compromises-attempts.md](no-compromises-attempts.md) | What was tried to make No Compromises real time, what worked and what did not, ideas left |
 | [components.md](components.md) | Device models, their provenance and confidence |
 | [assumptions.md](assumptions.md) | Simplifications, what they leave out, when they are revisited |
+| [../calibration/README.md](../calibration/README.md) | The comparison with a hardware reference: the rig, the measurements, the changes it settled |
 
 ## Running the circuit lab
 
@@ -33,7 +41,7 @@ tar xzf ngspice-47.tar.gz && cd ngspice-47 && mkdir release && cd release
 make -j12 && make install
 ```
 
-On macOS, `brew install ngspice` also works; `CA72_NGSPICE` names a binary explicitly.
+On macOS, `brew install ngspice` also works while Homebrew's is version 47; `CA72_NGSPICE` names a binary explicitly.
 
 ```
 cargo run -p ca72-lab --release --bin ca72-lab -- calibrate          # Folkman 1973

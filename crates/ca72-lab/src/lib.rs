@@ -1,4 +1,4 @@
-//! The Minimoog circuit lab (DMM; `docs/circuit/`): the offline reference.
+//! The Minimoog circuit lab (`docs/circuit/`): the offline reference.
 //!
 //! The instrument's boards are transcribed as SPICE netlists in `circuits/boards/`, with
 //! device models in `circuits/models/`. This crate assembles test benches from them, runs
@@ -10,6 +10,7 @@
 //! its device models; it says nothing by itself about agreement with a physical instrument
 //! (`docs/circuit/assumptions.md`, "Limits of validation").
 
+pub mod alias;
 pub mod bench;
 pub mod board3;
 pub mod board4ext;

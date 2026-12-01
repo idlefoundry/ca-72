@@ -54,7 +54,7 @@ pub const Q2N4058: Bjt = Bjt {
 };
 
 /// The VCAs' circuit constants (Folkman's July 1973 values for R2, R8 and R40: the
-/// owner's default, history.md, DMM).
+/// owner's default, history.md).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct VcaCircuit {
     /// Input: R2, C6, R34.
@@ -70,7 +70,10 @@ pub struct VcaCircuit {
     pub r18: f64,
     pub r12: f64,
     pub r12_pos: f64,
-    /// Q18: R35 (collector), R59 (base, from the contour), R37 and R43 (emitter).
+    /// Q18: R35 (collector), R59 (base, from the contour), R37 and R43 (emitter). R43 is
+    /// the hardware reference's 180K, where Figure 9-11 draws 270K (docs/calibration, change
+    /// 31): Q18 conducts from a lower contour, so the VCA closes later in a release and holds
+    /// a low SUSTAIN louder, and its tail at full SUSTAIN is a little larger.
     pub r35: f64,
     pub r59: f64,
     pub r37: f64,
@@ -125,7 +128,8 @@ impl Default for VcaCircuit {
             r35: 1e3,
             r59: 68e3,
             r37: 6.8e3,
-            r43: 270e3,
+            // 270K drawn; the reference's 180K (change 31): a departure from Moog's schematic.
+            r43: 180e3,
             r33: 470.0,
             r51: 33e3,
             r42: 3.3e3,
@@ -171,14 +175,38 @@ pub const REFRESH_EXT_V: f64 = 2e-3;
 /// Newton steps per sample at most for the tails that follow the contour, from the last
 /// sample's solution: they stop once converged, in a step or two while the contour moves
 /// slowly. (Two steps and no more left a fast attack's tails unconverged: 34 to 42 mV off
-/// the circuit's thump; DMM.)
+/// the circuit's thump.)
 const FAST_STEPS: usize = 60;
 
 /// The loudness contour's level with SUSTAIN at 10 (the attack's peak, where CR3 conducts:
 /// about 5 V, service manual 2.10); the level the 1st VCA balance is set at.
 pub const CONTOUR_FULL: f64 = 5.0;
 
+/// The 1st VCA BAL trim R14's wiper as the hardware reference's is set (docs/calibration,
+/// change 32). Not the factory procedure's ([`VcaCircuit::calibrated`], 0.560): fitted with
+/// [`R12_REFERENCE`] to the 2nd harmonic the reference's VCA adds at the filter's resonance
+/// at LOUDNESS SUSTAIN 10, 7 and 5 and to its thump at SUSTAIN 10 (session O). A departure
+/// from the service manual's procedure, not from Moog's schematic: the trims are the
+/// drawing's, set elsewhere on their travel.
+pub const R14_REFERENCE: f64 = 0.564;
+
+/// The 2nd VCA BAL trim R12's wiper as the hardware reference's is set (change 32): about
+/// mid-travel, where the factory procedure's null of EXT. LOUDNESS's leak puts it at 0.670.
+/// There the CA-72's VCA added a 2nd harmonic in phase with the filter's, about 20 dB over
+/// the reference's, whose VCA takes a little of the filter's away.
+pub const R12_REFERENCE: f64 = 0.496;
+
 impl VcaCircuit {
+    /// The circuit with the VCA balance trims set as the hardware reference's
+    /// ([`R14_REFERENCE`], [`R12_REFERENCE`]): the voice's.
+    pub fn reference_trims(self) -> VcaCircuit {
+        VcaCircuit {
+            r14_pos: R14_REFERENCE,
+            r12_pos: R12_REFERENCE,
+            ..self
+        }
+    }
+
     /// The circuit after the factory's VCA balance procedure (service manual 5.24.1 and
     /// 5.25; Folkman 1973): with the first VCA off, the 2nd VCA BAL trim R12 nulls what a
     /// signal on EXT. LOUDNESS leaks to the output; then with the contour at
@@ -316,7 +344,7 @@ struct Path {
 
 /// What the signal path takes from the bias each sample: the tails, the chain's nodes nm
 /// and bb, and each pair's split ([`Vca::control`], [`Vca::signal`]). The bias reads nothing
-/// of the signal path, so it can be worked out ahead, on another thread (DMM, performance).
+/// of the signal path, so it can be worked out ahead, on another thread (performance).
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct VcaDrive {
     i_a: f64,
@@ -370,7 +398,7 @@ impl VcaDrive {
     }
 }
 
-/// Potato's bias (DMM): the VCA's drive with its chain settled, for each loudness contour
+/// Potato's bias: the VCA's drive with its chain settled, for each loudness contour
 /// with EXT. LOUDNESS empty and for each contour and jack voltage with it plugged, worked
 /// out once a process for a circuit (by the full solve) and shared by every VCA built on it;
 /// interpolated each sample in place of the solve. Each entry: the drive ([`VcaDrive`]'s
@@ -542,7 +570,7 @@ pub struct Vca {
     from: (VcaBias, [PairBias; 3]),
     to: (VcaBias, [PairBias; 3]),
     /// The contour at the last full solve: once it has moved further than
-    /// [`REFRESH_V`], the bias is solved again at once (DMM).
+    /// [`REFRESH_V`], the bias is solved again at once.
     solved_cont: f64,
     /// EXT. LOUDNESS's voltage and resistance at the last full solve.
     solved_ext: (f64, f64),
@@ -550,14 +578,15 @@ pub struct Vca {
     /// full solve, and the half-tails they were taken at.
     e1_drop: (f64, f64),
     e2_drop: (f64, f64),
-    /// The signal path's pairs' warm starts (DMM, performance): their last solutions and
+    /// The signal path's pairs' warm starts (performance): their last solutions and
     /// tanh anchors ([`PairWarm`]).
     warm: Cell<[PairWarm; 3]>,
-    /// High Fidelity's and Potato's signal path (DMM): the pairs solved to 1e-9 (not 1e-15)
+    /// High Fidelity's and Potato's signal path: the pairs solved to 1e-9 (not 1e-15)
     /// and the output pair's Early effect by one Newton step from the last sample's split,
     /// which [`Vca::signal`] keeps here, not four passes from rest.
     pub plain_signal: bool,
     out_warm: Cell<Option<f64>>,
+    split_signal: bool,
     /// Potato's bias ([`DriveTable`]; `None` until prepared) and whether it is in use.
     potato: Option<std::sync::Arc<DriveTable>>,
     pub potato_on: bool,
@@ -597,6 +626,7 @@ impl Vca {
             warm: Cell::new([PairWarm::COLD; 3]),
             plain_signal: false,
             out_warm: Cell::new(None),
+            split_signal: false,
             potato: None,
             potato_on: false,
         };
@@ -684,7 +714,7 @@ impl Vca {
         // Passes over the tails until they agree to 1e-12 of their currents: each tail is
         // solved with its pair's drop at its own current (the strong coupling, which where
         // EXT. LOUDNESS overdrives Q21 made passes over a drop taken from the last pass swing
-        // without settling, DMM); the pairs' base currents and the chain's nodes follow from
+        // without settling); the pairs' base currents and the chain's nodes follow from
         // pass to pass.
         let mut last_move = f64::INFINITY;
         let mut passes = 0;
@@ -874,7 +904,13 @@ impl Vca {
         };
         let b1 = r_src * p1.b + 2.0 * tis.rb * p1.b + tis.re * b.i_a;
         let mut warm = self.warm.get();
-        let tol = if self.plain_signal { 1e-9 } else { 1e-15 };
+        let tol = if self.split_signal && self.plain_signal {
+            1e-5
+        } else if self.plain_signal {
+            1e-9
+        } else {
+            1e-15
+        };
         let (u1, _) = degenerated_warm_to(a1, b1, 2.0 * p1.vt, &mut warm[0], tol);
         let ic16 = p1.alpha * 0.5 * b.i_a * (1.0 + u1);
         let ic15 = p1.alpha * 0.5 * b.i_a * (1.0 - u1);
@@ -916,7 +952,7 @@ impl Vca {
                 let (o, v) = (o17_at(u3), v_c12_at(u3));
                 let qb17 = 1.0 / (1.0 - (o - v_c13) / pnp.vaf);
                 let qb12 = 1.0 / (1.0 - (v - v_c14_rest) / pnp.vaf);
-                let delta = p3.vt0 * crate::ulp::log(qb12 / qb17);
+                let delta = p3.vt0 * early_log(qb12, qb17, self.split_signal && self.plain_signal);
                 let (u1, du_da) =
                     degenerated_warm_to(a3 + delta, b3, 2.0 * p3.vt, &mut warm[2], tol);
                 let d_delta = p3.vt0
@@ -933,7 +969,7 @@ impl Vca {
             for _ in 0..4 {
                 let qb17 = 1.0 / (1.0 - (o17 - v_c13) / pnp.vaf);
                 let qb12 = 1.0 / (1.0 - (v_c12 - v_c14_rest) / pnp.vaf);
-                let delta = p3.vt0 * crate::ulp::log(qb12 / qb17);
+                let delta = p3.vt0 * early_log(qb12, qb17, self.split_signal && self.plain_signal);
                 u3 = degenerated_warm_to(a3 + delta, b3, 2.0 * p3.vt, &mut warm[2], tol).0;
                 let ic17 = p3.alpha * half_c * (1.0 + u3);
                 let ic12 = p3.alpha * half_c * (1.0 - u3);
@@ -1051,7 +1087,7 @@ impl Vca {
         // moves slowly, but a fast attack or release left them far from the tails that
         // follow it every sample (a spike of up to 2 V at the output against the circuit's
         // 118 mV thump). Once the contour has moved more than REFRESH_V since the last
-        // solve, the bias is solved again at once and taken as it is (DMM).
+        // solve, the bias is solved again at once and taken as it is.
         // (Likewise EXT. LOUDNESS, plugged or moving.)
         let moved = (cont - self.solved_cont).abs() > REFRESH_V
             || (self.circuit.ext - self.solved_ext.0).abs() > REFRESH_EXT_V
@@ -1182,6 +1218,141 @@ impl Vca {
 
     pub fn bias(&self) -> VcaBias {
         self.bias
+    }
+
+    /// The signal path's states (C6, C8, C2 and the pairs' warm starts) taken from `from`, a
+    /// VCA of the same circuit at another rate ([`OversampledVca`] switching).
+    pub fn take_signal_states(&mut self, from: &Vca) {
+        (self.q6, self.q8, self.q2) = (from.q6, from.q8, from.q2);
+        self.warm.set(from.warm.get());
+        self.out_warm.set(from.out_warm.get());
+    }
+}
+
+/// ULTRA's VCA (decisions.md R-BLEP, ULTRA's VCA at 4x): the signal path ([`Vca::signal`]) at
+/// the filter's rate, fed the filter's own samples before its decimator, and its output
+/// decimated by a [`Decimator::new`] of the same design: so it takes in the filter's whole
+/// output, as the circuit's VCA does, and its aliasing is the filter's own. The bias
+/// ([`Vca::control`]'s) is worked out at the sample rate and interpolated linearly across the
+/// sample's steps, reaching the sample's own on the last.
+///
+/// [`Decimator::new`]: crate::resample::Decimator::new
+#[derive(Debug, Clone)]
+pub struct OversampledVca {
+    vca: Vca,
+    factor: usize,
+    down: crate::resample::Decimator,
+    last: Option<[f64; VcaDrive::LEN]>,
+}
+
+impl OversampledVca {
+    /// The signal path of `vca` (at its rate) at `factor` (2, 4 or 8) times it, at rest.
+    pub fn new(vca: &Vca, factor: usize) -> OversampledVca {
+        let mut v = vca.clone();
+        v.h /= factor as f64;
+        v.plain_signal = false;
+        OversampledVca {
+            vca: v,
+            factor,
+            down: crate::resample::Decimator::new(factor),
+            last: None,
+        }
+    }
+
+    /// One solve without output decimation, for HI between the two filter stages.
+    pub fn raw(&mut self, ramp: &[[f64; VcaDrive::LEN]; 2], k: usize, x: f64) -> f64 {
+        let [from, to] = ramp;
+        let t = (k + 1) as f64 / self.factor as f64;
+        let dk = VcaDrive::from_array(&std::array::from_fn(|i| from[i] + t * (to[i] - from[i])));
+        self.vca.split_signal = self.factor == 2;
+        self.vca.signal(x, &dk)
+    }
+
+    /// High Fidelity's plain solve ([`Vca::plain_signal`]) or the full one.
+    pub fn set_plain(&mut self, plain: bool) {
+        self.vca.plain_signal = plain;
+    }
+
+    /// The A-440's output at C8's far side (see [`Vca::a440`]).
+    pub fn set_a440(&mut self, v: f64) {
+        self.vca.a440 = v;
+    }
+
+    /// How much later than at the sample rate a change of its bias reaches the output,
+    /// output samples: its decimator's delay, and (factor - 1) / factor more, since the bias
+    /// reaches the sample's own on its last step and the decimator gives its output on the
+    /// first (23 at 4x).
+    pub fn bias_latency(factor: usize) -> f64 {
+        crate::resample::Decimator::delay_of(factor, crate::resample::LAST_HALFBAND)
+            + (factor - 1) as f64 / factor as f64
+    }
+
+    /// One output sample from `xs`, the filter's output at this rate (`factor` samples, from
+    /// its rest), on the bias `d`.
+    pub fn signal(&mut self, xs: &[f64], d: &VcaDrive) -> f64 {
+        let ramp = self.start(d);
+        let mut out = 0.0;
+        for (k, &x) in xs[..self.factor].iter().enumerate() {
+            if let (_, Some(o)) = self.step(&ramp, k, x) {
+                out = o;
+            }
+        }
+        out
+    }
+
+    /// [`OversampledVca::signal`] a step at a time (FEEDBACK's loop, decisions.md
+    /// R-FEEDBACK-LOOP): the sample's bias, from the last sample's to `d`.
+    pub fn start(&mut self, d: &VcaDrive) -> [[f64; VcaDrive::LEN]; 2] {
+        let to = d.to_array();
+        let from = self.last.unwrap_or(to);
+        self.last = Some(to);
+        [from, to]
+    }
+
+    /// Step `k` of the sample (from 0) on `x`, the filter's output then, on the bias
+    /// [`OversampledVca::start`] gave: the VCA's output at this rate, and the decimator's
+    /// output sample when it gives one.
+    pub fn step(
+        &mut self,
+        ramp: &[[f64; VcaDrive::LEN]; 2],
+        k: usize,
+        x: f64,
+    ) -> (f64, Option<f64>) {
+        let [from, to] = ramp;
+        let t = (k + 1) as f64 / self.factor as f64;
+        let dk = VcaDrive::from_array(&std::array::from_fn(|i| from[i] + t * (to[i] - from[i])));
+        let y = self.vca.signal(x, &dk);
+        (y, self.down.push(y))
+    }
+
+    /// Takes over from the VCA at the sample rate `at` (switching into ULTRA): its states,
+    /// and its decimator filled with `out`, its last output, so that the output steps rather
+    /// than drops out.
+    pub fn take_over(&mut self, at: &Vca, out: f64) {
+        self.vca.take_signal_states(at);
+        self.last = None;
+        self.down.reset();
+        for _ in 0..self.factor * 128 {
+            self.down.push(out);
+        }
+    }
+
+    /// Its signal path's states handed to the VCA at the sample rate `to` (switching out of
+    /// ULTRA).
+    pub fn hand_over(&self, to: &mut Vca) {
+        to.take_signal_states(&self.vca);
+    }
+}
+
+// The open 2x path's Early ratios are close to one in this circuit.
+#[inline]
+fn early_log(a: f64, b: f64, split: bool) -> f64 {
+    if split {
+        let z = (a - b) / (a + b);
+        let z2 = z * z;
+        2.0 * z * (1.0 + z2 * (1.0 / 3.0 + z2 * (1.0 / 5.0 + z2 * (1.0 / 7.0 + z2 / 9.0))))
+    } else {
+        crate::ulp::log(a / b)
     }
 }
 

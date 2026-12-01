@@ -4,7 +4,7 @@ use super::backend::Backend;
 use super::wrapper::{Task, Wrapper};
 use crate::prelude::{
     GuiContext, InitContext, ParamPtr, Plugin, PluginApi, PluginNoteEvent, ProcessContext,
-    Transport,
+    ProcessMode, Transport,
 };
 
 /// An [`InitContext`] implementation for the standalone wrapper.
@@ -74,6 +74,10 @@ impl<P: Plugin, B: Backend<P>> ProcessContext<P> for WrapperProcessContext<'_, P
         &self.transport
     }
 
+    fn process_mode(&self) -> ProcessMode {
+        ProcessMode::Realtime
+    }
+
     fn next_event(&mut self) -> Option<PluginNoteEvent<P>> {
         // We'll pretend we're a queue, choo choo
         if self.input_events_idx < self.input_events.len() {
@@ -96,6 +100,13 @@ impl<P: Plugin, B: Backend<P>> ProcessContext<P> for WrapperProcessContext<'_, P
 
     fn set_current_voice_capacity(&self, _capacity: u32) {
         // This is only supported by CLAP
+    }
+
+    fn set_parameter_normalized(&mut self, param: ParamPtr, normalized: f32, _timing: u32) -> bool {
+        // Set at once, as the editor's changes are set after the call: no host to tell
+        // (PATCHES.md, change 10).
+        self.wrapper.set_own_parameter(param, normalized);
+        false
     }
 }
 

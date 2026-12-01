@@ -6,7 +6,7 @@
 
 #![allow(unsafe_code, clippy::unwrap_used)]
 
-use ca72::voice::{Jacks, Voice};
+use ca72::voice::{Jacks, Quality, Voice};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
@@ -17,7 +17,8 @@ static FIRST: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
 /// The counters are global: one test at a time.
 static SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
 /// Whether only the threads marked `HERE` count (the one-thread test: meanwhile the test
-/// harness's own thread may print the other test's result, which allocates; D142).
+/// harness's own thread may print the other test's result, which allocates; history.md,
+/// "The worker locks").
 static ONLY_HERE: AtomicBool = AtomicBool::new(false);
 thread_local! {
     static HERE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
@@ -51,9 +52,9 @@ static A: Counting = Counting;
 fn the_voice_does_not_allocate_while_it_plays() {
     let _serial = SERIAL.lock();
     COUNT.store(0, Ordering::SeqCst);
-    // Built as the DAW's device builds it: a copy of the rate's prototype.
+    // Built as the plug-in builds it: a copy of the rate's prototype.
     let mut v = Voice::prototype(48_000.0);
-    // Counted from the copy's first sample, as the DAW plays it (its first step records
+    // Counted from the copy's first sample, as a host plays it (its first step records
     // the solvers' eliminations for a step afresh: that must not allocate either), on this
     // thread only.
     HERE.with(|h| h.set(true));
@@ -95,10 +96,46 @@ fn the_voice_does_not_allocate_while_it_plays() {
             filter: Some(3.0 * (tau * 0.7 * t).sin()),
             loudness: Some(4.0 + 4.0 * (tau * 5.0 * t).sin()),
             s_trig: t.rem_euclid(0.35) < 0.005,
-            // The plug-in's ANALOG moving too.
+            // The plug-in's ENTROPY moving too.
             detune: [3.0 * (tau * 0.3 * t).sin(), -2.0, 1.5],
             cutoff: 0.03 * (tau * 0.2 * t).sin(),
+            timed: [None; 3],
+            // And the plug-in's LFOs' glides (decisions.md R-LFO-STRESS).
+            swept: ca72::voice::Swept {
+                cutoff: 0.02 * (tau * 9.0 * t).sin(),
+                tune: 0.05 * (tau * 9.0 * t).sin(),
+                freq: [0.01, -0.01],
+            },
         });
+    }
+    // First-use fixed selector and continuously modulated pulse widths use only
+    // constructor-prepared reductions in all circuit quality paths.
+    for q in [
+        Quality::NoCompromises,
+        Quality::HighFidelity,
+        Quality::Potato,
+    ] {
+        v.panel.quality = q;
+        for i in 0..4800 {
+            for n in 0..3 {
+                v.panel.osc[n].waveform = match (i / 400 + n) % 3 {
+                    0 => ca72::voice::Waveform::Square,
+                    1 => ca72::voice::Waveform::WideRectangle,
+                    _ => ca72::voice::Waveform::NarrowRectangle,
+                };
+                v.panel.shape[n].continuous = i % 1200 >= 600;
+                v.panel.shape[n].at = 3.0 + 2.4 * (0.5 + 0.5 * (i as f64 * 0.001 + n as f64).sin());
+                v.panel.shape[n].modulated = i % 2 == 0;
+            }
+            v.panel.mod_wheel = 0.8;
+            v.tick();
+        }
+    }
+    // HI's filter stays oversampled as EMPHASIS crosses the regeneration region.
+    v.panel.quality = Quality::Potato;
+    for i in 0..4800 {
+        v.panel.emphasis = if i % 256 < 128 { 0.7 } else { 1.0 };
+        v.tick();
     }
     ARMED.store(false, Ordering::SeqCst);
     ONLY_HERE.store(false, Ordering::SeqCst);
@@ -114,15 +151,15 @@ fn the_voice_does_not_allocate_while_it_plays() {
     );
 }
 
-/// The same on its threads, as the DAW's device plays it (its workers' parts moved into
-/// them, its pieces processed a block at a time).
+/// The same on its threads (its workers' parts moved into them, its pieces processed a block
+/// at a time).
 #[test]
 fn the_voice_on_threads_does_not_allocate_while_it_plays() {
     use ca72::threaded::Threaded;
     let _serial = SERIAL.lock();
     let mut v = Threaded::new(Voice::prototype(48_000.0), || {}).unwrap();
-    // The workers' own start (the thread's name registered by std) before counting: in the
-    // DAW they are audio threads only from their first pass.
+    // The workers' own start (the thread's name registered by std) before counting: played
+    // live they are audio threads only from their first pass.
     std::thread::sleep(std::time::Duration::from_millis(200));
     v.panel.ext_on = true;
     v.panel.ext_volume = 1.0;
@@ -155,6 +192,12 @@ fn the_voice_on_threads_does_not_allocate_while_it_plays() {
                     s_trig: t.rem_euclid(0.35) < 0.005,
                     detune: [3.0 * (tau * 0.3 * t).sin(), -2.0, 1.5],
                     cutoff: 0.03 * (tau * 0.2 * t).sin(),
+                    timed: [None; 3],
+                    swept: ca72::voice::Swept {
+                        cutoff: 0.02 * (tau * 9.0 * t).sin(),
+                        tune: 0.05 * (tau * 9.0 * t).sin(),
+                        freq: [0.01, -0.01],
+                    },
                 }
             },
             |_, y| sink += y,

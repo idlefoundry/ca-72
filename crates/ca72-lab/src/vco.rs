@@ -41,8 +41,8 @@ pub enum Range {
 }
 
 impl Range {
-    /// Octaves below 2'. LO's distance below 32' is not established (board1.md B1-6): five
-    /// octaves is an assumption (docs/circuit/assumptions.md A3).
+    /// Octaves below 2'. LO's distance below 32' is not drawn (board1.md B1-6): the voice's,
+    /// measured on the hardware reference (`ca72::tuning::LO_BELOW_2`).
     pub fn octaves_below_2(self) -> f64 {
         match self {
             Range::R2 => 0.0,
@@ -50,7 +50,7 @@ impl Range {
             Range::R8 => 2.0,
             Range::R16 => 3.0,
             Range::R32 => 4.0,
-            Range::Lo => 9.0,
+            Range::Lo => ca72::tuning::LO_BELOW_2,
         }
     }
 }
@@ -95,6 +95,10 @@ pub struct Controls {
     pub range: Range,
     /// Rectangular width bias (22B): 0, -1.5 or -2.5 V from the waveform switch.
     pub width: f64,
+    /// Transcribe the physical fixed selector (dwg1448), retaining its source resistance.
+    /// False is an explicitly ideal bench input, including arbitrary continuous biases.
+    pub fixed_width: bool,
+    pub pulse: ca72::pulse::PulseCircuit,
 }
 
 impl Default for Controls {
@@ -108,6 +112,8 @@ impl Default for Controls {
             ext: 0.0,
             range: Range::R4,
             width: 0.0,
+            fixed_width: false,
+            pulse: ca72::pulse::PulseCircuit::default(),
         }
     }
 }
@@ -169,28 +175,50 @@ pub fn netlist(trims: &Trims, ctl: &Controls, supplies: Supplies, solver: Solver
         ext = ctl.ext,
         width = ctl.width,
     ));
+    if ctl.fixed_width {
+        let old = format!("vwidth width 0 {}", ctl.width);
+        let divider = match ctl.width {
+            -1.5 => "r034 0 width 1.5k\nr033 width tapn 1k\nr032 tapn vn 7.5k",
+            -2.5 => "r034 0 tapw 1.5k\nr033 tapw width 1k\nr032 width vn 7.5k",
+            0.0 => "vwidth width 0 0",
+            _ => panic!("a fixed selector must use a drawn width tap"),
+        };
+        s = s.replace(&old, divider);
+    }
     let vco = |trim: &str| {
         format!(
             "x1 sum pos {trim} ramp buf saw tri rect width vp vn m5 m4 mm_vco \
-             r11={} a8={} tc20={}\n",
-            trims.r11, trims.a8, trims.tc20
+             r11={} a8={} tc20={} pr1={} pr40={} pr44={} pr39={} pr35={} pr2={} pr13={} pr22={}\n",
+            trims.r11,
+            trims.a8,
+            trims.tc20,
+            ctl.pulse.r1,
+            ctl.pulse.r40,
+            ctl.pulse.r44,
+            ctl.pulse.r39,
+            ctl.pulse.r35,
+            ctl.pulse.r2,
+            ctl.pulse.r13,
+            ctl.pulse.r22
         )
     };
     match ctl.osc {
         Osc::One => {
             // R12 bend, R21 tune, R27 keyboard, R32 modulation, R38 external, R43 range.
-            s.push_str(
+            s.push_str(&format!(
                 "r12 bend sum 150k\nr21 tune sum 560k\nr27 kbd sum 51.1k\nr32 mod sum 51.1k\n\
-                 r38 ext sum 51.1k\nr43 rng sum 15k\n",
-            );
+                 r38 ext sum {rext}\nr43 rng sum 15k\n",
+                rext = ca72::expo::R_EXT,
+            ));
             s.push_str(&vco("sum"));
         }
         Osc::Two { freq } => {
             // R96, R88, R80, R72, R63, R52; the FREQUENCY network on IC4's + input.
-            s.push_str(
+            s.push_str(&format!(
                 "r96 bend sum 150k\nr88 tune sum 560k\nr80 kbd sum 51.1k\nr72 mod sum 51.1k\n\
-                 r63 ext sum 51.1k\nr52 rng sum 15k\nx2f freq pos vn mm_osc2freq\n",
-            );
+                 r63 ext sum {rext}\nr52 rng sum 15k\nx2f freq pos vn mm_osc2freq\n",
+                rext = ca72::expo::R_EXT,
+            ));
             s.push_str(&freq_pot("4", "freq", freq));
             s.push_str(&vco("sum"));
         }
@@ -199,10 +227,11 @@ pub fn netlist(trims: &Trims, ctl: &Controls, supplies: Supplies, solver: Solver
             // SW2 joins 16A to the summing junction (15A) or, off, to the -5 V line. R179
             // (range) and R143 (IC8) go to the summing junction directly. R171 (the reverse
             // sawtooth's input) loads the sawtooth.
-            s.push_str(
+            s.push_str(&format!(
                 "r110 bend in3 150k\nr120 tune in3 560k\nr129 kbd in3 51.1k\nr136 mod in3 51.1k\n\
-                 r144 ext in3 51.1k\nr179 rng sum 15k\n",
-            );
+                 r144 ext in3 {rext}\nr179 rng sum 15k\n",
+                rext = ca72::expo::R_EXT,
+            ));
             s.push_str(&format!(
                 "rsw2 in3 {} 1m\nrsw10 fw ctl {}\nx8 fw ctl sum vp vn mm_osc3ctl\n\
                  x37 saw rev vp vn mm_revsaw\n",
@@ -243,10 +272,12 @@ pub fn measure(
     // A running oscillator has no DC equilibrium, so the bench holds the ramp at -2 V
     // through a switch that opens 1 us into the run: the operating point is then the held
     // circuit's (it converges, and slow parts such as C13's 135 ms filter start settled),
-    // and the oscillator starts from it. The open switch leaks 2 pA at most.
+    // and the oscillator starts from it. The open switch leaks 2 pA at most. Closed, it is
+    // 1 ohm, not 1 milliohm: KLU (Homebrew's ngspice 47 is built with it) gave up on the
+    // hold node with the switch's 1e17 ratio of off to on ("Timestep too small", R-MAC-FIXES).
     let held = format!(
         "{net}vhold hold 0 -2\nshold ramp hold hctl 0 swhold\n\
-         vhctl hctl 0 pwl(0 1 1u 1 1.001u 0)\n.model swhold sw(vt=0.5 vh=0 ron=1m roff=1e14)\n"
+         vhctl hctl 0 pwl(0 1 1u 1 1.001u 0)\n.model swhold sw(vt=0.5 vh=0 ron=1 roff=1e14)\n"
     );
     let op = spice.run(&held, &["op"], &work.join("op"))?;
     let i_exp = op[0].scalar("i(v.x1.vexp)");

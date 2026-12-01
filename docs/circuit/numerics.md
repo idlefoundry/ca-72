@@ -26,7 +26,7 @@ start settled).
 |---|---|---|
 | Analytic Jacobian of the nine-state loop against central differences, small and saturated states | Agrees to 1e-5 of each row's scale | `ca72/tests/vcf_jacobian.rs` |
 | Trapezoidal rule at 4x against 8x (the error above 10 kHz is the integrator's warping, not the model) | At 20 kHz above a 11 kHz corner: -0.64 dB at 4x, -0.12 dB at 8x; below 10 kHz both within 0.25 dB | `small_signal_response_matches_the_circuit` |
-| Prewarping the ladder's corner: none, to 8, 12, 16 kHz, or always | Prewarping puts the resonance where the continuous model has it (4x and 8x agree to 0.5 cent; without it 4x is 11 cents flat at 11 kHz). Prewarping a corner above the audio band (30 kHz at +9 V) makes the audio band worse (-0.97 dB at 20 kHz, against +0.01 dB when prewarped at 16 kHz). Chosen: the corner, up to 16 kHz | `Vcf::prewarp_hz`; history.md, DMM |
+| Prewarping the ladder's corner: none, to 8, 12, 16 kHz, or always | Prewarping puts the resonance where the continuous model has it (4x and 8x agree to 0.5 cent; without it 4x is 11 cents flat at 11 kHz). Prewarping a corner above the audio band (30 kHz at +9 V) makes the audio band worse (-0.97 dB at 20 kHz, against +0.01 dB when prewarped at 16 kHz). Chosen: the corner, up to 16 kHz | `Vcf::prewarp_hz`; history.md |
 | Self-oscillation reference against ngspice's step | 500, 2000 and 4000 steps per period: -0.07 cent, reference, +0.004 cent (at 300 per period of a lower guessed frequency the reference was 2 cents flat) | `oscillation_reference_converges` |
 | Where the remaining resonance difference comes from | Removing capacitances in ngspice: the output stage's account for 0.9..3.2 cents and 2.2 dB (11 kHz, +25 dB peak); the ladder's 0.15..0.4 cent (now modelled); with all removed, the model agrees to 0.2 cent and 0.36 dB | `capacitance_budget` (diagnostic) |
 | The converter's table against its circuit solution | 1 mV steps: 0.0003 cent below the saturation knee, 0.11 cent in the knee, 0.23 cent in deep saturation; 4 mV steps were 7 cents off in the knee | `ca72/tests/expo_table.rs` |
@@ -38,7 +38,7 @@ start settled).
 |---|---|---|
 | The bias network solved every sample, against every 1/3000 s with the tails interpolated, against Q18 and Q21 every sample and the rest interpolated | Thump within 0.4 mV, 12.5 mV (the tails lagged the contour by a block), 2.0 mV; cost 29 %, 5.7 %, 8.5 % of real time at 48 kHz (to be optimised with the benchmarks). Chosen: the last | `thump_matches_the_circuit` |
 | Q18's and Q21's Newton steps per sample from the last sample's solution | Two steps give the same result as converging to 1e-12 V (while the contour moves slowly; see the next row) | `thump_matches_the_circuit` |
-| A fast attack (DMM, 2026-09-29): the contour rising to 5 V in 5, 1 and 0.3 ms | With the bias interpolated a block behind and two Newton steps, the thump was 2.0, 446 and 2125 mV off the circuit's 118 mV: a click at the start of every fast attack (0.125 of full scale in one sample on the bass line). Now, once the contour has moved 2 mV from where the bias was last solved, it is solved at once and taken whole, and the tails' Newton steps run to convergence (60 at most): 1.3 mV at every rise. Renders change only at attacks and releases; 2 % slower | `thump_matches_the_circuit` |
+| A fast attack (2026-09-29): the contour rising to 5 V in 5, 1 and 0.3 ms | With the bias interpolated a block behind and two Newton steps, the thump was 2.0, 446 and 2125 mV off the circuit's 118 mV: a click at the start of every fast attack (0.125 of full scale in one sample on the bass line). Now, once the contour has moved 2 mV from where the bias was last solved, it is solved at once and taken whole, and the tails' Newton steps run to convergence (60 at most): 1.3 mV at every rise. Renders change only at attacks and releases; 2 % slower | `thump_matches_the_circuit` |
 | EXT. LOUDNESS at audio rate: a tremolo between 1 and 5 V on a 1 kHz tone, the bias solved every sample | 0 to 100 Hz: 36.7 to 41.2 dB below the circuit's output. 1 kHz: 27.9 dB; the error is the model's step, first order, falling as the VCA is oversampled (31.4, 33.8, 35.2 dB at 2, 4, 8 times). Not the transistors' charges: ngspice without them gives the same figures. (Before the fast-attack correction this case read 35.5 dB: the tails two Newton steps behind cancelled part of the step's error, and gave the attack's click) | `the_loudness_jack_follows_audio_rate_cv`, `tremolo_step_budget` (diagnostic) |
 
 ## Real-time keyboard circuit (the nodal solver)
@@ -111,7 +111,7 @@ test against ngspice passing with its figures, the latency unchanged. `ca72-lab 
 <dir>` renders seven scenarios (idle; `v0-bass`, `v0-three`, `v0-board3`; `perf-ext`,
 `perf-a440`, `perf-screech`) at 48 kHz and keeps every sample; `ca72-lab perf check <dir>`
 renders them again and reports the largest difference and the speed-up (release build,
-omarchy, Ryzen 7 7800X3D).
+the Linux reference machine, Ryzen 7 7800X3D).
 
 Where the time went before (a held note, three oscillators, per sample): the contour
 generators 18.9 us (at half rate: 38 us a tick; nested solves: 1-D roots by finite
@@ -157,7 +157,7 @@ compile to nothing). The profile showed the solvers doing work the models do not
 | Tried and dropped: a chord step (the second Newton iteration on the first's Jacobian) | The step's end would carry (J1 - J2) dy, about 5e-12 V a step, which a self-oscillating filter could accumulate | Dropped |
 | Tried and dropped: resistors' conductances kept; a division skipped for rows with nothing under the pivot | Bit-identical | No measurable gain (the divisions were pipelined) |
 
-Result (`evidence/MM/perf-omarchy.txt`): 2.5 to 5.6 times the first recording's speed by
+Result (on the Linux reference machine): 2.5 to 5.6 times the first recording's speed by
 scenario, 3.8 times over all seven (92.8 s to 24.7 s of rendering for 39.5 s of audio;
 idle 0.40 of real time, a held bass note 0.50, three oscillators 0.57, the A-440 0.45, the
 screaming filter 0.74, the external input 1.53); the voice built in 0.57 s instead of 3.2 s.
@@ -182,7 +182,8 @@ steps of a nine-state loop a sample, two iterations each, which cost more than t
 is left for exact work is small: the bias's chain of logarithms and exponentials (1 us,
 latency-bound), a polyphase interpolator, the noise model's decimators interleaved, the
 VCA's fast solves with an analytic Jacobian: perhaps 10 to 15 % together. The
-preamplifier needs its own solver (the nodal solver's generality is most of its cost).
+preamplifier needs its own solver (the nodal solver's generality is most of its cost; it
+has had one since decisions.md R-PREAMP-SOLVE: 7.8 to 3.0 us a sample on the worst load).
 Anything beyond that changes the models: lower oversampling, lower contour and bias rates,
 reduced models, or relaxing "no loss" from below the last bit of a 24-bit output to below
 audibility (say -120 dBFS), which would allow looser tolerances, a chord Newton and
@@ -192,7 +193,8 @@ table-driven transcendental functions. Those are the owner's decision.
 
 The owner's No Compromises mode must play in real time at 256-frame blocks (5.33 ms) in the
 worst case (history.md, "Three quality modes"). `ca72-lab worst [--block N] [--seconds S]
-[--serial]` (`ca72-lab/src/worst.rs`) runs the voice as the DAW does: the panel set
+[--serial]` (`ca72-lab/src/worst.rs`) runs the voice as the DAW the model was developed
+in did: the panel set
 anew every 32-sample control step with every knob sweeping and every switch and selector
 changing on its own period, both wheels moving, the EXTERNAL INPUT on throughout with a
 tone at its jack, notes as sixteenths at 120 BPM over the whole keyboard (detached and
@@ -201,21 +203,21 @@ at audio rate, the filter's and the loudness input swept, S-TRIG pulsed); each b
 and a failure when one takes longer than it lasts (the workers and the caller at the audio
 threads' priority).
 
-Baseline (2026-09-29, omarchy, 60 s, the voice on its three threads): every block over;
-mean 12.5 ms, 99th percentile 21.0, worst 22.1 ms (4.1 times the block); in turn on one
-thread, mean 17.1, worst 33.8. Where it goes (in turn, us a sample): the external
-input's preamplifier 26.2, the keyboard circuit 25.1 (every note, GLIDE and KEYBOARD
-CONTROL change keeps it at eight substeps a sample; the nodal solver's load and solve for
-the two circuits 30.3 and 14.6), the filter 7.3 (its bias every sample: 1.1), the
+Baseline (2026-09-29, the Linux reference machine, 60 s, the voice on its three threads):
+every block over; mean 12.5 ms, 99th percentile 21.0, worst 22.1 ms (4.1 times the block);
+in turn on one thread, mean 17.1, worst 33.8. Where it goes (in turn, us a sample): the
+external input's preamplifier 26.2, the keyboard circuit 25.1 (every note, GLIDE and
+KEYBOARD CONTROL change keeps it at eight substeps a sample; the nodal solver's load and
+solve for the two circuits 30.3 and 14.6), the filter 7.3 (its bias every sample: 1.1), the
 oscillators 4.8 (their memo defeated by the moving knobs and wheels), the contours 2.9, the
 noise 1.9, the VCA 1.5. The two circuits solved by the general nodal solver are most of it.
 
-With the rear jacks plugged and the VCA's fast-attack correction (2026-09-29, omarchy):
-threaded, 60 s, every block over, mean 12.1 ms, 99th percentile 21.3, worst 22.5 ms (4.2
-times the block); in turn, 20 s, mean 18.9, worst 35.0. In turn, us a sample: the
+With the rear jacks plugged and the VCA's fast-attack correction (2026-09-29, the same
+machine): threaded, 60 s, every block over, mean 12.1 ms, 99th percentile 21.3, worst 22.5
+ms (4.2 times the block); in turn, 20 s, mean 18.9, worst 35.0. In turn, us a sample: the
 preamplifier 26.2, the keyboard circuit 25.0 (the nodal solver's load and solve 30.4 and
-14.5), the filter 7.4, the oscillators 5.4, the VCA 4.5 (its bias solved every sample
-while EXT. LOUDNESS is plugged), the contours 2.9, the noise 1.9.
+14.5), the filter 7.4, the oscillators 5.4, the VCA 4.5 (its bias solved every sample while
+EXT. LOUDNESS is plugged), the contours 2.9, the noise 1.9.
 
 
 ## No Compromises (quality modes; from 2026-09-29)
@@ -318,13 +320,13 @@ circuit's dynamics: the internal signals part within a few samples, by 1e-28 to 
 and jump where a solver's stopping decision falls differently. The rule "within 1e-7 of
 the reference" then measured when a change first altered a bit, not how much.
 
-So the owner chose (history.md) to judge renders against their own spread under
-rounding: `ca72-lab perf record` (built with `twins`) renders each scenario again with
-every elementary function's result moved one ulp up, then down (`ca72::ulp`: the
-model as another, equally correct library would compute it; `sqrt` is correctly rounded
-everywhere and not moved), and `check` allows each quarter second of a render whose twins
-part by more than 1e-7 ("chaotic") the twins' largest difference there, and every other
-render 1e-7. The reference's spreads (the reference built at cb04483b with the `ulp`
+So the owner chose (history.md) to judge renders against their own spread under rounding:
+`ca72-lab perf record` (built with `twins`) renders each scenario again with every
+elementary function's result moved one ulp up, then down (`ca72::ulp`: the model as
+another, equally correct library would compute it; `sqrt` is correctly rounded everywhere
+and not moved), and `check` allows each quarter second of a render whose twins part by more
+than 1e-7 ("chaotic") the twins' largest difference there, and every other render 1e-7. The
+reference's spreads (the reference built from the model as it then stood, with the `ulp`
 module and this `perf`): perf-idle 1.9e-14, v0-bass 2.7e-8, v0-three 7.1e-8, perf-ext
 1.3e-11, perf-a440 7.9e-10; v0-board3 6.3e-7 and perf-screech 1.1e-7 (chaotic by that
 measure); worst 5.5e-2 from the first quarter second on. So 1e-7 is only a few times the
@@ -346,8 +348,8 @@ now copies with its room, and the Minimoog's own allocation test plays the voice
 threads too, counted from its first sample, with the external input, GLIDE, the keyboard's
 switches and every jack moving (`rt_alloc.rs`; it fails on the old copy).
 
-The reference is `ca72-lab perf record` at cb04483b (kept in `target/mm-perf/nc-ref`, not in
-git: it is made again from that commit).
+The reference is `ca72-lab perf record` of that model (kept in `target/mm-perf/nc-ref`, not
+in git).
 
 Together: the worst case's load in turn from 3.52 to 2.37 times real time (with the
 `profile` build's timing), the threaded voice's worst 256-frame block from 22.5 ms to
@@ -366,13 +368,13 @@ paths are held at No Compromises (`Voice::hold_control_quality`). The goal: one 
 time at 256-frame blocks in the worst case, no block late over 2 minutes.
 
 `ca72-lab hifi [--quality high-fidelity|potato] [--scenario NAME]` renders each performance
-scenario three times (No Compromises and the mode, both probed each sample; the mode with the
-pitch and contour paths held) and fails when a limit is crossed
-(`ca72_lab::quality`; `tests/quality.rs` checks the worst case's load in the test
-suite). The mode is the panel's `quality` (`voice::Quality`), switchable as the voice
-plays; in the DAW the Minimoog's `quality` parameter ("no compromises", "high fidelity",
-"potato"), set like any other through the bus, the CLI and MCP (`daw-api`'s Minimoog test
-plays it in High Fidelity). Potato is not built yet: it runs as High Fidelity.
+scenario three times (No Compromises and the mode, both probed each sample; the mode with
+the pitch and contour paths held) and fails when a limit is crossed (`ca72_lab::quality`;
+`tests/quality.rs` checks the worst case's load in the test suite). The mode is the panel's
+`quality` (`voice::Quality`), switchable as the voice plays; in the DAW the Minimoog's
+`quality` parameter ("no compromises", "high fidelity", "potato"), set like any other
+through the bus, the CLI and MCP (the DAW's API test of the Minimoog plays it in High
+Fidelity). Potato is not built yet: it runs as High Fidelity.
 
 | Change | Result | Measured against the limits |
 |---|---|---|
@@ -395,6 +397,13 @@ from Potato's work" below.)
 
 
 ## Potato (quality modes; from 2026-09-29)
+
+(Note, 2026-10-30: "Potato" here is the model's `Quality::Potato`, the plug-in's QUALITY HI;
+[README.md](README.md) has the names. This section is the record as it was written, with
+the filter at twice the rate. Since 0.2.1 that filter runs at four times (decisions.md R71,
+2026-10-13: at twice, strong EMPHASIS and AMOUNT OF CONTOUR gave broadband noise and aliased
+tones), so "twice the rate" below, and the costs measured with it, are the model as it then
+stood. High Fidelity's filter was at four times throughout.)
 
 The goal (the owner's): a hundred voices at once in real time at 256-frame blocks, each
 under the worst case's load, fidelity kept as high as possible, measured against No
@@ -472,7 +481,8 @@ silence, the circuit from its operating point). About 8.7 us a sample in all.
 on 1024 points of the tail current's logarithm, linear between) and Newton's tolerance
 1e-6 V (from 1e-10): the filter 4.2 to 2.9 us a sample, its fidelity unchanged. At the
 sample rate (not twice it) 2.2 us, but a self-oscillating filter strays (perf-screech's
-spectra -0.2 dB from No Compromises' in the median window, not -12): kept at twice. About
+spectra -0.2 dB from No Compromises' in the median window, not -12): kept at twice (since
+R71, 2026-10-13, four times). About
 7.1 us a sample in all. `ca72-lab crowd`, paced: 28 voices on 14 threads mean 5.3 ms a
 256-frame block (396 of 938 late), 50 voices 9.8 ms: a voice among many costs about 10 us
 a sample (7 alone), and a hundred need about 3.5 times less.
@@ -485,7 +495,7 @@ scenario. With one iteration (1.1 us) the self-oscillating filter strays (perf-s
 spectra -5 dB from No Compromises' in the median window, not -12). About 5.7 us a sample
 in all.
 
-**The keyboard at an eighth of the rate** (the owner's choice of 8 over 4, "Keep 8"): in
+**The keyboard at an eighth of the rate** (the owner's choice of 8 over 4): in
 Potato the keyboard circuit takes one step of 167 us every 8 samples (at 48 kHz), its
 contacts read at the step, its output interpolated between steps, as the contours already
 were. The contacts wait up to 7 samples (0.15 ms) and a pitch change ramps over 8 samples
@@ -572,8 +582,8 @@ One voice: mean block 0.74 ms, p99.9 1.46, worst 1.84 (from 0.81, 2.08, 2.56). 5
 14 threads, paced: mean 4.72 ms, worst 6.97 (736 of 5625 late). Potato's `ca72-lab hifi`
 figures unchanged but the idle scenario's audio (-212 to -157 dBFS).
 
-**The crowd as the engine runs it** (`ca72-lab crowd --pool`): the engine's worker pool
-(`daw_engine::pool`) runs a stage's tracks by letting its workers and the calling thread
+**The crowd as the engine runs it** (`ca72-lab crowd --pool`): the DAW's engine's worker
+pool runs a stage's tracks by letting its workers and the calling thread
 claim task indices from one counter, so the crowd's fixed assignment (each thread its own
 voices: 14 threads, eight of them with 4 voices, some cores with 8) was more pessimistic
 than the DAW. In the pool mode each block every voice is a task that `threads - 1` workers
@@ -657,15 +667,15 @@ KB, three oscillators 28 KB, the filter 15 KB. 50 voices: 31 MB resident in ever
 MB with one). A voice for Potato alone would need about 160 KB; a process without Potato
 7.2 MB less.
 
-**The 50 voices in the DAW** (2026-09-30; the owner's "Yes, fix the device"): the DAW's
-device (`daw-patch`, `library/minimoog.rs`) runs each instance as the threaded voice, five
+**The 50 voices in the DAW** (2026-09-30; the fix approved by the owner): the DAW's
+device runs each instance as the threaded voice, five
 worker threads of its own besides the engine's. In Potato the threaded voice now runs its
 parts in turn on the caller's thread (`Threaded::process_in_turn`: each part taken from
 its worker's lock, which is free between passes; the workers stay parked), so the engine's
 pool spreads the instances; in the other modes the workers run as before, and the mode
 switches either way while it plays (`tests/threaded.rs`: the same samples as the plain
-voice to the bit, and no pass to the workers in Potato). Measured in the engine
-(`daw-bench/tests/minimoog_crowd.rs`, by hand): 50 tracks, each a Minimoog in Potato with
+voice to the bit, and no pass to the workers in Potato). Measured in the DAW's engine
+(a benchmark run by hand): 50 tracks, each a Minimoog in Potato with
 every oscillator and the noise on, oscillator 3 modulating the oscillators and the filter,
 GLIDE on, a resonant filter, playing sixteenths at 120 BPM a fiftieth of a beat apart;
 compiled with the pool on 15 threads at 256-frame blocks in real-time mode, the calling
@@ -676,8 +686,8 @@ worst`'s). Without the device's change the same 50 instances ran more than 20 ti
 than real time (250 workers handing samples along). Without the calling thread's real-time
 priority, 4 % of blocks were late (stalls up to 11 ms whatever the count of voices).
 
-**High Fidelity candidates from Potato's work**, measured one by one (2026-09-30, the
-owner's "do steps 1->3"; `ca72-lab hifi` for the limits, the threaded worst case paced for the
+**High Fidelity candidates from Potato's work**, measured one by one (2026-09-30, approved
+by the owner; `ca72-lab hifi` for the limits, the threaded worst case paced for the
 margin):
 
 | Candidate | Against High Fidelity's limits | Kept? |
@@ -701,7 +711,7 @@ Compromises' at worst (perf-ext), its pitch and contours as before but the worst
 contours (above). Potato is unchanged (it had all of these).
 
 **No Compromises' solves that stopped short, fixed; the reference re-recorded**
-(2026-09-30, the owner's "Fix and re-record"). Every iterative solve that should converge
+(2026-09-30, the owner's decision). Every iterative solve that should converge
 now counts the times it stops at its cap (`ca72::unconverged`: the contours' root
 finders, transistors and decay step, the series junctions, the differential pairs, the
 VCA's junctions and bias, the converters, the filter's node and loop; the nodal solver's
@@ -735,16 +745,16 @@ noise, the contours.
 
 A No Compromises or High Fidelity voice runs on six threads (five workers and the audio
 thread that plays it), all at the audio threads' priority. Measuring several at once in
-the engine (`crates/daw-bench/tests/minimoog_crowd.rs`, `MM_VOICES`, `MM_QUALITY`,
-`MM_BLOCK`), three No Compromises voices stalled the machine: the parts waited for each
+the DAW's engine (a benchmark run by hand), three No Compromises voices stalled the
+machine: the parts waited for each
 other by spinning, and with more of them than CPUs a spinning part kept the part it waited
 for off its CPU, starving the kernel beneath them (real-time throttling is off here).
 Waits are now bounded (`threaded::Backoff`: spin 20 us, yield until 200 us, then sleep),
 and a watchdog makes the process's real-time threads ordinary if a CPU's ordinary threads
-starve for 500 ms (`ca72_rt`; history.md, DMM).
+starve for 500 ms (`ca72_rt`; history.md).
 
-After the fix, the engine at 256-frame blocks, 20 s a run, paced, omarchy (blocks late of
-3750; none demoted by the watchdog):
+After the fix, the engine at 256-frame blocks, 20 s a run, paced, the Linux reference
+machine (blocks late of 3750; none demoted by the watchdog):
 
 | Mode | 1 voice | 2 voices | 3 voices | 4 voices |
 |---|---|---|---|---|
@@ -755,3 +765,43 @@ Before the fix, High Fidelity had 1 and 28 late with 2 and 3 voices; one No Comp
 voice is the same within the machine's noise (alternating runs with the old waits: 15 and
 130 late, with the new: 2 and 50). So on this machine one No Compromises voice or four
 High Fidelity voices play in real time at 256 frames, and about 50 Potato voices.
+
+
+## HI's VCA and closed FEEDBACK loop (2026-10-30)
+
+HI's open-loop VCA runs at 2x between a 47-tap first decimator stage and the unchanged
+79-tap final stage, including paired POLY filters. With FEEDBACK and EXTERNAL INPUT on,
+the VCA and preamplifier's exact reduced solve run at the filter's four steps, at HI's unchanged absolute and relative tolerance of 1e-5. Its
+100-iteration cap and h/16 retry are unchanged; no fitted audio model enters this loop.
+Only the OVERLOAD lamp uses the plain peak detector. FEEDBACK voices run alone; the normal
+HI filters still pair. Reported latency remains 86 samples. See decisions.md R-HI-FEEDBACK
+for the measurements and the owner's choice of accuracy over the fitted preamplifier.
+
+
+### HI's open-loop cost reduction (2026-10-30)
+
+The first FIR uses a 0.1875-cycle/input cutoff to limit ultrasonic energy before the
+2x VCA. The longer FIR's three host samples replace three samples of output holdback;
+closed HI gets a matching output pad outside its loop. Bias history follows the same
+delay. Serial and paired filters use the same split helper; reported latency stays 86.
+
+Only plain 2x raw VCA calls use a 1e-5 Newton tolerance in place of 1e-9 and the local
+Early-ratio log series, 2 atanh((a-b)/(a+b)) through z^9. Other calls retain their
+original tolerance and log. This is not bit-identical. The owner's audit storage,
+`fixes/hi-cost/lanes/REPORT.md`, measures maximum gain-law movement 4.602350918e-8 dB,
+active harmonic movement 0.0002835275263 dB and transition output delta 3.4371e-9.
+These finite component/preset tests do not certify arbitrary custom circuit parameters.
+
+Converter memo keys retain all lookup arguments by exact bits and clear on prepare.
+Positive table indices use a cast without a redundant floor. Independent transistor
+exponentials preserve each scalar polynomial's arithmetic order in safe array lanes;
+strict/libm and diagnostic counting retain scalar evaluation. HI's zero-jack shortcut
+requires the finite FIR history to flush and invalidates on nonzero input. None of
+these exact steps adds a fitted audio model, new ISA requirement or runtime switch.
+
+Open HI skips the filter's separate host-rate output decimator because its audio
+uses the oversampled filter samples directly. Lab code that reads the filter
+voltage through `Voice::probe().2` must call `set_filter_probe(true)` before its
+preroll. The capture renderer, filter-alias diagnostics and `worst::render_probed`
+do this explicitly; the extra diagnostic decimation does not change audio samples.
+The filter-probe option remains off in normal plug-in processing.

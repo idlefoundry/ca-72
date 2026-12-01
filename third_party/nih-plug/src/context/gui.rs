@@ -18,6 +18,14 @@ pub trait GuiContext: Send + Sync + 'static {
     /// about screen.
     fn plugin_api(&self) -> PluginApi;
 
+    /// Whether the window holding this editor describes the presented view's visibility.
+    /// A wrapper that presents the editor remotely must return false: its off-screen native
+    /// backing window can be occluded while the host's proxy is visible. This is a stable
+    /// capability, not a current visible/hidden signal. Local editors keep their native policy.
+    fn native_window_occlusion_reliable(&self) -> bool {
+        true
+    }
+
     /// Ask the host to resize the editor window to the size specified by
     /// [`Editor::size()`][crate::prelude::Editor::size()]. This will return false if the host
     /// somehow didn't like this and rejected the resize, in which case the window should revert to
@@ -25,6 +33,12 @@ pub trait GuiContext: Send + Sync + 'static {
     ///
     /// TODO: Host->Plugin resizing has not been implemented yet
     fn request_resize(&self) -> bool;
+
+    /// Whether resize requests report their final result through Editor::resize_result.
+    /// When true, request_resize returning true can mean the host's answer is queued.
+    fn resize_response_will_follow(&self) -> bool {
+        false
+    }
 
     /// Inform the host a parameter will be automated. Create a [`ParamSetter`] and use
     /// [`ParamSetter::begin_set_parameter()`] instead for a safe, user friendly API.
@@ -63,6 +77,13 @@ pub trait GuiContext: Send + Sync + 'static {
     /// host. If the plugin is currently processing audio, then the parameter values will be
     /// restored at the end of the current processing cycle.
     fn set_state(&self, state: PluginState);
+
+    /// Called by the editor on its thread now and then, best every frame it draws, whether or not
+    /// anything changed, for work the wrapper does without the host or the editor asking. The
+    /// VST3 wrapper sets the editor's edits it holds for a process call once the host has stopped
+    /// calling `process()` without saying so (PATCHES.md, change 17). Nothing by default: the
+    /// CLAP wrapper asks the host for a flush with each edit instead.
+    fn idle(&self) {}
 }
 
 /// An way to run background tasks from the plugin's GUI, equivalent to the

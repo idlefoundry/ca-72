@@ -129,8 +129,8 @@ impl Depletion {
     /// power, exact) while `a` is within 1/256 of it relatively: the binomial series in
     /// the relative difference to degree 6 (the next term under 1e-17); further away it is
     /// evaluated exactly and becomes the reference. Between Newton's iterates and a
-    /// circuit's substeps a junction's voltage moves far less than that (DMM,
-    /// performance).
+    /// circuit's substeps a junction's voltage moves far less than that
+    /// (performance).
     /// Its constants `k` are [`Depletion::consts`]'.
     #[inline]
     pub fn charge_near(&self, v: f64, r: &mut [f64; 2], k: &DepletionConsts) -> (f64, f64) {
@@ -153,7 +153,7 @@ impl Depletion {
     }
 
     /// The constants of [`Depletion::charge_near`], worked out once per part, not per load
-    /// (DMM, performance): the same operations on the same values, so the same bits.
+    /// (performance): the same operations on the same values, so the same bits.
     pub fn consts(&self) -> DepletionConsts {
         let m = self.m;
         // (1 + e)^-m = sum of C(-m, k) e^k.
@@ -192,7 +192,7 @@ impl Depletion {
         if v < fc * vj {
             let a = 1.0 - v / vj;
             // a^-m as exp(-m ln a): within an ulp or two of libm's pow, in half its time
-            // (DMM, performance).
+            // (performance).
             let s = crate::ulp::exp(-m * crate::ulp::log(a));
             (cj0 * vj * (1.0 - a * s) / (1.0 - m), cj0 * s)
         } else {
@@ -286,7 +286,7 @@ pub struct Circuit {
     near: Vec<[[f64; 2]; 3]>,
     /// The parts whose junctions are limited (diodes, transistors, JFETs), and those that
     /// hold a charge (capacitors, junctions, diffusion charges, diodes): the only ones a
-    /// solve's start and a step's acceptance change (DMM, performance; the others' limiting
+    /// solve's start and a step's acceptance change (performance; the others' limiting
     /// voltages, charges and charge currents stay 0).
     limiting: Vec<u32>,
     charged: Vec<u32>,
@@ -309,7 +309,7 @@ pub struct Circuit {
     /// Each part's junction voltages at the last Newton iterate, for SPICE's limiting.
     lim: Vec<[f64; 2]>,
     /// Each junction part's critical voltage for the limiting, taken when it was added
-    /// (DMM, performance: it was a log and a square root an iteration).
+    /// (performance: it was a log and a square root an iteration).
     vcrit: Vec<f64>,
     jac: Vec<f64>,
     /// The elimination's recorded structure ([`Circuit::linear_solve`]).
@@ -322,8 +322,7 @@ pub struct Circuit {
     pub tolerance: (f64, f64),
     /// With a limit (Potato's keyboard), a step starts from its extrapolation only if that
     /// moves no node more than the limit, V: after a jump (a contact changed) the quadratic
-    /// extrapolation overshoots, and Newton took 50 to 80 limited iterations from there
-    /// (DMM).
+    /// extrapolation overshoots, and Newton took 50 to 80 limited iterations from there.
     pub predict_limit: Option<f64>,
     /// A step's most Newton iterations before it fails (100; fewer for Potato's keyboard,
     /// whose failed steps are halved: two halves converge in fewer than one slow step).
@@ -359,7 +358,7 @@ pub struct Circuit {
     /// Each part's stamps' positions in the residual and the Jacobian (up to three stamps
     /// a part, a transistor's), and the Jacobian's pattern for a DC solve and for a step
     /// (`rows_in`, `cols_in` as the load leaves them): worked out once, from the parts
-    /// (DMM, performance; the same additions in the same order).
+    /// (performance; the same additions in the same order).
     slots: Vec<[Slot; 3]>,
     pattern: [([u64; MAX_SOLVED], [u64; MAX_SOLVED]); 2],
     slots_ready: bool,
@@ -544,6 +543,17 @@ pub(crate) fn pnjlim(vnew: f64, vold: f64, vt: f64, vcrit: f64) -> f64 {
     }
 }
 
+/// A solve's place in [`Circuit`]'s `iteration_counts`, by its Newton iterations.
+pub(crate) fn iteration_bin(it: usize) -> usize {
+    match it {
+        0..=4 => it.max(1) - 1,
+        5..=8 => 4,
+        9..=16 => 5,
+        17..=32 => 6,
+        _ => 7,
+    }
+}
+
 /// A diode's depletion and diffusion charge and their capacitance at a junction voltage.
 fn diode_charge(vd: f64, is: f64, nvt: f64, cap: &Depletion, tt: f64) -> (f64, f64) {
     let e = crate::ulp::exp((vd / nvt).min(80.0));
@@ -551,7 +561,7 @@ fn diode_charge(vd: f64, is: f64, nvt: f64, cap: &Depletion, tt: f64) -> (f64, f
 }
 
 /// [`diode_charge`] with `exp(vd / nvt)` (held at 80) given: the diode's current has it
-/// already (DMM, performance), and the depletion charge's constants with it. Without a
+/// already (performance), and the depletion charge's constants with it. Without a
 /// transit time there is no diffusion charge.
 fn diode_charge_e(
     vd: f64,
@@ -904,6 +914,17 @@ impl Circuit {
         }
     }
 
+    /// Changes a capacitor's value, keeping its voltage: the new charge starts there, without
+    /// an impulse from the old capacitance (GLIDE RANGE, decisions.md R-GLIDE-LONG).
+    pub fn set_capacitance(&mut self, part: usize, c: f64) {
+        if let Part::Capacitor { a, b, c: x } = &mut self.parts[part] {
+            *x = c;
+            self.q[part] = c * (self.v[*a] - self.v[*b]);
+            self.i_prev[part] = 0.0;
+            self.prev_h = 0.0;
+        }
+    }
+
     fn free(&self, n: Node) -> Option<usize> {
         (n >= self.held).then(|| n - self.held)
     }
@@ -1046,7 +1067,7 @@ impl Circuit {
         }
         let mut limited = false;
         // The parts taken out for the loop, not copied part by part (a part is as large as
-        // its largest kind, a transistor's model; DMM, performance).
+        // its largest kind, a transistor's model; performance).
         let parts = std::mem::take(&mut self.parts);
         for (idx, p) in parts.iter().enumerate() {
             #[cfg(test)]
@@ -1176,7 +1197,7 @@ impl Circuit {
     /// columns) follows from the pattern and the pivots alone, so it is recorded and
     /// replayed while each column's pivot, searched for as always, is the one recorded; from
     /// the first that is not, it is worked out again from that column's recorded pattern
-    /// (DMM, performance). The additions are the same as an elimination that tracks
+    /// (performance). The additions are the same as an elimination that tracks
     /// nonzeros by value would make, in the same order; the extra ones the structure admits
     /// add exact zeros.
     fn linear_solve(&mut self, pattern: usize) {
@@ -1186,7 +1207,7 @@ impl Circuit {
         }
         let below = |mask: u64, col: usize| mask & (u64::MAX << col) & !(1u64 << col);
         // While the recording holds, its flattened form, up to the first column whose pivot
-        // moves (DMM, performance: the same additions less the bookkeeping, and less those
+        // moves (performance: the same additions less the bookkeeping, and less those
         // that would only zero the entries below a pivot, which are never read again).
         let from =
             if self.lu.ready && self.lu.pattern == pattern && self.lu.n == n && self.lu.flat_ok {
@@ -1415,13 +1436,7 @@ impl Circuit {
                 (0..n).all(|k| self.dx[k].abs() <= tol.0 + tol.1 * self.v[k + self.held].abs());
             if small && !limited {
                 self.iterations = it;
-                self.iteration_counts[match it {
-                    0..=4 => it.max(1) - 1,
-                    5..=8 => 4,
-                    9..=16 => 5,
-                    17..=32 => 6,
-                    _ => 7,
-                }] += 1;
+                self.iteration_counts[iteration_bin(it)] += 1;
                 return Ok(it);
             }
         }
@@ -1464,8 +1479,8 @@ impl Circuit {
         let t0 = std::time::Instant::now();
         self.saved.copy_from_slice(&self.v);
         // Newton starts from the solved nodes extrapolated from the last three accepted
-        // points (quadratically) when the last two steps were as long as this one (DMM,
-        // performance): the keyboard's solves take 1.1 iterations instead of 2, the
+        // points (quadratically) when the last two steps were as long as this one
+        // (performance): the keyboard's solves take 1.1 iterations instead of 2, the
         // preamplifier's 2.4 instead of 2.9, to the same tolerance. (A failed step is
         // retried from the unextrapolated voltages.)
         if self.prev_h == h && self.prev2_h == h {
@@ -1507,7 +1522,7 @@ impl Circuit {
     fn accept(&mut self, h: Option<f64>) {
         // After a step the charges are the last load's, moved by their capacitance over the
         // last Newton update (under its 1e-9 V tolerance: the error is of the order of C
-        // times its square), not evaluated again (DMM, performance).
+        // times its square), not evaluated again (performance).
         let cached = h.is_some() && self.qc_ok;
         for &idx in &self.charged {
             let idx = idx as usize;
@@ -1716,6 +1731,40 @@ impl Circuit {
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+
+    /// GLIDE's range changes a capacitor's value while it holds a voltage: it starts its new
+    /// time constant there, without an impulse from the old charge, in either direction.
+    #[test]
+    fn changing_a_capacitors_value_keeps_its_voltage() {
+        let mut c = Circuit::new(3, 2);
+        c.add(Part::Resistor {
+            a: 1,
+            b: 2,
+            r: 1000.0,
+        });
+        let cap = c.add(Part::Capacitor {
+            a: 2,
+            b: GND,
+            c: 1e-6,
+        });
+        c.dc().expect("the circuit at rest");
+        c.set(1, 1.0);
+        for _ in 0..10 {
+            c.step(1e-4).expect("the charge");
+        }
+        for farads in [5e-6, 1e-6, 5e-6] {
+            let before = c.v(2);
+            c.set_capacitance(cap, farads);
+            assert_eq!(c.v(2).to_bits(), before.to_bits());
+            c.step(1e-12)
+                .expect("the first step at the new capacitance");
+            assert!((c.v(2) - before).abs() < 1e-8, "the range made an impulse");
+            let before = c.v(2);
+            c.step(1e-4).expect("the new time constant");
+            let expected = (before + 1e-4 / (1000.0 * farads)) / (1.0 + 1e-4 / (1000.0 * farads));
+            assert!((c.v(2) - expected).abs() < 1e-8);
+        }
+    }
 
     /// Times a circuit's load and linear solve apart, at its present point (a diagnostic for
     /// the solver's performance; `cargo test --release -p ca72 -- --ignored

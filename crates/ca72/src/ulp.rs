@@ -1,4 +1,4 @@
-//! The model's elementary functions (DMM, No Compromises). Plain `libm` calls, except with
+//! The model's elementary functions (No Compromises). Plain `libm` calls, except with
 //! the `twins` feature, where each result can be moved by one ulp up or down ([`set`]): the
 //! same model as a slightly different but equally correct library would compute it. A
 //! render's twins so computed show its own spread under rounding, which the owner's
@@ -98,7 +98,7 @@ thread_local! {
 
 /// While it lives, [`exp`] on this thread is the fast one ([`crate::fast::exp`], within
 /// about an ulp of libm's at twice its speed) if `fast`, libm's otherwise; the thread's
-/// state before is restored when it drops, a panic included (DMM: Potato's, then High
+/// state before is restored when it drops, a panic included (Potato's, then High
 /// Fidelity's too, its audio within -196 dBFS of No Compromises' where it had been the
 /// same). Each part of the voice holds one through its tick, fast in every mode but No
 /// Compromises, so No Compromises, and everything outside a tick (a voice's making and
@@ -134,6 +134,31 @@ pub fn exp(x: f64) -> f64 {
         return crate::fast::exp(x);
     }
     nudged(libm::exp(x))
+}
+
+/// Independent exponentials, preserving the active scope and each scalar result.
+#[inline(always)]
+pub(crate) fn exp_lanes<const N: usize>(x: [f64; N]) -> [f64; N] {
+    #[cfg(not(feature = "count"))]
+    if FAST.with(std::cell::Cell::get) {
+        return crate::fast::exp_lanes(x);
+    }
+    x.map(exp)
+}
+
+/// tanh as [`exp`] is: libm's, or the fast one inside a High Fidelity or Potato part's tick
+/// ([`crate::fast::tanh`], within 2e-14 of libm's relatively, about twice its speed). For the
+/// transistor pairs' anchors ([`crate::devices::PairWarm`]: decisions.md R13); elsewhere
+/// [`tanh`] stays libm's.
+#[inline(always)]
+#[cfg_attr(feature = "count", track_caller)]
+pub fn tanh_in_tick(x: f64) -> f64 {
+    #[cfg(feature = "count")]
+    count::note("tanh_in_tick");
+    if FAST.with(std::cell::Cell::get) {
+        return crate::fast::tanh(x);
+    }
+    nudged(libm::tanh(x))
 }
 
 #[inline(always)]
