@@ -10769,7 +10769,7 @@ mod tests {
                 .map(|m| (m.heads.clone(), m.marked.clone())),
             // (WINDOW's HOVER CABLES row before MOD WHEEL SOURCE: R-VELOCITY; TICKS & TITLES
             // after LETTERING: R-QUIET-PRINT.)
-            Some((vec![0, 3, 6, 9, 12, 16, 18], vec![1, 4, 7, 10]))
+            Some((vec![0, 3, 6, 9, 12, 17, 19], vec![1, 4, 7, 10]))
         );
         // Oscillator 2 at +5 semitones, oscillator 3's pot at its clockwise end (+8.22).
         let ps: Arc<dyn Params> = params.clone();
