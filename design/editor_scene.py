@@ -1,14 +1,14 @@
 """Visual context and repeated data for the Stage 1 drawer witnesses."""
 
-from artwork import DRAWERS, Legend, moved, page_controls, rail_controls
+from artwork import DRAWERS, Legend, moved, page_controls, rail_controls, star_points
 from drawers import PRESETS
 
 
 def build(page, box, text, line, control, materials, plate):
     iron, soot, brass, ivory = materials
 
-    def label(x,y,value,size=34,mat=ivory,width=None):
-        text(Legend(x,y,value,size),1.7,mat,width=width)
+    def label(x,y,value,size=34,mat=ivory,width=None,z=1.7):
+        text(Legend(x,y,value,size),z,mat,width=width)
 
     def card(x,y,w,h):
         box("Rebate in continuous iron",x,y,.6,w,h,1.2,iron,14)
@@ -23,7 +23,7 @@ def build(page, box, text, line, control, materials, plate):
         control({**c,"element":element},plate)
 
     def line_row(x,y,w,name,meta=""):
-        line("Engraved row divider",[(x-w/2,y+27),(x+w/2,y+27)],.4,.8,brass)
+        line("Engraved row divider",[(x-w/2,y+27),(x+w/2,y+27)],1.6,.7,brass)
         label(x-240,y,name,32,width=w*.52)
         if meta:
             label(x+275,y,meta,26,width=w*.40)
@@ -47,19 +47,19 @@ def build(page, box, text, line, control, materials, plate):
             y=532+i*73
             if i==0 and page=="preset_list":
                 continue
-            box("Selected preset" if i==0 else "Recessed record",1435,y,.9,1830,61,1.8,
+            box("Selected preset" if i==0 else "Recessed record",1376,y,.9,1720,61,1.8,
                 soot if i==0 else iron,3)
-            line("Row rule",[(520,y+30),(2350,y+30)],1.9,.9,brass)
-            label(605,y,"★" if star else "☆",33,brass)
-            label(1060,y,name,35)
-            label(1930,y,tags,29)
+            line("Row rule",[(516,y+30),(2236,y+30)],1.9,.9,brass)
+            line("Favorite star",star_points(605,y,15),3,2.4 if star else 1.05,brass)
+            label(1060,y,name,35,z=3)
+            label(1930,y,tags,29,z=3)
         if page=="presets":
             label(1420,1130,"8 PRESETS",27)
         else:
             label(600,446,"FILTER",22)
     elif page=="settings":
-        card(1719,738,2565,826)
-        label(1090,314,"APPEARANCE AND CONTROL",32)
+        card(1719,733,2565,842)
+        label(1090,293,"APPEARANCE AND CONTROL",32)
         label(2520,288,"EDITOR AND STANDALONE",31)
         for i,name in enumerate(("Look","Lettering","Panel print","Dial scale","Agent access")):
             label(746,384+i*120,name,33)
@@ -101,7 +101,7 @@ def build(page, box, text, line, control, materials, plate):
         )):
             label(1320,502+i*64,body,30,width=1270)
     elif page=="fx_browser":
-        card(1640,729,2575,857)
+        card(1665,729,2630,857)
         label(1080,290,"CHOOSE EFFECT",30)
         label(2420,292,"SLOT 2 PARAMETERS",31)
         for i,(name,kind) in enumerate((("Spring Tank","Reverb"),("Tape Colour","Saturation"),
@@ -124,11 +124,11 @@ def build(page, box, text, line, control, materials, plate):
             guest(moved(knob,(x,806)))
             line("Popover pointer",[(x,692),(x,722)],2,2,brass)
     elif page=="modulation_overlay":
-        card(1260,715,1740,811)
-        card(2470,709,1080,811)
-        label(640,328,"SOURCE",29)
-        label(1610,328,"DESTINATION",29)
-        label(2440,317,"ROUTE AND VALUE",28)
+        card(1719,715,2680,823)
+        line("Route card partition",[(2140,341),(2140,1080)],1.8,1.25,brass)
+        label(638,328,"LFO 1 SEND",30)
+        label(1610,328,"FILTER CUTOFF",30)
+        label(2440,329,"ROUTE AND VALUE",28)
         line("Depth tap lead",[(1118,571),(1125,604),(1125,697)],6,2.6,brass)
     elif page=="fx":
         for i in range(4):

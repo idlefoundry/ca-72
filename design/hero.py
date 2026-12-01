@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artwork import (  # noqa: E402
     CONTROLS, DRAWERS, HEIGHT, LABEL_FONT, SPEC, TITLE_FONT, WIDTH, SURFACES, PRIMARY, Legend,
     cap_label, dial_angle, dial_marks, dot_marks, hardware_size, is_segment, knob_radius,
-    legends, page_controls, polar, segment_marks, selector_legends, shown_value,
+    legends, page_controls, polar, segment_marks, selector_legends, shown_value, star_points,
 )
 
 from editor_scene import build as build_editor_scene
@@ -30,8 +30,10 @@ parser.add_argument("--wait-for-gpu", action="store_true", help="Wait until othe
 parser.add_argument("--pages", action="store_true", help="Render all concept surface witnesses")
 parser.add_argument("--assets", type=Path, help="Folder from pneumatic_reference")
 parser.add_argument("--page", action="append", default=[], choices=sorted(SURFACES - PRIMARY),
-                    help="Re-render a selected additional surface")
+                    help="Re-render only the named surface (repeatable)")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
+if args.pages and args.page:
+    parser.error("--pages and --page are mutually exclusive")
 args.out.mkdir(parents=True, exist_ok=True)
 assets = args.assets or args.out
 dot_font = {}
@@ -145,7 +147,8 @@ ivory, _ = material("Ivory-filled iron legends", "ded1ae", .08, .65)
 soot, _ = material("Darkened engraved cuts", "18150f", .12, .74)
 paper, _ = material("Yellowed gauge paper", "ddc390", 0, .79)
 key_white, _ = material("Honed key ivory", "e1cda5", 0, .47)
-ebony, _ = material("Ebony key caps", "100e0c", 0, .64)
+ebony, ebony_shader = material("Ebony key caps", "090806", 0, .59)
+ebony_shader.inputs["Specular IOR Level"].default_value = .14
 key_felt, _ = material("Black keybed felt", "18120f", 0, .88)
 legend_glass, _ = material("Smoked glass for drawer readouts", "201a13", .06, .64)
 screen_ink, light_shader = material("Amber display filament", "ff872e", 0, .57)
@@ -456,7 +459,10 @@ def drawer_affordance(c,parent,w,h):
     elif kind in {"star","chip"}:
         box("Favorite socket" if kind=="star" else "Brass tag",x,y,3,w,h,6,
             soot if kind=="star" else brass,8,parent)
-        lettering(Legend(x,y,text,33),6.5,ivory if kind=="star" else soot,parent,width=w-20)
+        if kind=="star":
+            mark("Favorite star",star_points(x,y,16),7,2.5,screen_ink,parent)
+        else:
+            lettering(Legend(x,y,text,33),6.5,soot,parent,width=w-20)
     elif kind in {"selected_button","button"}:
         box("Raised action key",x,y,5,w,h,10,brass,5,parent)
         box("Action key cap",x,y,10,w-7,h-7,4,
@@ -718,7 +724,7 @@ def stage_labels(page, controls):
                 screw(legend.x+side*(width/2-11),legend.y,6,4.3)
             lettering(legend,5.1,soot,width=width-34)
         else:
-            lettering(legend,1,ivory)
+            lettering(legend,2 if page=="modulation_overlay" else 1,ivory)
 
 
 def local_rub(plate, controls):
@@ -866,7 +872,10 @@ def camera(name, position, target, width):
 
 front = camera("Front orthographic", (0,0,1.1), (0,0,0), WIDTH*S*1.06)
 angled = camera("Angled orthographic", (.19,-.51,1.18), (0,0,-.004), WIDTH*S*1.09)
-keyboard_camera = camera("Keyboard bevel and travel",(.14,-.48,1.18),(0,0,0),WIDTH*S*1.07)
+keyboard_camera = camera("Keyboard bevel and travel",(.14,-.64,1.18),(0,0,0),WIDTH*S*1.07)
+key_close_target = xyz(1260,847,20)
+key_close = camera("Pressed G sharp and A detail",key_close_target+Vector((.07,-.60,.29)),
+                   key_close_target,950*S)
 scene.render.engine = "CYCLES"
 scene.cycles.samples = args.samples
 scene.cycles.use_denoising = True
@@ -980,21 +989,30 @@ def render(camera,filename):
 
 if not args.check_only:
     wait_for_gpu()
-    (args.out/"visibility.tsv").write_text("image\ttarget\tpixels\n")
+    witness_file = args.out/"visibility.tsv"
+    previous = []
+    if args.page and witness_file.exists():
+        replaced = {f"{page.replace('_','-')}.png" for page in args.page}
+        if "keys" in args.page:
+            replaced.update(("keys-ortho.png","keys-travel.png"))
+        previous = [row for row in witness_file.read_text().splitlines()[1:]
+                    if row.split("\t",1)[0] not in replaced]
+    witness_file.write_text("\n".join(["image\ttarget\tpixels",*previous])+"\n")
     sink.mute = True
-seen.update(board("main"))
-if not args.check_only:
-    scene.camera = front
-    if args.scale == 100:
-        bpy.ops.file.pack_all()
-        bpy.context.preferences.filepaths.save_version = 0
-        bpy.ops.wm.save_as_mainfile(filepath=str(args.out / "pneumatic-works.blend"))
-    render(front,"hero.png")
-    render(angled,"hero-angled.png")
-    clear_board()
-    visible_targets.clear()
-    quality_board()
-    render(front,"quality.png")
+if not args.page:
+    seen.update(board("main"))
+    if not args.check_only:
+        scene.camera = front
+        if args.scale == 100:
+            bpy.ops.file.pack_all()
+            bpy.context.preferences.filepaths.save_version = 0
+            bpy.ops.wm.save_as_mainfile(filepath=str(args.out / "pneumatic-works.blend"))
+        render(front,"hero.png")
+        render(angled,"hero-angled.png")
+        clear_board()
+        visible_targets.clear()
+        quality_board()
+        render(front,"quality.png")
 for page in all_pages:
     clear_board()
     seen.update(board(page))
@@ -1003,6 +1021,11 @@ for page in all_pages:
         render(keyboard_camera if page=="keys" else front,f"{page.replace('_','-')}.png")
         if page=="keys":
             render(front,"keys-ortho.png")
+            close_ids = {"key.14","key.15","key.16","key.17","key.18","key.19"}
+            keep = {index:id_ for index,id_ in visible_targets.items() if id_ in close_ids}
+            visible_targets.clear()
+            visible_targets.update(keep)
+            render(key_close,"keys-travel.png")
 if args.pages:
     assert seen == {c["id"] for c in CONTROLS}, set(c["id"] for c in CONTROLS)-seen
     print(f"All {len(seen)} manifest entries witnessed across {len(all_pages)+1} plates",flush=True)

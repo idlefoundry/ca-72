@@ -49,6 +49,10 @@ def polar(x, y, radius, angle):
     return x + radius * sin(angle), y - radius * cos(angle)
 
 
+def star_points(x,y,r):
+    return [polar(x,y,r if i%2==0 else r*.46,36*i) for i in range(11)]
+
+
 def hardware_size(control):
     l, t, r, b = control["hit"]
     return r - l, b - t
@@ -217,7 +221,7 @@ def control_legend(c):
         return None
     if c.get("radius"):
         return Legend(x,y+c["radius"]+44,default.replace("ARP ",""),34)
-    if c["surface"] in DRAWERS and kind not in {"knob","jack"}:
+    if c["surface"] in DRAWERS and id_!="modulation_overlay.depth":
         return None
     if kind in {"button","tab","display","field","row","action","plate","white_key","black_key","grip","tooltip","quality"}:
         return None

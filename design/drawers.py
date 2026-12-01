@@ -72,10 +72,10 @@ def records(page):
     if page == "preset_list":
         return [
             item("tag_chip","Factory   ×","chip",1890,345,238,56),
-            item("row","","selected_row",1435,532,1830,54),
+            item("row","","selected_row",1376,532,1720,54),
             item("star","★","star",605,532,68,54),
-            item("preset_name",PRESETS[0][0],"readtext",1060,532,690,54),
-            item("preset_tags",PRESETS[0][1],"readtext",1930,532,640,54),
+            item("preset_name",PRESETS[0][0],"readtext",1060,532,600,54),
+            item("preset_tags",PRESETS[0][1],"readtext",1930,532,580,54),
             item("update_status","Up to date","status",2560,935,550,60),
         ]
     if page == "preset_edit":
