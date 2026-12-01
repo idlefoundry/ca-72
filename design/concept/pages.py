@@ -237,9 +237,12 @@ def in_bay(name, controls):
             # these destinations alongside the settings rather than layering the open chooser.
             f["hit"] = list(hit)
         if name=="keys" and c["id"].startswith("key."):
-            f["hit"] = list(hit)
+            # Keep the entire source travel rectangle, including the black-key overlap.
+            def key_y(y):
+                return 108+(y-119.62)*STOCK_SCALE/.465
+            f["pos"][1] = key_y(pos[1])
             if "polygon" in c:
-                f["polygon"] = [((x-217)*1.081+53,y-102) for x,y in c["polygon"]]
+                f["polygon"] = [((x-217)*1.081+53,key_y(y-102)) for x,y in c["polygon"]]
         if f["kind"] in ("knob","selector"):
             f["radius"] = min(26,max(20,f["hit"][0]*.34))
         result.append(f)

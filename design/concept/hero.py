@@ -695,10 +695,10 @@ def build_page(name, controls):
         study_base(page_name(name))
     pen = Print()
     if name=="keys":
-        box("Recessed key well",713,267,1350,278,DECK,DECK+2.7,recess,2.4)
+        box("Recessed key well",713,256,1350,297,DECK,DECK+2.7,recess,2.4)
         for x in (41,1383):
-            box("Beveled keyboard cheek",x,267,23,276,DECK,DECK+24,chassis,3.2)
-        box("Key retainer",712,129,1345,13,DECK,DECK+26,chassis,2)
+            box("Beveled keyboard cheek",x,256,23,297,DECK,DECK+24,chassis,3.2)
+        box("Key retainer",712,113,1345,13,DECK,DECK+26,chassis,2)
         box("Recessed front key rail",712,409,1345,13,DECK,DECK+11,chassis,2.8)
     elif name=="presets":
         for i,label in enumerate(("INIT PATCH", "BRASS ENVELOPE", "CERULEAN DRONE", "NOISE STUDY")):
