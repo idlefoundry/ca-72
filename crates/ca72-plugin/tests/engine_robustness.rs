@@ -98,10 +98,10 @@ fn chords(rate: f64) -> Vec<(usize, Event)> {
     e
 }
 
-/// [`chords`] played for `seconds` in blocks of `block` frames, the host's thread's
+/// [`chords`] played for `seconds` in blocks cycling through `blocks`, the host's thread's
 /// floating-point controls `bits` ([`controls::MASK`]'s) meanwhile, offline (no deadline), the
 /// two channels interleaved.
-fn render(c: &Controls, rate: f64, seconds: f64, block: usize, bits: u32) -> Vec<f32> {
+fn render(c: &Controls, rate: f64, seconds: f64, blocks: &[usize], bits: u32) -> Vec<f32> {
     let was = controls::get();
     controls::set((was & !controls::MASK) | bits);
     let mut e = Engine::new();
@@ -112,7 +112,10 @@ fn render(c: &Controls, rate: f64, seconds: f64, block: usize, bits: u32) -> Vec
     let mut next = events.iter().peekable();
     let (mut l, mut r) = (vec![0.0f32; n], vec![0.0f32; n]);
     let mut b = 0;
-    while b < n {
+    for block in blocks.iter().copied().cycle() {
+        if b == n {
+            break;
+        }
         let len = block.min(n - b);
         let mut k = b;
         while k < b + len {
@@ -162,9 +165,9 @@ fn released_voices_ring_out_in_blocks_of_any_length() {
         ("Felt Bass, HI", felt, false, 96_000.0),
     ] {
         (c.poly, c.voices, c.potato, c.ultra) = (true, 4, potato, false);
-        let reference = render(&c, rate, 1.8, 512, controls::FTZ);
+        let reference = render(&c, rate, 1.8, &[512], controls::FTZ);
         for block in [1, 2, 3, 7, 31] {
-            let x = render(&c, rate, 1.8, block, controls::FTZ);
+            let x = render(&c, rate, 1.8, &[block], controls::FTZ);
             assert!(x.iter().all(|v| v.is_finite()));
             if let Some(f) = first_difference(&x, &reference) {
                 // (What was cut off: the difference over the next 2 ms.)
@@ -183,6 +186,34 @@ fn released_voices_ring_out_in_blocks_of_any_length() {
     }
 }
 
+#[test]
+fn poly_release_is_independent_of_generated_block_partitions() {
+    let mut controls = ca72_plugin::params::Ca72Params::default().controls();
+    (
+        controls.poly,
+        controls.voices,
+        controls.potato,
+        controls.ultra,
+    ) = (true, 4, true, false);
+    let rate = 96_000.0;
+    let expected = render(&controls, rate, 1.8, &[512], controls::FTZ);
+    for seed in 0..4 {
+        let blocks: Vec<_> = if seed == 0 {
+            vec![1]
+        } else {
+            (0..13).map(|i| 1 + (i * 17 + seed * 7) % 63).collect()
+        };
+        let actual = render(&controls, rate, 1.8, &blocks, controls::FTZ);
+        if let Some(frame) = first_difference(&actual, &expected) {
+            panic!(
+                "rate {rate}, seed {seed}, blocks {blocks:?}, first differing frame {frame}: expected {:?}, got {:?}",
+                &expected[frame * 2..frame * 2 + 2],
+                &actual[frame * 2..frame * 2 + 2]
+            );
+        }
+    }
+}
+
 /// Flush-to-zero off and denormals-are-zero on, as another plug-in on the host's thread may
 /// leave them (nih-plug's process call sets flush-to-zero alone, and restores it after): the
 /// same to the bit at LO and HI.
@@ -193,9 +224,9 @@ fn flush_bits_left_by_another_plug_in_change_nothing() {
     c.voices = c.voices.min(4);
     for potato in [true, false] {
         (c.potato, c.ultra) = (potato, false);
-        let reference = render(&c, 48_000.0, 1.2, 256, controls::FTZ);
+        let reference = render(&c, 48_000.0, 1.2, &[256], controls::FTZ);
         for bits in [0, controls::FTZ | controls::DAZ, controls::DAZ] {
-            let x = render(&c, 48_000.0, 1.2, 256, bits);
+            let x = render(&c, 48_000.0, 1.2, &[256], bits);
             assert_eq!(
                 first_difference(&x, &reference),
                 None,
@@ -232,7 +263,7 @@ fn floating_point_controls() {
         ] {
             (c.potato, c.ultra) = (potato, ultra);
             let seconds = if ultra { 0.6 } else { 1.8 };
-            let reference = render(&c, rate, seconds, 256, controls::FTZ);
+            let reference = render(&c, rate, seconds, &[256], controls::FTZ);
             let (le, he) = energies(&reference);
             for (label, bits) in [
                 ("no flush-to-zero", 0),
@@ -244,7 +275,7 @@ fn floating_point_controls() {
                     controls::FTZ | controls::ROUNDING[3],
                 ),
             ] {
-                let x = render(&c, rate, seconds, 256, bits);
+                let x = render(&c, rate, seconds, &[256], bits);
                 let non_finite = x.iter().filter(|v| !v.is_finite()).count();
                 let most = x
                     .iter()
