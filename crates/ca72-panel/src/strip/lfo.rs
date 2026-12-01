@@ -80,7 +80,7 @@ const MUTED_TRACE: u16 = 90;
 /// The samples a scope's trace is drawn through, across its one cycle.
 pub const TRACE_POINTS: usize = 480;
 /// The trace's margin from the glass's ends and its height's from top and foot.
-const TRACE_PAD: f64 = 12.0;
+pub const TRACE_PAD: f64 = 12.0;
 const TRACE_TOP: f64 = 14.0;
 /// The orb's sprite's half size, its glow included.
 const ORB_R: f64 = 34.0;

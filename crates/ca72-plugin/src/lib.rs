@@ -1824,6 +1824,7 @@ mod tests {
                 source: "macro1".into(),
                 to: vec![("lfo3_rise".into(), 0.4)],
                 sharp: false,
+                curve: 0,
             }],
             names: vec![],
         });

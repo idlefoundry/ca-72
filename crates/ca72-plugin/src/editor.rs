@@ -18197,6 +18197,39 @@ mod tests {
         assert!(items.iter().any(|(t, _)| t == "LFO 3 \u{b7} +25 %"));
     }
 
+    #[test]
+    fn drawing_on_each_lfo_scope_changes_its_cycle() {
+        use ca72_panel::strip::lfo::{TRACE_PAD, glass, trace_amplitude};
+        let (mut e, _, params) = editing();
+        lfo_open(&mut e);
+        for n in 0..4 {
+            let (x, y, w, h) = glass(n);
+            let center = at(&e, (x + w / 2.0, y + h / 2.0));
+            right_click(&mut e, center);
+            menu_item(&mut e, "DRAW ON SCOPE");
+            let from = at(&e, (x + TRACE_PAD, y + h / 2.0 + trace_amplitude()));
+            let to = at(
+                &e,
+                (
+                    x + w - TRACE_PAD,
+                    y + h / 2.0 - trace_amplitude() * n as f64 / 7.0,
+                ),
+            );
+            go(&mut e, from);
+            e.mouse(MouseEvent::ButtonPressed {
+                button: MouseButton::Left,
+                modifiers: Modifiers::empty(),
+            });
+            go(&mut e, to);
+            release(&mut e);
+        }
+        for n in 0..4 {
+            let set = crate::lfo::settings(&params, n, crate::lfo::Edges::Soft);
+            assert_eq!(set.shaped(0.0), -1.0);
+            assert!((set.cycle_at(1.0) - n as f64 / 7.0).abs() < 1e-4);
+        }
+    }
+
     /// An LFO's own menu (a right click on its scope): its colour from the phosphors, kept on the
     /// computer; its EDGES, the patch's; the choice it is marked.
     #[test]
