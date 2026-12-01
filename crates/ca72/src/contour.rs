@@ -1485,3 +1485,43 @@ impl Contours {
         [self.v7, self.rst, self.vtrig]
     }
 }
+
+#[cfg(test)]
+mod snap_tests {
+    use super::*;
+
+    #[test]
+    fn snap_minimum_circuit_trace_matches_the_selected_rc_network() {
+        let ctl = Controls {
+            attack: 0.0,
+            decay: 0.0,
+            sustain: 0.5,
+        };
+        let panel = Panel {
+            filter: ctl,
+            loudness: ctl,
+            decay_on: true,
+            s_trig: false,
+        };
+        for ms in [None, Some(0.1), Some(0.55), Some(1.0)] {
+            let mut reference = ContourCircuit::default();
+            let mut expected_panel = panel;
+            if let Some(ms) = ms {
+                let ohms = (ms * 0.001) / 10e-6 - C_ESR;
+                reference.filter.r7 = ohms;
+                reference.loudness.r7 = ohms;
+                expected_panel.filter.decay = ohms - 5.0;
+                expected_panel.loudness.decay = ohms - 5.0;
+            }
+            let mut actual = Contours::new(ContourCircuit::default(), 12000.0);
+            let mut expected = Contours::new(reference, 12000.0);
+            for tick in 0..720 {
+                let gate = (120..420).contains(&tick);
+                let got = actual.tick_snap(gate, &panel, ms);
+                let want = expected.tick(gate, &expected_panel);
+                assert_eq!(got.filter.to_bits(), want.filter.to_bits());
+                assert_eq!(got.loudness.to_bits(), want.loudness.to_bits());
+            }
+        }
+    }
+}

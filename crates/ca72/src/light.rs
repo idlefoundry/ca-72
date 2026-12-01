@@ -3007,6 +3007,10 @@ mod tests {
             .into_iter()
             .enumerate()
         {
+            let knobs = ContourKnobs {
+                decay: 0.0,
+                ..knobs
+            };
             for decay_on in [true, false] {
                 for snap in [None, Some(0.1), Some(0.55), Some(1.0)] {
                     let law = ContourLaw::with_snap(knobs, decay_on, which, rate, snap);

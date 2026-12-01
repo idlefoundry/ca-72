@@ -2104,6 +2104,31 @@ mod tests {
         assert_eq!(q.lfo_patch.saved(), p.lfo_patch.saved());
     }
 
+    #[test]
+    fn snap_minimum_is_opt_in_when_restoring_sessions() {
+        assert_eq!(Ca72Params::default().controls().panel.snap_min_ms, None);
+        for saved in [false, true] {
+            let mut state = PluginState {
+                version: "0.3.0".into(),
+                params: Default::default(),
+                fields: Default::default(),
+            };
+            if saved {
+                state
+                    .params
+                    .insert("env_snap".into(), ParamValue::Bool(true));
+                state
+                    .params
+                    .insert("env_snap_ms".into(), ParamValue::F32(0.75));
+            }
+            Ca72::filter_state(&mut state);
+            assert!(matches!(state.params["env_snap"], ParamValue::Bool(b) if b == saved));
+            assert!(
+                matches!(state.params["env_snap_ms"], ParamValue::F32(ms) if ms == if saved { 0.75 } else { 0.1 })
+            );
+        }
+    }
+
     /// GLIDE RANGE survives a session's serialisation, while a session from before it opens
     /// NORMAL, whatever the instance's range was (R-GLIDE-LONG).
     #[test]
