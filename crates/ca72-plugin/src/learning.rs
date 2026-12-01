@@ -277,6 +277,18 @@ pub enum Pressed {
     Mod(ModItem),
 }
 
+/// The current choices displayed in the settings menu.
+pub(crate) struct SettingsMenu {
+    pub skin: Skin,
+    pub lettering: Lettering,
+    pub print: TicksTitles,
+    pub law: Law,
+    pub source: Source,
+    pub agents: Option<AgentsMenu>,
+    pub cables: bool,
+    pub reverse_scroll: bool,
+}
+
 /// The settings' AGENTS as the menu shows them (the standalone's; decisions.md R-MCP).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct AgentsMenu {
@@ -803,19 +815,21 @@ impl Learning {
     /// STANDALONE, its audio not real-time (`realtime`'s row, if any: decisions.md R-RTKIT). The
     /// title always names this build's version, independent of the update check; opening this
     /// menu does not start a check.
-    pub fn open_settings_menu(
+    pub(crate) fn open_settings_menu(
         &mut self,
         fonts: &Fonts,
         (x, y): (f64, f64),
         size: f64,
-        (skin, (lettering, print), law, source, agents, (cables, reverse_scroll)): (
-            Skin,
-            (Lettering, TicksTitles),
-            Law,
-            Source,
-            Option<AgentsMenu>,
-            (bool, bool),
-        ),
+        SettingsMenu {
+            skin,
+            lettering,
+            print,
+            law,
+            source,
+            agents,
+            cables,
+            reverse_scroll,
+        }: SettingsMenu,
         (packs, pack): (&[(String, bool)], Option<usize>),
         realtime: Option<&str>,
     ) {
@@ -1590,14 +1604,16 @@ mod tests {
                 &fonts,
                 (800.0, 40.0),
                 12.0,
-                (
-                    Skin::Worn,
-                    (Lettering::Standard, TicksTitles::Standard),
-                    Law::Semitones,
-                    Source::DEFAULT,
-                    Some(agents),
-                    (true, false),
-                ),
+                SettingsMenu {
+                    skin: Skin::Worn,
+                    lettering: Lettering::Standard,
+                    print: TicksTitles::Standard,
+                    law: Law::Semitones,
+                    source: Source::DEFAULT,
+                    agents: Some(agents),
+                    cables: true,
+                    reverse_scroll: false,
+                },
                 (&[], None),
                 None,
             );

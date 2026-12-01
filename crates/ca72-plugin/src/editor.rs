@@ -2111,14 +2111,16 @@ impl Editing {
             self.renderer.fonts(),
             settings_menu_corner(),
             size,
-            (
-                self.settings.skin,
-                (self.settings.lettering, self.settings.ticks_titles),
-                self.settings.frequency,
-                self.params.midi_map.wheel_source(),
+            crate::learning::SettingsMenu {
+                skin: self.settings.skin,
+                lettering: self.settings.lettering,
+                print: self.settings.ticks_titles,
+                law: self.settings.frequency,
+                source: self.params.midi_map.wheel_source(),
                 agents,
-                (self.settings.hover_cables, self.settings.reverse_scroll),
-            ),
+                cables: self.settings.hover_cables,
+                reverse_scroll: self.settings.reverse_scroll,
+            },
             (&packs, pack),
             self.realtime.warning.as_ref().map(|w| w.row),
         );
