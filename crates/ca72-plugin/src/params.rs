@@ -758,6 +758,10 @@ pub struct Ca72Params {
     /// On, the contours decay after a key's release.
     #[id = "decay_on"]
     pub decay_on: BoolParam,
+    #[id = "env_snap"]
+    pub env_snap: BoolParam,
+    #[id = "env_snap_ms"]
+    pub env_snap_ms: FloatParam,
     /// The PITCH wheel, -1..1, 0 in its detent.
     #[id = "pitch_wheel"]
     pub pitch_wheel: FloatParam,
@@ -1280,6 +1284,13 @@ impl Default for Ca72Params {
             main_output: BoolParam::new("Main Output", true),
             a440: BoolParam::new("A-440", false),
             glide_on: BoolParam::new("Glide Switch", false),
+            env_snap: BoolParam::new("Envelope Snap", false),
+            env_snap_ms: FloatParam::new(
+                "Snap Minimum",
+                0.1,
+                FloatRange::Linear { min: 0.1, max: 1.0 },
+            )
+            .with_unit(" ms"),
             decay_on: BoolParam::new("Decay Switch", true),
             pitch_wheel: dial("Pitch Wheel", -1.0, 1.0, 0.0),
             mod_wheel: dial("Modulation Wheel", 0.0, 1.0, 0.0),
@@ -1703,6 +1714,10 @@ impl Ca72Params {
             glide: ten(&self.glide),
             glide_on: self.glide_on.value(),
             glide_long: self.glide_range.value() == GlideRange::Long,
+            snap_min_ms: self
+                .env_snap
+                .value()
+                .then(|| self.env_snap_ms.value() as f64),
             decay: self.decay_on.value(),
             noise_on: self.noise_on.value(),
             noise_volume: ten(&self.noise_volume),
