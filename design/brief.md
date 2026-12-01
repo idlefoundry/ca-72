@@ -12,7 +12,7 @@ Themed reimagining for the Stage 1 preview, on `ui3d/ca-72/themed-brass-orrery-r
 | Recesses and knob sockets | Near-black petrol velvet around the filter glass and rim | `#162326` |
 | Legends | Warm ivory in the steel, buff brass against the dark route | `#efe1c5`, `#d9b775` |
 
-Use a restrained serif for the Brass Orrery title and a bold neutral sans for controls. Use CA-72's original type for the voice count and live strip text. This base has no seven-segment or dot-matrix displays. The lower strip uses CA-72's Nord-derived face.
+Use a restrained serif for the Brass Orrery title and a bold neutral sans for controls. Use CA-72's original type for the voice count and live strip text. This base has no seven-segment or dot-matrix displays. The lower strip uses CA-72's TeX Gyre Adventor typeface.
 
 ## Routing sketch
 
