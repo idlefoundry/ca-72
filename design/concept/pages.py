@@ -181,7 +181,7 @@ def bay_pose(name, c, i):
         n = int(id[7])-1
         return (207+362*n, 251 if id.endswith(".on") else 148), (122,45) if id.endswith(".on") else (258,49)
     if name == "global":
-        return ((x-220)*1.17+80, (y-236)*1.22+108), (w,h)
+        return ((x-220)*1.17+80, (y-236)*1.22+108-(14 if y>430 else 0)), (w,h)
     if name == "exp":
         return ((x-205)*1.15+96, (y-256)*1.24+120), (w,h)
     if name == "lfo":
@@ -243,6 +243,8 @@ def in_bay(name, controls):
             f["pos"][1] = key_y(pos[1])
             if "polygon" in c:
                 f["polygon"] = [((x-217)*1.081+53,key_y(y-102)) for x,y in c["polygon"]]
+        if f["id"]=="global.auto_gain.on":
+            f["label"]="AUTO GAIN"
         if f["kind"] in ("knob","selector"):
             f["radius"] = min(26,max(20,f["hit"][0]*.34))
         result.append(f)

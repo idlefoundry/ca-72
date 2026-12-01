@@ -719,7 +719,9 @@ def build_page(name, controls):
         if kind=="readout" and c["sample"]!=c["label"] and c["label"]:
             if name=="standalone_settings" and c["hit"][0]>450 and c["kind"]=="readout" and x<900:
                 pen.text(62,y,c["label"],13,align="left")
-            elif name not in ("macro","fx","presets") and not (name=="lfo" and c["id"].endswith((".scope",".modulates"))):
+            elif (name not in ("macro","fx","presets")
+                  and not (name=="global" and c["id"]!="global.voice_field")
+                  and not (name=="lfo" and c["id"].endswith((".scope",".modulates")))):
                 pen.text(x,y-c["hit"][1]/2-7,c["label"],11)
         register(c)
     page_y = 0
