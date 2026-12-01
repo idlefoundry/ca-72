@@ -2117,7 +2117,10 @@ impl Editing {
                 self.settings.frequency,
                 self.params.midi_map.wheel_source(),
                 agents,
-                self.settings.hover_cables,
+                (
+                    self.settings.hover_cables,
+                    self.settings.pitch_wheel_snap_back,
+                ),
             ),
             (&packs, pack),
             self.realtime.warning.as_ref().map(|w| w.row),
@@ -3758,6 +3761,10 @@ impl Editing {
                 self.keep_settings(Change::HoverCables(on));
                 return;
             }
+            Pressed::PitchWheelSnapBack(on) => {
+                self.keep_settings(Change::PitchWheelSnapBack(on));
+                return;
+            }
             Pressed::Agents(on) => {
                 self.set_agents(on);
                 return;
@@ -4469,7 +4476,7 @@ impl Editing {
                 v = p;
             }
         }
-        v = interact::release(&kind, v);
+        v = self.settled_control_value(&kind, v);
         let Some(p) = self.operated(d.control) else {
             return;
         };
@@ -4688,10 +4695,19 @@ impl Editing {
         }
     }
 
+    /// Settle the panel control before ending its host parameter gesture.
+    fn settled_control_value(&self, kind: &Kind, value: f64) -> f64 {
+        if self.settings.pitch_wheel_snap_back && matches!(kind, Kind::Wheel { detent: true, .. }) {
+            0.5
+        } else {
+            interact::release(kind, value)
+        }
+    }
+
     fn end_scroll(&mut self) {
         let Some(s) = self.scroll.take() else { return };
         let kind = self.kind_of(s.control);
-        let v = interact::release(&kind, s.value);
+        let v = self.settled_control_value(&kind, s.value);
         if let Some(p) = self.operated(s.control) {
             let setter = self.setter();
             if v != s.value {
@@ -13542,6 +13558,92 @@ mod tests {
             &calls[calls.len() - 2..],
             &[Call::Set(w, 0.5), Call::End(w)]
         );
+    }
+
+    #[test]
+    fn pitch_wheel_snap_back_is_optional_and_remembered() {
+        let (mut e, host, params) = editing();
+        let dir = tempfile::tempdir().expect("a folder");
+        let path = dir.path().join("settings.toml");
+        std::fs::write(&path, "hover_cables = false\n").expect("existing settings");
+        e.settings = Settings::read(&path);
+        e.settings_file = Some(path.clone());
+        let key = on_strip(&e, strip_at(StripTarget::Bar(BarTarget::Settings)));
+        let wheel = at(&e, centre("pitch_wheel"));
+        let w = params.pitch_wheel.as_ptr();
+
+        for (label, centre_on_release) in [
+            ("PITCH WHEEL SNAP BACK: OFF", false),
+            ("PITCH WHEEL SNAP BACK: ON", true),
+        ] {
+            go(&mut e, wheel);
+            e.mouse(MouseEvent::ButtonPressed {
+                button: MouseButton::Left,
+                modifiers: Modifiers::empty(),
+            });
+            go(
+                &mut e,
+                Point {
+                    x: wheel.x,
+                    y: wheel.y - 40.0,
+                },
+            );
+            let drag = host.take();
+            assert_eq!(drag.first(), Some(&Call::Begin(w)));
+            assert!(matches!(drag.last(), Some(Call::Set(p, v)) if *p == w && *v > 0.54));
+
+            release(&mut e);
+            let expected = if centre_on_release {
+                vec![Call::Set(w, 0.5), Call::End(w)]
+            } else {
+                vec![Call::End(w)]
+            };
+            assert_eq!(host.take(), expected);
+
+            click(&mut e, key);
+            menu_item(&mut e, label);
+            assert_eq!(e.settings.pitch_wheel_snap_back, !centre_on_release);
+            let saved = Settings::read(&path);
+            assert_eq!(saved.pitch_wheel_snap_back, !centre_on_release);
+            assert!(!saved.hover_cables);
+            assert!(
+                host.take().is_empty(),
+                "changing the preference leaves the wheel alone"
+            );
+        }
+    }
+
+    #[test]
+    fn pitch_wheel_snap_back_settles_scroll_and_interrupted_drags() {
+        let (mut e, host, params) = editing();
+        e.keep_settings(Change::PitchWheelSnapBack(true));
+        let wheel = at(&e, centre("pitch_wheel"));
+        let w = params.pitch_wheel.as_ptr();
+        go(&mut e, wheel);
+        e.mouse(MouseEvent::WheelScrolled {
+            delta: ScrollDelta::Lines { x: 0.0, y: -2.0 },
+            modifiers: Modifiers::empty(),
+        });
+        assert!(matches!(host.take().last(), Some(Call::Set(p, v)) if *p == w && *v < 0.46));
+        let scroll = e.scroll.as_mut().expect("an open scroll gesture");
+        scroll.last -= SCROLL_REST * 2;
+        e.draw();
+        assert_eq!(host.take(), vec![Call::Set(w, 0.5), Call::End(w)]);
+
+        e.mouse(MouseEvent::ButtonPressed {
+            button: MouseButton::Left,
+            modifiers: Modifiers::empty(),
+        });
+        go(
+            &mut e,
+            Point {
+                x: wheel.x,
+                y: wheel.y + 40.0,
+            },
+        );
+        assert!(matches!(host.take().last(), Some(Call::Set(p, v)) if *p == w && *v < 0.46));
+        e.end_gestures();
+        assert_eq!(host.take(), vec![Call::Set(w, 0.5), Call::End(w)]);
     }
 
     #[test]
