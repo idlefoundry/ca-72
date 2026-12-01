@@ -73,6 +73,7 @@ thread_local! {
     static CONTEXT: RefCell<Option<Arc<dyn GuiContext>>> = const { RefCell::new(None) };
     /// The values the probe's processor last saw: SWITCH and LEVEL.
     static SEEN: Cell<Option<(bool, f32)>> = const { Cell::new(None) };
+    static PROCESS_MODE: Cell<Option<ProcessMode>> = const { Cell::new(None) };
     /// The keys the host gave the probe's editor's view, and whether its editor takes them.
     static KEYS: RefCell<Vec<nih_plug::editor::HostKey>> = const { RefCell::new(Vec::new()) };
     static TAKES_KEYS: Cell<bool> = const { Cell::new(false) };
@@ -132,8 +133,9 @@ impl Plugin for Probe {
         &mut self,
         buffer: &mut Buffer,
         _aux: &mut AuxiliaryBuffers,
-        _context: &mut impl ProcessContext<Self>,
+        context: &mut impl ProcessContext<Self>,
     ) -> ProcessStatus {
+        PROCESS_MODE.with(|seen| seen.set(Some(context.process_mode())));
         SEEN.with(|s| {
             s.set(Some((
                 self.params.switch.value(),
@@ -420,6 +422,10 @@ impl Instance {
 
     /// A process call of one block, with the parameter changes the host has for it.
     fn process(&self) {
+        self.process_in_mode(ProcessModes::kRealtime as i32);
+    }
+
+    fn process_in_mode(&self, mode: i32) {
         let next = std::mem::take(&mut self.ledger.lock().unwrap().next);
         let changes: Option<VstPtr<dyn IParameterChanges>> = (!next.is_empty()).then(|| {
             com(Changes::allocate(
@@ -439,7 +445,7 @@ impl Instance {
         // SAFETY: as in `new` (null for what the host does not give).
         unsafe {
             let mut data = ProcessData {
-                process_mode: ProcessModes::kRealtime as i32,
+                process_mode: mode,
                 symbolic_sample_size: SymbolicSampleSizes::kSample32 as i32,
                 num_samples: BLOCK as i32,
                 num_inputs: 0,
@@ -532,6 +538,33 @@ impl Drop for Instance {
             self.component.set_active(0);
             self.component.terminate();
         }
+    }
+}
+
+#[test]
+fn vst3_setup_switches_between_realtime_and_offline_at_96_khz() {
+    let p = Instance::new(Host::Silent);
+    for (mode, expected) in [
+        (ProcessModes::kRealtime, ProcessMode::Realtime),
+        (ProcessModes::kOffline, ProcessMode::Offline),
+        (ProcessModes::kRealtime, ProcessMode::Realtime),
+    ] {
+        let setup = ProcessSetup {
+            process_mode: mode as i32,
+            symbolic_sample_size: SymbolicSampleSizes::kSample32 as i32,
+            max_samples_per_block: BLOCK as i32,
+            sample_rate: 96_000.0,
+        };
+        // SAFETY: the host stops and deactivates the component before changing the setup.
+        unsafe {
+            assert_eq!(p.processor.set_processing(0), kResultOk);
+            assert_eq!(p.component.set_active(0), kResultOk);
+            assert_eq!(p.processor.setup_processing(&setup), kResultOk);
+            assert_eq!(p.component.set_active(1), kResultOk);
+            assert_eq!(p.processor.set_processing(1), kResultOk);
+        }
+        p.process_in_mode(setup.process_mode);
+        assert_eq!(PROCESS_MODE.with(Cell::get), Some(expected));
     }
 }
 
