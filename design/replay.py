@@ -213,7 +213,10 @@ def verify(inventory):
         if row["kind"] in ("white_key", "black_key"):
             idx = int(row["id"].split(".")[1]) - 1
             actual, _ = key_geometry(idx)
-            require(all(abs(a - b) < 1e-6 for a, b in zip(actual, row.get("source_hit", row["hit"]))), f"Key {idx + 1} differs")
+            recorded = row.get("source_hit", row["hit"])
+            require(len(recorded) == len(actual) and
+                    all(abs(a - b) < 1e-6 for a, b in zip(actual, recorded)),
+                    f"Key {idx + 1} differs")
     print(f"{len(source_params)} parameter declarations including {len(excluded)} documented exclusions")
     print(f"{len(params)} assigned parameter ids across {sum(bool(row['param']) for row in rows)} placements")
     print(f"{sum(not row['param'] for row in rows)} non-parameter placements")
