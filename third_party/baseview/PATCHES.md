@@ -339,3 +339,11 @@ byte for byte, but `src/x11/window.rs`, where change 13 already kept `top_level`
    Omarchy 4.0.6): 1 press, 24 repeats and 1 release where before there were 25 releases and 25
    presses, each unmarked; with the event loop's pairing taken out, the first still passes (the
    flag alone) and the second fails (25 pairs again).
+
+15. **Caps Lock affects character translation on X11 and in the Windows key-down fallback.**
+   X11 already reads the Lock mask. Its built-in US layout now uses Shift XOR Caps Lock
+   for letters, and Shift alone for the number row and punctuation. On Windows a host can
+   deliver `WM_KEYDOWN` without `WM_CHAR`. The fallback now caches the active layout's
+   translations for Caps Lock as well as Shift and AltGr, using `ToUnicodeEx`. When Windows
+   supplies `WM_CHAR`, the text still comes from that message. The two `preset_name_keys`
+   tests in `src/x11/keyboard.rs` and `src/win/keyboard.rs` exercise the translations headlessly.

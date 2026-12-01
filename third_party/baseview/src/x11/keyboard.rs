@@ -46,33 +46,40 @@ fn code_to_key(code: Code, m: Modifiers) -> Key {
             base
         }
     }
+    let letter = |base, shifted| {
+        if m.contains(Modifiers::SHIFT) != m.contains(Modifiers::CAPS_LOCK) {
+            a(shifted)
+        } else {
+            a(base)
+        }
+    };
     match code {
-        Code::KeyA => s(m, "a", "A"),
-        Code::KeyB => s(m, "b", "B"),
-        Code::KeyC => s(m, "c", "C"),
-        Code::KeyD => s(m, "d", "D"),
-        Code::KeyE => s(m, "e", "E"),
-        Code::KeyF => s(m, "f", "F"),
-        Code::KeyG => s(m, "g", "G"),
-        Code::KeyH => s(m, "h", "H"),
-        Code::KeyI => s(m, "i", "I"),
-        Code::KeyJ => s(m, "j", "J"),
-        Code::KeyK => s(m, "k", "K"),
-        Code::KeyL => s(m, "l", "L"),
-        Code::KeyM => s(m, "m", "M"),
-        Code::KeyN => s(m, "n", "N"),
-        Code::KeyO => s(m, "o", "O"),
-        Code::KeyP => s(m, "p", "P"),
-        Code::KeyQ => s(m, "q", "Q"),
-        Code::KeyR => s(m, "r", "R"),
-        Code::KeyS => s(m, "s", "S"),
-        Code::KeyT => s(m, "t", "T"),
-        Code::KeyU => s(m, "u", "U"),
-        Code::KeyV => s(m, "v", "V"),
-        Code::KeyW => s(m, "w", "W"),
-        Code::KeyX => s(m, "x", "X"),
-        Code::KeyY => s(m, "y", "Y"),
-        Code::KeyZ => s(m, "z", "Z"),
+        Code::KeyA => letter("a", "A"),
+        Code::KeyB => letter("b", "B"),
+        Code::KeyC => letter("c", "C"),
+        Code::KeyD => letter("d", "D"),
+        Code::KeyE => letter("e", "E"),
+        Code::KeyF => letter("f", "F"),
+        Code::KeyG => letter("g", "G"),
+        Code::KeyH => letter("h", "H"),
+        Code::KeyI => letter("i", "I"),
+        Code::KeyJ => letter("j", "J"),
+        Code::KeyK => letter("k", "K"),
+        Code::KeyL => letter("l", "L"),
+        Code::KeyM => letter("m", "M"),
+        Code::KeyN => letter("n", "N"),
+        Code::KeyO => letter("o", "O"),
+        Code::KeyP => letter("p", "P"),
+        Code::KeyQ => letter("q", "Q"),
+        Code::KeyR => letter("r", "R"),
+        Code::KeyS => letter("s", "S"),
+        Code::KeyT => letter("t", "T"),
+        Code::KeyU => letter("u", "U"),
+        Code::KeyV => letter("v", "V"),
+        Code::KeyW => letter("w", "W"),
+        Code::KeyX => letter("x", "X"),
+        Code::KeyY => letter("y", "Y"),
+        Code::KeyZ => letter("z", "Z"),
 
         Code::Digit0 => s(m, "0", ")"),
         Code::Digit1 => s(m, "1", "!"),
@@ -403,4 +410,44 @@ pub(super) fn convert_key_release_event(key_release: &KeyReleaseEvent) -> Keyboa
     let state = KeyState::Up;
 
     KeyboardEvent { code, key, modifiers, location, state, repeat: false, is_composing: false }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn x11_preset_name_keys_follow_shift_and_caps_lock() {
+        let shift = KeyButMask::SHIFT;
+        let caps = KeyButMask::LOCK;
+        let none = KeyButMask::default();
+        let text = |s: &str| Key::Character(s.into());
+        for (detail, state, want) in [
+            (38, none, text("a")),
+            (38, shift, text("A")),
+            (38, caps, text("A")),
+            (38, caps | shift, text("a")),
+            (10, caps, text("1")),
+            (10, caps | shift, text("!")),
+            (65, none, text(" ")),
+            (20, caps | shift, text("_")),
+            (60, caps, text(".")),
+            (22, none, Key::Backspace),
+            (119, none, Key::Delete),
+            (113, none, Key::ArrowLeft),
+            (114, none, Key::ArrowRight),
+            (36, none, Key::Enter),
+            (9, none, Key::Escape),
+        ] {
+            let raw = KeyPressEvent { detail, state, ..KeyPressEvent::default() };
+            let down = convert_key_press_event(&raw);
+            let up = convert_key_release_event(&raw);
+            assert_eq!(down.key, want, "X11 keycode {detail}, state {state:?}");
+            assert_eq!(up.key, want);
+            assert_eq!(down.state, KeyState::Down);
+            assert_eq!(up.state, KeyState::Up);
+            assert_eq!(down.modifiers.contains(Modifiers::CAPS_LOCK), state.contains(caps));
+            assert_eq!(down.modifiers.contains(Modifiers::SHIFT), state.contains(shift));
+        }
+    }
 }

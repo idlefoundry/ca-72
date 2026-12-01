@@ -55,7 +55,8 @@ type VkCode = u8;
 type ShiftState = u8;
 const SHIFT_STATE_SHIFT: ShiftState = 1;
 const SHIFT_STATE_ALTGR: ShiftState = 2;
-const N_SHIFT_STATE: ShiftState = 4;
+const SHIFT_STATE_CAPS_LOCK: ShiftState = 4;
+const N_SHIFT_STATE: ShiftState = 8;
 
 /// Per-window keyboard state.
 pub(super) struct KeyboardState {
@@ -601,12 +602,14 @@ impl KeyboardState {
             self.has_altgr = false;
             let mut key_state = [0u8; 256];
             let mut uni_chars = [0u16; 5];
-            // Right now, we're only getting the values for base and shifted
-            // variants. Mozilla goes through 16 mod states.
+            // Cache the translations needed when a host sends no WM_CHAR.
+            // Caps Lock behavior depends on the layout, just like Shift and AltGr.
             for shift_state in 0..N_SHIFT_STATE {
                 let has_shift = shift_state & SHIFT_STATE_SHIFT != 0;
                 let has_altgr = shift_state & SHIFT_STATE_ALTGR != 0;
+                let caps_lock = shift_state & SHIFT_STATE_CAPS_LOCK != 0;
                 key_state[VK_SHIFT as usize] = if has_shift { 0x80 } else { 0 };
+                key_state[VK_CAPITAL as usize] = u8::from(caps_lock);
                 key_state[VK_CONTROL as usize] = if has_altgr { 0x80 } else { 0 };
                 key_state[VK_LCONTROL as usize] = if has_altgr { 0x80 } else { 0 };
                 key_state[VK_MENU as usize] = if has_altgr { 0x80 } else { 0 };
@@ -667,6 +670,9 @@ impl KeyboardState {
         if modifiers.contains(Modifiers::ALT_GRAPH) {
             shift_state |= SHIFT_STATE_ALTGR;
         }
+        if modifiers.contains(Modifiers::CAPS_LOCK) {
+            shift_state |= SHIFT_STATE_CAPS_LOCK;
+        }
         if let Some(s) = self.key_vals.get(&(vk, shift_state)) {
             Key::Character(s.clone())
         } else {
@@ -699,6 +705,48 @@ impl KeyboardState {
                 unsafe { MapVirtualKeyExW(scan_code, MAPVK_VSC_TO_VK_EX, self.hkl) as u8 }
             }
             _ => vk,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn windows_preset_name_keys_without_wm_char_follow_caps_lock() {
+        let keyboard = KeyboardState::new();
+        let shift = Modifiers::SHIFT;
+        let caps = Modifiers::CAPS_LOCK;
+        let none = Modifiers::empty();
+        // Compare the WM_KEYDOWN fallback with Windows' translation for the active layout.
+        for vk in [b'A', b'1', b' ', 0xbd] {
+            for modifiers in [none, shift, caps, caps | shift] {
+                let mut state = [0; 256];
+                state[VK_SHIFT as usize] = if modifiers.contains(shift) { 0x80 } else { 0 };
+                state[VK_CAPITAL as usize] = u8::from(modifiers.contains(caps));
+                let mut utf16 = [0; 5];
+                // This is the same layout as the cache, with a supplied keyboard state.
+                let count = unsafe {
+                    ToUnicodeEx(
+                        vk.into(),
+                        0,
+                        state.as_ptr(),
+                        utf16.as_mut_ptr(),
+                        5,
+                        0,
+                        keyboard.hkl,
+                    )
+                };
+                if count > 0 {
+                    let text = String::from_utf16(&utf16[..count as usize]).unwrap();
+                    assert_eq!(
+                        keyboard.get_base_key(vk, modifiers),
+                        Key::Character(text),
+                        "virtual key {vk:#x}, modifiers {modifiers:?}"
+                    );
+                }
+            }
         }
     }
 }
