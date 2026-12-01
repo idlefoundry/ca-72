@@ -177,10 +177,14 @@ def upper_sizes():
 
 def read_snapshot(snapshot=SNAPSHOT):
     manifest = snapshot.with_suffix(".sha256")
+    checked = set()
     for line in manifest.read_text().splitlines():
         expected, filename = line.split(maxsplit=1)
-        actual = hashlib.sha256(snapshot.with_name(Path(filename).name).read_bytes()).hexdigest()
+        name = Path(filename).name
+        actual = hashlib.sha256(snapshot.with_name(name).read_bytes()).hexdigest()
         require(actual == expected, f"Stock input digest mismatch: {filename}")
+        checked.add(name)
+    require(snapshot.name in checked, f"Stock input missing from checksum list: {snapshot.name}")
     return tomllib.loads(snapshot.read_text())
 
 
