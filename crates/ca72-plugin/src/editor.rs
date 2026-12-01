@@ -1203,6 +1203,8 @@ mod tests {
     #[derive(Default)]
     struct Host {
         calls: Mutex<Vec<Call>>,
+        refuse_resize: AtomicBool,
+        resize_requests: AtomicU32,
     }
 
     impl Host {
@@ -1220,7 +1222,8 @@ mod tests {
             PluginApi::Clap
         }
         fn request_resize(&self) -> bool {
-            true
+            self.resize_requests.fetch_add(1, Ordering::Relaxed);
+            !self.refuse_resize.load(Ordering::Relaxed)
         }
         unsafe fn raw_begin_set_parameter(&self, param: ParamPtr) {
             self.push(Call::Begin(param));
@@ -1608,13 +1611,41 @@ mod tests {
     }
 
     #[test]
-    fn the_grip_saves_the_width_it_was_given() {
-        let (mut e, _host, params) = editing();
-        assert!(e.resize(1500));
-        assert_eq!(
-            (e.width, params.editor_width.load(Ordering::Relaxed)),
-            (1500, 1500)
+    fn the_grip_keeps_the_last_accepted_size_when_the_host_refuses_a_drag() {
+        let (mut e, host, params) = editing();
+        let editor = Ca72Editor::new(Arc::clone(&params), Arc::clone(&e.meters));
+        let grip = at(&e, (art::W - 5.0, art::H - 5.0));
+        go(&mut e, grip);
+        e.mouse(MouseEvent::ButtonPressed {
+            button: MouseButton::Left,
+            modifiers: Modifiers::empty(),
+        });
+        let drag_to = |e: &mut Editing, dx| {
+            e.mouse(MouseEvent::CursorMoved {
+                position: Point {
+                    x: grip.x + dx,
+                    y: grip.y,
+                },
+                modifiers: Modifiers::empty(),
+            })
+        };
+        assert_eq!(drag_to(&mut e, -220.0), Some(Some(1500)));
+        assert_eq!(drag_to(&mut e, -220.0), Some(None));
+        assert_eq!(host.resize_requests.load(Ordering::Relaxed), 1);
+        host.refuse_resize.store(true, Ordering::Relaxed);
+        assert_eq!(drag_to(&mut e, 120.0), Some(None));
+        assert_eq!(host.resize_requests.load(Ordering::Relaxed), 2);
+        assert_eq!(e.width, 1500);
+        assert_eq!(editor.size(), (1500, height_for(1500)));
+        e.mouse(MouseEvent::ButtonReleased {
+            button: MouseButton::Left,
+            modifiers: Modifiers::empty(),
+        });
+        assert_eq!(drag_to(&mut e, 200.0), Some(None));
+        assert_eq!(host.resize_requests.load(Ordering::Relaxed), 2);
+        assert!(
+            host.take().is_empty(),
+            "resizing made no parameter gestures"
         );
-        assert!(!e.resize(1500));
     }
 }
