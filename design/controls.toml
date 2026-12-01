@@ -1,0 +1,697 @@
+[excluded]
+midi_bend_range = "The host exposes MIDI bend range. The editor has no hit target or readout for it."
+
+[[controls]]
+id = "tune"
+label = "TUNE"
+kind = "knob"
+param = "tune"
+surface = "upper"
+element = "upper.tune"
+states = ["minimum", "interpolated", "maximum"]
+pos = [123, 379]
+hit = [61.0, 317.0, 185.0, 441.0]
+
+[[controls]]
+id = "osc_mod"
+label = "OSCILLATOR MODULATION"
+kind = "switch"
+param = "osc_mod"
+surface = "upper"
+element = "upper.osc_mod"
+states = ["Off", "On"]
+pos = [211, 607]
+hit = [153.0, 578.0, 269.0, 636.0]
+
+[[controls]]
+id = "glide"
+label = "GLIDE"
+kind = "knob"
+param = "glide"
+surface = "upper"
+element = "upper.glide"
+states = ["minimum", "interpolated", "maximum"]
+pos = [261, 379]
+hit = [199.0, 317.0, 323.0, 441.0]
+
+[[controls]]
+id = "mod_mix"
+label = "MODULATION MIX"
+kind = "knob"
+param = "mod_mix"
+surface = "upper"
+element = "upper.mod_mix"
+states = ["minimum", "interpolated", "maximum"]
+pos = [211, 516]
+hit = [149.0, 454.0, 273.0, 578.0]
+
+[[controls]]
+id = "osc1_range"
+label = "OSCILLATOR-1 RANGE"
+kind = "selector"
+param = "osc1_range"
+surface = "upper"
+element = "upper.osc1_range"
+states = ["LO", "32'", "16'", "8'", "4'", "2'"]
+pos = [515, 386]
+hit = [455.0, 326.0, 575.0, 446.0]
+detents = [[-88.97, -9.74], [-71.5, -59.47], [-25.65, -85.22], [25.65, -85.22], [68.43, -56.91], [88.47, -9.69]]
+
+[[controls]]
+id = "osc2_range"
+label = "OSCILLATOR-2 RANGE"
+kind = "selector"
+param = "osc2_range"
+surface = "upper"
+element = "upper.osc2_range"
+states = ["LO", "32'", "16'", "8'", "4'", "2'"]
+pos = [515, 577]
+hit = [455.0, 517.0, 575.0, 637.0]
+detents = [[-88.97, -9.74], [-71.5, -59.47], [-25.65, -85.22], [25.65, -85.22], [68.43, -56.91], [88.47, -9.69]]
+
+[[controls]]
+id = "osc3_range"
+label = "OSCILLATOR-3 RANGE"
+kind = "selector"
+param = "osc3_range"
+surface = "upper"
+element = "upper.osc3_range"
+states = ["LO", "32'", "16'", "8'", "4'", "2'"]
+pos = [515, 768]
+hit = [455.0, 708.0, 575.0, 828.0]
+detents = [[-88.97, -9.74], [-71.5, -59.47], [-25.65, -85.22], [25.65, -85.22], [68.43, -56.91], [88.47, -9.69]]
+
+[[controls]]
+id = "osc2_frequency"
+label = "OSCILLATOR-2 FREQUENCY"
+kind = "large_knob"
+param = "osc2_frequency"
+surface = "upper"
+element = "upper.osc2_frequency"
+states = ["minimum", "interpolated", "maximum"]
+pos = [722, 577]
+hit = [649.0, 504.0, 795.0, 650.0]
+
+[[controls]]
+id = "osc3_frequency"
+label = "OSCILLATOR-3 FREQUENCY"
+kind = "large_knob"
+param = "osc3_frequency"
+surface = "upper"
+element = "upper.osc3_frequency"
+states = ["minimum", "interpolated", "maximum"]
+pos = [722, 768]
+hit = [649.0, 695.0, 795.0, 841.0]
+
+[[controls]]
+id = "osc1_waveform"
+label = "OSCILLATOR-1 WAVEFORM"
+kind = "selector"
+param = "osc1_waveform"
+surface = "upper"
+element = "upper.osc1_waveform"
+states = ["Triangle", "Shark Tooth", "Sawtooth", "Square", "Wide Rectangle", "Narrow Rectangle"]
+pos = [929, 386]
+hit = [869.0, 326.0, 989.0, 446.0]
+detents = [[-88.47, -9.69], [-69.58, -57.87], [-25.65, -85.22], [25.65, -85.22], [69.96, -58.19], [88.97, -9.74]]
+
+[[controls]]
+id = "osc2_waveform"
+label = "OSCILLATOR-2 WAVEFORM"
+kind = "selector"
+param = "osc2_waveform"
+surface = "upper"
+element = "upper.osc2_waveform"
+states = ["Triangle", "Shark Tooth", "Sawtooth", "Square", "Wide Rectangle", "Narrow Rectangle"]
+pos = [929, 577]
+hit = [869.0, 517.0, 989.0, 637.0]
+detents = [[-88.47, -9.69], [-69.58, -57.87], [-25.65, -85.22], [25.65, -85.22], [69.96, -58.19], [88.97, -9.74]]
+
+[[controls]]
+id = "osc3_waveform"
+label = "OSCILLATOR-3 WAVEFORM"
+kind = "selector"
+param = "osc3_waveform"
+surface = "upper"
+element = "upper.osc3_waveform"
+states = ["Triangle", "Reverse Sawtooth", "Sawtooth", "Square", "Wide Rectangle", "Narrow Rectangle"]
+pos = [929, 768]
+hit = [869.0, 708.0, 989.0, 828.0]
+detents = [[-88.47, -9.69], [-69.2, -57.55], [-25.65, -85.22], [25.65, -85.22], [69.96, -58.19], [88.97, -9.74]]
+
+[[controls]]
+id = "osc3_control"
+label = "OSC. 3 CONTROL"
+kind = "vertical_switch"
+param = "osc3_control"
+surface = "upper"
+element = "upper.osc3_control"
+states = ["Off", "On"]
+pos = [915, 908]
+hit = [883.5, 848.5, 946.5, 967.5]
+
+[[controls]]
+id = "osc1_volume"
+label = "OSCILLATOR-1 VOLUME"
+kind = "knob"
+param = "osc1_volume"
+surface = "upper"
+element = "upper.osc1_volume"
+states = ["minimum", "interpolated", "maximum"]
+pos = [1314, 355]
+hit = [1252.0, 293.0, 1376.0, 417.0]
+
+[[controls]]
+id = "osc1_on"
+label = "OSCILLATOR-1 ON"
+kind = "switch"
+param = "osc1_on"
+surface = "upper"
+element = "upper.osc1_on"
+states = ["Off", "On"]
+pos = [1478, 355]
+hit = [1420.0, 326.0, 1536.0, 384.0]
+
+[[controls]]
+id = "ext_volume"
+label = "EXTERNAL INPUT VOLUME"
+kind = "knob"
+param = "ext_volume"
+surface = "upper"
+element = "upper.ext_volume"
+states = ["minimum", "interpolated", "maximum"]
+pos = [1314, 879]
+hit = [1252.0, 817.0, 1376.0, 941.0]
+
+[[controls]]
+id = "ext_on"
+label = "EXTERNAL INPUT ON"
+kind = "switch"
+param = "ext_on"
+surface = "upper"
+element = "upper.ext_on"
+states = ["Off", "On"]
+pos = [1478, 879]
+hit = [1420.0, 850.0, 1536.0, 908.0]
+
+[[controls]]
+id = "osc2_volume"
+label = "OSCILLATOR-2 VOLUME"
+kind = "knob"
+param = "osc2_volume"
+surface = "upper"
+element = "upper.osc2_volume"
+states = ["minimum", "interpolated", "maximum"]
+pos = [1314, 486]
+hit = [1252.0, 424.0, 1376.0, 548.0]
+
+[[controls]]
+id = "osc2_on"
+label = "OSCILLATOR-2 ON"
+kind = "switch"
+param = "osc2_on"
+surface = "upper"
+element = "upper.osc2_on"
+states = ["Off", "On"]
+pos = [1478, 486]
+hit = [1420.0, 457.0, 1536.0, 515.0]
+
+[[controls]]
+id = "noise_volume"
+label = "NOISE VOLUME"
+kind = "knob"
+param = "noise_volume"
+surface = "upper"
+element = "upper.noise_volume"
+states = ["minimum", "interpolated", "maximum"]
+pos = [1314, 748]
+hit = [1252.0, 686.0, 1376.0, 810.0]
+
+[[controls]]
+id = "noise_on"
+label = "NOISE ON"
+kind = "switch"
+param = "noise_on"
+surface = "upper"
+element = "upper.noise_on"
+states = ["Off", "On"]
+pos = [1478, 748]
+hit = [1420.0, 719.0, 1536.0, 777.0]
+
+[[controls]]
+id = "osc3_volume"
+label = "OSCILLATOR-3 VOLUME"
+kind = "knob"
+param = "osc3_volume"
+surface = "upper"
+element = "upper.osc3_volume"
+states = ["minimum", "interpolated", "maximum"]
+pos = [1314, 617]
+hit = [1252.0, 555.0, 1376.0, 679.0]
+
+[[controls]]
+id = "osc3_on"
+label = "OSCILLATOR-3 ON"
+kind = "switch"
+param = "osc3_on"
+surface = "upper"
+element = "upper.osc3_on"
+states = ["Off", "On"]
+pos = [1478, 617]
+hit = [1420.0, 588.0, 1536.0, 646.0]
+
+[[controls]]
+id = "noise_type"
+label = "NOISE (WHITE or PINK)"
+kind = "vertical_switch"
+param = "noise_type"
+surface = "upper"
+element = "upper.noise_type"
+states = ["White", "Pink"]
+pos = [1611, 742]
+hit = [1585.0, 681.0, 1637.0, 803.0]
+
+[[controls]]
+id = "filter_mod"
+label = "FILTER MODULATION"
+kind = "switch"
+param = "filter_mod"
+surface = "upper"
+element = "upper.filter_mod"
+states = ["Off", "On"]
+pos = [1832, 837]
+hit = [1774.0, 808.0, 1890.0, 866.0]
+
+[[controls]]
+id = "keyboard_control_1"
+label = "KEYBOARD CONTROL 1"
+kind = "switch"
+param = "keyboard_control_1"
+surface = "upper"
+element = "upper.keyboard_control_1"
+states = ["Off", "On"]
+pos = [2030, 837]
+hit = [1972.0, 809.0, 2088.0, 865.0]
+
+[[controls]]
+id = "keyboard_control_2"
+label = "KEYBOARD CONTROL 2"
+kind = "switch"
+param = "keyboard_control_2"
+surface = "upper"
+element = "upper.keyboard_control_2"
+states = ["Off", "On"]
+pos = [2210, 837]
+hit = [2152.0, 809.0, 2268.0, 865.0]
+
+[[controls]]
+id = "cutoff"
+label = "CUTOFF FREQUENCY"
+kind = "knob"
+param = "cutoff"
+surface = "upper"
+element = "upper.cutoff"
+states = ["minimum", "interpolated", "maximum"]
+pos = [1832, 388]
+hit = [1770.0, 326.0, 1894.0, 450.0]
+
+[[controls]]
+id = "emphasis"
+label = "EMPHASIS"
+kind = "knob"
+param = "emphasis"
+surface = "upper"
+element = "upper.emphasis"
+states = ["minimum", "interpolated", "maximum"]
+pos = [2030, 388]
+hit = [1968.0, 326.0, 2092.0, 450.0]
+
+[[controls]]
+id = "contour_amount"
+label = "AMOUNT OF CONTOUR"
+kind = "knob"
+param = "contour_amount"
+surface = "upper"
+element = "upper.contour_amount"
+states = ["minimum", "interpolated", "maximum"]
+pos = [2210, 388]
+hit = [2148.0, 326.0, 2272.0, 450.0]
+
+[[controls]]
+id = "filter_attack"
+label = "FILTER CONTOUR ATTACK TIME"
+kind = "knob"
+param = "filter_attack"
+surface = "upper"
+element = "upper.filter_attack"
+states = ["minimum", "interpolated", "maximum"]
+pos = [1832, 652]
+hit = [1770.0, 590.0, 1894.0, 714.0]
+
+[[controls]]
+id = "filter_decay"
+label = "FILTER CONTOUR DECAY TIME"
+kind = "knob"
+param = "filter_decay"
+surface = "upper"
+element = "upper.filter_decay"
+states = ["minimum", "interpolated", "maximum"]
+pos = [2030, 652]
+hit = [1968.0, 590.0, 2092.0, 714.0]
+
+[[controls]]
+id = "filter_sustain"
+label = "FILTER CONTOUR SUSTAIN LEVEL"
+kind = "knob"
+param = "filter_sustain"
+surface = "upper"
+element = "upper.filter_sustain"
+states = ["minimum", "interpolated", "maximum"]
+pos = [2210, 652]
+hit = [2148.0, 590.0, 2272.0, 714.0]
+
+[[controls]]
+id = "loudness_attack"
+label = "LOUDNESS CONTOUR ATTACK TIME"
+kind = "knob"
+param = "loudness_attack"
+surface = "upper"
+element = "upper.loudness_attack"
+states = ["minimum", "interpolated", "maximum"]
+pos = [2460, 580]
+hit = [2398.0, 518.0, 2522.0, 642.0]
+
+[[controls]]
+id = "loudness_decay"
+label = "LOUDNESS CONTOUR DECAY TIME"
+kind = "knob"
+param = "loudness_decay"
+surface = "upper"
+element = "upper.loudness_decay"
+states = ["minimum", "interpolated", "maximum"]
+pos = [2635, 580]
+hit = [2573.0, 518.0, 2697.0, 642.0]
+
+[[controls]]
+id = "loudness_sustain"
+label = "LOUDNESS CONTOUR SUSTAIN LEVEL"
+kind = "knob"
+param = "loudness_sustain"
+surface = "upper"
+element = "upper.loudness_sustain"
+states = ["minimum", "interpolated", "maximum"]
+pos = [2805, 580]
+hit = [2743.0, 518.0, 2867.0, 642.0]
+
+[[controls]]
+id = "volume"
+label = "MAIN OUTPUT VOLUME"
+kind = "knob"
+param = "volume"
+surface = "upper"
+element = "upper.volume"
+states = ["minimum", "interpolated", "maximum"]
+pos = [3048, 388]
+hit = [2986.0, 326.0, 3110.0, 450.0]
+
+[[controls]]
+id = "main_output"
+label = "MAIN OUTPUT"
+kind = "switch"
+param = "main_output"
+surface = "upper"
+element = "upper.main_output"
+states = ["Off", "On"]
+pos = [3258, 388]
+hit = [3199.0, 360.0, 3317.0, 416.0]
+
+[[controls]]
+id = "a440"
+label = "A-440"
+kind = "switch"
+param = "a440"
+surface = "upper"
+element = "upper.a440"
+states = ["Off", "On"]
+pos = [2635, 802]
+hit = [2575.0, 773.0, 2695.0, 831.0]
+
+[[controls]]
+id = "feedback"
+label = "FEEDBACK (the phones' VOLUME: the output into EXTERNAL INPUT)"
+kind = "knob"
+param = "feedback"
+surface = "upper"
+element = "upper.feedback"
+states = ["minimum", "interpolated", "maximum"]
+pos = [3048, 596]
+hit = [2986.0, 534.0, 3110.0, 658.0]
+
+[[controls]]
+id = "glide_on"
+label = "GLIDE"
+kind = "switch"
+param = "glide_on"
+surface = "wheels"
+element = "wheels.glide_on"
+states = ["Off", "On"]
+pos = [142, 275]
+hit = [97.0, 252.0, 187.0, 298.0]
+
+[[controls]]
+id = "decay_on"
+label = "DECAY"
+kind = "switch"
+param = "decay_on"
+surface = "wheels"
+element = "wheels.decay_on"
+states = ["Off", "On"]
+pos = [285, 275]
+hit = [240.0, 252.0, 330.0, 298.0]
+
+[[controls]]
+id = "pitch_wheel"
+label = "PITCH"
+kind = "wheel"
+param = "pitch_wheel"
+surface = "wheels"
+element = "wheels.pitch_wheel"
+states = ["minimum", "interpolated", "maximum", "MIDI driven", "centre detent"]
+pos = [103, 798]
+hit = [40.0, 659.75, 166.0, 936.25]
+
+[[controls]]
+id = "mod_wheel"
+label = "MODULATION"
+kind = "wheel"
+param = "mod_wheel"
+surface = "wheels"
+element = "wheels.mod_wheel"
+states = ["minimum", "interpolated", "maximum", "MIDI driven"]
+pos = [254, 798]
+hit = [191.0, 659.75, 317.0, 936.25]
+
+[[controls]]
+id = "power"
+label = "Power"
+kind = "vertical_switch"
+param = "bypass"
+surface = "power"
+element = "power.power"
+states = ["off", "on"]
+pos = [3258, 822]
+hit = [3232.0, 758.0, 3284.0, 886.0]
+
+[[controls]]
+id = "power_lamp"
+label = "Power lamp"
+kind = "lamp"
+surface = "power"
+element = "power.power_lamp"
+states = ["dark", "lit"]
+pos = [3070, 822]
+hit = [3050.0, 802.0, 3093.0, 846.0]
+
+[[controls]]
+id = "overload"
+label = "Overload"
+kind = "gauge"
+surface = "upper"
+element = "upper.overload"
+states = ["dark", "rising", "peak"]
+pos = [1611, 895]
+hit = [1556.0, 840.0, 1666.0, 950.0]
+
+[[controls]]
+id = "phones"
+label = "Phones"
+kind = "socket"
+surface = "upper"
+element = "upper.phones"
+states = ["passive"]
+pos = [3258, 596]
+hit = [3224.0, 562.0, 3292.0, 630.0]
+
+[[controls]]
+id = "glide_jack"
+label = "Glide jack"
+kind = "socket"
+surface = "wheels"
+element = "wheels.glide_jack"
+states = ["passive"]
+pos = [71, 275]
+hit = [49.0, 253.0, 93.0, 297.0]
+
+[[controls]]
+id = "decay_jack"
+label = "Decay jack"
+kind = "socket"
+surface = "wheels"
+element = "wheels.decay_jack"
+states = ["passive"]
+pos = [210, 275]
+hit = [188.0, 253.0, 232.0, 297.0]
+
+[[controls]]
+id = "nameplate"
+label = "CA-72"
+kind = "plate"
+surface = "header"
+element = "header.nameplate"
+states = ["CA-72", "turning", "Model DEEZ"]
+pos = [252, 108]
+hit = [121.5, 67.08000000000004, 382.5, 148.92000000000007]
+
+[[controls]]
+id = "resize"
+label = "Resize"
+kind = "grip"
+surface = "strip"
+element = "strip.resize"
+states = ["rest", "hover", "drag"]
+pos = [3381, 1150]
+hit = [3354.0, 1123.0, 3408.0, 1177.0]
+
+[[controls]]
+id = "tooltip"
+label = "Control value"
+kind = "tooltip"
+surface = "tooltip"
+element = "tooltip.tooltip"
+states = ["hidden", "hover", "drag", "scroll"]
+pos = [707, 1054]
+hit = [555.0, 1022.0, 859.0, 1086.0]
+
+[[controls]]
+id = "poly"
+label = "Poly"
+kind = "switch"
+param = "poly"
+surface = "strip"
+element = "strip.poly"
+states = ["Off", "On"]
+pos = [379, 1132]
+hit = [333.0, 1104.0, 425.0, 1160.0]
+
+[[controls]]
+id = "voices_fewer"
+label = "−"
+kind = "button"
+surface = "strip"
+element = "strip.voices_fewer"
+states = ["decrement voices", "at limit"]
+pos = [657, 1132]
+hit = [634.0, 1104.0, 680.0, 1160.0]
+
+[[controls]]
+id = "voices_more"
+label = "+"
+kind = "button"
+surface = "strip"
+element = "strip.voices_more"
+states = ["increment voices", "at limit"]
+pos = [771, 1132]
+hit = [748.0, 1104.0, 794.0, 1160.0]
+
+[[controls]]
+id = "analog"
+label = "Analog"
+kind = "slider"
+param = "analog"
+surface = "strip"
+element = "strip.analog"
+states = ["minimum", "interpolated", "maximum"]
+pos = [1836, 1132]
+hit = [1619.0, 1107.0, 2053.0, 1157.0]
+
+[[controls]]
+id = "spread"
+label = "Spread"
+kind = "slider"
+param = "spread"
+surface = "strip"
+element = "strip.spread"
+states = ["minimum", "interpolated", "maximum"]
+pos = [2800, 1132]
+hit = [2583.0, 1107.0, 3017.0, 1157.0]
+
+[[controls]]
+id = "analog_switch"
+label = "Analog on/off"
+kind = "switch"
+surface = "strip"
+element = "strip.analog_switch"
+states = ["zero analog", "restore analog"]
+pos = [2264, 1132]
+hit = [2218.0, 1104.0, 2310.0, 1160.0]
+
+[[controls]]
+id = "spread_switch"
+label = "Spread on/off"
+kind = "switch"
+surface = "strip"
+element = "strip.spread_switch"
+states = ["zero spread", "restore spread"]
+pos = [3216, 1132]
+hit = [3170.0, 1104.0, 3262.0, 1160.0]
+
+[[controls]]
+id = "voices"
+label = "Voices"
+kind = "display"
+param = "voices"
+surface = "strip"
+element = "strip.voices"
+states = ["mono dim", "poly", "over budget", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
+pos = [714, 1132]
+hit = [682.0, 1108.0, 746.0, 1156.0]
+
+[[controls]]
+id = "analog_value"
+label = "Analog value"
+kind = "display"
+surface = "strip"
+element = "strip.analog_value"
+states = ["0 %", "live percentage"]
+pos = [2128, 1132]
+hit = [2080.0, 1108.0, 2176.0, 1156.0]
+
+[[controls]]
+id = "spread_value"
+label = "Spread value"
+kind = "display"
+surface = "strip"
+element = "strip.spread_value"
+states = ["0 %", "live percentage"]
+pos = [3088, 1132]
+hit = [3040.0, 1108.0, 3136.0, 1156.0]
+
+[[controls]]
+id = "realtime_hint"
+label = "Real-time capacity"
+kind = "display"
+surface = "strip"
+element = "strip.realtime_hint"
+states = ["unknown", "fits", "expect dropouts"]
+pos = [1142, 1132]
+hit = [832.0, 1108.0, 1452.0, 1156.0]

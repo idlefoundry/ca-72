@@ -1,0 +1,87 @@
+{
+  "panel": [3438, 1200],
+  "metres_per_unit": 0.00027,
+  "stages": [
+    ["CONTROL", 202, 365],
+    ["SOURCES", 729, 1080],
+    ["MIXER", 1405, 1710],
+    ["FILTER", 2030, 2350],
+    ["VCA", 2635, 2910],
+    ["MAIN OUT", 3150, 3399]
+  ],
+  "pipe": [[421, 223], [3350, 223]],
+  "flanges": [421, 1080, 1710, 2350, 2910, 3350],
+  "flow_arrows": [890, 1510, 2190, 2760, 3260],
+  "mixer_feed": [[1690, 918], [1690, 224]],
+  "mixer_branches": [[1550, 355], [1550, 486], [1550, 617], [1662, 742], [1662, 895]],
+  "external_feed": [[1125, 946], [1222, 946]],
+  "return": [[2838, 223], [2838, 313], [2871, 346], [2871, 993], [2845, 1019], [1151, 1019], [1125, 993], [1125, 946]],
+  "modulation": [
+    [[294, 836], [326, 820], [337, 752], [333, 562], [310, 523], [263, 516]],
+    [[263, 527], [293, 542], [299, 586], [286, 605], [264, 607]],
+    [[295, 573], [337, 601], [355, 668], [359, 924], [405, 985], [1690, 985], [1752, 938], [1774, 837]],
+    [[2264, 650], [2305, 629], [2320, 556], [2310, 458], [2264, 406]],
+    [[2445, 640], [2407, 620], [2387, 510], [2390, 391], [2412, 319], [2455, 283]]
+  ],
+  "positions": {
+    "tune": [123, 379], "glide": [261, 379], "mod_mix": [211, 516],
+    "osc_mod": [211, 607], "osc3_control": [915, 908],
+    "glide_on": [142, 275], "decay_on": [285, 275],
+    "pitch_wheel": [103, 798], "mod_wheel": [254, 798],
+    "glide_jack": [71, 275], "decay_jack": [210, 275],
+
+    "osc1_range": [515, 386], "osc2_range": [515, 577], "osc3_range": [515, 768],
+    "osc1_waveform": [929, 386], "osc2_waveform": [929, 577], "osc3_waveform": [929, 768],
+    "osc2_frequency": [722, 577], "osc3_frequency": [722, 768],
+
+    "osc1_volume": [1314, 355], "osc2_volume": [1314, 486], "osc3_volume": [1314, 617],
+    "noise_volume": [1314, 748], "ext_volume": [1314, 879],
+    "osc1_on": [1478, 355], "osc2_on": [1478, 486], "osc3_on": [1478, 617],
+    "noise_on": [1478, 748], "ext_on": [1478, 879],
+    "noise_type": [1611, 742], "overload": [1611, 895],
+
+    "cutoff": [1832, 388], "emphasis": [2030, 388], "contour_amount": [2210, 388],
+    "filter_attack": [1832, 652], "filter_decay": [2030, 652], "filter_sustain": [2210, 652],
+    "filter_mod": [1832, 837], "keyboard_control_1": [2030, 837], "keyboard_control_2": [2210, 837],
+
+    "loudness_attack": [2460, 580], "loudness_decay": [2635, 580], "loudness_sustain": [2805, 580],
+    "a440": [2635, 802],
+    "volume": [3048, 388], "main_output": [3258, 388],
+    "feedback": [3048, 596], "phones": [3258, 596],
+    "power": [3258, 822], "power_lamp": [3070, 822],
+
+    "nameplate": [252, 108], "resize": [3381, 1150], "tooltip": [707, 1054],
+    "poly": [379, 1132], "voices_fewer": [657, 1132], "voices": [714, 1132],
+    "voices_more": [771, 1132], "realtime_hint": [1142, 1132],
+    "analog": [1836, 1132], "analog_value": [2128, 1132], "analog_switch": [2264, 1132],
+    "spread": [2800, 1132], "spread_value": [3088, 1132], "spread_switch": [3216, 1132]
+  },
+  "legends": {
+    "osc_mod": "OSC MOD", "mod_mix": "MOD MIX", "mod_wheel": "MOD WHEEL",
+    "glide_on": "GLIDE", "decay_on": "DECAY", "osc3_control": "OSC 3 CONTROL",
+    "glide_jack": "", "decay_jack": "",
+    "osc1_range": "RANGE", "osc2_range": "RANGE", "osc3_range": "RANGE",
+    "osc1_waveform": "WAVEFORM", "osc2_waveform": "WAVEFORM", "osc3_waveform": "WAVEFORM",
+    "osc2_frequency": "FREQUENCY", "osc3_frequency": "FREQUENCY",
+    "osc1_volume": "", "osc2_volume": "", "osc3_volume": "", "noise_volume": "", "ext_volume": "",
+    "osc1_on": "", "osc2_on": "", "osc3_on": "", "noise_on": "", "ext_on": "",
+    "noise_type": "NOISE TYPE", "contour_amount": "CONTOUR AMT",
+    "filter_attack": "ATTACK", "filter_decay": "DECAY", "filter_sustain": "SUSTAIN",
+    "filter_mod": "FILTER MOD", "keyboard_control_1": "KEY TRACK 1", "keyboard_control_2": "KEY TRACK 2",
+    "loudness_attack": "ATTACK", "loudness_decay": "DECAY", "loudness_sustain": "SUSTAIN",
+    "cutoff": "CUTOFF", "volume": "VOLUME", "feedback": "FEEDBACK", "power_lamp": "PILOT", "tooltip": "", "nameplate": "",
+    "resize": "", "voices": "", "voices_fewer": "", "voices_more": "",
+    "analog_value": "", "analog_switch": "", "spread_value": "", "spread_switch": "", "realtime_hint": ""
+  },
+  "captions": [
+    [421, 422, "OSC 1"], [421, 613, "OSC 2"], [421, 804, "OSC 3"],
+    [1314, 286, "LEVEL"], [1478, 286, "ON / OFF"],
+    [1174, 355, "OSC 1"], [1174, 486, "OSC 2"], [1174, 617, "OSC 3"],
+    [1174, 748, "NOISE"], [1174, 879, "EXT IN"],
+    [2029, 539, "FILTER CONTOUR"], [2635, 468, "LOUDNESS CONTOUR"],
+    [2752, 280, "VOICE OUT"],
+    [1965, 994, "FEEDBACK RETURN TO EXTERNAL INPUT"],
+    [572, 964, "MODULATION"], [159, 1132, "PERFORMANCE"],
+    [578, 1144, "VOICES"], [1513, 1144, "ANALOG"], [2472, 1144, "SPREAD"]
+  ]
+}

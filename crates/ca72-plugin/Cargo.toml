@@ -48,6 +48,8 @@ x11 = { version = "2.21", features = ["xlib"] }
 [dev-dependencies]
 ca72-analysis.workspace = true
 ca72-rt.workspace = true
+serde.workspace = true
+toml = "0.7.8"
 
 [lints]
 workspace = true
