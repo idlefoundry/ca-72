@@ -330,8 +330,8 @@ param = ["ext_volume"]
 surface = "upper"
 element = "ext_volume"
 states = ["ext_volume: minimum", "ext_volume: interpolated", "ext_volume: maximum"]
-pos = [1340.0, 838.0]
-hit = [1278.0, 776.0, 1402.0, 900.0]
+pos = [1340.0, 810.0]
+hit = [1278.0, 748.0, 1402.0, 872.0]
 
 [[controls]]
 id = "feedback"
