@@ -109,9 +109,15 @@ pub struct Input {
     pub v: f64,
 }
 
+/// The external control input's resistor (oscillator 1's R38; R63 and R144 on oscillators 2
+/// and 3). Figure 9-3's 51.1K, against the keyboard's R27 51.1K with the scale trimmed to the
+/// keys, puts the rear jack at 0.987 octaves a volt; 50.5K (1 %, E192) puts it at 0.998, as
+/// the hardware reference's oscillators take a volt an octave (docs/calibration).
+pub const R_EXT: f64 = 50.5e3;
+
 /// Oscillator 1's summing resistors (Figure 9-3): bend R12, tune R21, keyboard R27,
-/// modulation R32, external R38, range R43.
-pub const OSC1_INPUT_R: [f64; 6] = [150e3, 560e3, 51.1e3, 51.1e3, 51.1e3, 15e3];
+/// modulation R32, external R38 ([`R_EXT`]), range R43.
+pub const OSC1_INPUT_R: [f64; 6] = [150e3, 560e3, 51.1e3, 51.1e3, R_EXT, 15e3];
 
 /// The converter's solved state: the collector current and the node voltages the lab
 /// compares with ngspice.
@@ -139,7 +145,7 @@ impl ExpoCircuit {
     /// The part of IC1's output voltage that the inputs' current `i_in`, the + input's
     /// source and the trimmer chain set, V: the converter's collector current depends on it
     /// and the ramp's voltage alone (the rest of IC1's output follows the tail's current),
-    /// so one table in it serves every setting of the panel (DMM, Potato: [`ConverterTable`]).
+    /// so one table in it serves every setting of the panel (Potato: [`ConverterTable`]).
     pub fn drive_u(&self, i_in: f64, celsius: f64) -> f64 {
         let r20 = self.r20 * (1.0 + self.tc20 * (celsius - 25.0));
         let v_sum = self.v_sum();
@@ -255,7 +261,7 @@ impl ExpoCircuit {
     }
 }
 
-/// Potato's converter (DMM): the exponential transistor's collector current's logarithm
+/// Potato's converter: the exponential transistor's collector current's logarithm
 /// against [`ExpoCircuit::drive_u`], with the ramp at 0 V and at -4 V (the timing current's
 /// two points), on 4096 points by the full solve, for one converter's trims and temperature;
 /// cubic between them. It spans collector currents from 1e-11 to 2e-3 A (past the audio

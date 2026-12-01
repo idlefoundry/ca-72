@@ -1,8 +1,8 @@
-# Plan: a circuit-derived Minimoog Model D (milestone MM)
+# Plan: a circuit-derived Minimoog Model D
 
 The owner's request of 2026-09-28: a complete, playable software Minimoog Model D of about
 1972-73, derived from its circuit, component models and calibration documents, not
-sampled and not voiced by ear. Decisions are recorded in `docs/history.md` under DMM.
+sampled and not voiced by ear. Decisions are recorded in `docs/history.md`.
 
 ## Three concerns, kept apart
 
@@ -10,7 +10,7 @@ sampled and not voiced by ear. Decisions are recorded in `docs/history.md` under
 |---|---|---|
 | A. Circuit specification | `docs/circuit/`, `circuits/boards/`, `circuits/models/` | What is modelled: sources, revision manifest, transcribed netlists, device models with provenance |
 | B. Offline reference | `crates/ca72-spice`, `crates/ca72-lab` (`ca72-lab`) | ngspice 47 runs of the netlists: operating points, calibration, waveforms, reference data |
-| C. Real-time implementation | `crates/ca72`, then modules in `daw-patch` | Models derived from the circuit, tested against B; the instrument as a DAW device |
+| C. Real-time implementation | `crates/ca72`, then modules in the DAW's patch library | Models derived from the circuit, tested against B; the instrument as a device of the DAW it was developed in |
 
 Why ngspice for B: a mature, open, batch-scriptable circuit simulator with Gummel-Poon
 BJTs, JFETs and diodes, adaptive time steps and convergence aids; independent of our own
@@ -20,7 +20,7 @@ accurate enough; ngspice stays the reference.
 
 ## Stages
 
-Each stage ends with tests that pass and its evidence recorded (`docs/reports/MM.md`).
+Each stage ends with tests that pass and its evidence recorded (in the DAW's reports).
 
 0. **Sources and specification** (started): source index, revision manifest, board 1
    transcription. *Accept when* every board 1 part traces to a drawing and the parts list,
@@ -62,22 +62,22 @@ Each stage ends with tests that pass and its evidence recorded (`docs/reports/MM
    5.35, 5.36 and 5.37 met. The regulators transcribed and measured: under 48 milliohm and
    78 dB of ripple rejection, so the rails stay ideal (A1). The headphone amplifier is left
    out (the owner's direction).
-6. **The instrument in the DAW**: a patch device of circuit-section modules (DESIGN 11.2),
-   a monophonic voice mode (lowest-note priority, single triggering), MIDI mapping of
-   keys, wheels and panel controls, reachable from the command bus, CLI and MCP; renders
-   of one-, two- and three-oscillator patches. **Voice v0** (2026-09-28; voice.md):
-   the keyboard circuit, the three oscillators, the mixer's bus, the filter with its
-   control node, the VCA and the contours wired as the instrument, played from patch files by `ca72-lab
-   play`; tested for its first trigger, pitch, release, lowest-note priority, single
-   triggering and GLIDE. Board 3 and the wheels joined it (2026-09-28), with timed moves
-   of any control in a patch. **The external input, the A-440 and the filter's factory
-   calibration** (2026-09-29; board4.md). **The patch device** (2026-09-29; voice.md, "In
-   the DAW"): `minimoog`, 43 parameters, reachable from the bus, CLI and MCP, one
-   keyboard-taking instance (lowest-note priority), the side chain as the external input.
-   **The panel** (the owner's request, 2026-09-29): a 1:1 recreation of the Model D's front
-   panel and left hand controller as its editor, every control wired to its parameter,
-   adjudicated by a critic agent: done (five rounds, the critic's verdict MATCH; left out:
-   the Moog trademark on the name board, the owner's call).
+6. **The instrument in the DAW**: one of the DAW's patch devices, of circuit-section
+   modules; a monophonic voice mode (lowest-note priority, single triggering), MIDI mapping
+   of keys, wheels and panel controls, reachable from the command bus, CLI and MCP; renders
+   of one-, two- and three-oscillator patches. **Voice v0** (2026-09-28; voice.md): the
+   keyboard circuit, the three oscillators, the mixer's bus, the filter with its control
+   node, the VCA and the contours wired as the instrument, played from patch files by
+   `ca72-lab play`; tested for its first trigger, pitch, release, lowest-note priority,
+   single triggering and GLIDE. Board 3 and the wheels joined it (2026-09-28), with timed
+   moves of any control in a patch. **The external input, the A-440 and the filter's
+   factory calibration** (2026-09-29; board4.md). **The patch device** (2026-09-29;
+   voice.md, "In the DAW"): `minimoog`, 43 parameters, reachable from the bus, CLI and MCP,
+   one keyboard-taking instance (lowest-note priority), the side chain as the external
+   input. **The panel** (the owner's request, 2026-09-29): a 1:1 recreation of the Model
+   D's front panel and left hand controller as its editor, every control wired to its
+   parameter, adjudicated by a critic agent: done (five rounds, the critic's verdict MATCH;
+   left out: the Moog trademark on the name board, the owner's call).
 7. **Validation and performance**: the owner's recordings (qualitative); numerical and
    aliasing studies; benchmarks (after the owner has checked the sound). **Performance**
    (2026-09-29, at the owner's request): two passes, 3.8 times faster within 2.6e-8 of the
@@ -85,7 +85,8 @@ Each stage ends with tests that pass and its evidence recorded (`docs/reports/MM
    times not reached and not reachable without changing the output (numerics.md,
    "Performance").
 8. **Quality modes** (the owner's direction, 2026-09-29; history.md, "Three quality
-   modes"): No Compromises (within 1e-7 of full scale; one instance in real time at
+   modes"): No Compromises (within 1e-7 of full scale, retired as an acceptance standard on
+   2026-10-30: decisions.md R-TRIPWIRE; one instance in real time at
    256-frame blocks in the worst case, the external input and CV included), High Fidelity
    (the difference below -120 dBFS, pitch within 0.01 cent), Potato (a hundred fully
    automated instances). First: the owner's comparison with recordings, a worst-case

@@ -7,10 +7,12 @@ use vst3_sys::vst::IComponentHandler;
 
 use crate::prelude::{
     GuiContext, InitContext, ParamPtr, PluginApi, PluginNoteEvent, PluginState, ProcessContext,
-    Transport, Vst3Plugin,
+    ProcessMode, Transport, Vst3Plugin,
 };
 
 use super::inner::{Task, WrapperInner};
+use crate::event_loop::EventLoop;
+use crate::wrapper::util::OwnParamChange;
 
 /// An [`InitContext`] implementation for the wrapper.
 ///
@@ -41,6 +43,10 @@ pub(crate) struct WrapperProcessContext<'a, P: Vst3Plugin> {
     pub(super) inner: &'a WrapperInner<P>,
     pub(super) input_events_guard: AtomicRefMut<'a, VecDeque<PluginNoteEvent<P>>>,
     pub(super) output_events_guard: AtomicRefMut<'a, VecDeque<PluginNoteEvent<P>>>,
+    /// The parameters the plugin sets itself, for the host's output parameter changes, and
+    /// whether the host gave a queue for them (PATCHES.md, change 10).
+    pub(super) own_param_changes_guard: AtomicRefMut<'a, Vec<OwnParamChange>>,
+    pub(super) host_listens: bool,
     pub(super) transport: Transport,
 }
 
@@ -101,6 +107,10 @@ impl<P: Vst3Plugin> ProcessContext<P> for WrapperProcessContext<'_, P> {
         &self.transport
     }
 
+    fn process_mode(&self) -> ProcessMode {
+        self.inner.current_process_mode.load()
+    }
+
     fn next_event(&mut self) -> Option<PluginNoteEvent<P>> {
         self.input_events_guard.pop_front()
     }
@@ -116,6 +126,34 @@ impl<P: Vst3Plugin> ProcessContext<P> for WrapperProcessContext<'_, P> {
     fn set_current_voice_capacity(&self, _capacity: u32) {
         // This is only supported by CLAP
     }
+
+    fn set_parameter_normalized(&mut self, param: ParamPtr, normalized: f32, timing: u32) -> bool {
+        let Some(&hash) = self.inner.param_ptr_to_hash.get(&param) else {
+            nih_debug_assert_failure!("Unknown parameter: {:?}", param);
+            return false;
+        };
+        // As the host's automation is set during a process call: the value, its smoother, and
+        // the editor told.
+        let sample_rate = self
+            .inner
+            .current_buffer_config
+            .load()
+            .map(|c| c.sample_rate);
+        self.inner
+            .set_normalized_value_by_hash(hash, normalized, sample_rate);
+        let changes = &mut self.own_param_changes_guard;
+        if !self.host_listens || changes.len() >= changes.capacity() {
+            return false;
+        }
+        changes.push(OwnParamChange {
+            hash,
+            timing,
+            // SAFETY: the pointer is one of the plugin's own parameters (`param_ptr_to_hash`),
+            // which live as long as the wrapper.
+            normalized: unsafe { param.unmodulated_normalized_value() },
+        });
+        true
+    }
 }
 
 impl<P: Vst3Plugin> GuiContext for WrapperGuiContext<P> {
@@ -124,11 +162,31 @@ impl<P: Vst3Plugin> GuiContext for WrapperGuiContext<P> {
     }
 
     fn request_resize(&self) -> bool {
+        // On the GUI thread the host answers at once: its answer is returned, so an editor can
+        // show itself another way where the host will not resize it (PATCHES.md, change 4).
+        // Elsewhere (Linux, where baseview runs the editor on a thread of its own) the request
+        // waits for the GUI thread, and its answer is not known.
+        let on_gui_thread = self
+            .inner
+            .event_loop
+            .borrow()
+            .as_ref()
+            .is_some_and(|event_loop| event_loop.is_main_thread());
+        if on_gui_thread {
+            return match &*self.inner.plug_view.read() {
+                // SAFETY: this is the GUI thread, which `request_resize()` needs.
+                Some(plug_view) => unsafe { plug_view.request_resize() },
+                None => false,
+            };
+        }
+
         let task_posted = self.inner.schedule_gui(Task::RequestResize);
         nih_debug_assert!(task_posted, "The task queue is full, dropping task...");
 
-        // TODO: We don't handle resize request failures right now. In practice this should however
-        //       not happen.
+        task_posted
+    }
+
+    fn resize_response_will_follow(&self) -> bool {
         true
     }
 
@@ -161,14 +219,23 @@ impl<P: Vst3Plugin> GuiContext for WrapperGuiContext<P> {
         match &*self.inner.component_handler.borrow() {
             Some(handler) => match self.inner.param_ptr_to_hash.get(&param) {
                 Some(hash) => {
-                    // Only update the parameters manually if the host is not processing audio. If
-                    // the plugin is currently processing audio, the host will pass this change back
-                    // to the plugin in the audio callback. This also prevents the values from
-                    // changing in the middle of the process callback, which would be unsound.
-                    // FIXME: So this doesn't work for REAPER, because they just silently stop
-                    //        processing audio when you bypass the plugin. Great. We can add a time
-                    //        based heuristic to work around this in the meantime.
-                    if !self.inner.is_processing.load(Ordering::SeqCst) {
+                    // While the host processes audio, the value is not changed here, so that it
+                    // never changes in the middle of a process call: the edit is held, and the
+                    // next process call sets it at its start (PATCHES.md, change 12). Until then
+                    // it is the value the controller reports, since a host may read it back as
+                    // the gesture ends and send that to the processor: Cubase 15 does, within
+                    // `endEdit()`, and the value from before the edit undid it. Upstream left the
+                    // value to the host's echo of the edit, which a host that stops processing
+                    // without saying so (REAPER, bypassing the plugin) never sends.
+                    if self.inner.is_processing.load(Ordering::SeqCst) {
+                        self.inner.hold_edit(*hash, normalized);
+                        // A host that has stopped calling `process()` without saying so (REAPER,
+                        // a silent track while its transport is stopped) would leave the edit
+                        // held for a call that does not come, and the editor would draw the value
+                        // from before it (issue #146). It is set now, with any edit held before
+                        // it, so that none is set over it later (PATCHES.md, change 17).
+                        self.inner.set_held_edits_if_host_stopped();
+                    } else {
                         self.inner.set_normalized_value_by_hash(
                             *hash,
                             normalized,
@@ -202,6 +269,10 @@ impl<P: Vst3Plugin> GuiContext for WrapperGuiContext<P> {
         match &*self.inner.component_handler.borrow() {
             Some(handler) => match self.inner.param_ptr_to_hash.get(&param) {
                 Some(hash) => {
+                    // The gesture's edits held while the host still called, if it has stopped
+                    // since (PATCHES.md, change 17)
+                    self.inner.set_held_edits_if_host_stopped();
+
                     handler.end_edit(*hash);
                 }
                 None => nih_debug_assert_failure!("Unknown parameter: {:?}", param),
@@ -227,5 +298,14 @@ impl<P: Vst3Plugin> GuiContext for WrapperGuiContext<P> {
 
     fn set_state(&self, state: PluginState) {
         self.inner.set_state_object_from_gui(state)
+    }
+
+    fn idle(&self) {
+        // Edits held while the host still called, a gesture's last among them, if it has
+        // stopped since: no process call and no further edit may come to set them (PATCHES.md,
+        // change 17). The flag first, so that a frame with nothing held reads no clock.
+        if self.inner.any_held_edit.load(Ordering::Relaxed) {
+            self.inner.set_held_edits_if_host_stopped();
+        }
     }
 }

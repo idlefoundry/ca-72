@@ -65,7 +65,11 @@ fn sweep(quality: Quality) -> Vec<(i32, f64, f64)> {
 
 #[test]
 fn every_midi_note_continues_the_keyboards_scale() {
-    for quality in [Quality::NoCompromises, Quality::Potato] {
+    for quality in [
+        Quality::NoCompromises,
+        Quality::HighFidelity,
+        Quality::Potato,
+    ] {
         let rows = sweep(quality);
         let at = |n: i32| rows[n as usize];
         // The string's volts a key, from the instrument's own keys (F to C).
@@ -218,7 +222,11 @@ fn the_oscillators_limits_at_the_ranges_ends() {
         let mut lines = String::new();
         for (range, notes, octaves) in [
             (Range::R2, [96, 108, 115, 120, 124, 127], 2.0),
-            (Range::Lo, [0, 12, 24, 36, 0, 0], -7.0),
+            (
+                Range::Lo,
+                [0, 12, 24, 36, 0, 0],
+                2.0 - ca72::tuning::LO_BELOW_2,
+            ),
         ] {
             let mut panel = Panel::default();
             panel.osc[0].range = range;

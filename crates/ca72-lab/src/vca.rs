@@ -13,7 +13,7 @@ use std::path::Path;
 pub struct VcaBench {
     /// The loudness contour's voltage at pin 9 (into R59).
     pub cont: f64,
-    /// R2, R8 (= R28) and R40: Folkman's July 1973 values by default (history.md, DMM).
+    /// R2, R8 (= R28) and R40: Folkman's July 1973 values by default (history.md).
     pub r2: f64,
     pub r8: f64,
     pub r40: f64,

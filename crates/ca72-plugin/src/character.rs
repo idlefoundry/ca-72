@@ -1,11 +1,12 @@
-//! The plug-in's character (decisions.md, "ANALOG and SPREAD"; the same as DAW-v3's, DMM):
-//! ANALOG, each voice its own parts and its oscillators' and cutoff's slow movements, and
+//! The plug-in's character (decisions.md, "ANALOG and SPREAD"; the same as that of the DAW's
+//! instrument built on the same model):
+//! ENTROPY, each voice its own parts and its oscillators' and cutoff's slow movements, and
 //! SPREAD, where a voice sits in the stereo field. Neither is the instrument's; at 0 neither
-//! does anything (the circuit as drawn).
+//! adds any offsets (the circuit as drawn; R-ENTROPY-FLOOR).
 
-/// ANALOG's figures at 100 %: the standard deviations of a voice's own tolerances, and of
+/// ENTROPY's figures at 100 %: the standard deviations of a voice's own tolerances, and of
 /// its oscillators' movements.
-pub mod analog {
+pub mod entropy {
     /// Each oscillator's tuning off its calibration, cents.
     pub const CENTS: f64 = 4.0;
     /// Each oscillator's slow drift, cents, wandering with this time constant, s.
@@ -28,9 +29,9 @@ pub mod analog {
 const OSCILLATORS: usize = 3;
 const KNOBS: usize = 10;
 
-/// Where voice `k` sits at full SPREAD: the first in the centre, then out to either side in
-/// turn, a chord of any size spread evenly-ish (the quarters, then an eighth).
-const PANS: [f64; 10] = [0.0, -1.0, 1.0, -0.5, 0.5, -0.75, 0.75, -0.25, 0.25, -0.125];
+/// Where SCATTER puts the voices POLY plays at full SPREAD, and the pan law that puts each
+/// there as loud: plugin-kit's (its K6; the CA-74's R27 and R30; here decisions.md R45).
+pub use plugin_kit_stereo::place::{Placement, pan_gains};
 
 /// A voice's character: its own tolerances, drawn once from its seed, its oscillators' and
 /// cutoff's movements, and where it sits in the stereo field.
@@ -39,20 +40,26 @@ pub struct Character {
     /// How many oscillators and knobs the instrument has.
     oscillators: usize,
     knobs: usize,
-    /// Per unit of ANALOG (standard normal draws): each oscillator's tuning, the cutoff,
+    /// Per unit of ENTROPY (standard normal draws): each oscillator's tuning, the cutoff,
     /// and the knobs (each instrument's own list).
     tune: [f64; OSCILLATORS],
     cutoff: f64,
     knob: [f64; KNOBS],
     /// The drifts (standard normal, moving: the oscillators', then the cutoff's), the
-    /// wavers (in cents at full ANALOG), the noise generator, samples to the next drift
+    /// wavers (in cents at full ENTROPY), the noise generator, samples to the next drift
     /// step.
     drift: [f64; OSCILLATORS + 1],
     waver: [f64; OSCILLATORS],
     rng: u64,
     count: u32,
-    /// Where the voice sits at full SPREAD, -1 (left) to 1 (right).
-    pan: f64,
+    /// Which voice it is, for its place among the voices played (SPREAD's).
+    voice: usize,
+    /// The rate the movements' constants below are for, and they: the drift's step and its
+    /// noise's share, the waver's pole and its noise's scale (worked out once a rate, not
+    /// each sample: the same values).
+    rate: f64,
+    drift_ab: (f64, f64),
+    waver_ws: (f64, f64),
 }
 
 impl Character {
@@ -74,7 +81,10 @@ impl Character {
             // (Never zero, as xorshift needs.)
             rng: (seed ^ 0x5EED_0FA1_A106_0000) | 1,
             count: 0,
-            pan: PANS[voice % PANS.len()],
+            voice,
+            rate: f64::NAN,
+            drift_ab: (0.0, 0.0),
+            waver_ws: (0.0, 0.0),
         };
         for k in 0..oscillators {
             c.tune[k] = c.normal();
@@ -106,20 +116,29 @@ impl Character {
     }
 
     /// Knob `k`'s rotation `x` (0..1) with this voice's tolerance, by `amount` (0..1) of
-    /// ANALOG.
+    /// ENTROPY.
     pub fn knob(&self, k: usize, x: f64, amount: f64) -> f64 {
-        (x + amount * analog::KNOB * self.knob[k.min(self.knobs.max(1) - 1)]).clamp(0.0, 1.0)
+        (x + amount * entropy::KNOB * self.knob[k.min(self.knobs.max(1) - 1)]).clamp(0.0, 1.0)
     }
 
-    /// One output sample's offsets, by `amount` (0..1) of ANALOG, at `rate` Hz: each
+    /// One output sample's offsets, by `amount` (0..1) of ENTROPY, at `rate` Hz: each
     /// oscillator's off its calibration, cents (its tolerance, drift and waver), and the
     /// cutoff's, octaves (its tolerance and drift).
     pub fn offsets(&mut self, amount: f64, rate: f64) -> ([f64; OSCILLATORS], f64) {
+        if rate.to_bits() != self.rate.to_bits() {
+            self.rate = rate;
+            let a = libm::exp(-f64::from(entropy::STEP) / (rate * entropy::DRIFT_TAU));
+            self.drift_ab = (a, libm::sqrt(1.0 - a * a));
+            let w = libm::exp(-std::f64::consts::TAU * entropy::WAVER_HZ / rate);
+            self.waver_ws = (
+                w,
+                entropy::WAVER_CENTS * libm::sqrt(12.0 * (1.0 + w) / (1.0 - w)),
+            );
+        }
         if self.count == 0 {
             // The drifts' next step: each a mean-reverting random walk, its spread one.
-            self.count = analog::STEP;
-            let a = libm::exp(-f64::from(analog::STEP) / (rate * analog::DRIFT_TAU));
-            let b = libm::sqrt(1.0 - a * a);
+            self.count = entropy::STEP;
+            let (a, b) = self.drift_ab;
             for k in 0..=self.oscillators {
                 // (Four uniforms: near enough normal, at a quarter of the cost.)
                 let g = (self.uniform() + self.uniform() + self.uniform() + self.uniform())
@@ -129,8 +148,7 @@ impl Character {
         }
         self.count -= 1;
         // The waver: white noise through a one-pole low-pass, scaled to its spread.
-        let w = libm::exp(-std::f64::consts::TAU * analog::WAVER_HZ / rate);
-        let scale = analog::WAVER_CENTS * libm::sqrt(12.0 * (1.0 + w) / (1.0 - w));
+        let (w, scale) = self.waver_ws;
         for k in 0..self.oscillators {
             let x = self.uniform() * scale;
             self.waver[k] = w * self.waver[k] + (1.0 - w) * x;
@@ -138,31 +156,81 @@ impl Character {
         let mut cents = [0.0; OSCILLATORS];
         for (k, c) in cents.iter_mut().enumerate().take(self.oscillators) {
             *c = amount
-                * (analog::CENTS * self.tune[k]
-                    + analog::DRIFT_CENTS * self.drift[k]
+                * (entropy::CENTS * self.tune[k]
+                    + entropy::DRIFT_CENTS * self.drift[k]
                     + self.waver[k]);
         }
         let d = self.drift[self.oscillators];
         (
             cents,
-            amount * (analog::CUTOFF * self.cutoff + analog::CUTOFF_DRIFT * d),
+            amount * (entropy::CUTOFF * self.cutoff + entropy::CUTOFF_DRIFT * d),
         )
     }
 
-    /// The gains (left, right) that put the voice in its place, by `spread` (0..1) of
-    /// SPREAD, by a pan law that keeps both channels whole at the centre (as at 0).
-    pub fn gains(&self, spread: f64) -> (f32, f32) {
-        if spread > 0.0 {
-            pan_gains(0.5 + 0.5 * spread * self.pan)
-        } else {
-            (1.0, 1.0)
-        }
+    /// How far out DOUBLE's pair of this voice sits, as `placement` has it among `voices`
+    /// ([`Placement::pair`]).
+    pub fn pair(&self, placement: Placement, voices: usize) -> f64 {
+        placement.pair(self.voice, voices)
+    }
+
+    /// The gains (left, right) that put the voice in its place, as `placement` has it among
+    /// `voices`, by `spread` (0..1) of SPREAD, in its side's band by `inner` (0..1) of INNER
+    /// ([`pan_gains`]; both whole at SPREAD 0).
+    pub fn gains(
+        &self,
+        spread: f64,
+        inner: f64,
+        placement: Placement,
+        voices: usize,
+    ) -> (f32, f32) {
+        plugin_kit_stereo::place::voice_gains(spread, inner, placement, self.voice, voices)
     }
 }
 
-/// The pan law: at `pan` (0 left, 0.5 centre, 1 right) each side's gain, both whole at the
-/// centre (DAW-v3's, so the two sound alike).
-pub fn pan_gains(pan: f64) -> (f32, f32) {
-    let p = pan.clamp(0.0, 1.0);
-    ((2.0 * (1.0 - p)).min(1.0) as f32, (2.0 * p).min(1.0) as f32)
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// R-ENTROPY-FLOOR: the three contributions at 0.2.6's minimum, sampled separately
+    /// so the fixed tuning spread cannot be mistaken for movement during a held note.
+    #[test]
+    fn the_legacy_pitch_floor_is_tuning_drift_and_waver() {
+        let mut sum = [0.0; 3];
+        let mut squares = [0.0; 3];
+        let mut count = 0.0;
+        for seed in 1..=64 {
+            let mut c = Character::new(seed, 0, 3, 6);
+            for sample in 0..96_000 {
+                let (cents, _) = c.offsets(0.75, 48_000.0);
+                if sample < 48_000 {
+                    continue;
+                }
+                for (k, cents) in cents.into_iter().enumerate() {
+                    let parts = [
+                        0.75 * entropy::CENTS * c.tune[k],
+                        0.75 * entropy::DRIFT_CENTS * c.drift[k],
+                        0.75 * c.waver[k],
+                    ];
+                    assert!((parts.iter().sum::<f64>() - cents).abs() < 1e-14);
+                    for i in 0..3 {
+                        sum[i] += parts[i];
+                        squares[i] += parts[i] * parts[i];
+                    }
+                    count += 1.0;
+                }
+            }
+        }
+        let sd: [f64; 3] =
+            std::array::from_fn(|i| (squares[i] / count - (sum[i] / count).powi(2)).sqrt());
+        eprintln!(
+            "legacy floor, cents SD: tuning {}, drift {}, waver {}",
+            sd[0], sd[1], sd[2]
+        );
+        for (got, nominal) in sd.into_iter().zip([3.0, 2.25, 0.3]) {
+            assert!(
+                (0.8 * nominal..1.2 * nominal).contains(&got),
+                "{got} for {nominal}"
+            );
+        }
+    }
 }

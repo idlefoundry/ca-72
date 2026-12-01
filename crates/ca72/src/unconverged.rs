@@ -1,10 +1,10 @@
-//! The model's iterative solves that stopped at their cap without converging (DMM), counted
+//! The model's iterative solves that stopped at their cap without converging, counted
 //! on each thread by solver; tests require none. Such a solve leaves its last iterate, which
 //! can be off by more than its tolerance: No Compromises' contours held their transistors'
 //! steps to 0.2 V and stopped short 447 times in the worst case's 3 s (up to 5e-6 V at the
 //! contours) before this counted them. The nodal solver's failures are counted by the
-//! circuits that own one (`failed`); Potato's filter stops at two iterations by design and
-//! is not counted.
+//! circuits that own one (`failed`); the circuit's HI filter stops at two iterations by design
+//! and is not counted. The LO ladder's bounded nonlinear loop is counted.
 
 use std::cell::Cell;
 
@@ -17,6 +17,8 @@ pub enum Solver {
     ContourTransistor,
     /// The contours' decay step (the capacitor and the sustain node).
     ContourDecay,
+    /// V-trig and the contours' sections solved together while V-trig moves.
+    ContourCoupling,
     /// A junction behind a resistance (`devices::series_junction_from`).
     SeriesJunction,
     /// A differential pair behind its drop (`devices::degenerated_from`, `_warm_to`).
@@ -31,17 +33,18 @@ pub enum Solver {
     Converter,
     /// The filter's control node and ladder current (`vcf::root`, `FilterExpo::q28`).
     FilterNode,
-    /// The filter's loop (Newton's method each step), outside Potato.
+    /// The filter's loop (Newton's method each step), including LO's fitted ladder.
     FilterLoop,
 }
 
-const N: usize = 10;
+const N: usize = 11;
 
 /// The solvers' names, in [`Solver`]'s order.
 pub const NAMES: [&str; N] = [
     "contour root",
     "contour transistor",
     "contour decay",
+    "contour coupling",
     "series junction",
     "degenerated pair",
     "junctions",

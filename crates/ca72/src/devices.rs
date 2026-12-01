@@ -82,7 +82,7 @@ pub fn degenerated(a: f64, b: f64, two_vt: f64) -> (f64, f64) {
 }
 
 /// [`degenerated`] from a warm start `z` (the same pair's last solution; NaN for none),
-/// which it updates: the same solution to its tolerance in fewer steps (DMM, performance).
+/// which it updates: the same solution to its tolerance in fewer steps (performance).
 pub fn degenerated_from(a: f64, b: f64, two_vt: f64, z: &mut f64) -> (f64, f64) {
     let mut x = if z.is_finite() {
         *z
@@ -116,7 +116,7 @@ pub fn degenerated_from(a: f64, b: f64, two_vt: f64, z: &mut f64) -> (f64, f64) 
 
 /// A pair's warm start for [`degenerated_warm`]: its last solution, and an anchor, a point
 /// whose tanh was taken exactly (libm) near which tanh follows from the anchor's by the
-/// addition formula (DMM, performance).
+/// addition formula (performance).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct PairWarm {
     z: f64,
@@ -135,8 +135,9 @@ impl PairWarm {
     /// tanh(u): within 0.01 of the anchor from the anchor's exact value,
     /// tanh(a + d) = (tanh a + tanh d) / (1 + tanh a tanh d) with tanh d to its d^7 term
     /// (what that leaves is under 3e-18 of tanh d), within an ulp or two of libm's; farther,
-    /// libm's, which becomes the anchor. Every value comes from an exact anchor, so the
-    /// rounding does not accumulate.
+    /// libm's (inside a High Fidelity or Potato tick the fast one, within 2e-14 of it:
+    /// decisions.md R13), which becomes the anchor. Every value comes from an exact anchor,
+    /// so the rounding does not accumulate.
     fn tanh(&mut self, u: f64) -> f64 {
         let d = u - self.at;
         if d.abs() < 0.01 {
@@ -144,7 +145,7 @@ impl PairWarm {
             let td = d * (1.0 - d2 * (1.0 / 3.0 - d2 * (2.0 / 15.0 - d2 * (17.0 / 315.0))));
             (self.t + td) / (1.0 + self.t * td)
         } else {
-            let t = crate::ulp::tanh(u);
+            let t = crate::ulp::tanh_in_tick(u);
             self.at = u;
             self.t = t;
             t
@@ -158,8 +159,8 @@ pub fn degenerated_warm(a: f64, b: f64, two_vt: f64, w: &mut PairWarm) -> (f64, 
     degenerated_warm_to(a, b, two_vt, w, 1e-15)
 }
 
-/// [`degenerated_warm`] to a relative tolerance `tol` of its Newton step (Potato's looser;
-/// DMM).
+/// [`degenerated_warm`] to a relative tolerance `tol` of its Newton step (Potato's
+/// looser).
 pub fn degenerated_warm_to(a: f64, b: f64, two_vt: f64, w: &mut PairWarm, tol: f64) -> (f64, f64) {
     let mut x = if w.z.is_finite() {
         w.z
@@ -248,7 +249,7 @@ pub fn series_junction(v: f64, r: f64, law: impl Fn(f64) -> (f64, f64)) -> (f64,
 /// from a guess far on the forward side). A residual of exactly zero is the root, and a
 /// Newton point on the bracket's end is inside it: the root sits within rounding of an end
 /// whenever the junction carries next to nothing, and rejecting the point there sent the
-/// solve bisecting away from the root it had found (DMM, performance: tens of iterations
+/// solve bisecting away from the root it had found (performance: tens of iterations
 /// to one or two, the root now exact where it was within 1e-13 V).
 pub fn series_junction_from(
     v: f64,
@@ -303,8 +304,8 @@ pub fn junction_capacitance(cj: f64, vj: f64, m: f64, v: f64) -> f64 {
     JunctionCapacitance::new(cj, vj, m).at(v)
 }
 
-/// [`junction_capacitance`] for one junction, its constant factor taken once (DMM,
-/// performance: the same values).
+/// [`junction_capacitance`] for one junction, its constant factor taken once
+/// (performance: the same values).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct JunctionCapacitance {
     cj: f64,
@@ -391,7 +392,7 @@ impl BjtAt {
     /// base-charge factor qb (Gummel-Poon, VAR infinite): Ic = I_f / qb with
     /// qb = q1 (1 + sqrt(1 + 4 q2)) / 2, q1 = 1 / (1 - Vbc/VAF), q2 = I_f / IKF. With
     /// I_f = Ic qb that is (2 qb / q1 - 1)^2 = 1 + 4 Ic qb / IKF, whose root is
-    /// qb = q1 (1 + q1 Ic / IKF): solved in closed form (DMM, performance: six fixed-point
+    /// qb = q1 (1 + q1 Ic / IKF): solved in closed form (performance: six fixed-point
     /// passes gave the same to rounding at the ladder's currents, within 1e-12 at 1 mA).
     fn transport(&self, ic: f64, vbc: f64, vaf: f64) -> (f64, f64) {
         let q1 = 1.0 / (1.0 - vbc / vaf);
@@ -461,10 +462,9 @@ impl BjtAt {
     /// Newton's method on a circuit); the exponentials are capped at e^80.
     pub fn currents_d(&self, vbe: f64, vbc: f64, vaf: f64) -> Currents {
         // `exp(x)` and `expm1(x)` from one exponential where they agree to an ulp (away
-        // from 0, where `exp(x) - 1` loses nothing), both evaluated only near 0 (DMM,
-        // performance).
-        let exp_expm1 = |x: f64| {
-            let e = crate::ulp::exp(x);
+        // from 0, where `exp(x) - 1` loses nothing), both evaluated only near 0
+        // (performance).
+        let exp_expm1 = |x: f64, e: f64| {
             if x.abs() < 0.5 {
                 (e, crate::ulp::expm1(x))
             } else {
@@ -472,10 +472,12 @@ impl BjtAt {
             }
         };
         let (xf, xr) = ((vbe / self.vt).min(80.0), (vbc / self.vt).min(80.0));
-        let (ef, em1f) = exp_expm1(xf);
+        let xe = (vbe / (self.ne * self.vt)).min(80.0);
+        let [ef, er, ee] = crate::ulp::exp_lanes([xf, xr, xe]);
+        let (ef, em1f) = exp_expm1(xf, ef);
         let i_f = self.is * em1f;
         let di_f = self.is * ef / self.vt;
-        let (er, em1r) = exp_expm1(xr);
+        let (er, em1r) = exp_expm1(xr, er);
         let i_r = self.is * em1r;
         let di_r = self.is * er / self.vt;
         let q1 = 1.0 / (1.0 - vbc / vaf);
@@ -488,8 +490,7 @@ impl BjtAt {
             0.0
         };
         let dqb_r = 0.5 * (1.0 + sq) * dq1;
-        let xe = (vbe / (self.ne * self.vt)).min(80.0);
-        let (ee, em1e) = exp_expm1(xe);
+        let (ee, em1e) = exp_expm1(xe, ee);
         let ib = i_f / self.bf + self.ise * em1e + i_r / self.br;
         let dib = [
             di_f / self.bf + self.ise * ee / (self.ne * self.vt),
@@ -501,7 +502,13 @@ impl BjtAt {
             di_f / qb - net * dqb_f / (qb * qb),
             -di_r / qb - net * dqb_r / (qb * qb) - di_r / self.br,
         ];
-        Currents { ic, ib, dic, dib }
+        Currents {
+            ic,
+            ib,
+            dic,
+            dib,
+            ef,
+        }
     }
 }
 
@@ -513,6 +520,8 @@ pub struct Currents {
     pub ib: f64,
     pub dic: [f64; 2],
     pub dib: [f64; 2],
+    /// The forward exponential, `exp(vbe / vt)` (held at e^80).
+    pub ef: f64,
 }
 
 /// Terminal voltages as a function of a transistor's currents, for [`solve_junctions`]:
@@ -567,7 +576,7 @@ pub struct TailPair<'a> {
     pub r_collector: f64,
 }
 
-/// Solves a tail transistor and the balanced pair it feeds together (DMM): the tail's two
+/// Solves a tail transistor and the balanced pair it feeds together: the tail's two
 /// junction voltages and the pair's base-emitter junction (each side's, the pair balanced)
 /// by Newton's method from `x`, Kirchhoff's current law at the pair's emitters closing the
 /// system, with the Jacobian from the devices' slopes. Every current is a forward function
@@ -721,7 +730,7 @@ pub fn solve_junctions_limited(
         ];
         // The Newton step, shortened as a whole until neither junction moves more than 2 Vt
         // forward or 0.2 V back (SPICE-like limits). Clamping each junction's move on its
-        // own (as before, DMM) turned the step's direction and could leave the iterates
+        // own (as before) turned the step's direction and could leave the iterates
         // circling: a transistor saturating hard (the VCA's Q21 overdriven) never settled.
         let want = [-dx[0], -dx[1]];
         let mut f: f64 = 1.0;

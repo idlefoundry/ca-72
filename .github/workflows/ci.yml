@@ -1,12 +1,20 @@
 # On macOS, Windows and Linux: the bundles (built first, with only the libraries the README
-# lists), clippy, every test (on Linux with ngspice 47, required), and the three validators
-# on the bundles (scripts/validate.sh). The bundles are kept as the run's artifacts; the
-# macOS ones are universal (Apple silicon and Intel) and not yet signed.
+# lists; on macOS the Audio Unit as well, scripts/auv2.sh) and their installers
+# (scripts/package.sh), clippy, the standalone, every test (on Linux with ngspice 47,
+# required), and the three validators on the bundles, with auval and pluginval on the Audio
+# Unit (scripts/validate.sh). The bundles and installers are kept as the run's artifacts; the
+# macOS ones are universal (Apple silicon and Intel) and not yet signed. Linux builds on
+# Ubuntu 22.04 so that its bundles load on distributions as old as its C library. A tag
+# v<version> also puts the Windows and Linux installers, the Windows ZIP for installing by hand
+# (scripts/windows-zip.sh), the notices and the checksums into that version's draft release
+# (made here if the macOS release has not made it), for a maintainer to publish (decisions.md
+# R17, R20); its builds and installers need the first-party skin key (R-SKIN-KEYS).
 name: CI
 
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -19,6 +27,9 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  # A version tag is a public release: its bundles refuse an empty first-party skin key and
+  # package.sh checks the key (decisions.md R-SKIN-KEYS). Every other run builds without it.
+  CA72_PUBLIC_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') && '1' || '0' }}
 
 jobs:
   build:
@@ -31,7 +42,7 @@ jobs:
         include:
           - { name: macOS, os: macos-15 }
           - { name: Windows, os: windows-2025 }
-          - { name: Linux, os: ubuntu-24.04 }
+          - { name: Linux, os: ubuntu-22.04 }
     defaults:
       run:
         shell: bash
@@ -53,13 +64,43 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libx11-dev libx11-xcb-dev libxcb1-dev
 
+      - name: Bundled release notes match the build
+        run: cargo test -p ca72-plugin --lib whats_new::tests::bundled_notes_match_the_build_and_the_maintained_sources
+
       - name: Bundles
         run: |
           if [ "$RUNNER_OS" = macOS ]; then
-            cargo xtask bundle-universal ca72-plugin --release
+            cargo xtask bundle-universal ca72-plugin --profile bundle
           else
-            cargo xtask bundle ca72-plugin --release
+            cargo xtask bundle ca72-plugin --profile bundle
           fi
+
+      - name: Audio Unit
+        if: runner.os == 'macOS'
+        run: scripts/auv2.sh
+
+      - name: The third-party notices up to date
+        if: runner.os == 'Linux'
+        run: |
+          python3 scripts/test-notices.py
+          python3 scripts/test-standalone-install.py
+          python3 scripts/test-windows-zip.py
+          python3 scripts/test-release-gate.py
+          python3 scripts/notices.py --check
+
+      - name: The application's audio libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y libasound2-dev libgl-dev
+
+      - name: Standalone application
+        run: scripts/standalone.sh
+
+      - name: Inno Setup
+        if: runner.os == 'Windows'
+        run: choco install innosetup --no-progress -y
+
+      - name: Installer
+        run: scripts/package.sh
 
       - uses: actions/upload-artifact@v7
         with:
@@ -67,6 +108,23 @@ jobs:
           path: |
             target/bundled/CA-72.vst3
             target/bundled/CA-72.clap
+            target/bundled/CA-72.component
+            target/bundled/CA-72.app
+            target/bundled/CA-72.exe
+            target/bundled/ca72-mcp.exe
+            target/bundled/ca72-fx-helper.exe
+            target/bundled/CA-72.ico
+            target/bundled/ca72-standalone
+            target/bundled/ca72-mcp
+            target/bundled/ca72-fx-helper
+            target/bundled/CA-72.desktop
+            target/bundled/com.idlefoundry.ca72.png
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: CA-72-${{ matrix.name }}-installer
+          path: target/packages/*
           if-no-files-found: error
 
       - name: The standalone's, ngspice's and the validators' libraries
@@ -75,6 +133,9 @@ jobs:
 
       - name: Clippy
         run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+      - name: The standalone, as the README builds it
+        run: cargo build --release -p ca72-plugin --example standalone --features standalone
 
       - name: ngspice 47, cached
         if: runner.os == 'Linux'
@@ -99,7 +160,21 @@ jobs:
       - name: Tests
         run: |
           if [ "$RUNNER_OS" = Linux ]; then export CA72_REQUIRE_NGSPICE=1; fi
-          cargo test --workspace
+          cargo test --workspace --features ca72-plugin/standalone-production
+
+      - name: Typed persistent-field derive tests
+        run: CARGO_TARGET_DIR="$RUNNER_TEMP/ca72-derive" cargo test --manifest-path third_party/nih-plug/nih_plug_derive/Cargo.toml
+
+      - name: Native-window visibility capability tests
+        run: CARGO_TARGET_DIR="$RUNNER_TEMP/ca72-visibility" cargo test --manifest-path third_party/nih-plug/Cargo.toml --lib visibility_tests
+
+      - name: Linux standalone window identity
+        if: runner.os == 'Linux'
+        run: |
+          python3 scripts/test-linux-window-identity.py
+          CARGO_TARGET_DIR="$RUNNER_TEMP/ca72-window-identity" cargo test --manifest-path third_party/baseview/Cargo.toml --lib
+          # A held key through the X server's repeats (baseview's change 14, R-X11-REPEAT).
+          CARGO_TARGET_DIR="$RUNNER_TEMP/ca72-window-identity" xvfb-run -a cargo test --manifest-path third_party/baseview/Cargo.toml --test x11_key_repeat -- --ignored --test-threads=1
 
       - name: Validators, cached
         uses: actions/cache@v5
@@ -108,6 +183,59 @@ jobs:
           key: validators-${{ matrix.os }}-${{ hashFiles('scripts/validate.sh') }}
 
       - name: Validators
+        run: CA72_VALIDATORS="$HOME/validators" scripts/validate.sh
+
+  release:
+    name: Draft release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: CA-72-*-installer
+          path: installers
+          merge-multiple: true
+
+      - name: The Windows ZIP, CI's Windows bundles unchanged, for installing by hand
         env:
           GH_TOKEN: ${{ github.token }}
-        run: CA72_VALIDATORS="$HOME/validators" scripts/validate.sh
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+            --jq '.artifacts[] | select(.name == "CA-72-Windows") | .id')
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > windows-artifact.zip
+          mkdir windows-bundles
+          (cd windows-bundles && unzip -q ../windows-artifact.zip)
+          CA72_WINDOWS_ARTIFACT_ID="$id" \
+            CA72_WINDOWS_ARTIFACT_SHA256="$(sha256sum windows-artifact.zip | cut -d' ' -f1)" \
+            bash scripts/windows-zip.sh windows-bundles
+          cp target/packages/CA-72-*-Windows-x86_64.zip* installers/
+
+      - name: The installers, their checksums and the notices, into the release's draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          # CI's macOS installer is unsigned: the release's is built, signed and notarised on
+          # a Mac and put in the draft from there (docs/macos-release.md, decisions.md R20).
+          rm -f installers/*-macOS.pkg
+          cp THIRD-PARTY-NOTICES.txt installers/
+          bash scripts/git-sources.sh
+          cp target/packages/CA-72-*-git-sources.tar.gz installers/
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release download "$GITHUB_REF_NAME" -p SHA256SUMS.txt -D earlier || true
+          else
+            gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+              --title "CA-72 $version" \
+              --notes "Installers for Windows (10 or 11, 64-bit) and Linux (x86-64); the signed macOS installer is added from a Mac. How to install: see the README."
+          fi
+          # The ZIP's own .sha256 beside it (as 0.1.4's) is not listed.
+          (cd installers && sha256sum $(ls CA-72-* | grep -v '\.sha256$') > ../ci-sums.txt)
+          # CI's line for a file before the draft's earlier one: sort -u keeps the first (R24).
+          cat ci-sums.txt earlier/SHA256SUMS.txt 2>/dev/null | sort -s -u -k2 > installers/SHA256SUMS.txt
+          gh release upload "$GITHUB_REF_NAME" installers/* --clobber

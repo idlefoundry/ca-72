@@ -1,5 +1,6 @@
-//! The lettering's typeface, TeX Gyre Adventor (GUST font licence), built in, and its
-//! measures: what a browser's `getComputedTextLength` and `getBBox` give for a text.
+//! The lettering's typeface, URW Gothic (AGPL-3.0 with a font exception; decisions.md R22),
+//! built in, or a skin pack's own (decisions.md R-SKIN-PACKS), and its measures: what a
+//! browser's `getComputedTextLength` and `getBBox` give for a text.
 
 use std::fmt;
 use std::sync::Arc;
@@ -7,12 +8,11 @@ use std::sync::Arc;
 use resvg::usvg::fontdb;
 
 /// The typeface's family name.
-pub const FAMILY: &str = "TeX Gyre Adventor";
+pub const FAMILY: &str = "URW Gothic";
 
-static REGULAR: &[u8] =
-    include_bytes!("../../../third_party/tex-gyre-adventor/texgyreadventor-regular.otf");
-static BOLD: &[u8] =
-    include_bytes!("../../../third_party/tex-gyre-adventor/texgyreadventor-bold.otf");
+static REGULAR: &[u8] = include_bytes!("../../../third_party/urw-gothic/URWGothic-Book.otf");
+/// Its bold: URW Gothic's Demi.
+static BOLD: &[u8] = include_bytes!("../../../third_party/urw-gothic/URWGothic-Demi.otf");
 
 /// A weight of the typeface.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -58,6 +58,42 @@ impl Fonts {
         }
     }
 
+    /// A skin pack's typeface (its regular and its bold, checked as the pack was), set under
+    /// the lettering's family name and its weights, so that the panel's print is set in it.
+    pub fn with(regular: &'static [u8], bold: &'static [u8]) -> Result<Self, String> {
+        let face = |data: &'static [u8]| {
+            rustybuzz::Face::from_slice(data, 0).ok_or_else(|| "a font cannot be read".to_owned())
+        };
+        let (r, b) = (face(regular)?, face(bold)?);
+        let mut db = fontdb::Database::new();
+        for (data, weight) in [(regular, 400), (bold, 700)] {
+            let mut one = fontdb::Database::new();
+            one.load_font_data(data.to_vec());
+            let mut info = one
+                .faces()
+                .next()
+                .cloned()
+                .ok_or_else(|| "a font cannot be read".to_owned())?;
+            info.families = vec![(FAMILY.to_owned(), fontdb::Language::English_UnitedStates)];
+            info.weight = fontdb::Weight(weight);
+            info.style = fontdb::Style::Normal;
+            db.push_face_info(info);
+        }
+        db.set_sans_serif_family(FAMILY);
+        Ok(Self {
+            db: Arc::new(db),
+            regular: r,
+            bold: b,
+        })
+    }
+
+    /// Whether the typeface has a glyph for every character of `s` (spaces aside).
+    pub fn covers(&self, s: &str) -> bool {
+        s.chars()
+            .filter(|c| !c.is_whitespace())
+            .all(|c| self.regular.glyph_index(c).is_some() && self.bold.glyph_index(c).is_some())
+    }
+
     /// The font database rendering uses.
     pub fn database(&self) -> Arc<fontdb::Database> {
         Arc::clone(&self.db)
@@ -91,5 +127,29 @@ impl Fonts {
             f64::from(face.ascender()) / em,
             -f64::from(face.descender()) / em,
         )
+    }
+
+    /// Alphabetic baseline that centres a label's visible glyphs, rather than its em box.
+    pub(crate) fn baseline_for_centre(
+        &self,
+        text: &str,
+        size: f64,
+        weight: Weight,
+        centre: f64,
+    ) -> f64 {
+        let face = self.face(weight);
+        let mut bottom = i16::MAX;
+        let mut top = i16::MIN;
+        for glyph in text.chars().filter_map(|c| face.glyph_index(c)) {
+            if let Some(bounds) = face.glyph_bounding_box(glyph) {
+                bottom = bottom.min(bounds.y_min);
+                top = top.max(bounds.y_max);
+            }
+        }
+        if bottom > top {
+            return centre;
+        }
+        centre
+            + (f64::from(bottom) + f64::from(top)) * size / (2.0 * f64::from(face.units_per_em()))
     }
 }

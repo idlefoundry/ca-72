@@ -1,12 +1,12 @@
-//! The worst-case benchmark (DMM, quality modes): the voice as the DAW runs it, in blocks of
+//! The worst-case benchmark (quality modes): the voice as a DAW runs it, in blocks of
 //! the stream's size, with every control moving at once, and the worst block's time
 //! against the block's duration (`ca72-lab worst`). What counts live is the worst block, not
 //! the average.
 //!
-//! The load: the panel set anew every control step (32 samples, as the DAW's device does),
-//! every knob sweeping at its own rate, every switch and selector changing on its own
-//! period, both wheels moving; the EXTERNAL INPUT on throughout (its preamplifier is the
-//! dearest part) with a tone at the jack; notes as sixteenths at 120 BPM over the whole
+//! The load: the panel set anew every control step (32 samples, as the DAW the model was
+//! developed in sets its devices), every knob sweeping at its own rate, every switch and
+//! selector changing on its own period, both wheels moving; the EXTERNAL INPUT on throughout
+//! (its preamplifier is the dearest part) with a tone at the jack; notes as sixteenths at 120 BPM over the whole
 //! keyboard, detached and legato in turn, GLIDE on half the time; every rear jack plugged
 //! (the oscillators' control input at audio rate, the filter's and the loudness input's
 //! swept, S-TRIG pulsed). Deterministic: the same load every run.
@@ -16,7 +16,7 @@ use ca72::tuning::Range;
 use ca72::voice::{Jacks, Panel, Quality, Voice, Waveform};
 use std::time::{Duration, Instant};
 
-/// The DAW's control grid, samples.
+/// The control grid, samples (that DAW's).
 pub const STEP: usize = 32;
 
 #[derive(Debug, Clone, Copy)]
@@ -358,6 +358,7 @@ pub fn render_loop(
 /// preamplifier's output (for finding where two renders first part).
 pub fn render_probed(rate: f64, seconds: f64) -> Vec<[f64; 6]> {
     let mut v = Voice::prototype(rate);
+    v.set_filter_probe(true);
     let ev = notes(rate, seconds);
     let n = (seconds * rate) as usize;
     let mut out = Vec::with_capacity(n);
@@ -547,7 +548,7 @@ pub fn block_duration(block: usize, rate: f64) -> Duration {
     Duration::from_secs_f64(block as f64 / rate)
 }
 
-/// The crowd benchmark (DMM, Potato): `voices` voices, each under the worst case's load
+/// The crowd benchmark (Potato): `voices` voices, each under the worst case's load
 /// (each a fraction of a second apart in it, so their knobs, notes and jacks do not move
 /// together), spread over `threads` threads as a DAW's engine spreads its devices over its
 /// workers: each thread runs its voices one after another in turn, each block, and the
@@ -562,7 +563,7 @@ pub struct Crowd {
     pub quality: Quality,
     /// Each block started at its time, as an audio callback is.
     pub paced: bool,
-    /// As the engine's worker pool runs its tracks (`daw_engine::pool`): each block every
+    /// As that DAW's engine runs its tracks on its worker pool: each block every
     /// voice is a task, which `threads - 1` workers and the calling thread claim from one
     /// counter until none is left ([`crowd_pool`]), not each thread its own voices.
     pub pool: bool,

@@ -50,7 +50,7 @@ fn changed_loads_match_the_circuit_solved_with_them() {
 
 /// Potato's model (the transistors without RB, RE and RC) against the circuit's, at each
 /// output from 10 Hz to 20 kHz, under two sets of loads: within 0.01 dB and 0.1 degree
-/// (DMM, Potato; RE folded into the emitter resistors, RB and RC left out). Loads changed
+/// (Potato; RE folded into the emitter resistors, RB and RC left out). Loads changed
 /// while in Potato reach both models, and a switch back carries the nodes' state (no jump
 /// to rest).
 #[test]

@@ -1,11 +1,12 @@
 # sprof: a sampling profiler that needs no kernel setting
 
-`perf` and `samply` need `/proc/sys/kernel/perf_event_paranoid` at 1 or lower; on the
-omarchy machine it is 2, and machine settings are the owner's. This profiler is preloaded
-into the program instead. Every 1 ms of CPU time (the kernel's timer resolution) a
-`SIGPROF` handler records the interrupted instruction pointer. At exit the addresses go to
-a file, and `sym.py` symbolizes them with `llvm-symbolizer`. It records only the
-innermost frame, with its inlined callers inside the same function, not full stacks.
+`perf` and `samply` need `/proc/sys/kernel/perf_event_paranoid` at 1 or lower; on the Linux
+reference machine (Ryzen 7 7800X3D) it is 2, and machine settings are the owner's. This
+profiler is preloaded into the program instead. Every 1 ms of CPU time (the kernel's timer
+resolution) a `SIGPROF` handler records the interrupted instruction pointer. At exit the
+addresses go to a file, and `sym.py` symbolizes them with `llvm-symbolizer`. It records
+only the innermost frame, with its inlined callers inside the same function, not full
+stacks.
 
 ```bash
 gcc -O2 -shared -fPIC -o /tmp/sprof.so scripts/sprof/sprof.c

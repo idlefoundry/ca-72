@@ -9,6 +9,10 @@
 //! ca72-lab waves <range> <key> <out.csv>   two periods of every node, ngspice
 //! ca72-lab render <range> <key> <out.wav> [seconds] [oversample]
 //!                                        the real-time oscillator, tuned the 1973 way
+//! ca72-lab alias [--model circuit|circuit-ideal|light] [--os N] [--rates R,..] [--keys K,..]
+//!                                        the oscillators' aliasing (decisions.md R-BLEP)
+//! ca72-lab osccost [rounds]              one oscillator's time a sample, by outputs used
+//! ca72-lab filteralias [rates]           the voice's aliasing in ULTRA, the filter's own
 //! ```
 //! Ranges: lo, 32, 16, 8, 4, 2. Keys count from the keyboard's lowest F (0..43).
 
@@ -31,7 +35,12 @@ fn main() -> ExitCode {
         Some("tables") => spice().and_then(|s| tables(&s)),
         Some("waves") => spice().and_then(|s| waves(&s, rest)),
         Some("render") => render(rest),
+        Some("alias") => alias(rest),
+        Some("osccost") => osccost(rest),
+        Some("filteralias") => filteralias(rest),
         Some("play") => play(rest),
+        Some("stim") => stim(rest),
+        Some("filterlaw") => filterlaw(rest),
         Some("perf") => perf(rest),
         Some("hifi") => hifi(rest),
         Some("worst") => worst(rest),
@@ -57,12 +66,13 @@ fn spice() -> Result<Ngspice, String> {
     Ngspice::find().map_err(|e| e.to_string())
 }
 
-/// The trims Folkman's procedure gives in ngspice (`ca72-lab calibrate`, 2026-09-28).
+/// The trims Folkman's procedure gives in ngspice (`ca72-lab calibrate`; 2026-10-08, after
+/// the external control input's 50.5K and the keyboard's 0 V on C2: R11 183.65 before).
 fn calibrated() -> (vco::Trims, f64) {
     (
         vco::Trims {
-            r11: 183.65,
-            a8: 0.13518,
+            r11: 150.33,
+            a8: 0.13516,
             octave_step: 0.29889,
             ..vco::Trims::default()
         },
@@ -314,6 +324,318 @@ fn render(rest: &[String]) -> Res {
     Ok(())
 }
 
+/// `ca72-lab alias`: the oscillators' aliasing (decisions.md R-BLEP), one line a
+/// measurement, tab-separated: the model, the kernel, the oversampling, the rate, the waveform, the key
+/// (A4 is 4 on 2'), the frequency, the aliasing's total and loudest component against the
+/// fundamental (dB) and where, and the harmonics against a reference's (the mean from 10 to
+/// 20 kHz and the largest, dB): the circuit's at 8x, the light waveform's own Fourier
+/// series.
+fn alias(rest: &[String]) -> Res {
+    use ca72::voice::Waveform;
+    use ca72_lab::alias::{N, against, analyse, circuit, circuit_ideal, light, light_ideal};
+    let mut model = "circuit".to_owned();
+    let mut os = 1usize;
+    let mut rates = vec![44_100.0, 48_000.0, 96_000.0];
+    let mut keys = vec![4.0, 16.0, 28.0, 40.0];
+    let mut args = rest.iter();
+    let list = |s: Option<&String>| -> Result<Vec<f64>, String> {
+        s.ok_or("a list")?
+            .split(',')
+            .map(|v| v.parse::<f64>().map_err(|e| format!("{v}: {e}")))
+            .collect()
+    };
+    while let Some(a) = args.next() {
+        match a.as_str() {
+            "--model" => model = args.next().ok_or("--model")?.clone(),
+            "--os" => {
+                os = args
+                    .next()
+                    .ok_or("--os")?
+                    .parse()
+                    .map_err(|e| format!("--os: {e}"))?
+            }
+            "--rates" => rates = list(args.next())?,
+            "--keys" => keys = list(args.next())?,
+            other => return Err(format!("ca72-lab alias: unknown {other}")),
+        }
+    }
+    // Both the measured render and its 8x reference must use the same source model.
+    // "circuit" is the production source; "circuit-ideal" retains the old bench.
+    let circuit = if model == "circuit-ideal" {
+        circuit_ideal
+    } else {
+        circuit
+    };
+    let name = "built";
+    let row = |rate: f64, wave: &str, key: f64, m: &ca72_lab::alias::Measure, r: &[f64]| {
+        let (top, worst) = against(m, r);
+        println!(
+            "{model}\t{name}\t{os}\t{rate}\t{wave}\t{key}\t{:.2}\t{:.1}\t{:.1}\t{:.0}\t{top:.2}\t{worst:.2}",
+            m.f0, m.total_db, m.loudest_db, m.loudest_hz
+        );
+    };
+    for &rate in &rates {
+        for &key in &keys {
+            // At 8x: the reference, and the frequency.
+            let mut reference = Vec::new();
+            for width in [0.0, -1.5, -2.5] {
+                let (w, f0) = circuit(rate, 8, key, width, N);
+                reference.push((
+                    analyse(&w[0], rate, f0),
+                    analyse(&w[1], rate, f0),
+                    analyse(&w[2], rate, f0),
+                ));
+            }
+            let f0 = reference[0].0.f0;
+            match model.as_str() {
+                "circuit" | "circuit-ideal" => {
+                    for (i, width) in [0.0, -1.5, -2.5].into_iter().enumerate() {
+                        let (w, f) = circuit(rate, os, key, width, N);
+                        if i == 0 {
+                            row(
+                                rate,
+                                "saw",
+                                key,
+                                &analyse(&w[0], rate, f),
+                                &reference[0].0.harmonics,
+                            );
+                            row(
+                                rate,
+                                "tri",
+                                key,
+                                &analyse(&w[1], rate, f),
+                                &reference[0].1.harmonics,
+                            );
+                        }
+                        let wave = ["square", "wide", "narrow"][i];
+                        row(
+                            rate,
+                            wave,
+                            key,
+                            &analyse(&w[2], rate, f),
+                            &reference[i].2.harmonics,
+                        );
+                    }
+                }
+                "light" => {
+                    for (wave, w) in [
+                        ("saw", Waveform::Sawtooth),
+                        ("tri", Waveform::Triangle),
+                        ("shark", Waveform::SharkTooth),
+                        ("square", Waveform::Square),
+                        ("wide", Waveform::WideRectangle),
+                        ("narrow", Waveform::NarrowRectangle),
+                    ] {
+                        let x = light(rate, f0, w, N);
+                        row(rate, wave, key, &analyse(&x, rate, f0), &light_ideal(f0, w));
+                    }
+                }
+                other => return Err(format!("ca72-lab alias: no model {other}")),
+            }
+        }
+    }
+    Ok(())
+}
+
+/// `ca72-lab osccost [rounds]` (decisions.md R-BLEP): oscillator 1's time a sample at 48 kHz
+/// at HI's 1x and ULTRA's 4x, A4 and A7 on 2', with every output corrected and with only the
+/// sawtooth, the triangle or the rectangle (as the voice asks for its waveform's): the least of
+/// `rounds` (25) runs of a second's samples each, taken in turn within each round, so that a
+/// busy machine slows them alike.
+fn osccost(rest: &[String]) -> Res {
+    use ca72::tuning::{Range, Tuning, folkman_1973, osc1_inputs};
+    use std::time::Instant;
+    let rounds: usize = rest.first().and_then(|r| r.parse().ok()).unwrap_or(25);
+    let (rate, n) = (48_000.0, 48_000usize);
+    let masks = [
+        ("all", [true; 3]),
+        ("saw", [true, false, false]),
+        ("tri", [false, true, false]),
+        ("rect", [false, false, true]),
+    ];
+    let mut cases = Vec::new();
+    for os in [1, 4] {
+        for (name, mask) in masks {
+            for key in [4.0, 40.0] {
+                let mut v = ca72::vco::Vco::new(rate, os);
+                let (t, _) = folkman_1973(&mut v, rate, Tuning::default());
+                let i_in = v.expo.input_current(&osc1_inputs(&t, key, Range::R2));
+                v.reset();
+                v.set_outputs(mask);
+                cases.push((format!("{os}x {name} key {key}"), v, i_in, f64::MAX));
+            }
+        }
+    }
+    for _ in 0..rounds {
+        for (_, v, i_in, best) in &mut cases {
+            let t = Instant::now();
+            let mut acc = 0.0;
+            for _ in 0..n {
+                let o = v.tick(*i_in, 0.0);
+                acc += o.saw + o.tri + o.rect;
+            }
+            std::hint::black_box(acc);
+            *best = best.min(t.elapsed().as_secs_f64() * 1e9 / n as f64);
+        }
+    }
+    println!("ns a sample, the least of {rounds} runs of {n} samples at 48 kHz");
+    for (name, _, _, best) in &cases {
+        println!("{name:<20} {best:>8.1}");
+    }
+    Ok(())
+}
+
+/// `ca72-lab filteralias [rates]` (decisions.md R-BLEP; the filter's last halfband measured,
+/// not built): the whole voice in ULTRA, a note held, its output's aliasing from 20 Hz to
+/// 20 kHz against its fundamental (as `ca72-lab alias` measures an oscillator), for patches
+/// that make the filter itself produce what lies above the band: self-oscillation at full
+/// EMPHASIS, a bright sawtooth through an open or ringing filter, and DRIVE; and each
+/// render's level and harmonics below 20 kHz. (ULTRA's VCA at 4x, as built; R-BLEP.)
+fn filteralias(rest: &[String]) -> Res {
+    use ca72::tuning::Range;
+    use ca72::voice::{Panel, Quality, Voice, Waveform};
+    use ca72_lab::alias::{N, analyse};
+    let rates: Vec<f64> = rest
+        .first()
+        .map(|r| r.split(',').filter_map(|v| v.parse().ok()).collect())
+        .unwrap_or_else(|| vec![44_100.0, 48_000.0, 96_000.0]);
+    let base = || {
+        let mut p = Panel {
+            quality: Quality::NoCompromises,
+            noise_on: false,
+            ext_on: false,
+            contour_amount: 0.0,
+            keyboard_control_1: false,
+            keyboard_control_2: false,
+            ..Panel::default()
+        };
+        for o in &mut p.osc {
+            o.on = false;
+        }
+        p.filter_contour.sustain = 1.0;
+        p.loudness_contour.sustain = 1.0;
+        p
+    };
+    let saw = |cutoff: f64, emphasis: f64| {
+        let mut p = base();
+        p.osc[0].on = true;
+        p.osc[0].volume = 1.0;
+        p.osc[0].waveform = Waveform::Sawtooth;
+        p.osc[0].range = Range::R8;
+        p.cutoff = cutoff;
+        p.emphasis = emphasis;
+        p
+    };
+    let whistle = |cutoff: f64| {
+        let mut p = base();
+        p.cutoff = cutoff;
+        p.emphasis = 1.0;
+        p
+    };
+    // (name, panel, MIDI note, DRIVE's gain, whether the oscillators set the frequency)
+    let patches: Vec<(&str, Panel, i32, f64, bool)> = vec![
+        ("whistle, CUTOFF 0.55", whistle(0.55), 60, 1.0, false),
+        ("whistle, CUTOFF 0.7", whistle(0.7), 60, 1.0, false),
+        ("whistle, CUTOFF 0.85", whistle(0.85), 60, 1.0, false),
+        ("saw A4, open", saw(1.0, 0.0), 69, 1.0, true),
+        ("saw A6, open", saw(1.0, 0.0), 93, 1.0, true),
+        ("saw A4, EMPHASIS 0.8", saw(0.8, 0.8), 69, 1.0, true),
+        ("saw A4, open, DRIVE +12 dB", saw(1.0, 0.0), 69, 3.98, true),
+        (
+            "saw A6, EMPHASIS 0.8, DRIVE +12 dB",
+            saw(0.8, 0.8),
+            93,
+            3.98,
+            true,
+        ),
+        (
+            "whistle, CUTOFF 0.7, DRIVE +12 dB",
+            whistle(0.7),
+            60,
+            3.98,
+            false,
+        ),
+    ];
+    // Keep No Compromises available for the numerical reference.
+    let q = match std::env::var("CA72_QUALITY").as_deref() {
+        Ok("nc" | "no-compromises") => Quality::NoCompromises,
+        Ok("hifi") | Err(_) => Quality::HighFidelity,
+        Ok(other) => return Err(format!("filteralias: unknown CA72_QUALITY {other}")),
+    };
+    let last = if q == Quality::HighFidelity {
+        "ultra"
+    } else {
+        "reference"
+    };
+    for &rate in &rates {
+        for (name, panel, note, drive, from_osc) in &patches {
+            let mut v = Voice::new(rate, *panel);
+            v.set_filter_probe(true);
+            v.panel.quality = q;
+            v.set_drive(*drive);
+            v.note(*note, true);
+            let warm = (0.5 * rate) as usize;
+            for _ in 0..warm {
+                v.tick();
+            }
+            let r0 = v.probe_resets(0);
+            let mut filter_out = Vec::with_capacity(N);
+            let x: Vec<f64> = (0..N)
+                .map(|_| {
+                    let y = v.tick();
+                    filter_out.push(v.probe().2);
+                    y
+                })
+                .collect();
+            let r1 = v.probe_resets(0);
+            let f0 = if *from_osc {
+                rate * (r1.1 - r0.1) as f64 / (r1.0 - r0.0)
+            } else {
+                // A steady, nearly sinusoidal oscillation: its rising crossings of its mean.
+                let mean = x.iter().sum::<f64>() / x.len() as f64;
+                let mut first = None;
+                let mut last_t = 0.0;
+                let mut count = 0usize;
+                for i in 1..x.len() {
+                    let (a, b) = (x[i - 1] - mean, x[i] - mean);
+                    if a < 0.0 && b >= 0.0 {
+                        let t = (i - 1) as f64 + a / (a - b);
+                        if first.is_none() {
+                            first = Some(t);
+                        } else {
+                            count += 1;
+                        }
+                        last_t = t;
+                    }
+                }
+                first.map_or(0.0, |t0| rate * count as f64 / (last_t - t0))
+            };
+            let m = analyse(&x, rate, f0);
+            let mf = analyse(&filter_out, rate, f0);
+            // Then the output's RMS, dB, and its harmonics below 20 kHz against the
+            // fundamental, dB.
+            let rms = (x[x.len() - N..].iter().map(|v| v * v).sum::<f64>() / N as f64).sqrt();
+            let hs: Vec<String> = m
+                .harmonics
+                .iter()
+                .map(|h| format!("{:.2}", 10.0 * h.log10()))
+                .collect();
+            println!(
+                "{last}\t{rate}\t{name}\t{f0:.2}\t{:.1}\t{:.1}\t{:.0}\t{:.1}\t{:.1}\t{:.0}\t{:.2}\t{}",
+                m.total_db,
+                m.loudest_db,
+                m.loudest_hz,
+                mf.total_db,
+                mf.loudest_db,
+                mf.loudest_hz,
+                20.0 * rms.log10(),
+                hs.join(",")
+            );
+        }
+    }
+    Ok(())
+}
+
 /// `ca72-lab play <patch.json> <out.wav> [--quality MODE]`: the voice (docs/circuit/voice.md)
 /// playing a patch's notes, in a quality mode (No Compromises unless given). The patch:
 /// {"panel": {...}, "notes": [[start s, length s, MIDI note], ...], "moves": [[time s, key,
@@ -353,6 +675,215 @@ fn play(rest: &[String]) -> Res {
         r.built,
         peak * 5.0
     );
+    Ok(())
+}
+
+/// Plays a hardware capture's stimuli into the voice (docs/calibration): a take written by
+/// `scripts/calibration/capture.py` (columns main, mix, loop, then the stimuli ext, cut,
+/// lc_gate, fc_gate, vpo as fractions of the ES-3's full scale). EXT reaches the EXTERNAL
+/// INPUT jack, CUT the FILTER CONTROL jack (R51), VPO the oscillators' control jack, LC
+/// GATE closes EXT. S-TRIG while above half of its high level (`--gate-delay ON,OFF` ms later at
+/// its rise and its fall: the hardware reference's gate input's own delays, for a comparison
+/// by ear); with `--fc-gate` FC GATE closes it too (the reference's filter contour has a gate
+/// of its own, the CA-72's contours one trigger); with `--key N` MIDI note N is held on the
+/// keyboard throughout (the note sent to the reference, for its keyboard's pitch). The output
+/// WAV's channels:
+/// the main output (the voice's scale, 5 V as 1.0), the mixer bus's Norton current (mA),
+/// the filter's output (V), the loudness contour (V), the preamplifier's output (V) and the
+/// filter contour (V).
+fn stim(rest: &[String]) -> Res {
+    use ca72::voice::{INPUT_VOLTS, Jacks, Panel, Voice};
+    let usage = "ca72-lab stim <take.wav> <patch.json> <out.wav> [--volts-fs V] \
+                 [--cut-scale S] [--preroll SECONDS] [--quality MODE] [--no-vpo] \
+                 [--gate-delay ON_MS,OFF_MS] [--fc-gate] [--key MIDI]";
+    let mut volts_fs = 10.0;
+    let mut cut_scale = 1.0;
+    let mut preroll = 2.0;
+    let mut q = Quality::NoCompromises;
+    let mut vpo = true;
+    let mut gate_delay = (0.0, 0.0);
+    let mut fc_gate = false;
+    let mut key: Option<i32> = None;
+    let mut positional = Vec::new();
+    let mut args = rest.iter();
+    let num = |s: Option<&String>| -> Result<f64, String> {
+        s.ok_or(usage)?.parse::<f64>().map_err(|e| format!("{e}"))
+    };
+    while let Some(a) = args.next() {
+        match a.as_str() {
+            "--volts-fs" => volts_fs = num(args.next())?,
+            "--cut-scale" => cut_scale = num(args.next())?,
+            "--preroll" => preroll = num(args.next())?,
+            "--quality" => q = quality(args.next().ok_or(usage)?)?,
+            "--no-vpo" => vpo = false,
+            "--fc-gate" => fc_gate = true,
+            "--key" => key = Some(num(args.next())? as i32),
+            "--gate-delay" => {
+                let v = args.next().ok_or(usage)?;
+                let (a, b) = v.split_once(',').ok_or(usage)?;
+                gate_delay = (
+                    a.parse::<f64>().map_err(|e| format!("{e}"))?,
+                    b.parse::<f64>().map_err(|e| format!("{e}"))?,
+                );
+            }
+            other if other.starts_with("--") => {
+                return Err(format!("ca72-lab stim: unknown option {other}"));
+            }
+            _ => positional.push(a.clone()),
+        }
+    }
+    let [take, patch, out] = positional.as_slice() else {
+        return Err(usage.into());
+    };
+    let bytes = std::fs::read(take).map_err(|e| format!("{take}: {e}"))?;
+    let (rate, ch) = ca72_analysis::wav::read(&bytes).map_err(|e| format!("{take}: {e}"))?;
+    if rate != 48_000 || ch.len() < 8 {
+        return Err(format!(
+            "{take}: expected 8 channels at 48 kHz, got {} at {rate}",
+            ch.len()
+        ));
+    }
+    let text = std::fs::read_to_string(patch).map_err(|e| format!("{patch}: {e}"))?;
+    let json: serde_json::Value =
+        serde_json::from_str(&text).map_err(|e| format!("{patch}: {e}"))?;
+    let mut panel = Panel::default();
+    for (k, v) in json["panel"].as_object().into_iter().flatten() {
+        set_control(&mut panel, k, v)?;
+    }
+    if json["panel"]["filter_mode"] == "hi" {
+        panel.filter_mode = ca72::vcf::FilterMode::Hi;
+    }
+    panel.quality = q;
+    let t0 = std::time::Instant::now();
+    let mut voice = Voice::new(f64::from(rate), panel);
+    voice.set_filter_probe(true);
+    voice.set_seed(72);
+    if let Some(k) = key {
+        voice.note(k, true);
+    }
+    let built = t0.elapsed().as_secs_f64();
+    let (ext, cut, vp) = (&ch[3], &ch[4], &ch[7]);
+    let lc: Vec<f32> = if fc_gate {
+        ch[5].iter().zip(&ch[6]).map(|(&a, &b)| a.max(b)).collect()
+    } else {
+        ch[5].clone()
+    };
+    let high = lc.iter().fold(0.0f32, |a, &x| a.max(x));
+    // The gate as S-TRIG sees it: each rise and fall delayed as asked.
+    let (d_on, d_off) = (
+        (gate_delay.0 * 1e-3 * f64::from(rate)).round() as usize,
+        (gate_delay.1 * 1e-3 * f64::from(rate)).round() as usize,
+    );
+    let raw: Vec<bool> = lc.iter().map(|&x| high > 0.0 && x > 0.5 * high).collect();
+    let mut gate = vec![false; raw.len()];
+    let mut k = 0;
+    while k < raw.len() {
+        if !raw[k] {
+            k += 1;
+            continue;
+        }
+        let rise = k;
+        while k < raw.len() && raw[k] {
+            k += 1;
+        }
+        let (a, b) = (rise + d_on, (k + d_off).min(raw.len()));
+        for g in gate.iter_mut().take(b).skip(a) {
+            *g = true;
+        }
+    }
+    let jacks = |i: Option<usize>| -> Jacks {
+        let at = |c: &Vec<f32>| i.map_or(0.0, |i| f64::from(c[i]));
+        Jacks {
+            ext: at(ext) * volts_fs / INPUT_VOLTS,
+            filter: Some(at(cut) * volts_fs * cut_scale),
+            osc: vpo.then(|| at(vp) * volts_fs),
+            s_trig: i.is_some_and(|i| gate[i]),
+            ..Jacks::default()
+        }
+    };
+    let rest_jacks = jacks(None);
+    for _ in 0..(preroll * f64::from(rate)) as usize {
+        voice.tick_jacks(&rest_jacks);
+    }
+    let n = ext.len();
+    let mut data = Vec::with_capacity(n * 6 * 4);
+    let mut peak = 0.0f64;
+    for i in 0..n {
+        let y = voice.tick_jacks(&jacks(Some(i)));
+        let (_, i_bus, v_filter) = voice.probe();
+        let (env_f, env_l) = voice.probe_contours();
+        let pre = voice.ext_probe();
+        peak = peak.max(y.abs());
+        for v in [y, i_bus * 1e3, v_filter, env_l, pre, env_f] {
+            data.extend_from_slice(&(v as f32).to_le_bytes());
+        }
+    }
+    if voice.preamp_failed() > 0 {
+        return Err(format!(
+            "{take}: the preamplifier failed {} solves",
+            voice.preamp_failed()
+        ));
+    }
+    std::fs::write(out, wav_f32(6, rate, &data)).map_err(|e| format!("{out}: {e}"))?;
+    eprintln!(
+        "{out}: {:.1} s in {:.1} s (built in {built:.1} s), peak {peak:.3} ({:.2} V)",
+        n as f64 / f64::from(rate),
+        t0.elapsed().as_secs_f64() - built,
+        peak * 5.0
+    );
+    Ok(())
+}
+
+/// The filter's control law (docs/calibration): for each `cutoff,jack_volts` pair on standard
+/// input (CUTOFF as its track's fraction), the ladder current (A) and the self-oscillation's
+/// frequency at EMPHASIS 10 (Hz), with the voice's trims (`filter_cal::CALIBRATED`) or `--r39
+/// POS --r49 OHMS`; `cutoff,jack,amount,contour_volts` adds AMOUNT OF CONTOUR (its knob,
+/// through the voice's `contour_input`).
+fn filterlaw(rest: &[String]) -> Res {
+    use ca72::filter_cal::{self, CALIBRATED};
+    use std::io::BufRead;
+    let mut trims = CALIBRATED;
+    let mut args = rest.iter();
+    while let Some(a) = args.next() {
+        let v = || -> Result<f64, String> {
+            Err("ca72-lab filterlaw [--r39 POS] [--r49 OHMS] < pairs".into())
+        };
+        match a.as_str() {
+            "--r39" => {
+                trims.r39 = args
+                    .next()
+                    .map_or_else(v, |x| x.parse().map_err(|e| format!("{e}")))?
+            }
+            "--r49" => {
+                trims.r49 = args
+                    .next()
+                    .map_or_else(v, |x| x.parse().map_err(|e| format!("{e}")))?
+            }
+            other => return Err(format!("ca72-lab filterlaw: unknown argument {other}")),
+        }
+    }
+    for line in std::io::stdin().lock().lines() {
+        let line = line.map_err(|e| e.to_string())?;
+        // cutoff (CUTOFF's track, 0..1), jack (V at R51)[, AMOUNT OF CONTOUR (its knob, the
+        // voice's law), the filter contour (V)]
+        let f: Vec<f64> = line
+            .trim()
+            .split(',')
+            .map(|x| x.parse::<f64>().map_err(|e| format!("{e}")))
+            .collect::<Result<_, _>>()?;
+        if f.len() < 2 {
+            continue;
+        }
+        let (cutoff, jack) = (f[0], f[1]);
+        let mut ins = filter_cal::inputs(cutoff, false, false, 0.0);
+        ins[5].v = jack;
+        if f.len() >= 4 {
+            ins[1] = ca72::voice::contour_input(f[2], f[3]);
+        }
+        let i0 = trims.expo().current(&ins, 25.0);
+        let hz = filter_cal::oscillation(48_000.0, &trims, &ins);
+        println!("{cutoff},{jack},{i0:.6e},{hz:.3}");
+    }
     Ok(())
 }
 
@@ -398,6 +929,9 @@ fn render_patch(
     let mut panel = Panel::default();
     for (k, v) in json["panel"].as_object().into_iter().flatten() {
         set_control(&mut panel, k, v)?;
+    }
+    if json["panel"]["filter_mode"] == "hi" {
+        panel.filter_mode = ca72::vcf::FilterMode::Hi;
     }
     // Moves: [[time s, key, value], ...] set a control as the patch plays: the wheels, a
     // sweep, a switch.
@@ -937,6 +1471,26 @@ fn set_control(p: &mut ca72::voice::Panel, k: &str, v: &serde_json::Value) -> Re
         "tune" => p.tune = knob((-1.0, 1.0))?,
         "osc_mod" => p.osc_mod = switch()?,
         "filter_mod" => p.filter_mod = switch()?,
+        "filter_mode" | "filter_shape" => {
+            p.filter_mode = match v.as_str() {
+                Some("lo") => ca72::vcf::FilterMode::Lo,
+                Some("hi") if k == "filter_mode" => ca72::vcf::FilterMode::Hi,
+                Some("band") => ca72::vcf::FilterMode::Band,
+                Some("high") => ca72::vcf::FilterMode::High,
+                Some("notch") => ca72::vcf::FilterMode::Notch,
+                _ => {
+                    return Err(format!(
+                        "panel key \"filter_mode\" is \"lo\", \"band\", \"high\", \"notch\" or \"hi\", not {v}"
+                    ));
+                }
+            }
+        }
+        "filter_poles" => {
+            p.filter_poles = match v.as_u64() {
+                Some(n @ 1..=4) => n as u8,
+                _ => return Err(format!("panel key \"filter_poles\" is 1 to 4, not {v}")),
+            }
+        }
         "noise" => {
             p.noise_pink = match v.as_str() {
                 Some("white") => false,
@@ -987,13 +1541,13 @@ fn wav_f32(channels: u16, rate: u32, data: &[u8]) -> Vec<u8> {
 }
 
 /// Whether the benchmark's threads take the audio threads' priority: only when it is
-/// paced (`--paced`), as the DAW's are by the device. Unpaced it runs as fast as it can,
-/// and at real-time priority it would hold its CPUs for the whole run (the system's
-/// watchdog, `ca72_rt`, would then make it ordinary part way).
+/// paced (`--paced`), as a voice's workers are while an audio thread plays it. Unpaced it
+/// runs as fast as it can, and at real-time priority it would hold its CPUs for the whole
+/// run (the system's watchdog, `ca72_rt`, would then make it ordinary part way).
 static REALTIME: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 /// Each thread of the worst-case benchmark first: the audio threads' priority where the
-/// system allows it, as the DAW gives them, when paced ([`REALTIME`]); with
+/// system allows it, as a host gives them, when paced ([`REALTIME`]); with
 /// `MM_PIN=c0,c1,...` (Linux) the caller on logical CPU c0 and each worker on the next (for
 /// measuring without the scheduler's placement, which can put two busy threads on one
 /// core's two hardware threads).
@@ -1035,7 +1589,7 @@ fn audio_priority() {
 }
 
 /// `ca72-lab crowd [--voices N] [--threads T] [--block N] [--seconds S] [--quality MODE]
-/// [--paced]`: the crowd benchmark (`ca72_lab::worst::crowd`; DMM, Potato): N voices
+/// [--paced]`: the crowd benchmark (`ca72_lab::worst::crowd`; Potato): N voices
 /// (default 100) under the worst case's load, a fraction of a second apart in it, on T
 /// threads (default the machine's less two), each thread running its voices in turn each
 /// block;
@@ -1355,9 +1909,62 @@ fn worst(rest: &[String]) -> Res {
 
 #[cfg(test)]
 mod tests {
-    use super::set_control;
+    use super::{set_control, stim, wav_f32};
     use ca72::voice::Panel;
     use serde_json::json;
+
+    #[test]
+    fn filter_shape_patch_key_accepts_the_four_panel_shapes() {
+        let mut p = ca72::voice::Panel::default();
+        for (name, mode) in [
+            ("lo", ca72::vcf::FilterMode::Lo),
+            ("band", ca72::vcf::FilterMode::Band),
+            ("high", ca72::vcf::FilterMode::High),
+            ("notch", ca72::vcf::FilterMode::Notch),
+        ] {
+            set_control(&mut p, "filter_shape", &serde_json::json!(name)).unwrap();
+            assert_eq!(p.filter_mode, mode);
+        }
+        assert!(set_control(&mut p, "filter_shape", &serde_json::json!("hi")).is_err());
+        set_control(&mut p, "filter_mode", &serde_json::json!("hi")).unwrap();
+        assert_eq!(p.filter_mode, ca72::vcf::FilterMode::Hi);
+    }
+
+    #[test]
+    fn hi_stim_capture_keeps_its_filter_voltage_channel() {
+        let dir = tempfile::tempdir().unwrap();
+        let input = dir.path().join("input.wav");
+        let patch = dir.path().join("patch.json");
+        let output = dir.path().join("output.wav");
+        // Synthetic capture input: the held MIDI key supplies the note; all
+        // external stimuli are zero. No licensed hardware recording is needed.
+        std::fs::write(&input, wav_f32(8, 48_000, &vec![0; 4800 * 8 * 4])).unwrap();
+        std::fs::write(&patch, "{}").unwrap();
+        let args = [
+            input.to_str().unwrap(),
+            patch.to_str().unwrap(),
+            output.to_str().unwrap(),
+            "--quality",
+            "potato",
+            "--no-vpo",
+            "--key",
+            "60",
+            "--preroll",
+            "0.02",
+        ]
+        .map(str::to_owned);
+        stim(&args).unwrap();
+        let (rate, channels) = ca72_analysis::wav::read(&std::fs::read(output).unwrap()).unwrap();
+        assert_eq!(rate, 48_000);
+        assert_eq!(channels.len(), 6);
+        for channel in [0, 2] {
+            let peak = channels[channel]
+                .iter()
+                .map(|x| x.abs())
+                .fold(0.0f32, f32::max);
+            assert!(peak > 1e-3, "capture channel {channel} is silent");
+        }
+    }
 
     /// Every key the patch format documents is taken, each patch in `patches/` parses, and a
     /// misspelt key, a wrong type or a knob out of its range is refused.

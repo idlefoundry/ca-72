@@ -25,10 +25,12 @@ The headphone amplifier (circuit No. 11) is not transcribed, at the owner's dire
    its emitter). White noise leaves through C18 (pin 5): flat within 1.1 dB from 100 Hz to
    10 kHz, with C18 into its load rolling it off below.
 3. **Pink.** R16 10K from Q4's emitter into two series RC branches to -10 V, C3 with R8 and
-   C2 with R13: poles and zeros alternating from about 100 Hz to 22 kHz, the usual pinking
+   C2 with R13 (.022 uF and 510 in the model where Figure 9-8 draws .033 uF and 220: the
+   hardware reference's pink, docs/calibration change 33): poles and zeros alternating from
+   about 100 Hz to 14 kHz (22 kHz as drawn), the usual pinking
    network. C1 couples it to Q3 (gain about R3/R1, 27; its bias from its collector through
    R6 and R7, decoupled by C4). Pink noise leaves through C20 (pin 6). It falls 10 dB per
-   decade from 100 Hz to 1 kHz, 13.5 from 1 to 10 kHz.
+   decade from 100 Hz to 1 kHz, 10.8 from 1 to 10 kHz (13.5 as drawn).
 4. **Red.** R12 10K and C7 (a pole at 106 Hz) into Q6, C22 from its collector to -10 V;
    out through C28 with R59 100K (pin 2).
 5. **The NOISE switch** (SW14, Figure 9-17). At WHITE it sends the white noise to the
@@ -103,7 +105,7 @@ The headphone amplifier (circuit No. 11) is not transcribed, at the owner's dire
 | `ca72/tests/noise.rs` | Loads changed in place against the circuit solved again with them | Within 8.5e-15; the state carries over |
 | `modmix_realtime.rs` | The amplifier's transfer at five MODULATION MIX positions; the line with the wheel fully forward and the MOD bus, oscillator 3 from -4.3 to +2.5 V | Offset and gains equal to four digits. The line within 1.7 mV while Q7 sources firmly; 7.5 mV at +1.8 V and 17 mV at +2.5 V, near the clip (A24) |
 | `regulator.rs` | Circuit No. 10 trimmed as 5.6 does, at 150 mA a rail from +-20 V | Output impedance 41.6 milliohm (+10 V) and 47.4 (-10 V) at most, 10 Hz to 100 kHz; -10 V moves 41.7 milliohm with +10 V's load (it tracks), +10 V 0.4 with -10 V's. Load regulation 50 to 300 mA: 10.6 mV and 22.6 mV. Ripple at 120 Hz 78 dB down: from 1.25 V peak to peak on each unregulated rail, 0.16 mV on +10 V and 0.30 mV on -10 V |
-| `voice.rs`: `modulation_and_the_wheels_meet_the_service_manual` | 5.37, 5.19 and 5.35 on the voice | Oscillator 1 swings 18.0 semitones under oscillator 3's low square, wheel fully forward (5.37: 13 to 23). The filter's corner (its I0) rises 33.8 times with FILTER MODULATION (5.19: at least 2400/440 = 5.45). The pitch wheel's travel 16.1 semitones (5.35: 13 to 17) |
+| `voice.rs`: `modulation_and_the_wheels_meet_the_service_manual` | 5.37, 5.19 and 5.35 on the voice | Oscillator 1 swings 13.5 semitones under oscillator 3's low square, wheel fully forward (5.37: 13 to 23; 18.0 with the drawing's 1.2K). The filter's corner (its I0) rises 16.5 times with FILTER MODULATION (33.8) (5.19: at least 2400/440 = 5.45). The pitch wheel's travel 16.1 semitones (5.35: 13 to 17) |
 | `voice.rs`: `the_noise_sits_under_the_triangle_as_the_factory_set_it` | 5.8 and 5.27 on the voice | At the output, both channels at VOLUME 4 and the filter open: white -6.39 dB and pink -6.02 dB against oscillator 1's triangle (5.8 and 5.27: -6, each within 3 dB). From 125-250 Hz to 4-8 kHz the white tilts -0.5 dB and the pink +15.1 dB (3 dB an octave) |
 | `voice.rs`: `oscillator_3s_frequency_and_wide_range_meet_the_service_manual` | 5.35 and 5.36 on the real-time oscillator 3 with the voice's tuning | FREQUENCY spans 16.8 semitones at middle C (14 to 17). With OSC. 3 CONTROL off on LO it clicks every 4.95 s at its minimum (5.36: 2 to 5 s); its maximum, 10.99 Hz, overlaps 32''s minimum, 6.48 Hz. This also checks LO's place (A3) |
 | `ca72-lab` `patch_keys` | Every patch key is taken, every patch in `patches/` parses, a misspelt key, a wrong type or a knob out of range is refused | Passes |
