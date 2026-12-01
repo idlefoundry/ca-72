@@ -163,6 +163,7 @@ pub enum Item {
     /// The settings' HOVER CABLES: the cords from a jack the pointer is on shown (true) or not
     /// from now (decisions.md R-VELOCITY), the row toggling it.
     HoverCables(bool),
+    PitchWheelSnapBack(bool),
     /// The settings' MPE: INPUT & TIMBRE…, the MPE menu wanted (decisions.md R-MPE); its MPE
     /// INPUT and TIMBRE REST.
     MpeMenu,
@@ -266,6 +267,7 @@ pub enum Pressed {
     Setup(Setup),
     /// The settings' menu: the cords from a hovered jack shown (true) or not.
     HoverCables(bool),
+    PitchWheelSnapBack(bool),
     /// The settings' MPE: INPUT & TIMBRE…, the MPE menu wanted where the settings' was; its
     /// choices (decisions.md R-MPE).
     MpeMenu,
@@ -806,14 +808,7 @@ impl Learning {
         fonts: &Fonts,
         (x, y): (f64, f64),
         size: f64,
-        (skin, (lettering, print), law, source, agents, cables): (
-            Skin,
-            (Lettering, TicksTitles),
-            Law,
-            Source,
-            Option<AgentsMenu>,
-            bool,
-        ),
+        (settings, source, agents): (&crate::settings::Settings, Source, Option<AgentsMenu>),
         (packs, pack): (&[(String, bool)], Option<usize>),
         realtime: Option<&str>,
     ) {
@@ -851,11 +846,19 @@ impl Learning {
             (Item::WhatsNew, "WHAT'S NEW…"),
             // (A row that toggles it, the menu already taller than the window: R-VELOCITY.)
             (
-                Item::HoverCables(!cables),
-                if cables {
+                Item::HoverCables(!settings.hover_cables),
+                if settings.hover_cables {
                     "HOVER CABLES: ON"
                 } else {
                     "HOVER CABLES: OFF"
+                },
+            ),
+            (
+                Item::PitchWheelSnapBack(!settings.pitch_wheel_snap_back),
+                if settings.pitch_wheel_snap_back {
+                    "PITCH WHEEL SNAP BACK: ON"
+                } else {
+                    "PITCH WHEEL SNAP BACK: OFF"
                 },
             ),
             (Item::Head, "MOD WHEEL SOURCE"),
@@ -907,11 +910,11 @@ impl Learning {
         let current = |it: &Item| {
             let look = match pack {
                 Some(p) => *it == Item::Pack(p),
-                None => *it == Item::Look(skin),
+                None => *it == Item::Look(settings.skin),
             };
-            look || *it == Item::Lettering(lettering)
-                || *it == Item::TicksTitles(print)
-                || *it == Item::Dials(law)
+            look || *it == Item::Lettering(settings.lettering)
+                || *it == Item::TicksTitles(settings.ticks_titles)
+                || *it == Item::Dials(settings.frequency)
                 || agents
                     .as_ref()
                     .is_some_and(|a| *it == Item::Agents(a.allowed))
@@ -935,6 +938,7 @@ impl Learning {
                             | Item::Agents(_)
                             | Item::Setup(_)
                             | Item::HoverCables(_)
+                            | Item::PitchWheelSnapBack(_)
                             | Item::StandaloneSettings
                             | Item::SizeMenu
                             | Item::WhatsNew
@@ -1256,6 +1260,7 @@ impl Learning {
             (Some(Item::Agents(on)), _) => return Pressed::Agents(*on),
             (Some(Item::Setup(s)), _) => return Pressed::Setup(*s),
             (Some(Item::HoverCables(on)), _) => return Pressed::HoverCables(*on),
+            (Some(Item::PitchWheelSnapBack(on)), _) => return Pressed::PitchWheelSnapBack(*on),
             (Some(Item::MpeMenu), _) => return Pressed::MpeMenu,
             (Some(Item::MpeInput(m)), _) => return Pressed::MpeInput(*m),
             (Some(Item::TimbreRest(r)), _) => return Pressed::TimbreRest(*r),
@@ -1579,12 +1584,9 @@ mod tests {
                 (800.0, 40.0),
                 12.0,
                 (
-                    Skin::Worn,
-                    (Lettering::Standard, TicksTitles::Standard),
-                    Law::Semitones,
+                    &crate::settings::Settings::default(),
                     Source::DEFAULT,
                     Some(agents),
-                    true,
                 ),
                 (&[], None),
                 None,

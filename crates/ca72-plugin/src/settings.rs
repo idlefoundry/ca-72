@@ -90,6 +90,8 @@ pub struct Settings {
     /// (decisions.md R-VELOCITY; SETTINGS: HOVER CABLES): on unless set. Kept as `hover_cables`,
     /// true or false.
     pub hover_cables: bool,
+    /// Return the on-screen PITCH wheel to centre at the end of a gesture.
+    pub pitch_wheel_snap_back: bool,
     /// Last chosen window width in logical pixels; zero keeps automatic screen fitting.
     /// Used only when an instance has no width saved in its project.
     pub editor_width: u32,
@@ -159,6 +161,7 @@ pub enum Change {
     Macros(bool),
     /// The cords from a hovered jack shown.
     HoverCables(bool),
+    PitchWheelSnapBack(bool),
     EditorWidth(u32),
 }
 
@@ -223,6 +226,7 @@ impl Change {
             }
             Change::Macros(shown) => ("left_area", if shown { "macros" } else { "wheels" }.into()),
             Change::HoverCables(on) => ("hover_cables", on.into()),
+            Change::PitchWheelSnapBack(on) => ("pitch_wheel_snap_back", on.into()),
             Change::EditorWidth(width) => ("editor_width", i64::from(width).into()),
         };
         t.insert(key.into(), value);
@@ -251,6 +255,7 @@ impl Default for Settings {
             macro_colors: crate::lfo::MACRO_COLORS,
             macros_shown: false,
             hover_cables: true,
+            pitch_wheel_snap_back: false,
             editor_width: 0,
         }
     }
@@ -376,6 +381,10 @@ impl Settings {
             lfo_colors: lfo_colors(&t),
             macro_colors: macro_colors(&t),
             macros_shown: t.get("left_area").and_then(toml::Value::as_str) == Some("macros"),
+            pitch_wheel_snap_back: t
+                .get("pitch_wheel_snap_back")
+                .and_then(toml::Value::as_bool)
+                == Some(true),
             hover_cables: t
                 .get("hover_cables")
                 .and_then(toml::Value::as_bool)
@@ -429,6 +438,7 @@ impl Settings {
             }
             Change::Macros(shown) => self.macros_shown = shown,
             Change::HoverCables(on) => self.hover_cables = on,
+            Change::PitchWheelSnapBack(on) => self.pitch_wheel_snap_back = on,
             Change::EditorWidth(width) => self.editor_width = width,
         }
     }
@@ -1352,6 +1362,7 @@ mod tests {
             macro_colors: crate::lfo::MACRO_COLORS,
             macros_shown: false,
             hover_cables: false,
+            pitch_wheel_snap_back: false,
             editor_width: 0,
         };
         assert_eq!(Settings::read(&path), s);
@@ -1460,6 +1471,7 @@ mod tests {
                 macro_colors: crate::lfo::MACRO_COLORS,
                 macros_shown: false,
                 hover_cables: true,
+                pitch_wheel_snap_back: false,
                 editor_width: 0,
             }
         );
