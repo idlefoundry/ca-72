@@ -148,6 +148,15 @@ pub(super) fn trace_of(set: &lfo::Settings, level: f64, moved: bool) -> Vec<f32>
         .collect()
 }
 
+fn stroke_point(n: usize, at: (f64, f64)) -> (usize, f64) {
+    let (x, y, w, h) = lfo_ui::glass(n);
+    let phase = ((at.0 - x - lfo_ui::TRACE_PAD) / (w - 2.0 * lfo_ui::TRACE_PAD)).clamp(0.0, 1.0);
+    (
+        (11.0 * phase).round() as usize,
+        ((y + h / 2.0 - at.1) / lfo_ui::trace_amplitude()).clamp(-1.0, 1.0),
+    )
+}
+
 /// An assignment being dragged from a source's jack: the pointer's place (the drawing's), and
 /// whether it has left the jack (an LFO's cord let go on its own jack without, a click, gives
 /// its LEVEL nothing: R-LFO's addendum).
@@ -190,6 +199,7 @@ pub(super) struct Modulating {
     /// The source last touched on its page: Alt/Option-drag edits its depth.
     pub(super) last: Option<Source>,
     pub(super) patching: Option<Patching>,
+    stroke: Option<(usize, (usize, f64))>,
     pub(super) depth: Option<DepthDrag>,
     /// The knob whose pop-up shows, and its dial under the pointer.
     pub(super) popup: Option<usize>,
@@ -1070,6 +1080,11 @@ impl Editing {
         let n = t.lfo();
         self.modulating.last = Some(Source::Lfo(n));
         match t {
+            LfoTarget::Scope(_) if self.params.lfo_patch.curve(n).active() => {
+                let point = stroke_point(n, (x, y));
+                self.params.lfo_patch.stroke(n, point, point);
+                self.modulating.stroke = Some((n, point));
+            }
             LfoTarget::Jack(_) => {
                 self.modulating.patching = Some(Patching {
                     source: Source::Lfo(n),
@@ -1165,6 +1180,12 @@ impl Editing {
 
     /// The pointer moved during an assignment's or a depth's drag: whether it was one.
     pub(super) fn mod_moved(&mut self, at: (f64, f64)) -> bool {
+        if let Some((n, prev)) = self.modulating.stroke {
+            let next = stroke_point(n, at);
+            self.params.lfo_patch.stroke(n, prev, next);
+            self.modulating.stroke = Some((n, next));
+            return true;
+        }
         if let Some(p) = &mut self.modulating.patching {
             p.at = at;
             p.away |= (at.0 - p.from.0).hypot(at.1 - p.from.1) > JACK_LEFT;
@@ -1200,6 +1221,9 @@ impl Editing {
     /// if it has none from that source and there is room), a depth's drag ended (taken away at
     /// 0). Whether it was one.
     pub(super) fn mod_released(&mut self) -> bool {
+        if self.modulating.stroke.take().is_some() {
+            return true;
+        }
         if let Some(p) = self.modulating.patching.take() {
             // (A cord drawn away is no click: the next press is no double click.)
             if p.away {
@@ -1411,6 +1435,12 @@ impl Editing {
                 p == shown,
             ));
         }
+        rows.push(Row::Item(
+            ModItem::Draw(n),
+            "DRAW ON SCOPE".into(),
+            true,
+            self.params.lfo_patch.curve(n).active(),
+        ));
         rows.push(Row::Head("EDGES".into()));
         for (e, t) in [(Edges::Soft, "SOFT"), (Edges::Sharp, "SHARP")] {
             rows.push(Row::Item(
@@ -1524,6 +1554,7 @@ impl Editing {
                 self.modulating.last = Some(s);
             }
             ModItem::Color(n, p) => self.keep_settings(Change::LfoColor(n, p)),
+            ModItem::Draw(n) => patch.toggle_curve(n),
             ModItem::Edges(n, e) => patch.set_edges(n, e),
             ModItem::Wave(n, continuous) => self.set_lfo_wave_mode(n, continuous),
             ModItem::Reverse(n) => {
