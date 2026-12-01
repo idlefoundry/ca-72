@@ -24,11 +24,11 @@ on = "right"
 
 [[control]]
 param = "glide"
-at = [610, 695]
+at = [610, 678]
 
 [[control]]
 param = "mod_mix"
-at = [845, 695]
+at = [845, 680]
 
 [[control]]
 param = "osc1_range"
@@ -62,7 +62,7 @@ at = [582, 355]
 
 [[control]]
 param = "osc3_waveform"
-at = [582, 520]
+at = [582, 519]
 
 [[control]]
 param = "osc3_control"
@@ -89,7 +89,7 @@ at = [582, 434]
 
 [[control]]
 param = "osc3_shape_mod"
-at = [582, 599]
+at = [582, 598]
 
 [[control]]
 param = "osc1_volume"
