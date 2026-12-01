@@ -1,56 +1,51 @@
-# Pneumatic Works · Stage 1 · Round 2
+# Pneumatic Works · Stage 1 · Round 3
 
-- Branch `ui3d/ca-72/themed-pneumatic-works-rework`
-- Concept commit `52704d63c747eb5e4c1c02af34c91a27cc2cf229`
-- Source authority `github/main` at `bd7f5ad8082c73f67ca5702effa574dd42316102`
+- Work branch `ui3d/ca-72/themed-pneumatic-works-rework`
+- Concept commit `f3e76169d03d1181c7e18c2b57d46ea0bbad1a3b`
+- Reviewed CA-72 source `bd7f5ad8082c73f67ca5702effa574dd42316102`
 - Original design brief committed before modeling at `9f58b1c`
 
-The old mirror and GitHub main have unrelated histories. The work-branch merge at `762a0ba0` preserves the published branch's history and takes its editor, DSP and panel source from GitHub main. The later preset-name event fix was merged into the work branch at `0c183477`. It adds no control identifiers or surface placements.
+## Review package
 
-## Review files
+The [surface index](surfaces.md) lists the views. [The outlined proof](layout-proof.svg) records the main panel and rail. The full set is in `/home/idlewile/plugin-ui-renders/ca-72/pneumatic-works/concept/round-3/`. It includes the two heroes, the packed Blender scene, all drawer and bay views, a straight-on keyboard reference and a low-angle pressed-key detail, and the three QUALITY modes. Each Cycles view is rendered natively at 3840 × 1512. Run `python3 design/check_render.py "$out"` against the completed output to check the dimensions and pixel evidence. Menu and list variations use representative editor states.
 
-- [Brief](brief.md), [surface census and image index](surfaces.md), [control manifest](controls.toml), [layout spec](spec.json), and [outlined flat proof](layout-proof.svg)
-- `/home/idlewile/plugin-ui-renders/ca-72/pneumatic-works/concept/round-2/` contains `hero.png`, `hero-angled.png`, `quality.png`, the separate surface plates, and the packed `pneumatic-works.blend`.
-- `completeness.txt` records the source check. `cycles.log` records the centre-ray and named-object checks. `layout-geometry.txt` records the layout bounds and separation check. `hero-final.log` records the final lever, GLOBAL and LFO render pass.
+## Verification
 
-The two main views are 3840 × 1512. The lower bays and overlay templates have separate Cycles concept views. The CA-72 panel library suite passed with 129 tests and 9 ignored. The representative settings and browser entries show how the different row types occupy the theme. The primary hero uses the standalone rail variant to show its FX key and tempo corner.
+**117 panel controls, 458 placements, 155 mapped parameters, 319 non-parameter controls, 3 exclusions.** The source check reports zero missing, duplicate, extra or unmapped IDs. The layout check verifies coverage and clearances before rendering. The selected preset row deliberately contains its child star, name and tags. The modulation ring surrounds its target. Those are separate pieces in the scene.
 
-## Completeness and reproduction
-
-**117 panel controls, 458 placements, 155 mapped parameters, 319 non-parameter controls, 3 exclusions, 0 missing, 0 duplicate, 0 extra, 0 unmapped.** Multiple host parameters can share one physical control, such as discrete waveform and continuous shape.
+`visibility.tsv` records how many pixels in the Cycles object-index pass belong to each mapped target. The exporter checks every target in its own view. Extra presets and menu choices show repeated data rows and do not add source mappings. The Blender scene opened by default is the primary hero.
 
 ```sh
 cargo test -j 4 -p ca72-plugin --test panel_3d_inventory -- --nocapture
 python3 design/check_layout.py
-out="$HOME/plugin-ui-renders/ca-72/pneumatic-works/concept/round-2"
-mkdir -p "$out"
+out="$HOME/plugin-ui-renders/ca-72/pneumatic-works/concept/round-3"
+mkdir -p "$out/source"
 python3 design/proof.py "$out/layout-source.svg"
-cargo run -j 4 -p ca72-panel --example pneumatic_reference -- "$out" "$out/layout-source.svg"
+cargo run -j 4 -p ca72-panel --example pneumatic_reference -- "$out/source" "$out/layout-source.svg"
+cp "$out/source/layout-proof.svg" "$out/source/layout-proof.png" "$out/"
 blender -b --factory-startup -t 8 --python-exit-code 1 \
-  --python design/hero.py -- --out "$out" --samples 24 --pages --wait-for-gpu
+  --python design/hero.py -- --out "$out" --assets "$out/source" --samples 24 --pages --wait-for-gpu
+python3 design/check_render.py "$out"
 ```
 
-The source check walks `Params::param_map()`, the source's `CONTROLS` arrangement and the editor's non-parameter hit targets. The proof verifies the concept positions, including selector legends and the source keyboard's notched profiles. The scene check resolves the representative control centres against modeled objects on each board.
+## Round 2 findings
 
-## Audio and modulation
-
-The upper bolted pipe reads Sources → Mixer → Filter → VCA → Main Out. All five mixer rows join the riser. The external input's manometer reads overload. A-440 enters at the VCA. The brass return taps voice output before main gain and leads back to External Input. Cloth runs from fixed sockets beside Mod Mix to OSC MOD and FILTER MOD and from the envelope banks to fixed CV fittings at their respective filter and VCA collars. The audio return lifts over the cloth crossing.
-
-## Changes from round 1
-
-| Defect | Change |
+| Defect | Round 3 change |
 | --- | --- |
-| D-01 | Updated to current GitHub source, rebuilt the inventory and added the missing editor and standalone concept plates. |
-| D-02 | Added visible casting pores, variable roughness, recess shading and wear around handled spindles. Three of the critic's bare 30 × 30 px patches now measure about 2.9–3.2 luma standard deviation, up from 1.3–1.4. |
-| D-03 | Cut the resize grooves into the iron inside the frame. |
-| D-04 | Centred the rail controls in the available band and used measured glyph centres. GLOBAL has its own full bay. |
-| D-05 | Separated Mod Mix and its scale from the Glide and Tune legends. |
-| D-06 | Re-routed the cloth onto fixed sources and destinations, including actual filter and VCA collar fittings. |
-| D-07 | Removed the floating MODULATION caption. |
-| D-08 | Moved the stage plaques away from the raised pipe. |
-| D-09 | Outlined the current editor's stock URW Gothic in the proof. The editor switched from Adventor after the stale base. The scope and rail preserve the native display glyph styles. |
-| D-10 | Added the worn ivory service-tag tooltip to the overlay plate. |
-| D-11 | Broad warm fill balances the lower left and keeps the panel in the same grade. |
-| D-12 | Steeper blackened levers have explicit I/O witnesses. All five mixer switches have pipe branches. |
+| R2-01 | Rebuilt the drawer views around the editor rail. The preset browser has eight records with names, collections, tags and stars. Settings has grouped radio pairs with amber selection marks. The other views use anchored menus, a MIDI mapping table, a device dropdown with footer arrows, a scrolling release-note card, and the FX browser and parameter list. The modulation view has a physical source socket, braided lead, lit assignment ring and depth control. |
+| R2-02 | Added visible beveled ivory lips and raised chamfered ebony caps above a dark keybed. G♯3 and A3 tilt on their rear hinges in the angled and overhead views. |
+| R2-03 | Spread out and captioned both wheels, the priority and pedal controls, all three sockets, and the ten-cell velocity meter. |
+| R2-04 | Filled the ARP, FX and MACRO bays with larger hardware and readouts. Widened the full keyboard and enlarged its octave controls and range. |
+| R2-05 | Widened MACRO, GLOBAL and SETTINGS. Rail labels share a caption size and measured bezel padding. |
+| R2-06 | Modeled an upper-panel-size brass QUALITY selector with a raised lever and three equally spaced engraved detents. |
+| R2-07 | Rendered every Cycles plate at 3840 × 1512. |
+| R2-08 | Added a brass divider above the FILTER CONTOUR heading. |
+| R2-09 | Set plausible GLOBAL, EXP and ARP readouts, including 2 octaves, 50 gate and a 1/16 rate. |
+| R2-10 | Framed the LO, HI and ULTRA witnesses in walnut and removed the empty HIDDEN cell. |
+| R2-11 | Raised the standalone corner 20 panel units clear of MAIN OUT. |
+
+## Signal flow
+
+Sources feed five mixer inlets, then Filter, VCA and Main Out. The VCA output tap returns to External Input. Modulation leads meet fixed source and destination sockets, with the contour leads reaching their pipe collars. The surface witnesses share the cast iron, walnut enclosure, brass finish and studio lights of the main panel.
 
 Stage 1 stops here for independent review.

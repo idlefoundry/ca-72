@@ -1,16 +1,16 @@
 # CA-72 editor surface census
 
-Source authority is GitHub main at `bd7f5ad8082c73f67ca5702effa574dd42316102`. The [manifest](controls.toml) records source positions and hit bounds. The concept spec moves the upper placements and the rail into the Pneumatic Works case. The separate lower plates preserve keyboard shapes and the established page groupings. Menus and list rows are shown as representative instances, with conditional states listed in the manifest.
+Source authority is GitHub main at `bd7f5ad8082c73f67ca5702effa574dd42316102`. The [manifest](controls.toml) records source positions and hit bounds. The concept spec moves the upper placements and the rail into the Pneumatic Works case. The separate lower plates preserve keyboard shapes and the established page groupings. Menu views show contextual compositions on the common instrument rail. The preset browser shows eight records, and repeated affordances are bound once per source template. The object-index witness table identifies the controls visible in each final render.
 
 | Surface | Source and coverage | Concept render |
 | --- | --- | --- |
 | Upper panel | `controls::CONTROLS`, `Arrangement`, `interact::hit`. All three oscillator rows, TIMED and MOD keys, mixer, both contours, filter shape and poles, feedback, output and fixed nameplate. | `hero.png`, `hero-angled.png` |
 | POWER and OVERLOAD | `art::{power,lamp,overload}`. Instrument power lever, separate pilot jewel and manometer driven by input overload. | Heroes |
-| QUALITY | `ultra::{Opening,ultra_worn}`. Three quality choices, original LO hamster, HI lamp and ULTRA coil in a brass aperture, and a hidden witness. | Heroes, `quality.png` |
+| QUALITY | `ultra::{Opening,ultra_worn}`. Three quality choices, original LO hamster, HI lamp and ULTRA coil in a brass aperture, in a matching walnut frame. | Heroes, `quality.png` |
 | Rail and frame | `strip::Rail`, `presets::BarTarget`, `art::GRIP`. Preset name, navigation, favourite and save, page tabs, settings and resize. Standalone rail variant includes FX. Cast grip stays within the single iron face. | Heroes |
 | GLOBAL | `strip::{Bank,Readout}`. Voice mode and count, stereo options and field, drive, level, auto gain, entropy, detune, width and inner. | `global.png` |
 | Wheels | `art::jacks`, `strip::velocity`, `Place::Column`. Pitch and mod wheels, glide and decay, priority/retrigger, velocity jack and ten lamps. | `wheels.png` |
-| KEYS | `keyboard::{rect,white_shape,hit,OCTAVE_BUTTONS}`. 44 keys, both octave buttons and range display. | `keys.png` |
+| KEYS | `keyboard::{rect,white_shape,hit,OCTAVE_BUTTONS}`. 44 keys, two hinged pressed examples, enlarged octave controls and range display. | `keys.png`, `keys-ortho.png`, `keys-travel.png` |
 | LFO and lane options | `strip::lfo`, `editor/lfo_page.rs`. Four lanes, scopes, wave and sync controls, MODULATES, reverse and wave mode. | `lfo.png`, `lfo-menu.png` |
 | MACRO | `strip::macros`, `editor/macros.rs`. Six named pots and source sockets. MACRO replaces the wheels independently of the active bay page. | `macro.png` |
 | EXP | `strip::mpe`. Input, last value, response, modulation display, pressure and timbre assignments and velocity response. | `exp.png` |
