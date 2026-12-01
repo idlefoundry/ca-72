@@ -53,11 +53,14 @@ fn strip_id(target: StripTarget) -> &'static str {
 fn ligne_claire_completeness() {
     let manifest: Manifest =
         serde_json::from_str(include_str!("../../../design/manifest.json")).expect("read manifest");
-    let params: BTreeSet<_> = Ca72Params::default()
-        .param_map()
-        .into_iter()
-        .map(|(id, _, _)| id)
-        .collect();
+    let param_map = Ca72Params::default().param_map();
+    let param_count = param_map.len();
+    let params: BTreeSet<_> = param_map.into_iter().map(|(id, _, _)| id).collect();
+    assert_eq!(
+        param_count,
+        params.len(),
+        "duplicate ids in Params::param_map()"
+    );
     // These two hit maps and the renderer add the editor elements outside CONTROLS.
     let panel = [Target::Power, Target::Plate, Target::Grip];
     let strip = [
@@ -103,6 +106,25 @@ fn ligne_claire_completeness() {
         ["midi_bend_range"],
         "only the host-only bend range may be excluded"
     );
+    for (id, reason) in &manifest.excluded {
+        assert!(
+            params.contains(id) && !reason.trim().is_empty(),
+            "invalid exclusion {id}"
+        );
+    }
+    let mut panel_ids = BTreeSet::new();
+    for control in CONTROLS {
+        assert!(
+            params.contains(control.param),
+            "no host parameter for {}",
+            control.param
+        );
+        assert!(
+            panel_ids.insert(control.param),
+            "duplicate CONTROLS id {}",
+            control.param
+        );
+    }
     let mut ids = BTreeSet::new();
     let mut elements = BTreeSet::new();
     let mut bindings = BTreeSet::new();
@@ -113,10 +135,8 @@ fn ligne_claire_completeness() {
             duplicates.push(c.id.as_str());
         }
         let needs_param = params.contains(&c.id);
-        if needs_param {
-            if !bindings.insert(c.param.as_deref()) {
-                duplicates.push(c.id.as_str());
-            }
+        if needs_param && !bindings.insert(c.param.as_deref()) {
+            duplicates.push(c.id.as_str());
         }
         let linked = match c.id.as_str() {
             "voices_down" | "voices_up" => Some("voices"),
