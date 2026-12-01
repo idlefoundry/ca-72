@@ -365,9 +365,12 @@ def camera(name, location, target, width):
 
 def set_cycles(scene):
     scene.render.engine = "CYCLES"
-    scene.cycles.samples = 22
+    scene.cycles.samples = 18
     scene.cycles.use_denoising = True
-    scene.cycles.adaptive_threshold = .043
+    scene.cycles.adaptive_threshold = .052
+    scene.cycles.max_bounces = 7
+    scene.cycles.diffuse_bounces = 2
+    scene.cycles.glossy_bounces = 4
     scene.render.threads_mode = "FIXED"
     scene.render.threads = 8
     scene.render.image_settings.file_format = "PNG"

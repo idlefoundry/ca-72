@@ -222,7 +222,7 @@ hit = [88, 88]
 
 [[controls]]
 id = "noise_on"
-label = "NOISE ON"
+label = "ON"
 kind = "switch"
 surface = "face"
 param = "noise_on"
