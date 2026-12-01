@@ -1,40 +1,43 @@
-# CA-72 Ligne Claire Explorer · Stage 1
+# CA-72 Ligne Claire Explorer · Stage 1, round 2
 
-Themed preview concept on `ui3d/ca-72/themed-ligne-claire-explorer-moebius-school-rework`.
-The render source and completeness check are at `09a937a8912741b48e4dec09464c8f28482dbb75`, based on `origin/main` at `edf1c721`. A separate commit records this handoff.
+Review source `b12322b1bf3ba0b87475a8a82c1cd597461ccb00` on `ui3d/ca-72/themed-ligne-claire-explorer-moebius-school-rework`. The instrument code comes from GitHub main at `7f8ffe37314b1cc7cffe1be9e624083f54e93d7a`. The local mirror's older main and GitHub's main have unrelated histories. The work branch incorporates the GitHub tree with a merge so the previously published concept commits remain in its history.
 
-## Review files
+## Review evidence
 
-- [Design brief](brief.md), committed before modeling as `46096cfd`.
-- [Editor surfaces](surfaces.md) and [manifest and layout specification](manifest.json).
-- [Flat layout proof](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/layout-proof.png) and [SVG source](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/layout-proof.svg). The bottom row shows alternate editor states.
-- [Orthographic hero, 3840 × 1985](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/hero.png) and [angled hero, 3200 × 2033](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/hero-angled.png).
-- [Blender scene](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/concept.blend) with packed fonts and both cameras.
-- [Cycles log](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/cycles.log) and [completeness log](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/completeness.txt).
+- [Brief](brief.md), [editor surfaces](surfaces.md) and [source census](controls.toml).
+- [Upper layout proof](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/layout-proof.png) and [SVG](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/layout-proof.svg). Secondary SVG layouts are under `proofs/`.
+- [Hero](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/hero.png), [angled hero](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/hero-angled.png) and [native 3840-pixel front](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/front-4k.png).
+- [3D state sheet](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/states.png), [performance travel sheet](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/states-motion.png) and [Blender scene](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/concept.blend). The scene has separate collections for the main assembly, the states, and the secondary views.
+- [GLOBAL](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/pages/global.png), [KEYS](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/pages/keys.png), [LFO](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/pages/lfo.png), [MACRO](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/pages/macro.png), [EXP](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/pages/exp.png), [ARP](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/pages/arp.png), [preset browser](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/pages/presets.png), [settings](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/pages/settings.png), [Audio & MIDI](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/pages/standalone_settings.png) and [FX](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/pages/fx.png).
+- [Completeness output](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/completeness.txt) and [Cycles log](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/cycles.log) and [packed-scene check](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/scene-check.txt).
 
-## Completeness
+- [1:1 material and rocker detail](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/details/rockers-and-enamel.png), [frequency legends](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/details/oscillator-legends.png) and [feedback clearance](/home/idlewile/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept/round-2/details/feedback-legend.png).
 
-Run from the repository root.
-
-```sh
-cargo test -j 4 -p ca72-plugin --test ligne_claire_completeness -- --nocapture
-```
-
-The source test walks 50 host parameters and the 44 entries in `ca72_panel::controls::CONTROLS`. The host-only MIDI bend range accounts for the difference between 50 host parameters and 49 visible parameter bindings. There are 15 additional editor elements, for 64 total. The test reports 0 missing, 0 duplicate and 0 unmapped, and checks the concept hit rectangles for containment and overlap. It reported the expected IDs as missing with an empty manifest. Blender verified 64 named scene elements. The existing panel suite, all 12 editor tests, and the targeted Clippy run also passed.
-
-## Signal-flow trace
-
-Start in the ochre oscillator bank. Follow the bus into the coral mixer, where the oscillator levels and switches join noise and the external-input sidechain. The bus crosses the cerulean ladder filter, then the loudness amplifier, then the main output. The filter contour and key tracking stay under the filter. The loudness contour and A–440 reference stay with the amplifier. The dashed line brings the phones feedback back to the external-input mixer path. The left bay contains performance controls, and the footer contains voice and character controls.
-
-## Reproduce the concept
+## Verification
 
 ```sh
-out="$HOME/plugin-ui-renders/ca-72/ligne-claire-explorer-moebius-school/concept"
-python3 design/concept/layout.py "$out/layout-proof.svg"
-cairosvg "$out/layout-proof.svg" -o "$out/layout-proof.png"
-blender -b -t 6 --python-exit-code 1 -P design/concept/hero.py -- "$out"
+cargo test -j 4 -p ca72-plugin --test panel_3d_inventory -- --nocapture
 ```
 
-The flat proof PNG is a CairoSVG raster of the SVG. The two heroes share a Cycles studio rig and grade. The physical inspection points are the layered enamel and steel at the joints, mild chips near the edges, and the raised skirt, fluting and curved inlay on each ivory knob. Period labels use a sheared cut of the panel's Adventor. Values and status text use upright Adventor.
+The source check sees 117 canonical panel controls and 158 host parameters. The manifest maps 155 visible parameters and 317 non-parameter placements, for 456 placements total. A composite control can bind more than one parameter. The check reports zero missing, duplicate, extra or unmapped placements. Blender independently finds 456 unique named scene roots and 21 closed rocker caps with outward winding. The four existing keyboard geometry tests also pass. The inventory audit builds on the CA-72 Brass Orrery audit and uses the current editor's keyboard shapes and hit order, including every white-key notch.
 
-Scope is based on the editor at the requested base. The overnight reference branch was absent from the mirror. The two Cycles views capture a representative instrument state. The flat proof supplies examples of the reversible badge, runtime warning and tooltip. Interactive preview integration and per-state render sets are beyond this stage. Ready for independent concept review.
+## Round 1 corrections
+
+| ID | Change |
+| --- | --- |
+| D01 | All face sheets use one limestone enamel, including the header and rail. The color progression is in the ink and routing. |
+| D02 | Rocker caps have an elevated ramp, visible pins, seated wells and raking shadows. The state render shows both positions. Slider caps have raised stems and machined grooves. |
+| D03 | Stronger orange peel and mottling, satin breakup, irregular edge damage with exposed steel and a raised lip, and localized handling scuffs. The beveled steel substrate is a distinct physical layer. |
+| D04 | Current GitHub editor tree, 117-control source census and secondary views. The packed scene includes the full mapped inventory, including overlays and standalone surfaces. |
+| D05 | Removed glyph dilation and switched to the current URW Gothic panel font. The frequency captions are clear of hardware and chips. |
+| D06 | Rendered rocker and power positions, four overload levels, power off and on, QUALITY detents and aperture contents, selector detents, octave-button and key travel, slider and wheel motion, connection states, warning, tooltip and the earlier badge reverse. The current editor ships a fixed CA-72 badge. |
+| D07 | Moved the feedback leg right and the return line down. The legend has its own clear area below the dial. |
+| D08 | The native front camera's width equals the instrument width, yielding a 3840 × 1958 frame. Separate hero cameras retain the backdrop. |
+| D09 | Removed PLAY. POWER identifies the switch. |
+| D10 | Extended the body plates below the oscillator captions. |
+| D11 | Added an original mesa survey and orbital trajectory vignette to the header. |
+| D12 | Moved the alternate-badge caption clear of the badge and replaced the earlier fixture census with the current source-anchored audit. |
+
+The audio trace enters the mixer from the oscillators, noise and sidechain. It runs through the ladder filter and loudness amp to the main output. The dashed return brings per-voice phones feedback back to external input. Modulation and contours stay alongside their destinations. The standalone FX chain follows the synth output.
+
+The final images use Cycles CPU because the render host GPU was occupied. Four bare 30 × 30-pixel enamel samples on the native front measure 1.51–1.97 luma standard deviation on an 8-bit scale. The images are concept studies. Mutually exclusive contexts are shown in separate collections, and the states sheet captures representative physical controls and display states. Runtime integration is outside Stage 1.
