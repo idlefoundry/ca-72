@@ -74,3 +74,38 @@ painted beech front is a single slab. The angled view exposes the skirt,
 fluted sidewalls, recessed knob crowns and their contact shadows. The front
 view carries the legibility check. Full control-state rendering and runtime
 integration are outside this Stage 1 handoff.
+
+## Round 2 review
+
+Round 2 updates the Stage 1 concept on this branch from the round 1 review
+commit `746bf19e7bae37dab74db8c12c4602fd92348ffa`. Its new images are under
+`/home/idlewile/plugin-ui-renders/ca-72/marble-run/concept/round-2/`.
+The files are `layout-proof.svg`, `layout-proof.png`, `layout-default.png`,
+`hero.png` (3840 × 1810), `hero-angled.png` (3840 × 2440), and the packed
+`marble-run.blend`. Use the same rebuild commands with this output directory.
+
+| Defect | Round 2 change |
+| --- | --- |
+| 01 | Darker, low-specular vermilion enamel and a warmer paint mix under the shared AgX rig. |
+| 02 | Rockers have two sloped treads, hinge pins, a deep well, and a contrasting mark on the depressed end. The stepped VOICES caps show pressed and released heights side by side. |
+| 03 | Open-pore grain, ray flecks, irregular paint loss at the cabinet edges, and local rub marks around fasteners and frequently used knobs. |
+| 04 | Strip labels moved further from the hardware to clear its projected footprint in the angled view. |
+| 05 | Later lane bends, wider lane spacing, rearranged mixer controls and a raised FILTER caption in the layout. |
+| 06 | Larger Adventor footage legends, wider legend hit regions, and larger maker and percent text. |
+| 07 | More balanced left and right lighting on the ivory slab. |
+| 08 | Deeper recessed knob crowns with witness marks inside the recess. |
+| 09 | Milled pocket in the beech with the cobalt shoulders nearly flush to the painted face. |
+| 10 | Larger, dark percent labels in both heroes and both layout proofs. |
+| 11 | A–440 moved to the left performance bank. |
+
+The panel is 108 layout units taller to provide clearance for the larger
+detent legends and the voice strip captions. The default-width proof remains
+1380 px wide. The signal flow and source scope described above still apply.
+Completeness remains 59 entries and 90 hit areas, with zero missing, duplicate,
+or unmapped. The full rerun is in `round-2/completeness.txt`.
+
+The closest of the three oscillator ENABLE frames or captions is 28.9 layout
+units from the routed pocket. The footage text has approximately 9 px of cap
+height in the 1380 px proof. Projecting the strip part and caption bounds along
+the angled panel's local vertical gives clearance for VOICES, REAL-TIME
+CAPACITY, ANALOG and SPREAD. Both heroes use the same studio and AgX settings.

@@ -54,8 +54,32 @@ edges = Counter(tuple(sorted((a, b))) for polygon in faces
                 for a, b in zip(polygon, polygon[1:]+polygon[:1]))
 assert all(count == 2 for count in edges.values()), "Track mesh must be closed"
 
+# The milling tool follows the same paths with a fine reveal around the insert.
+pocket = orient_polygons(unary_union([path.buffer(14.7, quad_segs=12) for path in paths]))
+vertices_cut = []
+faces_cut = []
+cut_indices = {}
+
+
+def cut_vertex(xy, z):
+    key = (*xy, z)
+    if key not in cut_indices:
+        cut_indices[key] = len(vertices_cut)
+        vertices_cut.append(key)
+    return cut_indices[key]
+
+
+outline = list(pocket.exterior.coords)
+for a, b in zip(outline, outline[1:]):
+    faces_cut.append([cut_vertex(xy, z) for xy, z in [(b, -9), (a, -9), (a, 3), (b, 3)]])
+for triangle in orient_polygons(constrained_delaunay_triangles(pocket)).geoms:
+    ring = list(triangle.exterior.coords)[:-1]
+    faces_cut.append([cut_vertex(xy, 3) for xy in ring])
+    faces_cut.append([cut_vertex(xy, -9) for xy in reversed(ring)])
+
 output = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT
 output.mkdir(parents=True, exist_ok=True)
 (output / "track-mesh.json").write_text(json.dumps(dict(
-    vertices=vertices, faces=faces, materials=materials
+    vertices=vertices, faces=faces, materials=materials,
+    pocket=dict(vertices=vertices_cut, faces=faces_cut)
 )))

@@ -24,6 +24,9 @@ WAVES = [
 REVERSE = [(-7, 3), (-7, -4), (7, 3)]
 READOUTS = {"voices": ("4", 23), "capacity": ("6 in real time here (256-sample blocks)", 12)}
 SLIDERS = {"analog": 0.42, "spread": 0.60}
+FOOTAGE_SIZE = 16
+MAKER_SIZE = 15
+PERCENT_SIZE = 15
 KNOB_ANGLES = [-135, -90, -45, 0, 45, 90, 135]
 
 
@@ -101,14 +104,20 @@ def caption(control):
     x, y = control["pos"]
     w, h = hardware(control)
     if kind == "plate":
-        return x, y-5, 22
+        return x, y-7, 22
     if kind == "button":
         return x, y, 17
     if kind in ("slider", "display") or control["surface"] == "strip":
-        return x, y - h/2 - 11, 12
+        return x, y - h/2 - 26, 13
     if kind == "rocker":
         return x, y + h/2 + 10, 12
     return x, y + h/2 + 8, 13
+
+
+def percent(control):
+    x, y = control["pos"]
+    w, _ = hardware(control)
+    return f'{round(100*SLIDERS[control["id"]])}%', x+w/2+25, y
 
 
 def waves(control):
@@ -145,7 +154,7 @@ def face_text():
         x, y, size = caption(control)
         yield control["label"], x, y, size, "center"
         if control["kind"] == "plate":
-            yield "IDLE FOUNDRY", x, y+19, 10, "center"
+            yield "IDLE FOUNDRY", x, y+21, MAKER_SIZE, "center"
 
 
 def switches_on(control):

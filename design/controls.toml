@@ -1,6 +1,6 @@
 # All dimensions and hit rectangles are in layout units, measured from the upper left.
 # An absent param denotes a non-parameter element or an auxiliary action (operates).
-size = [1800, 680]
+size = [1800, 788]
 
 [exclusions]
 midi_bend_range = "Host parameter without an editor hit or display at the pinned base revision."
@@ -100,10 +100,10 @@ label = "RANGE"
 surface = "face"
 element = "Control.osc1_range"
 states = ["0", "1", "2", "3", "4", "5"]
-pos = [353, 191]
+pos = [353, 207]
 hit = [64, 64]
 param = "osc1_range"
-legend_hits = [[304.29, 185.67, 19, 15], [315.33, 159.67, 19, 15], [338.88, 144.08, 19, 15], [367.12, 144.08, 19, 15], [390.67, 159.67, 19, 15], [401.71, 185.67, 19, 15]]
+legend_hits = [[299.32, 201.67, 23, 18], [311.48, 175.67, 23, 18], [337.44, 160.08, 23, 18], [368.56, 160.08, 23, 18], [394.52, 175.67, 23, 18], [406.68, 201.67, 23, 18]]
 
 [[control]]
 id = "osc1_waveform"
@@ -112,10 +112,10 @@ label = "WAVEFORM"
 surface = "face"
 element = "Control.osc1_waveform"
 states = ["0", "1", "2", "3", "4", "5"]
-pos = [596, 191]
+pos = [596, 207]
 hit = [64, 64]
 param = "osc1_waveform"
-legend_hits = [[547.29, 185.67, 19, 15], [558.33, 159.67, 19, 15], [581.88, 144.08, 19, 15], [610.12, 144.08, 19, 15], [633.67, 159.67, 19, 15], [644.71, 185.67, 19, 15]]
+legend_hits = [[542.32, 201.67, 23, 18], [554.48, 175.67, 23, 18], [580.44, 160.08, 23, 18], [611.56, 160.08, 23, 18], [637.52, 175.67, 23, 18], [649.68, 201.67, 23, 18]]
 
 [[control]]
 id = "osc1_volume"
@@ -124,7 +124,7 @@ label = "LEVEL"
 surface = "face"
 element = "Control.osc1_volume"
 states = ["continuous"]
-pos = [736, 191]
+pos = [722, 207]
 hit = [66, 66]
 param = "osc1_volume"
 
@@ -135,7 +135,7 @@ label = "ENABLE"
 surface = "face"
 element = "Control.osc1_on"
 states = ["off", "on"]
-pos = [818, 191]
+pos = [798, 207]
 hit = [62, 31]
 param = "osc1_on"
 
@@ -146,10 +146,10 @@ label = "RANGE"
 surface = "face"
 element = "Control.osc2_range"
 states = ["0", "1", "2", "3", "4", "5"]
-pos = [353, 313]
+pos = [353, 359]
 hit = [64, 64]
 param = "osc2_range"
-legend_hits = [[304.29, 307.67, 19, 15], [315.33, 281.67, 19, 15], [338.88, 266.08, 19, 15], [367.12, 266.08, 19, 15], [390.67, 281.67, 19, 15], [401.71, 307.67, 19, 15]]
+legend_hits = [[299.32, 353.67, 23, 18], [311.48, 327.67, 23, 18], [337.44, 312.08, 23, 18], [368.56, 312.08, 23, 18], [394.52, 327.67, 23, 18], [406.68, 353.67, 23, 18]]
 
 [[control]]
 id = "osc2_frequency"
@@ -158,7 +158,7 @@ label = "FREQUENCY"
 surface = "face"
 element = "Control.osc2_frequency"
 states = ["continuous"]
-pos = [478, 307]
+pos = [478, 353]
 hit = [77, 77]
 param = "osc2_frequency"
 
@@ -169,10 +169,10 @@ label = "WAVEFORM"
 surface = "face"
 element = "Control.osc2_waveform"
 states = ["0", "1", "2", "3", "4", "5"]
-pos = [596, 313]
+pos = [596, 359]
 hit = [64, 64]
 param = "osc2_waveform"
-legend_hits = [[547.29, 307.67, 19, 15], [558.33, 281.67, 19, 15], [581.88, 266.08, 19, 15], [610.12, 266.08, 19, 15], [633.67, 281.67, 19, 15], [644.71, 307.67, 19, 15]]
+legend_hits = [[542.32, 353.67, 23, 18], [554.48, 327.67, 23, 18], [580.44, 312.08, 23, 18], [611.56, 312.08, 23, 18], [637.52, 327.67, 23, 18], [649.68, 353.67, 23, 18]]
 
 [[control]]
 id = "osc2_volume"
@@ -181,7 +181,7 @@ label = "LEVEL"
 surface = "face"
 element = "Control.osc2_volume"
 states = ["continuous"]
-pos = [736, 313]
+pos = [722, 359]
 hit = [66, 66]
 param = "osc2_volume"
 
@@ -192,7 +192,7 @@ label = "ENABLE"
 surface = "face"
 element = "Control.osc2_on"
 states = ["off", "on"]
-pos = [818, 313]
+pos = [798, 359]
 hit = [62, 31]
 param = "osc2_on"
 
@@ -203,10 +203,10 @@ label = "RANGE"
 surface = "face"
 element = "Control.osc3_range"
 states = ["0", "1", "2", "3", "4", "5"]
-pos = [353, 435]
+pos = [353, 511]
 hit = [64, 64]
 param = "osc3_range"
-legend_hits = [[304.29, 429.67, 19, 15], [315.33, 403.67, 19, 15], [338.88, 388.08, 19, 15], [367.12, 388.08, 19, 15], [390.67, 403.67, 19, 15], [401.71, 429.67, 19, 15]]
+legend_hits = [[299.32, 505.67, 23, 18], [311.48, 479.67, 23, 18], [337.44, 464.08, 23, 18], [368.56, 464.08, 23, 18], [394.52, 479.67, 23, 18], [406.68, 505.67, 23, 18]]
 
 [[control]]
 id = "osc3_frequency"
@@ -215,7 +215,7 @@ label = "FREQUENCY"
 surface = "face"
 element = "Control.osc3_frequency"
 states = ["continuous"]
-pos = [478, 435]
+pos = [478, 511]
 hit = [77, 77]
 param = "osc3_frequency"
 
@@ -226,10 +226,10 @@ label = "WAVEFORM"
 surface = "face"
 element = "Control.osc3_waveform"
 states = ["0", "1", "2", "3", "4", "5"]
-pos = [596, 435]
+pos = [596, 511]
 hit = [64, 64]
 param = "osc3_waveform"
-legend_hits = [[547.29, 429.67, 19, 15], [558.33, 403.67, 19, 15], [581.88, 388.08, 19, 15], [610.12, 388.08, 19, 15], [633.67, 403.67, 19, 15], [644.71, 429.67, 19, 15]]
+legend_hits = [[542.32, 505.67, 23, 18], [554.48, 479.67, 23, 18], [580.44, 464.08, 23, 18], [611.56, 464.08, 23, 18], [637.52, 479.67, 23, 18], [649.68, 505.67, 23, 18]]
 
 [[control]]
 id = "osc3_volume"
@@ -238,7 +238,7 @@ label = "LEVEL"
 surface = "face"
 element = "Control.osc3_volume"
 states = ["continuous"]
-pos = [736, 435]
+pos = [722, 511]
 hit = [66, 66]
 param = "osc3_volume"
 
@@ -249,7 +249,7 @@ label = "ENABLE"
 surface = "face"
 element = "Control.osc3_on"
 states = ["off", "on"]
-pos = [818, 435]
+pos = [798, 511]
 hit = [62, 31]
 param = "osc3_on"
 
@@ -260,7 +260,7 @@ label = "KEY CTRL"
 surface = "face"
 element = "Control.osc3_control"
 states = ["off", "on"]
-pos = [674, 435]
+pos = [877, 520]
 hit = [34, 63]
 param = "osc3_control"
 
@@ -271,7 +271,7 @@ label = "EXT INPUT"
 surface = "face"
 element = "Control.ext_volume"
 states = ["continuous"]
-pos = [386, 525]
+pos = [386, 605]
 hit = [66, 66]
 param = "ext_volume"
 
@@ -282,7 +282,7 @@ label = "EXT ENABLE"
 surface = "face"
 element = "Control.ext_on"
 states = ["off", "on"]
-pos = [485, 525]
+pos = [485, 605]
 hit = [62, 31]
 param = "ext_on"
 
@@ -293,7 +293,7 @@ label = "NOISE LEVEL"
 surface = "face"
 element = "Control.noise_volume"
 states = ["continuous"]
-pos = [612, 525]
+pos = [612, 605]
 hit = [66, 66]
 param = "noise_volume"
 
@@ -304,7 +304,7 @@ label = "NOISE ENABLE"
 surface = "face"
 element = "Control.noise_on"
 states = ["off", "on"]
-pos = [708, 525]
+pos = [708, 605]
 hit = [62, 31]
 param = "noise_on"
 
@@ -315,7 +315,7 @@ label = "WHITE / PINK"
 surface = "face"
 element = "Control.noise_type"
 states = ["off", "on"]
-pos = [805, 525]
+pos = [805, 605]
 hit = [29, 64]
 param = "noise_type"
 
@@ -326,7 +326,7 @@ label = "OVERLOAD"
 surface = "face"
 element = "Control.overload_lamp"
 states = ["dark", "proportional"]
-pos = [893, 405]
+pos = [903, 458]
 hit = [0, 0]
 
 [[control]]
@@ -336,7 +336,7 @@ label = "CUTOFF"
 surface = "face"
 element = "Control.cutoff"
 states = ["continuous"]
-pos = [995, 321]
+pos = [995, 351]
 hit = [66, 66]
 param = "cutoff"
 
@@ -347,7 +347,7 @@ label = "EMPHASIS"
 surface = "face"
 element = "Control.emphasis"
 states = ["continuous"]
-pos = [1105, 321]
+pos = [1105, 351]
 hit = [66, 66]
 param = "emphasis"
 
@@ -358,7 +358,7 @@ label = "CONTOUR"
 surface = "face"
 element = "Control.contour_amount"
 states = ["continuous"]
-pos = [1215, 321]
+pos = [1215, 351]
 hit = [66, 66]
 param = "contour_amount"
 
@@ -369,7 +369,7 @@ label = "ATTACK"
 surface = "face"
 element = "Control.filter_attack"
 states = ["continuous"]
-pos = [995, 425]
+pos = [995, 455]
 hit = [66, 66]
 param = "filter_attack"
 
@@ -380,7 +380,7 @@ label = "DECAY"
 surface = "face"
 element = "Control.filter_decay"
 states = ["continuous"]
-pos = [1105, 425]
+pos = [1105, 455]
 hit = [66, 66]
 param = "filter_decay"
 
@@ -391,7 +391,7 @@ label = "SUSTAIN"
 surface = "face"
 element = "Control.filter_sustain"
 states = ["continuous"]
-pos = [1215, 425]
+pos = [1215, 455]
 hit = [66, 66]
 param = "filter_sustain"
 
@@ -402,7 +402,7 @@ label = "FILTER MOD"
 surface = "face"
 element = "Control.filter_mod"
 states = ["off", "on"]
-pos = [995, 511]
+pos = [995, 541]
 hit = [62, 31]
 param = "filter_mod"
 
@@ -413,7 +413,7 @@ label = "KEY TRACK 1"
 surface = "face"
 element = "Control.keyboard_control_1"
 states = ["off", "on"]
-pos = [1105, 511]
+pos = [1105, 541]
 hit = [62, 31]
 param = "keyboard_control_1"
 
@@ -424,7 +424,7 @@ label = "KEY TRACK 2"
 surface = "face"
 element = "Control.keyboard_control_2"
 states = ["off", "on"]
-pos = [1215, 511]
+pos = [1215, 541]
 hit = [62, 31]
 param = "keyboard_control_2"
 
@@ -435,7 +435,7 @@ label = "ATTACK"
 surface = "face"
 element = "Control.loudness_attack"
 states = ["continuous"]
-pos = [1312, 321]
+pos = [1312, 351]
 hit = [66, 66]
 param = "loudness_attack"
 
@@ -446,7 +446,7 @@ label = "DECAY"
 surface = "face"
 element = "Control.loudness_decay"
 states = ["continuous"]
-pos = [1392, 321]
+pos = [1392, 351]
 hit = [66, 66]
 param = "loudness_decay"
 
@@ -457,7 +457,7 @@ label = "SUSTAIN"
 surface = "face"
 element = "Control.loudness_sustain"
 states = ["continuous"]
-pos = [1472, 321]
+pos = [1472, 351]
 hit = [66, 66]
 param = "loudness_sustain"
 
@@ -468,7 +468,7 @@ label = "MAIN VOLUME"
 surface = "face"
 element = "Control.volume"
 states = ["continuous"]
-pos = [1558, 321]
+pos = [1558, 351]
 hit = [66, 66]
 param = "volume"
 
@@ -479,7 +479,7 @@ label = "MAIN ENABLE"
 surface = "face"
 element = "Control.main_output"
 states = ["off", "on"]
-pos = [1672, 321]
+pos = [1672, 351]
 hit = [62, 31]
 param = "main_output"
 
@@ -490,7 +490,7 @@ label = "FEEDBACK"
 surface = "face"
 element = "Control.feedback"
 states = ["continuous"]
-pos = [1558, 482]
+pos = [1558, 541]
 hit = [66, 66]
 param = "feedback"
 
@@ -501,7 +501,7 @@ label = "A–440"
 surface = "face"
 element = "Control.a440"
 states = ["off", "on"]
-pos = [1672, 482]
+pos = [151, 570]
 hit = [64, 31]
 param = "a440"
 
@@ -543,7 +543,7 @@ label = ""
 surface = "face"
 element = "Control.resize"
 states = ["idle", "resizing"]
-pos = [1740, 637]
+pos = [1740, 745]
 hit = [31, 31]
 
 [[control]]
@@ -553,7 +553,7 @@ label = "POLY"
 surface = "strip"
 element = "Control.poly"
 states = ["off", "on"]
-pos = [180, 625]
+pos = [180, 733]
 hit = [50, 31]
 param = "poly"
 
@@ -564,7 +564,7 @@ label = "VOICES"
 surface = "strip"
 element = "Control.voices"
 states = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "warning"]
-pos = [330, 625]
+pos = [330, 733]
 hit = [0, 0]
 param = "voices"
 
@@ -575,7 +575,7 @@ label = "−"
 surface = "strip"
 element = "Control.voices_down"
 states = ["released", "pressed"]
-pos = [278, 625]
+pos = [278, 733]
 hit = [25, 31]
 operates = "voices"
 
@@ -586,7 +586,7 @@ label = "+"
 surface = "strip"
 element = "Control.voices_up"
 states = ["released", "pressed"]
-pos = [382, 625]
+pos = [382, 733]
 hit = [25, 31]
 operates = "voices"
 
@@ -597,7 +597,7 @@ label = "REAL-TIME CAPACITY"
 surface = "strip"
 element = "Control.capacity"
 states = ["unknown", "fits", "dropout"]
-pos = [553, 625]
+pos = [553, 733]
 hit = [0, 0]
 
 [[control]]
@@ -607,7 +607,7 @@ label = "ANALOG"
 surface = "strip"
 element = "Control.analog"
 states = ["continuous"]
-pos = [900, 625]
+pos = [900, 733]
 hit = [232, 28]
 param = "analog"
 
@@ -618,7 +618,7 @@ label = "ENABLE"
 surface = "strip"
 element = "Control.analog_restore"
 states = ["zero", "restored"]
-pos = [1070, 625]
+pos = [1070, 733]
 hit = [50, 31]
 operates = "analog"
 
@@ -629,7 +629,7 @@ label = "SPREAD"
 surface = "strip"
 element = "Control.spread"
 states = ["continuous"]
-pos = [1381, 625]
+pos = [1381, 733]
 hit = [232, 28]
 param = "spread"
 
@@ -640,7 +640,7 @@ label = "ENABLE"
 surface = "strip"
 element = "Control.spread_restore"
 states = ["zero", "restored"]
-pos = [1551, 625]
+pos = [1551, 733]
 hit = [50, 31]
 operates = "spread"
 
@@ -651,5 +651,5 @@ label = "CUTOFF FREQUENCY: 2.00"
 surface = "overlay"
 element = "Control.tooltip"
 states = ["hidden", "control_value"]
-pos = [1015, 270]
+pos = [1015, 300]
 hit = [0, 0]

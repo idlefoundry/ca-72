@@ -4,8 +4,8 @@ from pathlib import Path
 import sys
 
 from layout import (
-    CONTROLS, H, OUT, PALETTE, READOUTS, SLIDERS, SPEC, W,
-    dashed, dial_ticks, face_text, hardware, offset, pointer_angle, polyline, waves,
+    CONTROLS, FOOTAGE_SIZE, H, MAKER_SIZE, OUT, PALETTE, PERCENT_SIZE, READOUTS, SLIDERS, SPEC, W,
+    dashed, dial_ticks, face_text, hardware, offset, percent, pointer_angle, polyline, switches_on, waves,
 )
 
 P = PALETTE
@@ -48,7 +48,7 @@ for rule in SPEC["rules"]:
 for route in [*SPEC["lanes"], SPEC["trunk"]]:
     line(polyline(route), P["cobalt"], 27)
     line(polyline(route), P["channel"], 12)
-for x, y in ((505,126), (505,248), (505,370), (1005,246), (1315,248), (1580,248)):
+for x, y in SPEC["arrows"]:
     arrow(x, y, P["ivory"])
 for x, y in SPEC["filter_brackets"]:
     for direction in (-1, 1):
@@ -57,8 +57,8 @@ for paths in (SPEC["feeds"], SPEC["feedback"]):
     for route in paths:
         for dash in dashed(polyline(route)):
             line(dash, P["cobalt"], 1.7)
-line([(946, 272), (952, 265), (958, 271)], P["cobalt"], 1.7)
-arrow(436, 573, P["cobalt"], -1)
+line(SPEC["feed_arrow"], P["cobalt"], 1.7)
+line(SPEC["return_arrow"], P["cobalt"], 1.7)
 disc(*SPEC["ball"], 16, P["silver"])
 
 for control in CONTROLS:
@@ -72,7 +72,7 @@ for control in CONTROLS:
                 line([a, b], P["ink"], 1.3)
         for lx, ly, mark in waves(control):
             if isinstance(mark, str):
-                text(mark, lx, ly, 9)
+                text(mark, lx, ly, FOOTAGE_SIZE)
             else:
                 line(mark, P["ink"], 1.4)
         disc(x, y, w/2, P["skirt"])
@@ -82,6 +82,13 @@ for control in CONTROLS:
     elif kind in ("rocker", "wheel", "button"):
         rect(x, y, w, h, P["steel"], 4)
         rect(x, y, w-8, h-8, P["vermilion"] if kind == "rocker" else P["channel"], 3)
+        if kind == "rocker":
+            dx, dy = (w*.24, 0) if w > h else (0, -h*.24)
+            selected = 1 if switches_on(control) else -1
+            disc(x+selected*dx, y+selected*dy, 6, P["ink"])
+            marks = ("W", "P") if ident == "noise_type" else ("O", "I")
+            text(marks[selected == 1], x+selected*dx, y+selected*dy, 11,
+                 color=P["ivory"])
         if kind == "wheel":
             for yy in range(int(y-h/2+15), int(y+h/2-10), 11):
                 line([(x-15, yy), (x+15, yy)], P["silver"], 1.1)
@@ -91,6 +98,8 @@ for control in CONTROLS:
     elif kind == "slider":
         line([(x-w/2, y), (x+w/2, y)], P["steel"], 5)
         rect(x+w*(SLIDERS[ident]-0.5), y, 14, 22, P["vermilion"], 3)
+        value, px, py = percent(control)
+        text(value, px, py, PERCENT_SIZE)
     elif kind == "display":
         value, size = READOUTS[ident]
         rect(x, y, w, h, P["ink"])
@@ -102,13 +111,13 @@ for control in CONTROLS:
             line([(x+14-a, y+12), (x+14, y+12-a)], P["ink"], 1.3)
 
 for label, x, y, size, align in face_text():
-    color = P["ivory"] if label in ("+", "−") or label in ("OSC 1", "OSC 2", "OSC 3") else P["ink"]
+    color = P["ivory"] if label in ("+", "−") else P["ink"]
     text(label, x, y, size, align, color)
 
 text("NAMEPLATE REVERSE", 52, H+30, 13, "left")
 rect(154, H+70, 213, 52, P["ivory"], 6, P["cobalt"])
 text("Model DEEZ", 154, H+63, 18)
-text("IDLE FOUNDRY", 154, H+83, 10)
+text("IDLE FOUNDRY", 154, H+84, MAKER_SIZE)
 text("CONTROL TOOLTIP", 313, H+30, 13, "left")
 rect(443, H+67, 260, 28, P["ink"], 4)
 text("CUTOFF FREQUENCY: 2.00", 443, H+67, 13, color=P["ivory"])
