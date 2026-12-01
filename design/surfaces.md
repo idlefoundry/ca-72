@@ -1,6 +1,6 @@
 # CA-72 editor surface census
 
-Source authority is GitHub main at `7f8ffe37314b1cc7cffe1be9e624083f54e93d7a`. The [manifest](controls.toml) records source positions and hit bounds. The concept spec moves the upper placements and the rail into the Pneumatic Works case. The separate lower plates preserve keyboard shapes and the established page groupings. Menus and list rows are shown as representative instances, with conditional states listed in the manifest.
+Source authority is GitHub main at `bd7f5ad8082c73f67ca5702effa574dd42316102`. The [manifest](controls.toml) records source positions and hit bounds. The concept spec moves the upper placements and the rail into the Pneumatic Works case. The separate lower plates preserve keyboard shapes and the established page groupings. Menus and list rows are shown as representative instances, with conditional states listed in the manifest.
 
 | Surface | Source and coverage | Concept render |
 | --- | --- | --- |

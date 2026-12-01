@@ -1,45 +1,56 @@
-# Pneumatic Works is ready for Stage 1 review
+# Pneumatic Works · Stage 1 · Round 2
 
 - Branch `ui3d/ca-72/themed-pneumatic-works-rework`
-- Concept commit `1426d8770940eec5fcf90ab006a3cacb11d02684`
-- Base `edf1c7213d19254e5146123959be00fc7cfb2ede` (`origin/main`)
-- Target is a themed CA-72 preview.
+- Concept commit `52704d63c747eb5e4c1c02af34c91a27cc2cf229`
+- Source authority `github/main` at `bd7f5ad8082c73f67ca5702effa574dd42316102`
+- Original design brief committed before modeling at `9f58b1c`
+
+The old mirror and GitHub main have unrelated histories. The work-branch merge at `762a0ba0` preserves the published branch's history and takes its editor, DSP and panel source from GitHub main. The later preset-name event fix was merged into the work branch at `0c183477`. It adds no control identifiers or surface placements.
 
 ## Review files
 
-- [Design brief and references](brief.md), committed before modeling at `9f58b1c`
-- [Surface census](surfaces.md), [control manifest](controls.toml), [layout spec](spec.json), and [flat layout proof](layout-proof.svg)
-- Orthographic hero at `/home/idlewile/plugin-ui-renders/ca-72/pneumatic-works/concept/hero.png`
-- Angled hero at `/home/idlewile/plugin-ui-renders/ca-72/pneumatic-works/concept/hero-angled.png`
-- Review scene with packed fonts at `/home/idlewile/plugin-ui-renders/ca-72/pneumatic-works/concept/pneumatic-works.blend`
+- [Brief](brief.md), [surface census and image index](surfaces.md), [control manifest](controls.toml), [layout spec](spec.json), and [outlined flat proof](layout-proof.svg)
+- `/home/idlewile/plugin-ui-renders/ca-72/pneumatic-works/concept/round-2/` contains `hero.png`, `hero-angled.png`, `quality.png`, the separate surface plates, and the packed `pneumatic-works.blend`.
+- `completeness.txt` records the source check. `cycles.log` records the centre-ray and named-object checks. `layout-geometry.txt` records the layout bounds and separation check. `hero-final.log` records the final lever, GLOBAL and LFO render pass.
 
-Both hero images are 3840 × 1512. They share one Cycles light rig and show the same illustrative control positions. The angled camera makes the turned brass skirts, fluted sidewalls, raised selector levers, and pipe fittings visible. The flat proof includes a tooltip sample. The manifest lists the remaining positions and interaction states.
+The two main views are 3840 × 1512. The lower bays and overlay templates have separate Cycles concept views. The CA-72 panel library suite passed with 129 tests and 9 ignored. The representative settings and browser entries show how the different row types occupy the theme. The primary hero uses the standalone rail variant to show its FX key and tempo corner.
 
-## Completeness
+## Completeness and reproduction
 
-```sh
-cargo test -j 4 -p ca72-plugin --test pneumatic_completeness -- --nocapture
-```
-
-**44 panel controls, 49 visible parameters, 15 non-parameter controls, 1 excluded, 0 missing, 0 duplicate, 0 unmapped.** The one exclusion is the host-only MIDI Bend Range. The POWER switch inverts host bypass. Shared actions such as the VOICES step buttons have their own entries and the parameter binding appears once.
-
-The check walks `Ca72Params::param_map()`, `ca72_panel::controls::CONTROLS`, and the editor's fixture and action targets. It checks the original stock centre hits, the exact keep-out and click rectangles for stepped selector legends, and that the concept retains hit sizes and clears neighbouring targets. An empty manifest failed on all 64 entries. A duplicate and a bad scene binding also failed. Blender verified 64 named control elements and that a front-view ray through each mapped centre intersects the matching geometry.
-
-Additional checks passed with `cargo test -j 4 -p ca72-panel`, `cargo test -j 4 -p ca72-plugin --lib editor::tests`, and `cargo clippy -j 4 -p ca72-plugin --test pneumatic_completeness`.
-
-## Signal flow
-
-Read the flanged pipe left to right. The three oscillators, noise and External Input meet at the mixer. The main pipe continues through Filter, VCA and Main Out. The red-marked manometer reads the External Input preamp's overload level. A-440 joins at the VCA. The lower return takes the previous per-voice output back to External Input, before the main volume and switch. The woven leads show modulation through Mod Mix, the modulation switches and the contour destinations. The feedback pipe lifts clear where it crosses the cloth.
-
-## Reproduction and scope
+**117 panel controls, 458 placements, 155 mapped parameters, 319 non-parameter controls, 3 exclusions, 0 missing, 0 duplicate, 0 extra, 0 unmapped.** Multiple host parameters can share one physical control, such as discrete waveform and continuous shape.
 
 ```sh
-python3 design/proof.py design/layout-proof.svg
-out="$HOME/plugin-ui-renders/ca-72/pneumatic-works/concept"
+cargo test -j 4 -p ca72-plugin --test panel_3d_inventory -- --nocapture
+python3 design/check_layout.py
+out="$HOME/plugin-ui-renders/ca-72/pneumatic-works/concept/round-2"
+mkdir -p "$out"
+python3 design/proof.py "$out/layout-source.svg"
+cargo run -j 4 -p ca72-panel --example pneumatic_reference -- "$out" "$out/layout-source.svg"
 blender -b --factory-startup -t 8 --python-exit-code 1 \
-  --python design/hero.py -- --out "$out" --samples 24 --wait-for-gpu
+  --python design/hero.py -- --out "$out" --samples 24 --pages --wait-for-gpu
 ```
 
-This is the editor at the requested base. Its lower surface is a permanent performance strip. The preset rail/browser, lower page tabs, QUALITY and settings are absent at that revision. The control coordinates retain the original panel width and hit sizes. The preview uses the stock Adventor lettering for control values and one continuous iron face within a walnut case.
+The source check walks `Params::param_map()`, the source's `CONTROLS` arrangement and the editor's non-parameter hit targets. The proof verifies the concept positions, including selector legends and the source keyboard's notched profiles. The scene check resolves the representative control centres against modeled objects on each board.
+
+## Audio and modulation
+
+The upper bolted pipe reads Sources → Mixer → Filter → VCA → Main Out. All five mixer rows join the riser. The external input's manometer reads overload. A-440 enters at the VCA. The brass return taps voice output before main gain and leads back to External Input. Cloth runs from fixed sockets beside Mod Mix to OSC MOD and FILTER MOD and from the envelope banks to fixed CV fittings at their respective filter and VCA collars. The audio return lifts over the cloth crossing.
+
+## Changes from round 1
+
+| Defect | Change |
+| --- | --- |
+| D-01 | Updated to current GitHub source, rebuilt the inventory and added the missing editor and standalone concept plates. |
+| D-02 | Added visible casting pores, variable roughness, recess shading and wear around handled spindles. Three of the critic's bare 30 × 30 px patches now measure about 2.9–3.2 luma standard deviation, up from 1.3–1.4. |
+| D-03 | Cut the resize grooves into the iron inside the frame. |
+| D-04 | Centred the rail controls in the available band and used measured glyph centres. GLOBAL has its own full bay. |
+| D-05 | Separated Mod Mix and its scale from the Glide and Tune legends. |
+| D-06 | Re-routed the cloth onto fixed sources and destinations, including actual filter and VCA collar fittings. |
+| D-07 | Removed the floating MODULATION caption. |
+| D-08 | Moved the stage plaques away from the raised pipe. |
+| D-09 | Outlined the current editor's stock URW Gothic in the proof. The editor switched from Adventor after the stale base. The scope and rail preserve the native display glyph styles. |
+| D-10 | Added the worn ivory service-tag tooltip to the overlay plate. |
+| D-11 | Broad warm fill balances the lower left and keeps the panel in the same grade. |
+| D-12 | Steeper blackened levers have explicit I/O witnesses. All five mixer switches have pipe branches. |
 
 Stage 1 stops here for independent review.
