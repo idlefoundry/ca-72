@@ -3,6 +3,7 @@
 blender -b -t 6 --python-exit-code 1 -P design/concept/hero.py -- /absolute/concept/output
 """
 
+import json
 import math
 import random
 import sys
@@ -12,16 +13,20 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from layout import (CONTROLS, H, INK, IVORY, PAPER, PLATES, RAIL, ROOT, W, artwork,
+from placement import INVENTORY
+from pages import RENDER, page_controls, page_name, trace_points
+from layout import (ACCENTS, CONTROLS, ENAMEL, H, INK, IVORY, PAPER, PLATES, RAIL, ROOT, W, artwork,
                     body_radius, dial_marks, legends, plate_shapes, rectangle, switch_size)
 
 S = .0005                  # meters per design unit
-DECK = 3                   # enamel face height in design units
+DECK = 5                   # enamel face height in design units
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 OUT = Path(ARGS[0]).resolve()
 OUT.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
+collection = scene.collection
+ink_text = []
 
 
 def point(x, y, z):
@@ -57,13 +62,13 @@ def material(name, color, roughness, metal=0, grain=None, emit=0, specular=.5, s
             links.new(pos, texture.inputs["Vector"])
             return texture.outputs["Fac"]
 
-        mottling = noise(grain[0]*.19)
+        mottling = noise(grain[0]*.39)
         micro = noise(grain[0])
         tint = nodes.new("ShaderNodeMixRGB")
         tint.blend_type = "MIX"
         rgba = m.diffuse_color
-        tint.inputs[1].default_value = tuple(v*.84 for v in rgba[:3]) + (1,)
-        tint.inputs[2].default_value = tuple(min(1, v*1.06) for v in rgba[:3]) + (1,)
+        tint.inputs[1].default_value = tuple(v*(.65 if saturation!=1 else .84) for v in rgba[:3]) + (1,)
+        tint.inputs[2].default_value = tuple(min(1, v*(1.19 if saturation!=1 else 1.06)) for v in rgba[:3]) + (1,)
         links.new(mottling, tint.inputs[0])
         hue = nodes.new("ShaderNodeHueSaturation")
         hue.inputs["Saturation"].default_value = saturation
@@ -75,7 +80,7 @@ def material(name, color, roughness, metal=0, grain=None, emit=0, specular=.5, s
         links.new(mottling, rough.inputs["Value"])
         links.new(rough.outputs[0], bsdf.inputs["Roughness"])
         bump = nodes.new("ShaderNodeBump")
-        bump.inputs["Strength"].default_value = .26
+        bump.inputs["Strength"].default_value = .48
         bump.inputs["Distance"].default_value = grain[1]
         links.new(micro, bump.inputs["Height"])
         links.new(bump.outputs[0], bsdf.inputs["Normal"])
@@ -95,10 +100,9 @@ blue = material("Smoked blue-green display glass", "#12262a", .41, specular=.13)
 amber = material("Amber power lens", "#e8a743", .27, emit=.4)
 red = material("Smoked orange overload lens", "#a45c33", .29, emit=.08)
 button_mat = material("Oxidized switch metal", "#9caaa5", .38, .72)
-enamels = {
-    k: material(f"Baked enamel / {k}", color, .42, grain=(2800, .000095), specular=.31, saturation=1.24)
-    for k, color in PLATES.items()
-}
+enamel = material("Limestone baked enamel", ENAMEL, .45, grain=(940, .00036),
+                  specular=.27, saturation=1.03)
+printed = {tint: material("Route ink "+tint,tint,.8,specular=.025) for tint in set(ACCENTS)}
 
 
 def mesh(name, verts, faces, mat):
@@ -106,7 +110,7 @@ def mesh(name, verts, faces, mat):
     data.from_pydata(verts, [], faces)
     data.update()
     obj = bpy.data.objects.new(name, data)
-    scene.collection.objects.link(obj)
+    collection.objects.link(obj)
     data.materials.append(mat)
     return obj
 
@@ -185,9 +189,9 @@ def ring(name, x, y, z, outer, inner, height, mat):
     return obj
 
 
-font_dir = ROOT / "third_party/tex-gyre-adventor"
-fonts = [bpy.data.fonts.load(str(font_dir/f"texgyreadventor-{weight}.otf"))
-         for weight in ("regular", "bold")]
+font_dir = ROOT / "third_party/urw-gothic"
+fonts = [bpy.data.fonts.load(str(font_dir/f"URWGothic-{weight}.otf"))
+         for weight in ("Book", "Demi")]
 
 
 class Print:
@@ -195,38 +199,34 @@ class Print:
         self.z = z
         self.mat = mat
 
-    def poly(self, points):
+    def poly(self, points, color=None):
         return mesh("Printed graphic", [point(x,y,self.z) for x,y in points],
-                    [tuple(range(len(points)))], self.mat)
+                    [tuple(range(len(points)))], printed[color] if color else self.mat)
 
-    def line(self, points, width):
+    def line(self, points, width, color=None):
         for (x,y),(a,b) in zip(points, points[1:]):
             length = math.hypot(a-x,b-y)
             dx,dy = (b-y)*width/(2*length), (x-a)*width/(2*length)
-            self.poly([(x+dx,y+dy),(a+dx,b+dy),(a-dx,b-dy),(x-dx,y-dy)])
+            self.poly([(x+dx,y+dy),(a+dx,b+dy),(a-dx,b-dy),(x-dx,y-dy)], color)
 
-    def text(self, x, y, value, size, *, title=False, align="middle"):
+    def text(self, x, y, value, size, *, title=False, align="middle", color=None):
         data = bpy.data.curves.new(f"Ink / {value}", "FONT")
         data.body = str(value)
         data.font = fonts[title or self.mat == ink]
         data.size = size*S*1.52
         data.shear = .19 if title else 0
-        if self.mat == ink:
-            data.offset = size*S*.014
         data.align_x = {"middle":"CENTER","left":"LEFT","right":"RIGHT"}[align]
         data.align_y = "CENTER"
         obj = bpy.data.objects.new(data.name, data)
-        scene.collection.objects.link(obj)
+        collection.objects.link(obj)
         obj.location = point(x,y,self.z)
-        data.materials.append(self.mat)
-        # Centre the actual ink extent. This also centres mixed-case status strings.
-        bbox = [Vector(p) for p in obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).bound_box]
-        obj.location.y -= (min(p.y for p in bbox)+max(p.y for p in bbox))/2
+        data.materials.append(printed[color] if color else self.mat)
+        ink_text.append(obj)
         return obj
 
-    def circle(self, x, y, r):
+    def circle(self, x, y, r, color=None):
         return self.poly([(x+math.cos(a*math.tau/24)*r, y+math.sin(a*math.tau/24)*r)
-                          for a in range(24)])
+                          for a in range(24)], color)
 
 
 def slot_screw(x, y, r=4.8, z=DECK):
@@ -241,18 +241,27 @@ def slot_screw(x, y, r=4.8, z=DECK):
 def blemishes(polygons):
     rng = random.Random(72)
     for name, poly in polygons:
-        # Concentrate small enamel losses by the folded perimeter and the fixing points.
-        for edge in (0, -1):
-            y = (106 if edge == 0 else 612) if name not in ("header","utility") else (
-                {"header":(20,92), "utility":(626,725)}[name][edge])
+        # Irregular impact clusters, confined to the edge and clear of legends.
+        for y in {min(y for _,y in poly), max(y for _,y in poly)}:
             band = [x for x, by in poly if by == y]
-            left, right = min(band)+2, max(band)-2
-            for _ in range(max(3,int((right-left)/52))):
-                x = rng.uniform(left, right)
-                cy = y + rng.uniform(.8,3.5)*(1 if edge==0 else -1)
-                r = rng.uniform(.4, 2.4)
-                points = [(x+dx*r,cy+dy*r) for dx,dy in [(-1,0),(-.4,-.4),(.6,-.35),(1,.2),(.14,.56)]]
-                Print(DECK+.017, primer if rng.random()<.68 else steel).poly(points)
+            left, right = min(band)+6, max(band)-6
+            sign = 1 if y < sum(v for _,v in poly)/len(poly) else -1
+            for _ in range(max(1,int((right-left)/180))):
+                cx = rng.uniform(left+8,right-8)
+                for _ in range(rng.randrange(2,6)):
+                    x,cy = cx+rng.uniform(-6,6), y+sign*rng.uniform(1.8,4.5)
+                    rx, ry = rng.uniform(.45,3.4),rng.uniform(.37,1.18)
+                    outline=[(math.cos(i*math.tau/9)*rng.uniform(.5,1.15),
+                              math.sin(i*math.tau/9)*rng.uniform(.5,1.15)) for i in range(9)]
+                    sheet("Fractured enamel lip",[(x+u*rx,cy+v*ry) for u,v in outline],
+                          DECK+.023,DECK+.19,primer,.06)
+                    Print(DECK+.202,steel).poly([(x+u*rx*.76,cy+v*ry*.73) for u,v in outline])
+    scuff = material("Burnished handling scuff", "#b9a88f", .61, grain=(1300,.00011))
+    for x,y in [(150,72),(80,490),(165,491),(735,567),(1395,565),(1450,731)]:
+        for i in range(5):
+            dx,dy = rng.uniform(-6,6),rng.uniform(-4,4)
+            length = rng.uniform(2,8)
+            Print(DECK+.024,scuff).line([(x+dx,y+dy),(x+dx+length,y+dy-.4*length)],rng.uniform(.16,.6))
 
 
 def knob(c):
@@ -271,7 +280,7 @@ def knob(c):
     ],ivory)
     a = -150 + 300*c["sample"]
     if select:
-        a = dial_marks(c)[round(5*c["sample"])][0]
+        a = dial_marks(c)[round((len(c["states"])-1)*c["sample"])][0]
     a = math.radians(a)
     u,v = math.sin(a),-math.cos(a)
     # The inlay follows the curved shoulder out from the top of the cap.
@@ -287,21 +296,31 @@ def knob(c):
 def rocker(c):
     x,y = c["pos"]
     w,h = switch_size(c)
-    frame = box(c["element"],x,y,w,h,DECK,DECK+2.45,steel,.8)
-    box("Switch well",x,y,w-3,h-3,DECK+2.4,DECK+2.64,recess,.15)
-    # Pivoted cap has a thick end and a seated end.
-    dx,dy = ((1,0) if w>=h else (0,-1))
-    if not c["sample"]:
-        dx,dy = -dx,-dy
-    p = rectangle(x-(w-5)/2,y-(h-5)/2,w-5,h-5)[::-1]
-    side_scale = (w-5 if w>=h else h-5)/2
-    verts = [point(a,b,DECK+1.0) for a,b in p]
-    verts.extend(point(a,b,DECK+5.9+2.8*((a-x)*dx+(b-y)*dy)/side_scale) for a,b in p)
-    cap = mesh("Pivoted ivory rocker",verts,
-               [(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],ivory)
-    bevel(cap,.9)
-    px,py = x+dx*side_scale*.57,y+dy*side_scale*.57
-    disc("Rocker index",px,py,DECK+7.53,1.35,.12,ink)
+    frame = box(c["element"],x,y,w,h,DECK,DECK+3.6,steel,1.15)
+    box("Switch well",x,y,w-4,h-4,DECK+3.58,DECK+3.75,recess,.25)
+    # A ridge lies over the pin. The long molded ramp rises at one end as the other seats.
+    across = w >= h
+    direction = 1 if c["sample"] else -1
+    reach = ((w if across else h)-7)/2
+    half = max(2.8,((h if across else w)-8)/2)
+    profile = [(-reach,3.8), (reach,3.8), (reach,14), (reach*.83,17),
+               (reach*.26,14), (-reach*.33,9), (-reach,5.8)]
+    verts = []
+    for side in (-1,1):
+        for u,z in profile:
+            u *= direction
+            a,b = (x+u,y+side*half) if across else (x+side*half,y-u)
+            verts.append(point(a,b,DECK+z))
+    n = len(profile)
+    faces = [tuple(range(n-1,-1,-1)),tuple(range(n,2*n))]
+    faces += [(i, (i+1)%n, (i+1)%n+n, i+n) for i in range(n)]
+    if (across and direction>0) or (not across and direction<0):
+        faces = [tuple(reversed(face)) for face in faces]
+    cap = mesh("Hinged ivory rocker",verts,faces,ivory)
+    bevel(cap,1.25)
+    for d in (-1,1):
+        a,b = (x,y+d*(half+1)) if across else (x+d*(half+1),y)
+        disc("Visible rocker pivot",a,b,DECK+3.7,2.1,1.9,button_mat)
     return frame
 
 
@@ -325,6 +344,77 @@ def wheel(c):
     return o
 
 
+def toggle(c):
+    x,y = c["pos"]
+    body = ring(c["element"],x,y,DECK,8,5.2,4.4,steel)
+    disc("Toggle bushing",x,y,DECK+.2,5.3,4.2,recess)
+    p = Vector(point(x,y,DECK+4.5))
+    d = (c["sample"]-.5)*20
+    q = Vector(point(x+d if c["id"]=="note_priority" else x,
+                     y-d if c["id"]!="note_priority" else y,DECK+18))
+    mid = (p+q)/2
+    bpy.ops.mesh.primitive_cylinder_add(vertices=32,radius=2.4*S,depth=(p-q).length,location=mid)
+    lever = bpy.context.object
+    for owner in list(lever.users_collection):
+        owner.objects.unlink(lever)
+    collection.objects.link(lever)
+    lever.name = "Toggle lever"
+    lever.rotation_euler = (q-p).to_track_quat("Z","Y").to_euler()
+    lever.data.materials.append(button_mat)
+    bevel(lever,.6)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=12,radius=3.5*S,location=q)
+    cap = bpy.context.object
+    for owner in list(cap.users_collection):
+        owner.objects.unlink(cap)
+    collection.objects.link(cap)
+    cap.data.materials.append(steel)
+    for face in cap.data.polygons:
+        face.use_smooth = True
+    return body
+
+
+quality_art = {
+    "LO": ("hamster-wheel.png", "hamster-asleep.png"),
+    "HI": ("ultra-lens-on.png",),
+    "ULTRA": ("tesla-lens-on.png",),
+}
+
+
+def image_insert(path,x,y,z,r):
+    image = bpy.data.images.load(str(path),check_existing=True)
+    mat = bpy.data.materials.get(path.name)
+    if mat is None:
+        mat = bpy.data.materials.new(path.name)
+        mat.use_nodes = True
+        nodes,links = mat.node_tree.nodes,mat.node_tree.links
+        texture = nodes.new("ShaderNodeTexImage")
+        texture.image = image
+        diffuse = nodes.new("ShaderNodeBsdfDiffuse")
+        links.new(texture.outputs["Color"],diffuse.inputs["Color"])
+        mix = nodes.new("ShaderNodeMixShader")
+        links.new(texture.outputs["Alpha"],mix.inputs[0])
+        links.new(nodes.new("ShaderNodeBsdfTransparent").outputs[0],mix.inputs[1])
+        links.new(diffuse.outputs[0],mix.inputs[2])
+        links.new(mix.outputs[0],nodes.get("Material Output").inputs["Surface"])
+    obj = mesh("CA-72 quality artwork", [point(px,py,z) for px,py in rectangle(x-r,y-r,2*r,2*r)],
+               [(0,1,2,3)],mat)
+    uv = obj.data.uv_layers.new()
+    for corner,p in enumerate([(0,1),(1,1),(1,0),(0,0)]):
+        uv.data[corner].uv = p
+
+
+def quality(c):
+    x,y = c["pos"]
+    r = c["hit"][0]*.41
+    ring_obj = ring(c["element"],x,y,DECK,r,r*.84,4.7,steel)
+    state = c.get("quality","HI")
+    disc("Quality shutter",x,y,DECK+.04,r*.86,1.1,recess)
+    for i, name in enumerate(quality_art.get(state, ())):
+        image_insert(ROOT/"crates/ca72-panel/assets/worn"/name,x,y,DECK+1.35+.1*i,r*(.78 if i==0 else .58))
+    Print().text(x,y+r+12,state,10)
+    return ring_obj
+
+
 def fixture(c):
     x,y = c["pos"]
     name,kind,value = c["element"],c["kind"],c["sample"]
@@ -332,34 +422,57 @@ def fixture(c):
         return knob(c)
     if kind == "rocker":
         return rocker(c)
+    if kind == "toggle":
+        return toggle(c)
     if kind == "wheel":
         return wheel(c)
     if kind in ("lamp","jack"):
         if kind == "jack":
-            disc("Socket opening",x,y,DECK+.04,7.5,.08,recess)
-            return ring(name,x,y,DECK,11,6.4,3.6,steel)
-        dome = red if c["id"]=="overload_lamp" else amber
-        spin("Colored lamp dome",x,y,DECK+.7,[(7,0,0),(7,3,0),(6,6.1,0),(4,7.4,0),(1,7.9,0)],dome)
-        return ring(name,x,y,DECK,11,7,2.8,steel)
+            r = min(11,max(5,(c.get("hit") or (25,25))[0]*.38))
+            disc("Socket opening",x,y,DECK+.04,r*.682,.08,recess)
+            return ring(name,x,y,DECK,r,r*.58,min(3.6,r*.35),steel)
+        if c["id"] == "quality_indicator":
+            return quality(c)
+        r = c.get("radius",11)
+        brightness = float(value)
+        lens_key = f"Amber lens • {brightness:.2f}"
+        glass = bpy.data.materials.get(lens_key)
+        if glass is None:
+            glass = material(lens_key,"#65381c",.38,emit=brightness*3.0,specular=.10)
+        spin("Amber lens",x,y,DECK+.65,[(r*.645,0,0),(r*.64,r*.25,0),
+             (r*.52,r*.52,0),(r*.35,r*.64,0),(r*.09,r*.72,0)],glass)
+        return ring(name,x,y,DECK,r,r*.63,min(2.8,r*.35),steel)
     if kind == "slider":
-        slot = box(name,x,y,183,9,DECK,DECK+.7,recess,1.1)
-        for t in range(11):
-            Print().line([(x+(t-5)*16.6,y+8),(x+(t-5)*16.6,y+11.5)],.9)
-        thumb = x+(value-.5)*166
-        box("Machined slider thumb",thumb,y,17,19,DECK+.55,DECK+7,button_mat,1.7)
-        Print(DECK+7.04).line([(thumb,y-5),(thumb,y+5)],1.4)
+        track = c["hit"][0]-8
+        slot = box(name,x,y,track,9,DECK,DECK+.8,recess,1.1)
+        thumb = x+(value-.5)*(track-20)
+        box("Elevated slider stem",thumb,y,6,6,DECK,DECK+8.4,steel,1.4)
+        box("Machined slider thumb",thumb,y,22,22,DECK+7,DECK+13,button_mat,2.3)
+        for dy in (-5,0,5):
+            Print(DECK+13.04).line([(thumb-5,y+dy),(thumb+5,y+dy)],1.2)
         return slot
     if kind == "button":
-        cap = box(name,x,y,24,22,DECK,DECK+5.7,skirt,1.8)
-        Print(DECK+5.74,pale).text(x,y,c["label"],15)
-        return cap
+        w,h = c["hit"]
+        w,h = max(14,w-6),max(12,h-5)
+        stem = box(name,x,y,w+2,h+2,DECK,DECK+2.1,steel,.9)
+        z = DECK+(3.7 if value==1 else 8.3)
+        box("Traveling button cap",x,y,w-2,h-2,DECK+1.9,z,skirt,1.55)
+        if c["label"]:
+            Print(z+.045,pale).text(x,y,c["label"],min(15,h*.63,w/max(3,len(c["label"]))*1.37))
+        return stem
     if kind == "readout":
-        w = 201 if c["id"]=="voice_capacity" else 55
-        obj = box(name,x,y,w,25,DECK,DECK+2.0,blue,1.5)
-        Print(DECK+2.05,pale).text(x,y,value,13.5 if w>100 else 16)
+        w,h = c.get("hit") or (240,32)
+        w,h = max(13,w-4),max(11,min(47,h-4))
+        obj = box(name,x,y,w,h,DECK,DECK+2.35,blue,min(1.5,h*.15))
+        if not value:
+            graph = "graph" in c["id"]
+            Print(DECK+2.40,pale).line(trace_points(x,y,w,h,graph),.85)
+        else:
+            print_readout(c,x,y,w,h)
         return obj
     if kind == "badge":
-        obj = box(name,x,y,280,57,DECK,DECK+3.2,blue,2.0)
+        w = 280
+        obj = box(name,x,y,w,57,DECK,DECK+3.2,blue,2.0)
         Print(DECK+3.24,pale).text(x,y,c["label"],39,title=True)
         for dx in [-126,126]:
             slot_screw(x+dx,y,3.5,DECK+3.2)
@@ -369,32 +482,77 @@ def fixture(c):
         for d in [0,5,10]:
             Print(DECK+.59).line([(x+d-10,y+6),(x+10,y+d-10)],1.4)
         return obj
+    if kind in ("white_key","black_key"):
+        w,h = c["hit"]
+        is_black = kind=="black_key"
+        z = DECK+(13 if is_black else 6)
+        y0,y1 = y-h/2,y+h/2
+        half = w/2-1
+        outline = rectangle(x-half,y0,2*half,h)
+        if "polygon" in c:
+            outline = c["polygon"]
+        n = len(outline)
+        if sum(a*d-b*cc for (a,b),(cc,d) in zip(outline,outline[1:]+outline[:1])) > 0:
+            outline = outline[::-1]
+        verts = [point(a,b,DECK+.15) for a,b in outline]
+        verts += [point(a,b,z-(3.5*(b-y0)/h if value else 0)) for a,b in outline]
+        faces=[tuple(reversed(range(n))),tuple(range(n,2*n))]
+        faces.extend((i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n))
+        obj = mesh(name,verts,faces,skirt if is_black else ivory)
+        bevel(obj,.65)
+        return obj
     if kind == "overlay":
-        # The representative hero uses the idle state.
         obj = box(name,x,y,243,33,DECK,DECK+2.4,blue,.9)
         text = Print(DECK+2.44,pale).text(x,y,c["label"],14)
         obj.hide_render = text.hide_render = True
-        obj.hide_set(True)
-        text.hide_set(True)
         return obj
     raise ValueError(kind)
 
 
-box("Folded steel instrument body",W/2,H/2,W,H,-34,-1,chassis,8)
-box("Folded return lip",W/2,H/2,W-13,H-13,-37,-28,steel,3)
-for x in [81,W-81]:
-    for y in [77,H-77]:
-        disc("Vibration isolator",x,y,-49,19,13,wheel_mat)
-polygons = list(plate_shapes())
-for name, points in polygons:
-    sheet(f"Steel substrate / {name}",points,-.62,1.0,steel,.48)
-    sheet(f"Enamel / {name}",points, .77, DECK, enamels[name],.52)
-blemishes(polygons)
-for x,y in [(33,119),(200,119),(33,600),(200,600),(229,119),(229,600),(501,119),
-            (523,600),(764,119),(764,600),(789,119),(1069,119),(1069,600),(1092,119),
-            (1299,119),(1299,600),(1324,119),(1324,600),(1467,119),(1467,600),
-            (34,635),(1465,635),(1458,32)]:
-    slot_screw(x,y)
+glyphs = json.loads((ROOT/"design/concept/dot-glyphs.json").read_text())
+pixels = material("Amber dot-matrix lettering", "#eea347", .6, emit=.21)
+
+
+def dot_text(value,x,y,w,h):
+    value=value.upper().replace("−","-").replace("–","-").replace("•",".").replace("·",".")
+    pitch=min(h/9,w/(6*len(value)+3))
+    verts,faces=[],[]
+    for i,ch in enumerate(value):
+        for row,bits in enumerate(glyphs.get(ch,glyphs["?"])):
+            for col in range(5):
+                if not bits & (1 << (4-col)):
+                    continue
+                cx=x+(6*i+col-(6*len(value)-2)/2)*pitch
+                cy=y+(row-3)*pitch
+                start=len(verts)
+                verts.extend(point(cx+math.cos(j*math.tau/8)*pitch*.40,
+                                   cy+math.sin(j*math.tau/8)*pitch*.40,DECK+2.44) for j in range(8))
+                faces.append(tuple(range(start,start+8)))
+    if verts:
+        mesh("Live CA-72 display glyphs",verts,faces,pixels)
+
+
+def print_readout(c,x,y,w,h):
+    value = str(c["sample"])
+    pen = Print(DECK+2.41,pale)
+    if all(ch in "0123456789.-−" for ch in value):
+        symbols = ("abcdef","bc","abdeg","abcdg","bcfg","acdfg","acdefg","abc","abcdefg","abcdfg")
+        shape = dict(a=(-1,-2,1,-2),b=(1,-2,1,0),c=(1,0,1,2),d=(-1,2,1,2),
+                     e=(-1,0,-1,2),f=(-1,-2,-1,0),g=(-1,0,1,0))
+        scale = min(h*.136,w/(len(value)*4.7))
+        for i,ch in enumerate(value):
+            dx=x+(i-(len(value)-1)/2)*scale*3.1
+            if ch==".":
+                pen.circle(dx,y+scale*2,scale*.28)
+                continue
+            for segment in (symbols[int(ch)] if ch.isdigit() else "g"):
+                a,b,cc,d = shape[segment]
+                pen.line([(dx+a*scale,y+b*scale),(dx+cc*scale,y+d*scale)],scale*.29)
+    elif c["id"] in ("value_tip","capacity") or c.get("page") or c.get("rail"):
+        dot_text(value,x,y,w,h)
+    else:
+        pen.text(x,y,value,min(14,h*.6,w/max(1,len(value))*1.42))
+
 
 # Break printed paths at real metal seams. Otherwise detached ink can appear above the joint.
 class PlatePrint(Print):
@@ -402,7 +560,7 @@ class PlatePrint(Print):
         super().__init__()
         self.mask = poly
 
-    def poly(self, points):
+    def poly(self, points, color=None):
         # Most artwork is local. Only cross-plate strokes at the audio/feedback rails
         # need clipping, and the plate edges there are straight.
         if max(p[1] for p in points) < 165 or min(p[1] for p in points) > 591:
@@ -418,7 +576,7 @@ class PlatePrint(Print):
             points = [(min(hi,max(lo,x)),y) for x,y in points]
         elif not self.contains(*points[0]):
             return
-        return super().poly(points)
+        return super().poly(points, color)
 
     def contains(self, x, y):
         return sum(min(v,w)<=y<max(v,w) and x<a+(b-a)*(y-v)/(w-v)
@@ -429,22 +587,170 @@ class PlatePrint(Print):
             return super().text(x,y,*args,**kwargs)
 
 
-for _,poly in polygons:
-    artwork(PlatePrint(poly))
-pen = Print()
-for c in CONTROLS:
-    legends(pen,c)
+def register(c):
     obj = fixture(c)
     if obj.name != c["element"] or obj.type != "MESH":
         raise RuntimeError(f"Scene element unresolved: {c['id']}")
     obj["manifest_id"] = c["id"]
     obj["concept_states"] = ", ".join(c["states"])
 
-mapped = {o["manifest_id"] for o in scene.objects if "manifest_id" in o}
-assert mapped == {c["id"] for c in CONTROLS}
+
+def group(name):
+    bucket = bpy.data.collections.new(name)
+    scene.collection.children.link(bucket)
+    return bucket
+
+
+def build_main():
+    global collection
+    collection = group("Instrument and navigation rail")
+    box("Folded steel instrument body",W/2,H/2,W,H,-34,-1,chassis,8)
+    box("Folded return lip",W/2,H/2,W-13,H-13,-37,-28,steel,3)
+    for x in [81,W-81]:
+        for y in [77,H-77]:
+            disc("Vibration isolator",x,y,-49,19,13,wheel_mat)
+    polygons = list(plate_shapes())
+    for name, points in polygons:
+        sheet(f"Steel substrate / {name}",points,-.58,3.75,steel,1.05)
+        sheet(f"Enamel / {name}",points,3.35,DECK,enamel,.63)
+    blemishes(polygons)
+    for x,y in [(33,119),(200,119),(33,600),(200,600),(229,119),(229,600),(501,119),
+                (523,600),(764,119),(764,600),(789,119),(1069,119),(1069,600),(1092,119),
+                (1299,119),(1299,600),(1324,119),(1324,600),(1467,119),(1467,600),
+                (34,635),(1465,635),(1458,32)]:
+        slot_screw(x,y)
+
+    for _,poly in polygons:
+        artwork(PlatePrint(poly))
+    for c in CONTROLS:
+        legends(Print(),c)
+        register(c)
+    return collection
+
+
+def study_base(title):
+    box("Steel study tray",750,382.5,1470,715,-18,0,chassis,5)
+    box("Single enamel face",750,382.5,1434,678,0,DECK,enamel,.75)
+    Print().text(55,78,title,30,title=True,align="left")
+    Print().line([(54,110),(1446,110)],1.5,ACCENTS[2])
+
+
+def build_page(name, controls):
+    global collection
+    collection = group(page_name(name))
+    study_base(page_name(name))
+    pen = Print()
+    if name=="lfo":
+        for i in range(4):
+            x = 24+(.465*(370+677.5*(i+.5)))
+            pen.text(x,151,f"LFO {i+1}",17,title=True)
+            if i:
+                divider=24+(.465*(370+677.5*i))
+                pen.line([(divider,162),(divider,543)],1.1,ACCENTS[2])
+    elif name=="global":
+        for x,label in [(344,"VOICES"),(799,"STEREO"),(1280,"OUTPUT")]:
+            pen.text(x,151,label,17,title=True)
+    elif name=="presets":
+        pen.text(80,236,"PATCH RESULTS",13,title=True,align="left")
+        for i,label in enumerate(("INIT PATCH", "BRASS ENVELOPE", "CERULEAN DRONE", "NOISE STUDY")):
+            cy=275+i*42
+            box("Preset matrix row",594,cy,1015,32,DECK,DECK+2.35,blue,1)
+            dot_text(label,330,cy,430,25)
+            dot_text("FACTORY" if i<2 else "MY PATCHES",869,cy,193,25)
+        pen.line([(87,250),(1102,250)],1.2,ACCENTS[2])
+    elif name=="macro":
+        pen.text(630,145,"ASSIGN  /  NAME  /  ROUTE",15)
+    for c in controls:
+        x,y = c["pos"]
+        kind = c["kind"]
+        if kind in ("knob","selector","toggle","rocker","wheel"):
+            if kind in ("selector","knob"):
+                pen.text(x,y+body_radius(c)+14,c["label"],9)
+            else:
+                pen.text(x,y+c["hit"][1]/2+8,c["label"],9)
+        if kind=="jack" and c["label"]:
+            pen.text(x,y+17,c["label"],8)
+        if kind=="readout" and c["sample"]!=c["label"] and c["label"]:
+            if name=="standalone_settings" and c["surface"]==name and c["sample"]:
+                pen.text(140,y,c["label"],12,align="left")
+            else:
+                pen.text(x,y-c["hit"][1]/2-8,c["label"],10)
+        register(c)
+    return collection
+
+
+def build_states():
+    global collection
+    collection = group("Hardware and interface states")
+    study_base("CONTROL STATES  /  MECHANICAL TRAVEL & OPTICS")
+    by_id = {c["id"]:c for c in CONTROLS}
+    pen = Print()
+    index = 0
+
+    def example(x,y,id,caption, value, **overrides):
+        nonlocal index
+        index += 1
+        source = by_id.get(id, {"id":id,"kind":"readout","hit":[220,32],"surface":"study",
+                                "states":["sample"],"label":caption})
+        c = source | {"pos":[x,y], "sample":value, "element":f"study.{index}"} | overrides
+        fixture(c)
+        if caption:
+            pen.text(x,y+38,caption,12)
+
+    for x,label,value in [(110,"OFF",0),(213,"ON",1)]:
+        example(x,171,"osc1_on",label,value)
+    for x,label,value in [(300,"BYPASSED",0),(415,"POWER",1)]:
+        example(x,171,"power",label,value)
+    for i,(label,level) in enumerate([("DARK",0),("LOW",.20),("MID",.55),("PEAK",1)]):
+        example(555+i*95,171,"overload",label,level)
+    for i,(label,level) in enumerate([("POWER OFF",0),("POWER ON",1)]):
+        example(978+i*96,171,"power_lamp",label,level)
+    for i,label in enumerate(("LO","HI","ULTRA")):
+        example(1180+i*110,171,"quality_indicator","",.5,quality=label)
+        example(1180+i*110,243,"quality",label,i/2)
+    for i,name in enumerate(("LO","32′","16′","8′","4′","2′")):
+        example(117+i*90,313,"osc1_range",name,i/5)
+    for i,name in enumerate(("TRIANGLE","SHARK","SAW","SQUARE","WIDE","NARROW")):
+        example(790+i*103,313,"osc1_waveform",name,i/5)
+    for i in range(4):
+        example(115+i*88,446,"filter_poles",f"{i+1} POLE",i/3)
+        example(500+i*88,446,"filter_mode",("LOW","BAND","HIGH","NOTCH")[i],i/3)
+    for i in range(2):
+        label = ("RELEASED","PRESSED")[i]
+        example(915+117*i,446,"button_minus",label,i,kind="button",hit=[42,26],label="−")
+        example(1155+125*i,446,"button_plus",label,i,kind="button",hit=[42,26],label="+")
+        example(923+123*i,552,"white_key_demo","WHITE  "+label,i,kind="white_key",hit=[28,53])
+        example(1165+124*i,552,"black_key_demo","BLACK  "+label,i,kind="black_key",hit=[22,52])
+    for i,(label,v) in enumerate((("MIN",0),("MID",.5),("MAX",1))):
+        example(129+i*85,554,"cutoff",label,v)
+        example(446+i*151,554,"fader_demo",label,v,kind="slider",hit=[130,25])
+    example(215,662,"nameplate","ROUND 1 REVERSE STUDY",0,label="Model DEEZ")
+    example(618,662,"value_tip","HOVER / VALUE","CUTOFF FREQUENCY   −0.50",hit=[284,33])
+    example(1040,662,"capacity","CAPACITY WARNING","4 IN REAL TIME  ·  EXPECT DROPOUTS",hit=[310,33])
+    example(1360,655,"quality_indicator","",0,quality="SHUTTER")
+    return collection
+
+
+main = build_main()
+pages = {name:build_page(name, cs) for name,cs in page_controls().items()}
+samples = build_states()
+# Evaluate text in one pass. Querying the whole dependency graph after every
+# caption made the overlay studies much slower to build.
+depsgraph = bpy.context.evaluated_depsgraph_get()
+baselines = []
+for obj in ink_text:
+    ys = [v[1] for v in obj.evaluated_get(depsgraph).bound_box]
+    baselines.append((obj,(min(ys)+max(ys))/2))
+for obj,dy in baselines:
+    obj.location.y -= dy
+expected = {c["id"] for c in INVENTORY}
+mapped = [o["manifest_id"] for o in scene.objects if "manifest_id" in o]
+assert len(mapped) == len(set(mapped)), "duplicate canonical elements in scene"
+assert set(mapped) == expected, (expected-set(mapped),set(mapped)-expected)
 print(f"Scene audit: {len(mapped)} named control elements", flush=True)
 if "--check-only" in ARGS:
     sys.exit(0)
+collection = scene.collection
 
 ground = material("Warm grey studio sweep", "#7f7b70", .91)
 box("Studio ground",W/2,H/2,6000,6000,-54,-49,ground,0)
@@ -465,7 +771,7 @@ def softbox(name, location, power, size, height, color):
     data.size,data.size_y = size,height
     data.color = color
     obj = bpy.data.objects.new(name,data)
-    scene.collection.objects.link(obj)
+    collection.objects.link(obj)
     obj.location = location
     aim(obj,(0,0,0))
 
@@ -476,9 +782,10 @@ softbox("Edge strip",(.10,.39,.16),4,.73,.12,(.96,.98,1))
 
 scene.render.engine = "CYCLES"
 draft = "--draft" in ARGS
-scene.cycles.samples = 10 if draft else 40
+cpu = draft or "--cpu" in ARGS
+scene.cycles.samples = 10 if draft else 32
 scene.cycles.use_denoising = True
-if not draft:
+if not cpu:
     devices = bpy.context.preferences.addons["cycles"].preferences
     devices.compute_device_type = "OPTIX"
     devices.refresh_devices()
@@ -495,24 +802,36 @@ scene.render.image_settings.color_mode = "RGB"
 scene.render.resolution_percentage = 100
 
 views = [
-    ("hero", (0,0,1.05), (0,0,0), .788, (3840,1985)),
-    ("hero-angled", (.31,-.57,.85), (0,0,-.005), .95, (3200,2033)),
+    ("hero", main, (0,0,1.05), .788, (3000,1570)),
+    ("front-4k", main, (0,0,1.05), W*S, (3840,round(3840*H/W))),
+    ("hero-angled", main, (.31,-.57,.85), .96, (2880,1863)),
+    ("states", samples, (.057,-.30,1.04), .84, (3400,2170)),
 ]
+views += [(f"pages/{name}", pages[name], (0,0,1.05), .79, (1760,936)) for name in RENDER]
+(OUT/"pages").mkdir(exist_ok=True)
 cameras = {}
-for label,location,target,scale,_ in views:
+for label,_,location,scale,_ in views:
     camera = bpy.data.objects.new(label,bpy.data.cameras.new(label))
     scene.collection.objects.link(camera)
     camera.location = location
-    if label == "hero-angled":
-        aim(camera,target)
+    if location[0]:
+        aim(camera,(0,0,-.005))
     camera.data.type = "ORTHO"
     camera.data.ortho_scale = scale
     cameras[label] = camera
 
-for label,_,_,_,wh in views:
+selection = next((arg.split("=",1)[1].split(",") for arg in ARGS if arg.startswith("--views=")), None)
+for label,visible,_,_,wh in views:
+    if selection and label not in selection:
+        continue
+    for bucket in [main,samples,*pages.values()]:
+        bucket.hide_render = bucket != visible
+        bucket.hide_viewport = bucket != visible
     scene.camera = cameras[label]
     scene.render.resolution_x,scene.render.resolution_y = wh
-    scene.render.resolution_percentage = 35 if draft else 100
+    scene.render.resolution_percentage = 38 if draft else 100
+    page_view = label.startswith("pages/")
+    scene.cycles.samples = 10 if draft else ((12 if page_view else 18) if cpu else (20 if page_view else 32))
     scene.render.filepath = str(OUT/f"{label}.png")
     if label == "hero" and not draft:
         bpy.context.preferences.filepaths.save_version = 0

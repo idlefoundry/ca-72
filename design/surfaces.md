@@ -1,18 +1,30 @@
-# CA-72 editor surfaces
+# Ligne Claire Explorer · CA-72 editor surfaces
 
-Inventory for base `edf1c721`. All present surfaces are included in the Stage 1 layout.
+Census for the GitHub editor at `7f8ffe37`. The concept scene has 456 mapped objects. Alternate pages and templates are grouped in separate Blender collections, with flat proofs for each secondary collection. The main assembly shows the standalone rail variant so FX is visible. The host rail omits the FX key.
 
-| Surface | Source of truth | Stage 1 coverage |
+| Surface | Controls and states | Concept evidence |
 | --- | --- | --- |
-| Oscillator bank and tuning | `ca72-panel/src/controls.rs`, `art.rs` | Three range and three waveform selectors with six targets each, two oscillator frequency knobs, OSC 3 keyboard control, tune and pitch modulation. |
-| Mixer and external input | `controls.rs`, `art.rs::overload`, `ca72-plugin/src/lib.rs::layout` | Five level/switch pairs, noise color, external sidechain and overload lamp. |
-| Filter | `controls.rs`, `art.rs` | Cutoff, emphasis, contour amount, filter contour, filter modulation and two keyboard tracking switches. |
-| Amplifier and output | `controls.rs`, `art.rs`, `ca72/src/voice.rs` | Loudness contour, A-440 reference, feedback, phones socket, main volume and output enable. |
-| Power | `interact.rs::hit`, `art.rs`, `editor.rs::set_power` | POWER maps to the inverted host bypass parameter. Separate power lamp. |
-| Left-hand performance bay | `controls.rs`, `art.rs`, `editor.rs::update_scene` | Glide amount and enable, decay enable, glide and decay sockets, pitch and mod wheels including their MIDI-driven motion, mod mix. |
-| Nameplate and resize | `interact.rs::Target`, `art.rs::PLATE_NAMES` | Turnable CA-72 / Model DEEZ badge and corner grip. |
-| Transient readout | `editor.rs::tip`, `render.rs` | Hover or operated parameter with source value format; hidden when idle. Alternate example in flat proof. |
-| Plug-in strip | `strip.rs::StripTarget`, `editor.rs::strip_press` | Poly, voice steps and count, capacity readout including dropout warning, analog and spread sliders, their percentage readouts, and off/restore switches. |
-| Standalone window | `ca72-plugin/examples/standalone.rs`, `nih-plug/src/wrapper/standalone.rs` | Same editor surfaces; standalone's backend/device options come from its launcher arguments. |
+| Audio face | Oscillator ranges, waveforms and frequencies, conditional MOD and TIMED keys, mixer, sidechain and noise color, filter poles and mode, contours, output and feedback | Hero, angled hero, native-width front |
+| POWER, OVERLOAD and QUALITY | Rocker and lamp, overload intensity, quality detents, shutter, LO hamster wheel, HI amber lens and ULTRA Tesla lens | Main and hardware states, reusing the source quality artwork |
+| Left bay | Glide and decay switches and passive sockets, pitch and mod wheels, priority, retrigger, velocity jack and ten LEDs | Main assembly |
+| Header and window | Current fixed badge, hover tip, resize grip, compact panel and expanded lower configurations | Main, state sheet and individual lower studies |
+| Preset and navigation rail | MACRO, favorite, preset name, previous/next, save, PANEL, GLOBAL, KEYS, LFO, ARP, FX in standalone, EXP and settings | Main assembly |
+| GLOBAL | Mono, poly and unison, voices, stereo mode, placement, detune, width, inner, entropy, drive, level and auto gain | `pages/global.png` |
+| KEYS | 26 notched white keys and 18 black keys, octave steps and range | `pages/keys.png`, white and black travel on the state sheet |
+| MACRO | Six pots, names and routing sockets, independent of the selected lower page | `pages/macro.png`, routing and value templates |
+| LFO | Four lanes with wave, rate, phase, fade, polarity, on, mode, mono, time/sync, level and routing | `pages/lfo.png`, LFO menu proof |
+| EXP | Expression input, response, pressure and timbre routing, velocity floor and curve, readouts and last input | `pages/exp.png` |
+| ARP | On, hold, five patterns, rate, swing, gate and octaves | `pages/arp.png` |
+| Preset browser | Search, filters, tags, list, star, Save As, Init, Rename, Delete, Restore, Revert, Close and update | `pages/presets.png`, list and edit proofs |
+| Context and routing | Parameter modes and ranges, assignment paths, mod source and target, route depth, removal, LFO and macro edits, numeric entry, hover and MIDI marks | Context, modulation overlay and LFO menu proofs |
+| Settings and MIDI | Skins, lettering, dials, zoom, hover cables, wheel source, MPE, quality shutter, MIDI Learn and mapping list | `pages/settings.png`, submenu and MIDI proofs |
+| Standalone corner | Tempo, Typing, Panic and MIDI map access | Standalone proof |
+| Standalone Audio & MIDI | Devices, channels, rate, buffer, MIDI inputs, tempo, menu paging, status, Refresh, Cancel and Apply/Done | `pages/standalone_settings.png` |
+| Standalone FX | Four slots, bypass, locking, search, sorting, replacement, parameter pinning and modulation | `pages/fx.png`, browser and pin proofs |
+| Notices | Release notes, updates, real-time capacity, standalone error and first-use ULTRA dismissal | Notices proof and warning on the state sheet |
 
-The source draws three decorative sockets without hit targets. They each get a mapped element. VOICES, ANALOG and SPREAD each have one primary parameter binding. Their companion gestures point back to that binding. The MIDI bend-range parameter is host-only, and editor width and noise seed are persisted fields outside `Params::param_map()`. This revision exposes no keyboard, lower pages, preset rail, browser, settings modal or quality selector.
+GLOBAL, KEYS, LFO and EXP are alternate lower pages. MACRO replaces the wheels independently. ARP and FX share the sliding drawer slot. The preset drawer spans the lower area. The isolated page renders show representative layouts and sample values. Context menus and repeatable rows are templates.
+
+`controls.toml` records canonical source poses and hit bounds. `upper-placement.json` and `concept/placement.py` move the instruments' fixtures into the concept. `concept/pages.py` preserves source axes for fixed pages and lays out study templates for overlays. The Rust check walks `Params::param_map()`, `Arrangement::official()`, rail banks, keyboard and drawer APIs, and editor routes. Hosted bypass, circuit lock and the legacy filter mode are the three documented host-only or compatibility parameters.
+
+The current badge is fixed. The round-1 reverse badge is retained as a separate study for comparison.

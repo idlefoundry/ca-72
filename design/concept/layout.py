@@ -1,26 +1,22 @@
 """Shared Stage 1 drawing. Run with Python for the flat proof, or import from Blender."""
 
-import json
 import math
 import sys
 from html import escape
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-MANIFEST = json.loads((ROOT / "design/manifest.json").read_text())
-W, H = MANIFEST["width"], MANIFEST["height"]
-CONTROLS = MANIFEST["controls"]
+from placement import ROOT, H, W, RAIL_TOP, upper_controls
+
+CONTROLS = upper_controls()
 BY_ID = {c["id"]: c for c in CONTROLS}
 
 INK = "#172e35"
 PAPER = "#f0dfbc"
 RAIL = "#273437"
 IVORY = "#e3d6b1"
-PLATES = {
-    "header": "#d5c8a9", "utility": "#c8bfaa", "performance": "#c8bfaa",
-    "oscillators": "#dfb16d", "mixer": "#d38b78", "filter": "#78afc0",
-    "amplifier": "#a3bbb3", "output": "#85aab8",
-}
+ENAMEL = "#beb19a"
+PLATES = dict.fromkeys(("header","utility","performance","oscillators","mixer","filter","amplifier","output"), ENAMEL)
+ACCENTS = ("#8d5022", "#a04030", "#205a71", "#24484b", "#24484b")
 CAPTIONS = {
     "performance": (124, "PERFORMANCE"),
     "oscillators": (365, "OSCILLATORS"),
@@ -47,27 +43,27 @@ def rectangle(x, y, w, h):
 
 def seam(x, y, depth, gap):
     if not depth:
-        return [(x + gap, 106), (x + gap, 612)]
+        return [(x + gap, 106), (x + gap, 644)]
     # The narrow stem and rounded head of a jigsaw joint in the stamped sheet.
     profile = [(0, -42), (.015, -36), (.12, -30), (.38, -28), (.61, -31),
                (.81, -29), (.95, -20), (1, -9), (1, 9), (.95, 20), (.81, 29),
                (.61, 31), (.38, 28), (.12, 30), (.015, 36), (0, 42)]
     return ([(x + gap, 106)]
             + [(x + dx*depth + gap, y + dy) for dx, dy in profile]
-            + [(x + gap, 612)])
+            + [(x + gap, 644)])
 
 
 def plate_shapes():
     yield "header", rectangle(21, 20, 1458, 72)
-    yield "performance", rectangle(21, 106, 191, 506)
+    yield "performance", rectangle(21, 106, 191, 538)
     for name, left, right in zip(list(CAPTIONS)[1:], JOINS, JOINS[1:]):
         yield name, seam(*right, -2) + list(reversed(seam(*left, 2)))
-    yield "utility", rectangle(21, 626, 1458, 99)
+    yield "utility", rectangle(21, RAIL_TOP, 1458, 90)
 
 
 def dial_marks(c):
     if c["kind"] == "selector":
-        angles = [-83.75, -50.25, -16.75, 16.75, 50.25, 83.75]
+        angles = [-83.75 + 167.5*i/(len(c["states"])-1) for i in range(len(c["states"]))]
         return [(a, i, True) for i, a in enumerate(angles)]
     if c["dial"] == "time":
         labels = {-120: ".01", -90: ".2", -30: ".6", 30: "1", 67: "5", 108: "10"}
@@ -89,6 +85,8 @@ def radial(x, y, angle, r):
 
 
 def body_radius(c):
+    if "radius" in c:
+        return c["radius"]
     if c["kind"] == "selector":
         return 22
     if c["id"] in ("cutoff", "volume") or c.get("dial") == "freq":
@@ -98,19 +96,19 @@ def body_radius(c):
 
 def switch_size(c):
     w, h = c["hit"]
-    if c["id"] in ("noise_type", "bypass"):
+    if c["id"] in ("noise_type", "power"):
         return min(w - 6, 23), h - 11
     return w - 9, h - 7
 
 
-def arrow(pen, points, *, width=2, size=7):
-    pen.line(points, width)
+def arrow(pen, points, *, width=2, size=7, color=None):
+    pen.line(points, width, color)
     x, y = points[-1]
     a, b = points[-2]
     d = math.hypot(x-a, y-b)
     u, v = (x-a)/d, (y-b)/d
     pen.poly([(x, y), (x-size*u+size*.55*v, y-size*v-size*.55*u),
-              (x-size*u-size*.55*v, y-size*v+size*.55*u)])
+              (x-size*u-size*.55*v, y-size*v+size*.55*u)], color)
 
 
 def dotted(pen, x1, x2, y, step=9):
@@ -120,12 +118,12 @@ def dotted(pen, x1, x2, y, step=9):
 
 def artwork(pen):
     # Main signal bus and input branches. Keep ink clear of hardware and titles.
-    for cx, caption in CAPTIONS.values():
-        pen.text(cx, 134, caption, 19, title=True)
+    for i, (cx, caption) in enumerate(CAPTIONS.values()):
+        pen.text(cx, 134, caption, 19, title=True, color=ACCENTS[i-1] if i else None)
     pen.line([(33, 154), (201, 154)], 1.2)
-    pen.line([(239, 154), (1459, 154)], 2)
-    for x in [513, 775, 1080, 1310, 1459]:
-        arrow(pen, [(x-17, 154), (x+7, 154)], width=1.7, size=9)
+    for a, b, tint in zip([239,512,775,1080,1310], [512,775,1080,1310,1459], ACCENTS):
+        pen.line([(a,154), (b,154)], 2.6, tint)
+        arrow(pen, [(b-17,154),(b+7,154)], width=2, size=9, color=tint)
     for x in [247, 645, 928, 1195, 1393]:
         pen.circle(x, 154, 4.3)
     for y in [221, 370, 519]:
@@ -138,11 +136,12 @@ def artwork(pen):
         pen.line([(243, y), (505, y)], 1)
     # Mixer inputs feed a common trunk that meets the main bus.
     pen.line([(760, 154), (760, 530)], 1.5)
+    pen.circle(760,154,3.4,ACCENTS[1])
     for y in [218, 296, 374, 452, 530]:
         arrow(pen, [(751, y), (760, y)], width=1.25, size=4.2)
     pen.text(603, 546, "SIDECHAIN", 9, align="right")
     # Filter and amp contours, with legible area titles.
-    for x1, x2, y, caption in [(807, 1048, 333, "FILTER CONTOUR"),
+    for x1, x2, y, caption in [(807, 1048, 367, "FILTER CONTOUR"),
                                  (1104, 1287, 318, "LOUDNESS CONTOUR"),
                                  (807, 1048, 482, "FILTER CONTROL")]:
         pen.line([(x1, y), (x2, y)], 1.2)
@@ -153,11 +152,10 @@ def artwork(pen):
         pen.circle(x, y, 3.6)
     pen.text(1195, 289, "ATTACK • DECAY • SUSTAIN", 11)
     # The delayed return is intentionally separate from the forward route.
-    pen.line([(1273, 548), (1286, 548), (1286, 598)], 1.5)
-    dotted(pen, 616, 1286, 598)
-    arrow(pen, [(616, 598), (616, 552)], width=1.4, size=7)
+    pen.line([(1273, 548), (1286, 548), (1286, 606)], 1.5)
+    dotted(pen, 616, 1286, 606)
+    arrow(pen, [(616, 606), (616, 552)], width=1.4, size=7)
     pen.text(960, 582, "PHONES RETURN TO EXTERNAL INPUT", 10)
-    pen.text(1393, 477, "PLAY", 11)
     # Header identity and cartographic key to the two printed routes.
     pen.text(373, 54, "LIGNE CLAIRE", 31, title=True, align="left")
     pen.text(644, 54, "EXPLORER", 21, title=True, align="left")
@@ -167,10 +165,21 @@ def artwork(pen):
     pen.text(925, 47, "AUDIO PATH", 13, align="left")
     dotted(pen, 865, 909, 67)
     pen.text(925, 67, "FEEDBACK", 13, align="left")
+    # Survey vignette, drawn for this concept.
+    for points in (
+        [(1137,70),(1162,67),(1192,44),(1208,45),(1222,58),(1251,60),(1267,51),(1289,66),(1327,70)],
+        [(1157,71),(1188,54),(1208,53),(1214,61),(1236,66),(1251,60)],
+        [(1171,72),(1191,64),(1198,62),(1213,64),(1238,71)],
+        [(1274,60),(1280,65),(1296,71),(1306,71)],
+    ):
+        pen.line(points,.9,ACCENTS[0])
+    pen.circle(1289,40,5,ACCENTS[1])
+    for i in range(9):
+        px=1192+i*13
+        py=37 - 11*math.sin(i/8*math.pi)
+        pen.line([(px,py),(px+4,py-.75)],.85,ACCENTS[2])
     pen.text(1410, 56, "IDLE FOUNDRY", 14, title=True)
-    pen.text(48, 704, "VOICE & CHARACTER", 12, title=True, align="left")
-    for x in [217, 706, 1064]:
-        pen.line([(x, 642), (x, 708)], 1.1)
+
 
 
 def legends(pen, c):
@@ -198,21 +207,21 @@ def legends(pen, c):
         else:
             gap = 15 if sel else (19 if c.get("dial") == "freq" else 21)
             pen.text(x, y + r + gap, label, 12.5)
-    elif kind == "rocker" and label:
+    elif kind in ("rocker","toggle") and label:
         if c["id"] == "noise_type":
             pen.text(x-20, y-9, "W", 9)
             pen.text(x-20, y+9, "P", 9)
         else:
             _, h = switch_size(c)
-            down = c["id"] in ("bypass", "osc3_control")
+            down = c["id"] in ("power", "osc3_control")
             pen.text(x, y + (1 if down else -1)*(h/2+15), label, 12)
     elif kind == "wheel":
         pen.text(x, y+59, label, 12)
-    elif kind == "lamp" and label:
+    elif kind == "lamp" and label and c["id"] != "quality_indicator":
         pen.text(x-17, y, label, 11, align="right")
     elif kind == "jack" and label:
         pen.text(x, y+30, label, 11)
-    elif kind in ("readout", "slider") and label:
+    elif kind in ("readout", "slider") and label and not c.get("rail"):
         pen.text(x, y-27, label, 11)
 
 
@@ -243,7 +252,7 @@ class Svg:
 
     def write(self, path, height):
         header = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{height}" '
-                  f'viewBox="0 0 {W} {height}" font-family="TeX Gyre Adventor, DejaVu Sans, sans-serif">')
+                  f'viewBox="0 0 {W} {height}" font-family="URW Gothic, DejaVu Sans, sans-serif">')
         path.write_text(header + "\n" + "\n".join(self.parts) + "\n</svg>\n")
 
 
@@ -256,22 +265,27 @@ def svg_fixture(pen, c):
         pen.circle(x, y, radius-4, IVORY)
         angle = -150 + value*300
         if kind == "selector":
-            angle = dial_marks(c)[round(value*5)][0]
+            angle = dial_marks(c)[round(value*(len(c["states"])-1))][0]
         pen.line([radial(x,y,angle,radius-12), radial(x,y,angle,radius-2)], 3)
-    elif kind in ("rocker", "button", "wheel", "slider", "readout", "badge"):
+    elif kind in ("rocker", "toggle", "button", "wheel", "slider", "readout", "badge"):
         if kind == "rocker":
             w, h = switch_size(c)
         else:
             w, h = {"button": (26,25), "wheel": (45,91), "slider": (183,10),
-                    "readout": (55,28), "badge": (280,57)}[kind]
-        if c["id"] == "voice_capacity":
-            w = 201
+                    "readout": (55,28), "badge": (280,57), "toggle": (33,22)}[kind]
+        if c.get("rail") or kind == "button" or (c.get("page") and kind == "readout"):
+            w,h = c["hit"][0]-4, c["hit"][1]-4
+        if kind == "toggle":
+            w,h = c["hit"]
+
         pen.poly(rectangle(x-w/2,y-h/2,w,h))
         if kind == "rocker":
             if h > w:
                 pen.poly(rectangle(x-w/2+2,y-h/2+2 if value else y+1,w-4,h/2-3), IVORY)
             else:
                 pen.poly(rectangle(x+1 if value else x-w/2+2,y-h/2+2,w/2-3,h-4), IVORY)
+        elif kind == "toggle":
+            pen.circle(x,y,7,IVORY)
         elif kind == "wheel":
             for v in range(-32,33,8):
                 pen.line([(x-19,y+v),(x+19,y+v)], 2.5, "#8b8c7b")
@@ -279,10 +293,10 @@ def svg_fixture(pen, c):
             pen.poly(rectangle(x + (value-.5)*166 - 7,y-10,14,20), IVORY)
         elif kind in ("button", "badge", "readout"):
             txt = c["label"] if kind != "readout" else value
-            pen.text(x,y,txt,36 if kind == "badge" else 15,title=kind=="badge",color=PAPER)
+            pen.text(x,y,txt,36 if kind == "badge" else (9 if w<55 else 15),title=kind=="badge",color=PAPER)
     elif kind in ("lamp","jack"):
-        pen.circle(x,y,11)
-        pen.circle(x,y,6.6,("#d28b3e" if value else "#574239") if kind=="lamp" else "#0a171a")
+        pen.circle(x,y,c.get("radius",11))
+        pen.circle(x,y,c.get("radius",11)*.6,("#d28b3e" if value else "#574239") if kind=="lamp" else "#0a171a")
     elif kind == "grip":
         for d in [0,6,12]:
             pen.line([(x+d-9,y+7), (x+10,y+d-12)], 1.7)
@@ -297,23 +311,59 @@ def proof(out):
     for c in CONTROLS:
         legends(pen, c)
         svg_fixture(pen, c)
-    pen.poly(rectangle(0,H,W,90), "#e7e1d2")
+    pen.poly(rectangle(0,H,W,106), "#e7e1d2")
     pen.text(22, H+25, "EDITOR STATES", 15, title=True, align="left")
     previews = [(372, "nameplate", {"label": "Model DEEZ"}),
-                (645, "voice_capacity", {"sample": "Expect dropouts"}),
                 (846, "power_lamp", {"sample": 0}),
                 (1131, "value_tip", {"label": "CUTOFF FREQUENCY: −0.50"})]
     for x, id, overrides in previews:
-        c = BY_ID[id] | overrides | {"pos": [x, H+48]}
+        c = BY_ID.get(id, {}) | overrides | {"pos": [x, H+48]}
         if id == "value_tip":
             pen.poly(rectangle(x-128,H+32,256,33))
             pen.text(x,H+48,c["label"],14,color=PAPER)
         else:
             svg_fixture(pen, c)
-        pen.text(x, H+79, {"nameplate":"REVERSE OF BADGE","voice_capacity":"CAPACITY WARNING",
+        pen.text(x, H+90, {"nameplate":"REVERSE OF BADGE","voice_capacity":"CAPACITY WARNING",
                           "power_lamp":"POWER OFF","value_tip":"PARAMETER READOUT"}[id], 10)
-    pen.write(out, H+90)
+    pen.write(out, H+106)
+
+
+def page_proofs(folder):
+    from pages import page_controls, page_name, trace_points
+
+    folder.mkdir(parents=True, exist_ok=True)
+    for page, controls in page_controls().items():
+        pen = Svg()
+        pen.poly(rectangle(0,0,W,H),RAIL)
+        pen.poly(rectangle(31,32,W-62,H-64),ENAMEL)
+        pen.text(58,78,page_name(page),29,title=True,align="left")
+        pen.line([(56,110),(W-56,110)],1.6,ACCENTS[2])
+        for c in controls:
+            x,y = c["pos"]
+            w,h = c["hit"]
+            kind = c["kind"]
+            if kind in ("white_key","black_key"):
+                poly = c.get("polygon", rectangle(x-w/2+1,y-h/2,w-2,h))
+                pen.poly(poly,INK if kind=="black_key" else IVORY)
+                continue
+            if kind in ("knob","selector"):
+                r = body_radius(c)
+                pen.circle(x,y,r,INK)
+                pen.circle(x,y,r-3,IVORY)
+                pen.line([(x,y-r+5),(x,y-r+10)],1.7)
+                pen.text(x,y+r+14,c["label"],9)
+                continue
+            if kind=="readout" and not c["sample"]:
+                h=min(h,47)
+                pen.poly(rectangle(x-w/2,y-h/2,w,h),INK)
+                pen.line(trace_points(x,y,w,h,"graph" in c["id"]),1.2,PAPER)
+                pen.text(x,y-h/2-7,c["label"],8)
+                continue
+            svg_fixture(pen,c)
+        pen.write(folder/f"{page}.svg",H)
 
 
 if __name__ == "__main__":
     proof(Path(sys.argv[1]))
+    if len(sys.argv)>2:
+        page_proofs(Path(sys.argv[2]))
