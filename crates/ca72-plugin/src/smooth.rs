@@ -94,8 +94,14 @@ pub const KNOBS: [&str; 42] = [
 /// notes start and stop, each note taking them as it is played (`crate::arp`), so that a change
 /// has no level to step and a glide would only make it late (decisions.md R-KNOB-GLIDE); and the
 /// velocity's CURVE and FLOOR, which shape the value each note takes as it is struck
-/// (R-VELOCITY).
-pub const TIMING: [&str; 4] = ["arp_gate", "arp_swing", "velocity_curve", "velocity_floor"];
+/// (R-VELOCITY). Snap Minimum sets the envelope time constant directly.
+pub const TIMING: [&str; 5] = [
+    "arp_gate",
+    "arp_swing",
+    "velocity_curve",
+    "velocity_floor",
+    "env_snap_ms",
+];
 
 /// Knob `k`'s parameter ([`KNOBS`]' order).
 pub fn param(p: &Ca72Params, k: usize) -> Option<&FloatParam> {

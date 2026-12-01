@@ -95,7 +95,7 @@ const fn switch(id: &'static str, label: &'static str) -> Learnable {
 /// Every parameter MIDI Learn may assign a controller to, in the panel's order, then the strip's,
 /// then LOCK, then the arpeggiator's, then the preset actions. Its order is the drawer's list;
 /// the table is saved by id, so it may change.
-pub const LEARNABLE: [Learnable; 169] = [
+pub const LEARNABLE: [Learnable; 171] = [
     // CONTROLLERS.
     knob("tune", "TUNE"),
     switch("osc_mod", "OSCILLATOR MODULATION"),
@@ -285,6 +285,8 @@ pub const LEARNABLE: [Learnable; 169] = [
         label: "NEXT PRESET",
         kind: Kind::Action,
     },
+    switch("env_snap", "ENVELOPE SNAP"),
+    knob("env_snap_ms", "SNAP MINIMUM"),
     // The standalone's effects' pins, learned by the pin (decisions.md R-FX-PARAMS): the
     // controller follows the pin, not its slot. Last, and listed only where there are effects
     // ([`listed`]), so that no other's place in the list moves.
@@ -1178,6 +1180,8 @@ pub fn target(p: &Ca72Params, i: usize) -> Option<&dyn Target> {
         "feedback" => &p.feedback,
         "glide_on" => &p.glide_on,
         "decay_on" => &p.decay_on,
+        "env_snap" => &p.env_snap,
+        "env_snap_ms" => &p.env_snap_ms,
         "note_priority" => &p.note_priority,
         "retrigger" => &p.retrigger,
         "poly" => &p.poly,
@@ -1263,6 +1267,7 @@ pub fn knob_param(p: &Ca72Params, i: usize) -> Option<&FloatParam> {
         "contour_amount" => &p.contour_amount,
         "filter_attack" => &p.filter_attack,
         "filter_decay" => &p.filter_decay,
+        "env_snap_ms" => &p.env_snap_ms,
         "filter_sustain" => &p.filter_sustain,
         "loudness_attack" => &p.loudness_attack,
         "loudness_decay" => &p.loudness_decay,
@@ -1439,8 +1444,8 @@ mod tests {
             // the six macros, knobs: R-MACROS; each LFO's POLARITY, REVERSE and ON switches:
             // R-LFO's corrections; each LFO's LEVEL, a knob: R-LFO's addendum; the velocity's
             // CURVE and FLOOR, knobs: R-VELOCITY; FILTER POLES and FILTER MODE, selectors:
-            // R-POLES.)
-            (64, 30, 57)
+            // R-POLES; Envelope Snap, a switch, and Snap Minimum, a knob.)
+            (65, 30, 58)
         );
     }
 
