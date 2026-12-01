@@ -205,10 +205,10 @@ pub(crate) mod tests {
     /// even though their descriptors are close-on-exec. Closing this process's copy
     /// need not release its flock until that child reaches exec. Persistent leaks
     /// must still fail rather than being hidden by an unbounded wait.
-    fn assert_others_released(seats: &SeatFiles) {
+    fn assert_others_released(mut others: impl FnMut() -> u64) {
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
         loop {
-            let held = seats.others();
+            let held = others();
             if held == 0 {
                 return;
             }
@@ -240,7 +240,7 @@ pub(crate) mod tests {
         a.give_back(k);
         assert_eq!(b.others(), 1 << j);
         drop(a);
-        assert_others_released(&b);
+        assert_others_released(|| b.others());
         assert_eq!(b.held_here(), 1 << m);
     }
 
@@ -249,8 +249,15 @@ pub(crate) mod tests {
     /// code that allocates or locks between fork and exec.
     #[cfg(target_os = "linux")]
     #[test]
-    #[allow(unsafe_code)] // Only the regression's bounded pre-exec POSIX handshake.
     fn inherited_seat_locks_release_when_a_concurrent_spawn_reaches_exec() {
+        for count in [1, 2, 7] {
+            check_inherited_seats(count);
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[allow(unsafe_code)] // Only the regression's bounded pre-exec POSIX handshake.
+    fn check_inherited_seats(count: usize) {
         use std::io::{Read, Write};
         use std::os::fd::AsRawFd;
         use std::os::unix::net::UnixStream;
@@ -259,7 +266,7 @@ pub(crate) mod tests {
         let dir = tempfile::tempdir().unwrap();
         let a = SeatFiles::open(dir.path()).unwrap();
         let b = SeatFiles::open(dir.path()).unwrap();
-        let k = a.take().unwrap();
+        let expected = (0..count).fold(0, |mask, _| mask | 1 << a.take().unwrap());
         let (mut parent, child_signal) = UnixStream::pair().unwrap();
         // Bound a failed handshake so a broken regression cannot hang the suite.
         parent
@@ -295,16 +302,20 @@ pub(crate) mod tests {
         });
         parent.read_exact(&mut [0]).unwrap();
         drop(a);
-        let held_before_exec = b.others();
-        let release = std::thread::spawn(move || {
-            std::thread::sleep(std::time::Duration::from_millis(5));
-            parent.write_all(&[1]).unwrap();
-            let mut child = spawn.join().unwrap();
-            assert!(child.wait().unwrap().success());
+        let mut first = true;
+        assert_others_released(|| {
+            let held = b.others();
+            if std::mem::take(&mut first) {
+                assert_eq!(
+                    held, expected,
+                    "{count} seats: child did not inherit the locks"
+                );
+                parent.write_all(&[1]).unwrap();
+            }
+            held
         });
-        assert_others_released(&b);
-        release.join().unwrap();
-        assert_eq!(held_before_exec, 1 << k, "child did not inherit the seat");
+        let mut child = spawn.join().unwrap();
+        assert!(child.wait().unwrap().success());
     }
 
     /// What a child process does for the tests: takes `CA72_HOLD_SEATS` seats in

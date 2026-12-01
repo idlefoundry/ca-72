@@ -50,3 +50,4 @@ CONTRIBUTING.md and the README.
 | --- | --- |
 | Put standalone installer test payload changes in `stage_standalone_payload`. | Both Linux installer suites use `scripts/installer_fixture.py`. The window identity property runs the installer across four prefix forms and reports missing inputs with the fixture location. |
 | Ship the MCP bridge and effects helper beside the standalone. | The Linux archive property in `scripts/test-standalone-install.py` verifies exact companion bytes and execute permissions across three binary payload sizes. `scripts/test-windows-zip.py` checks the manual Windows ZIP and its CI artifact inputs. |
+| Wait for a forked child to reach exec before demanding inherited seat locks be gone. | The inherited-seat property in `crates/ca72-plugin/src/seats.rs` gates exec on the first observed lock and checks eventual release for several seat counts. |
