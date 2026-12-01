@@ -3,10 +3,11 @@
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import tempfile
 import unittest
+
+from installer_fixture import stage_standalone_payload
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -34,14 +35,7 @@ class WindowIdentity(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="ca72-identity-") as temporary:
             root = Path(temporary)
             payload = root / "payload"
-            payload.mkdir()
-            for source in ["scripts/installer/install.sh", "scripts/standalone/CA-72.desktop",
-                           "scripts/standalone/com.idlefoundry.ca72.png",
-                           "THIRD-PARTY-NOTICES.txt"]:
-                shutil.copy(ROOT / source, payload)
-            shutil.copy(ROOT / "LICENSE", payload / "LICENSE.txt")
-            for binary in ["ca72-standalone", "ca72-mcp", "ca72-fx-helper"]:
-                (payload / binary).write_text("#!/bin/sh\nexit 0\n")
+            stage_standalone_payload(payload)
             prefix = root / "prefix with spaces %"
             # A custom prefix must be an existing folder (R-INSTALL-DESTINATION).
             prefix.mkdir()
@@ -49,9 +43,14 @@ class WindowIdentity(unittest.TestCase):
             # (R-INSTALL-DESTINATION); keep both inside this test's folder.
             data = root / "data"
             env = dict(os.environ, XDG_DATA_HOME=str(data), HOME=str(root / "home"))
-            subprocess.run(
+            result = subprocess.run(
                 ["sh", str(payload / "install.sh"), "--standalone-only", "--prefix", str(prefix)],
-                check=True, capture_output=True, text=True, env=env,
+                capture_output=True, text=True, env=env,
+            )
+            self.assertEqual(
+                result.returncode, 0,
+                f"{result.stderr}Update stage_standalone_payload in scripts/installer_fixture.py "
+                "if the installer requires another file.",
             )
             entries = list((data / "applications").glob("*.desktop"))
             self.assertEqual(len(entries), 1)

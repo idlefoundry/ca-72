@@ -43,3 +43,9 @@ CONTRIBUTING.md and the README.
   LaunchAgent on the Mac; `-n` shows what it would delete). Keep nothing there you need.
 - Check free disk space before a long build or a large capture (`df -h`). The Mac's disk is
   the tightest.
+
+## Rules and enforcement
+
+| Rule | What enforces it |
+| --- | --- |
+| Put standalone installer test payload changes in `stage_standalone_payload`. | Both Linux installer suites use `scripts/installer_fixture.py`. The window identity test runs the installer and reports missing inputs with the fixture location. |

@@ -8,7 +8,7 @@ import tempfile
 import time
 import unittest
 
-ROOT = Path(__file__).resolve().parent.parent
+from installer_fixture import stage_standalone_payload
 
 
 class Installation(unittest.TestCase):
@@ -22,11 +22,8 @@ class Installation(unittest.TestCase):
         self.home = self.root / "home"
         self.data = self.home / ".local/share"
         self.environment = {**os.environ, "HOME": str(self.home), "XDG_DATA_HOME": str(self.data)}
-        self.payload.mkdir()
-        shutil.copy(ROOT / "scripts/installer/install.sh", self.payload / "install.sh")
-        shutil.copy(ROOT / "scripts/standalone/CA-72.desktop", self.payload / "CA-72.desktop")
-        for name in ["ca72-standalone", "ca72-mcp", "ca72-fx-helper", "com.idlefoundry.ca72.png", "LICENSE.txt", "THIRD-PARTY-NOTICES.txt", "CA-72.clap"]:
-            (self.payload / name).write_text("fixture\n")
+        stage_standalone_payload(self.payload)
+        (self.payload / "CA-72.clap").write_text("fixture\n")
         (self.payload / "CA-72.vst3").mkdir()
         (self.payload / "CA-72.vst3/binary").write_text("old\n")
 
