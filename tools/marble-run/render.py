@@ -152,9 +152,9 @@ def painted_beech():
 
 
 wood = painted_beech()
-red = textured("Vermilion enamel over machined aluminum", ("#5D170D", "#791F11", "#8D2919"),
+red = textured("Vermilion enamel over machined aluminum", ("#4D1B14", "#64251D", "#7A3028"),
                .50, .025, 2700, depth=.000017)
-rocker_red = textured("Burnished vermilion rocker enamel", ("#63180E", "#7C2113", "#912C1B"),
+rocker_red = textured("Burnished vermilion rocker enamel", ("#541B15", "#69251C", "#843329"),
                       .54, .09, 1900, (1.1, 4.8, 2), .000038)
 skirt = textured("Oxide-red anodized skirt", ("#54271C", "#743325", "#A04A34"),
                  .49, .38, 2400)
@@ -557,12 +557,12 @@ def studio():
         for device in cycles.devices:
             device.use = device.type == "OPTIX"
         scene.cycles.device = "GPU"
-    scene.cycles.samples = 14 if draft else 32
+    scene.cycles.samples = 14 if draft else 24
     scene.cycles.use_denoising = True
     scene.cycles.adaptive_threshold = .035
     scene.cycles.max_bounces = 6
     scene.render.threads_mode = "FIXED"
-    scene.render.threads = 8
+    scene.render.threads = 12 if use_cpu else 4
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGB"
     scene.render.resolution_percentage = 100
