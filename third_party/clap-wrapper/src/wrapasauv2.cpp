@@ -858,6 +858,12 @@ OSStatus WrapAsAUV2::GetPropertyInfo(AudioUnitPropertyID inID, AudioUnitScope in
   {
     switch (inID)
     {
+      case kAudioUnitProperty_OfflineRender:
+        if (inElement != 0) return kAudioUnitErr_InvalidElement;
+        if (!_plugin || !_plugin->_ext._render) return kAudioUnitErr_InvalidProperty;
+        outDataSize = sizeof(UInt32);
+        outWritable = true;
+        return noErr;
       case kAudioUnitProperty_ParameterStringFromValue:
         if (inScope == kAudioUnitScope_Global)
         {
@@ -946,6 +952,11 @@ OSStatus WrapAsAUV2::GetProperty(AudioUnitPropertyID inID, AudioUnitScope inScop
   {
     switch (inID)
     {
+      case kAudioUnitProperty_OfflineRender:
+        if (inElement != 0) return kAudioUnitErr_InvalidElement;
+        if (!_plugin || !_plugin->_ext._render) return kAudioUnitErr_InvalidProperty;
+        *static_cast<UInt32 *>(outData) = _offlineRender.load();
+        return noErr;
       case kAudioUnitProperty_ParameterStringFromValue:
       {
         //         _plugin->_ext._params->value_to_text(
@@ -1083,6 +1094,22 @@ OSStatus WrapAsAUV2::SetProperty(AudioUnitPropertyID inID, AudioUnitScope inScop
   {
     switch (inID)
     {
+      case kAudioUnitProperty_OfflineRender:
+      {
+        if (inElement != 0) return kAudioUnitErr_InvalidElement;
+        if (!_plugin || !_plugin->_ext._render) return kAudioUnitErr_InvalidProperty;
+        if (inDataSize != sizeof(UInt32)) return kAudioUnitErr_InvalidPropertyValue;
+        const bool offline = *static_cast<const UInt32 *>(inData) != 0;
+        // The host selects a mode on the control path. Send it to CLAP immediately,
+        // including before activation, so a bounce never starts with a realtime deadline.
+        auto guarantee_mainthread = _plugin->AlwaysMainThread();
+        const auto *render = _plugin->_ext._render;
+        if ((offline && render->has_hard_realtime_requirement(_plugin->_plugin)) ||
+            !render->set(_plugin->_plugin, offline ? CLAP_RENDER_OFFLINE : CLAP_RENDER_REALTIME))
+          return kAudioUnitErr_InvalidPropertyValue;
+        _offlineRender.store(offline);
+        return noErr;
+      }
       case kAudioUnitProperty_BypassEffect:
       {
         if (inDataSize < sizeof(UInt32))

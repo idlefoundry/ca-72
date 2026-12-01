@@ -45,13 +45,13 @@ class Unit
 public:
   AudioUnit unit = nullptr;
   double time = 0;
-  explicit Unit(AudioComponent component, double bendRange)
+  explicit Unit(AudioComponent component, double bendRange, double sampleRate = rate)
   {
     const auto created = AudioComponentInstanceNew(component, &unit);
     owner.value = unit;
     check(created, "instantiate AU");
     AudioStreamBasicDescription format{};
-    format.mSampleRate = rate;
+    format.mSampleRate = sampleRate;
     format.mFormatID = kAudioFormatLinearPCM;
     format.mFormatFlags = kAudioFormatFlagsNativeFloatPacked | kAudioFormatFlagIsNonInterleaved;
     format.mBytesPerPacket = format.mBytesPerFrame = sizeof(float);
@@ -159,6 +159,38 @@ public:
   }
 };
 
+void offlineRenderModeAt96kHz(AudioComponent component)
+{
+  Unit host(component, 2.0, 96000.0);
+  UInt32 size = 0;
+  Boolean writable = false;
+  check(AudioUnitGetPropertyInfo(host.unit, kAudioUnitProperty_OfflineRender,
+                                 kAudioUnitScope_Global, 0, &size, &writable),
+        "query AU offline render property at 96 kHz");
+  require(size == sizeof(UInt32) && writable, "invalid AU offline render property metadata");
+  auto mode = [&] {
+    UInt32 value = 0;
+    UInt32 bytes = sizeof(value);
+    check(AudioUnitGetProperty(host.unit, kAudioUnitProperty_OfflineRender,
+                               kAudioUnitScope_Global, 0, &value, &bytes), "read AU render mode");
+    return value;
+  };
+  auto select = [&](UInt32 value) {
+    check(AudioUnitSetProperty(host.unit, kAudioUnitProperty_OfflineRender, kAudioUnitScope_Global,
+                               0, &value, sizeof(value)), "set AU render mode");
+    require(mode() == value, "AU render mode did not change");
+  };
+  require(mode() == 0, "new AU must default to realtime");
+  select(1);
+  select(0);
+  check(AudioUnitUninitialize(host.unit), "uninitialise AU before offline bounce");
+  select(1);
+  check(AudioUnitInitialize(host.unit), "initialise AU for offline bounce");
+  require(mode() == 1, "offline mode was lost on AU initialisation");
+  select(0);
+  std::cout << "PASS AU offline render mode at 96 kHz\n";
+}
+
 double rms(const std::vector<float> &samples)
 {
   double energy = 0;
@@ -243,6 +275,7 @@ int main(int argc, const char *argv[])
       AudioComponentDescription description{'aumu', 'Tp43', 'IdlF', 0, 0};
       const auto component = AudioComponentRegister(&description, CFSTR("CA-72 MIDI regression"), 1, factory);
       require(component, "cannot register process-local AU");
+      offlineRenderModeAt96kHz(component);
       int failures = 0, cases = 0;
       for (Input input : {Input::bytes, Input::ump1, Input::ump2}) {
         if (input != Input::bytes) {
