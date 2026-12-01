@@ -753,25 +753,48 @@ fn a_key_the_host_gives_the_view_reaches_the_editor() {
     // SAFETY: the view the instance made, on the host's main thread.
     unsafe { assert_eq!(i.view.on_key_down('8' as i16, 0, 0), kResultFalse) };
     TAKES_KEYS.with(|t| t.set(true));
-    // SAFETY: as above.
-    unsafe {
-        assert_eq!(i.view.on_key_down('8' as i16, 0, 1), kResultOk);
-        assert_eq!(i.view.on_key_up(13, 4, 0), kResultOk);
-    }
+    let events = [
+        (Some('a'), 0, 0),
+        (Some('A'), 0, 1),
+        (Some('A'), 0, 0),
+        (Some('a'), 0, 1),
+        (Some('7'), 0, 0),
+        (Some(' '), 0, 0),
+        (Some('!'), 0, 1),
+        (None, 145, 0), // VST3 virtual A
+        (None, 145, 1),
+        (None, 135, 0), // VST3 virtual 7
+        (None, 7, 0),
+        (None, 37, 0),
+        (None, 38, 0),
+        (None, 54, 0), // Shift itself, with no separate modifier flag
+        (None, 1, 0),
+        (None, 22, 0),
+        (None, 11, 0),
+        (None, 13, 0),
+        (Some('\r'), 4, 0),
+        (None, 6, 0),
+    ];
     let key = |character, key_code, modifiers, down| HostKey {
         character,
         key_code,
         modifiers,
         down,
     };
-    assert_eq!(
-        KEYS.with(|k| std::mem::take(&mut *k.borrow_mut())),
-        vec![
-            key(Some('8'), 0, 0, true),
-            key(Some('8'), 0, 1, true),
-            key(Some('\r'), 4, 0, false),
-        ]
-    );
+    let mut want = vec![key(Some('8'), 0, 0, true)];
+    for (character, code, modifiers) in events {
+        let raw = character.map_or(0, |c| c as i16);
+        // SAFETY: the view the instance made, on the host's main thread.
+        unsafe {
+            assert_eq!(i.view.on_key_down(raw, code, modifiers), kResultOk);
+            assert_eq!(i.view.on_key_up(raw, code, modifiers), kResultOk);
+        }
+        want.extend([
+            key(character, code, modifiers, true),
+            key(character, code, modifiers, false),
+        ]);
+    }
+    assert_eq!(KEYS.with(|k| std::mem::take(&mut *k.borrow_mut())), want);
 }
 
 /// The host's actual frame and (on Linux) its GUI-thread run loop. Handler addresses are
