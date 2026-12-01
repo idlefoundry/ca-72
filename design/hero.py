@@ -90,13 +90,13 @@ def grained(name, dark, light, metal, rough, grain, coarse_scale, fine_scale, de
     return mat
 
 
-iron = grained("Sand-cast iron, rubbed", "202323", "444641", .56, .65, (1,1,1), 33, 4400, .00019)
-pipe_iron = grained("Pipe iron and mill scale", "40382e", "777064", .77, .38, (1,1,1), 115, 2800, .00010)
-walnut = grained("Oiled American black walnut", "29160f", "765036", 0, .39, (.27, 17, 14), 38, 170, .00015)
-brass = grained("Tarnished yellow brass", "725236", "c09a60", .78, .37, (1,1,1), 190, 3400, .00006)
-brass_rim = grained("Handled brass edges", "927048", "d7b981", .82, .28, (1,1,1), 167, 3600, .00003)
-black = grained("Blackened lever and wheel metal", "181615", "393229", .53, .43, (1,1,1), 175, 3000, .00009)
-braid = grained("Oiled cloth braid", "455247", "899481", .04, .77, (1.5, 1.5, 1), 96, 4800, .00021)
+iron = grained("Sand-cast iron, rubbed", "202120", "343632", .24, .71, (1,1,1), 52, 4200, .00013)
+pipe_iron = grained("Pipe iron and mill scale", "35322c", "6b6253", .78, .44, (1,1,1), 115, 2800, .00010)
+walnut = grained("Oiled American black walnut", "1e100a", "56301d", 0, .48, (.27, 17, 14), 38, 170, .00015)
+brass = grained("Tarnished yellow brass", "624320", "ac8044", .84, .42, (1,1,1), 190, 3400, .00006)
+brass_rim = grained("Handled brass edges", "806033", "c9a261", .83, .32, (1,1,1), 167, 3600, .00003)
+black = grained("Blackened lever and wheel metal", "151311", "2b251d", .38, .49, (1,1,1), 175, 3000, .00009)
+braid = grained("Oiled cloth braid", "364335", "7f8e78", .02, .81, (1.5, 1.5, 1), 96, 4800, .00021)
 ivory, _ = material("Ivory-filled iron legends", "ded1ae", .08, .65)
 soot, _ = material("Darkened engraved cuts", "18150f", .12, .74)
 paper, _ = material("Yellowed gauge paper", "ddc390", 0, .79)
@@ -107,7 +107,7 @@ glass_shader.inputs["IOR"].default_value = 1.48
 amber, amber_shader = material("Amber glass pilot", "b46b25", .08, .23)
 amber_shader.inputs["Transmission Weight"].default_value = .33
 amber_shader.inputs["Emission Color"].default_value = (*rgb("f3a551"), 1)
-amber_shader.inputs["Emission Strength"].default_value = .67
+amber_shader.inputs["Emission Strength"].default_value = 1.05
 
 label_font = bpy.data.fonts.load(str(LABEL_FONT))
 title_font = bpy.data.fonts.load(str(TITLE_FONT))
@@ -373,7 +373,7 @@ def build_control(c):
         box("Inset surface", x,y, 7 if button else 6, w-7, h-7, 9 if button else 3,
             black, 3, parent)
         content = c["label"] if button else readout(c)
-        lettering(Legend(x,y,content,26 if button else 22),12 if button else 8,ivory,parent)
+        lettering(Legend(x,y,content,31 if button else 29),12 if button else 8,ivory,parent)
     else:
         raise ValueError(kind)
     return parent
@@ -484,9 +484,9 @@ def area(name, location, target, power, size, height, color):
     obj.rotation_euler = (Vector(target)-obj.location).to_track_quat("-Z", "Y").to_euler()
 
 
-area("Warm workshop key", (-.23,.38,.49), (-.02,0,0), 39, .72,.34, (1,.83,.63))
-area("Overhead reflected fill", (.20,-.22,.58), (.03,0,0), 27, .82,.41, (.85,.90,1))
-area("Soft rim on iron and walnut", (.39,.29,.24), (.22,0,0), 12, .59,.15, (1,.89,.76))
+area("Warm workshop key", (-.24,.39,.50), (-.02,0,0), 34, .67,.30, (1,.85,.67))
+area("Overhead reflected fill", (.24,-.28,.59), (.03,0,0), 16, .82,.40, (.85,.90,1))
+area("Soft rim on iron and walnut", (.44,.33,.29), (.22,0,0), 10, .56,.12, (1,.89,.76))
 
 
 def camera(name, position, target, width):
@@ -537,7 +537,7 @@ if any(kind[0] == "OPTIX" for kind in prefs.get_device_types(bpy.context)):
         scene.cycles.device = "GPU"
 scene.view_settings.view_transform = "AgX"
 scene.view_settings.look = "AgX - Medium High Contrast"
-scene.view_settings.exposure = -.16
+scene.view_settings.exposure = -1.45
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGB"
 scene.render.resolution_x, scene.render.resolution_y = 3840, 1512
@@ -546,6 +546,7 @@ scene.render.resolution_percentage = args.scale
 scene.camera = front
 if args.scale == 100:
     bpy.ops.file.pack_all()
+    bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(args.out / "pneumatic-works.blend"))
 wait_for_gpu()
 for cam, filename in ((front,"hero.png"), (angled,"hero-angled.png")):

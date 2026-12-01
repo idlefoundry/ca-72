@@ -75,7 +75,7 @@ def legends():
     for title, x, _ in SPEC["stages"]:
         yield Legend(x, 181, title, 38, True)
     for x, y, value in SPEC["captions"]:
-        yield Legend(x, y, value, 23)
+        yield Legend(x, y, value, 28)
     for c in CONTROLS:
         id_, kind = c["id"], c["kind"]
         x, y = c["pos"]
@@ -83,17 +83,17 @@ def legends():
         if not label or id_ in {"analog", "spread"}:
             continue
         if kind == "wheel":
-            yield Legend(x, y + 151, label, 20)
+            yield Legend(x, y + 151, label, 25)
         elif id_ in {"glide_on", "decay_on"}:
-            yield Legend(x - 26, y - 41, label, 23)
+            yield Legend(x - 26, y - 41, label, 28)
         elif id_ == "mod_mix":
-            yield Legend(x - 112, y, label, 21)
+            yield Legend(x - 115, y, label, 25)
         elif id_ == "osc3_control":
-            yield Legend(x - 113, y, label, 21)
+            yield Legend(x - 125, y, label, 25)
         elif id_ == "poly":
-            yield Legend(x - 77, y, label, 23)
+            yield Legend(x - 77, y, label, 28)
         elif id_ == "noise_type":
-            yield Legend(x, y + 75, label, 20)
+            yield Legend(x, y + 75, label, 25)
             yield Legend(x + 44, y - 40, "W", 20)
             yield Legend(x + 44, y + 39, "P", 20)
         else:
@@ -101,7 +101,7 @@ def legends():
                 "selector": 69, "knob": 79, "large_knob": 86, "switch": 54,
                 "vertical_switch": 77, "socket": 64, "gauge": 73, "lamp": 48,
             }[kind]
-            yield Legend(x, y + dy, label, 23)
+            yield Legend(x, y + dy, label, 28)
 
 
 def dial_marks(control):
