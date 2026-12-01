@@ -145,8 +145,10 @@ impl Ngspice {
     /// returns their plots in the same order.
     pub fn run(&self, netlist: &str, analyses: &[&str], work: &Path) -> Result<Vec<Plot>, Error> {
         std::fs::create_dir_all(work).map_err(|e| Error::Io(e.to_string()))?;
-        let cir = work.join("circuit.cir");
-        let log = work.join("ngspice.log");
+        let cir_name = "circuit.cir";
+        let log_name = "ngspice.log";
+        let cir = work.join(cir_name);
+        let log = work.join(log_name);
         let mut text = String::with_capacity(netlist.len() + 512);
         text.push_str(netlist.trim_end());
         text.push_str("\n.control\nset filetype=binary\nset noaskquit\n");
@@ -163,11 +165,19 @@ impl Ngspice {
         }
         text.push_str("quit\n.endc\n.end\n");
         std::fs::write(&cir, &text).map_err(|e| Error::Io(e.to_string()))?;
-        let out = Command::new(&self.path)
+        // Resolve explicit relative executable paths before changing the child's cwd.
+        // A bare executable name still uses PATH lookup.
+        let program =
+            if self.path.is_relative() && self.path.file_name() != Some(self.path.as_os_str()) {
+                std::path::absolute(&self.path).map_err(|e| Error::Io(e.to_string()))?
+            } else {
+                self.path.clone()
+            };
+        let out = Command::new(program)
             .arg("-b")
             .arg("-o")
-            .arg(&log)
-            .arg(&cir)
+            .arg(log_name)
+            .arg(cir_name)
             .current_dir(work)
             .output()
             .map_err(|e| Error::Io(format!("{}: {e}", self.path.display())))?;
