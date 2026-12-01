@@ -77,7 +77,7 @@ def dial_marks(c):
         "mix": {0: "OSC 3", 10: "NOISE"},
         "tune": {0: "−2", 5: "0", 10: "+2"},
         "cutoff": {0: "−4", 5: "0", 10: "+4"},
-        "freq": {0: "−7", 5: "0", 10: "+7"},
+        "freq": {0: "−7", 10: "+7"},
         "ten": {0: "0", 5: "5", 10: "10"},
     }[c["dial"]]
     return [(-150 + 30*i, values.get(i, ""), i in values) for i in range(11)]
@@ -153,8 +153,8 @@ def artwork(pen):
         pen.circle(x, y, 3.6)
     pen.text(1195, 289, "ATTACK • DECAY • SUSTAIN", 11)
     # The delayed return is intentionally separate from the forward route.
-    pen.line([(1238, 581), (1238, 598)], 1.5)
-    dotted(pen, 616, 1238, 598)
+    pen.line([(1273, 548), (1286, 548), (1286, 598)], 1.5)
+    dotted(pen, 616, 1286, 598)
     arrow(pen, [(616, 598), (616, 552)], width=1.4, size=7)
     pen.text(960, 582, "PHONES RETURN TO EXTERNAL INPUT", 10)
     pen.text(1393, 477, "PLAY", 11)
@@ -196,7 +196,8 @@ def legends(pen, c):
         if c["surface"] == "mixer":
             pen.text(603, y, label, 15, align="right")
         else:
-            pen.text(x, y + r + (15 if sel else 21), label, 12.5)
+            gap = 15 if sel else (19 if c.get("dial") == "freq" else 21)
+            pen.text(x, y + r + gap, label, 12.5)
     elif kind == "rocker" and label:
         if c["id"] == "noise_type":
             pen.text(x-20, y-9, "W", 9)
