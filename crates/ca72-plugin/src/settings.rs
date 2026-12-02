@@ -90,6 +90,8 @@ pub struct Settings {
     /// (decisions.md R-VELOCITY; SETTINGS: HOVER CABLES): on unless set. Kept as `hover_cables`,
     /// true or false.
     pub hover_cables: bool,
+    /// Reverse wheel and trackpad travel on knobs. This is a computer preference.
+    pub reverse_scroll: bool,
     /// Last chosen window width in logical pixels; zero keeps automatic screen fitting.
     /// Used only when an instance has no width saved in its project.
     pub editor_width: u32,
@@ -159,6 +161,7 @@ pub enum Change {
     Macros(bool),
     /// The cords from a hovered jack shown.
     HoverCables(bool),
+    ReverseScroll(bool),
     EditorWidth(u32),
 }
 
@@ -223,6 +226,7 @@ impl Change {
             }
             Change::Macros(shown) => ("left_area", if shown { "macros" } else { "wheels" }.into()),
             Change::HoverCables(on) => ("hover_cables", on.into()),
+            Change::ReverseScroll(on) => ("reverse_scroll", on.into()),
             Change::EditorWidth(width) => ("editor_width", i64::from(width).into()),
         };
         t.insert(key.into(), value);
@@ -251,6 +255,7 @@ impl Default for Settings {
             macro_colors: crate::lfo::MACRO_COLORS,
             macros_shown: false,
             hover_cables: true,
+            reverse_scroll: false,
             editor_width: 0,
         }
     }
@@ -380,6 +385,10 @@ impl Settings {
                 .get("hover_cables")
                 .and_then(toml::Value::as_bool)
                 .unwrap_or(true),
+            reverse_scroll: t
+                .get("reverse_scroll")
+                .and_then(toml::Value::as_bool)
+                .unwrap_or(d.reverse_scroll),
             mod_wheel_source: match t.get("mod_wheel_source").and_then(toml::Value::as_str) {
                 Some("channel_aftertouch") => Source::ChannelPressure,
                 Some("poly_aftertouch") => Source::PolyPressure,
@@ -429,6 +438,7 @@ impl Settings {
             }
             Change::Macros(shown) => self.macros_shown = shown,
             Change::HoverCables(on) => self.hover_cables = on,
+            Change::ReverseScroll(on) => self.reverse_scroll = on,
             Change::EditorWidth(width) => self.editor_width = width,
         }
     }
@@ -1352,6 +1362,7 @@ mod tests {
             macro_colors: crate::lfo::MACRO_COLORS,
             macros_shown: false,
             hover_cables: false,
+            reverse_scroll: false,
             editor_width: 0,
         };
         assert_eq!(Settings::read(&path), s);
@@ -1460,6 +1471,7 @@ mod tests {
                 macro_colors: crate::lfo::MACRO_COLORS,
                 macros_shown: false,
                 hover_cables: true,
+                reverse_scroll: false,
                 editor_width: 0,
             }
         );

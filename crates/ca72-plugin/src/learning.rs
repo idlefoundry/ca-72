@@ -163,6 +163,7 @@ pub enum Item {
     /// The settings' HOVER CABLES: the cords from a jack the pointer is on shown (true) or not
     /// from now (decisions.md R-VELOCITY), the row toggling it.
     HoverCables(bool),
+    ReverseScroll(bool),
     /// The settings' MPE: INPUT & TIMBRE…, the MPE menu wanted (decisions.md R-MPE); its MPE
     /// INPUT and TIMBRE REST.
     MpeMenu,
@@ -266,6 +267,7 @@ pub enum Pressed {
     Setup(Setup),
     /// The settings' menu: the cords from a hovered jack shown (true) or not.
     HoverCables(bool),
+    ReverseScroll(bool),
     /// The settings' MPE: INPUT & TIMBRE…, the MPE menu wanted where the settings' was; its
     /// choices (decisions.md R-MPE).
     MpeMenu,
@@ -273,6 +275,18 @@ pub enum Pressed {
     TimbreRest(crate::expression::TimbreRest),
     /// Modulation's (decisions.md R-LFO).
     Mod(ModItem),
+}
+
+/// The current choices displayed in the settings menu.
+pub(crate) struct SettingsMenu {
+    pub skin: Skin,
+    pub lettering: Lettering,
+    pub print: TicksTitles,
+    pub law: Law,
+    pub source: Source,
+    pub agents: Option<AgentsMenu>,
+    pub cables: bool,
+    pub reverse_scroll: bool,
 }
 
 /// The settings' AGENTS as the menu shows them (the standalone's; decisions.md R-MCP).
@@ -801,19 +815,21 @@ impl Learning {
     /// STANDALONE, its audio not real-time (`realtime`'s row, if any: decisions.md R-RTKIT). The
     /// title always names this build's version, independent of the update check; opening this
     /// menu does not start a check.
-    pub fn open_settings_menu(
+    pub(crate) fn open_settings_menu(
         &mut self,
         fonts: &Fonts,
         (x, y): (f64, f64),
         size: f64,
-        (skin, (lettering, print), law, source, agents, cables): (
-            Skin,
-            (Lettering, TicksTitles),
-            Law,
-            Source,
-            Option<AgentsMenu>,
-            bool,
-        ),
+        SettingsMenu {
+            skin,
+            lettering,
+            print,
+            law,
+            source,
+            agents,
+            cables,
+            reverse_scroll,
+        }: SettingsMenu,
         (packs, pack): (&[(String, bool)], Option<usize>),
         realtime: Option<&str>,
     ) {
@@ -856,6 +872,14 @@ impl Learning {
                     "HOVER CABLES: ON"
                 } else {
                     "HOVER CABLES: OFF"
+                },
+            ),
+            (
+                Item::ReverseScroll(!reverse_scroll),
+                if reverse_scroll {
+                    "KNOB SCROLLING: REVERSED"
+                } else {
+                    "KNOB SCROLLING: STANDARD"
                 },
             ),
             (Item::Head, "MOD WHEEL SOURCE"),
@@ -935,6 +959,7 @@ impl Learning {
                             | Item::Agents(_)
                             | Item::Setup(_)
                             | Item::HoverCables(_)
+                            | Item::ReverseScroll(_)
                             | Item::StandaloneSettings
                             | Item::SizeMenu
                             | Item::WhatsNew
@@ -1256,6 +1281,7 @@ impl Learning {
             (Some(Item::Agents(on)), _) => return Pressed::Agents(*on),
             (Some(Item::Setup(s)), _) => return Pressed::Setup(*s),
             (Some(Item::HoverCables(on)), _) => return Pressed::HoverCables(*on),
+            (Some(Item::ReverseScroll(on)), _) => return Pressed::ReverseScroll(*on),
             (Some(Item::MpeMenu), _) => return Pressed::MpeMenu,
             (Some(Item::MpeInput(m)), _) => return Pressed::MpeInput(*m),
             (Some(Item::TimbreRest(r)), _) => return Pressed::TimbreRest(*r),
@@ -1578,14 +1604,16 @@ mod tests {
                 &fonts,
                 (800.0, 40.0),
                 12.0,
-                (
-                    Skin::Worn,
-                    (Lettering::Standard, TicksTitles::Standard),
-                    Law::Semitones,
-                    Source::DEFAULT,
-                    Some(agents),
-                    true,
-                ),
+                SettingsMenu {
+                    skin: Skin::Worn,
+                    lettering: Lettering::Standard,
+                    print: TicksTitles::Standard,
+                    law: Law::Semitones,
+                    source: Source::DEFAULT,
+                    agents: Some(agents),
+                    cables: true,
+                    reverse_scroll: false,
+                },
                 (&[], None),
                 None,
             );

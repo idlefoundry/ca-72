@@ -105,6 +105,21 @@ fn a_pin_turns_and_steps_and_follows_its_effects_window() {
 }
 
 #[test]
+fn effects_knob_scroll_direction_follows_settings() {
+    for (reversed, expected) in [(false, 0.36), (true, 0.34)] {
+        let (mut e, fake) = pinned();
+        e.settings.reverse_scroll = reversed;
+        let point = pin(&e, 0);
+        go(&mut e, point);
+        e.mouse(MouseEvent::WheelScrolled {
+            delta: ScrollDelta::Lines { x: 0.0, y: 1.0 },
+            modifiers: Modifiers::empty(),
+        });
+        assert!((fake.pins.lock().unwrap()[0].value - expected).abs() < 1e-8);
+    }
+}
+
+#[test]
 fn a_pin_takes_cords_rings_popups_tips_and_its_own_midi_learn() {
     let (mut e, fake) = pinned();
     open_lfos(&mut e);
