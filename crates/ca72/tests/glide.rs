@@ -103,6 +103,10 @@ fn glide_follows_the_lowest_held_key_and_slows_with_the_dial() {
 fn detached_note_resumes_from_the_held_mid_glide_voltage() {
     let mut v = Voice::prototype(SR);
     v.panel.quality = Quality::Potato;
+    let mut reference = v.clone();
+    reference.note(57, true);
+    let high = advance(&mut reference, 50);
+
     v.note(45, true);
     let low = advance(&mut v, 50);
     v.panel.glide_on = true;
@@ -111,7 +115,11 @@ fn detached_note_resumes_from_the_held_mid_glide_voltage() {
     advance(&mut v, 50);
     v.note(57, true);
     let mid = advance(&mut v, 20);
-    assert!(mid > low + 0.1 && mid < low + 0.6, "mid-glide: {mid} V");
+    let progress = (mid - low) / (high - low);
+    assert!(
+        (0.2..0.8).contains(&progress),
+        "mid-glide: {mid:.5} V at {progress:.3} of the move"
+    );
     v.note(57, false);
     // The hold switch takes time to open, so compare against the voltage once it has opened.
     let held = advance(&mut v, 5);
