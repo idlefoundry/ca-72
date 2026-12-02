@@ -42,6 +42,13 @@ fn outside_quality(x: u32, y: u32) -> bool {
     !(COL + 2956.0..COL + 3080.0).contains(&x) || !(TOP..TOP + 395.0).contains(&y)
 }
 
+/// ENVELOPE SNAP's place (#165 Option C): the micro-toggle, amber pilot jewel and SNAP legend in
+/// the MODIFIERS contour bay below ATTACK TIME, added after the original mock-up.
+fn outside_snap(x: u32, y: u32) -> bool {
+    let (x, y) = (f64::from(x), f64::from(y));
+    !(COL + 1990.0..COL + 2102.0).contains(&x) || !(TOP + 675.0..TOP + 785.0).contains(&y)
+}
+
 #[test]
 fn the_panel_is_drawn_as_approved() {
     drawn_as_approved(Lettering::Standard, "approved.png");
@@ -86,7 +93,11 @@ fn drawn_as_approved(lettering: Lettering, file: &str) {
             let a = drawn.pixel(x, y).expect("in the frame");
             let b = approved.pixel(x + COLUMN, y).expect("in the mock-up");
             let old_right_trim = f64::from(y) >= TOP && f64::from(x) >= W - 28.0;
-            if !outside_the_plate(x, y) || !outside_quality(x, y) || old_right_trim {
+            if !outside_the_plate(x, y)
+                || !outside_quality(x, y)
+                || !outside_snap(x, y)
+                || old_right_trim
+            {
                 continue;
             }
             let d = [

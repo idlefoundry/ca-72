@@ -227,6 +227,12 @@ pub(crate) const QUALITY_AT: (f64, f64) = (3023.0, 266.0);
 pub(crate) const TOGGLE: (f64, f64) = (50.0, 50.0 * 291.0 / 180.0);
 /// ULTRA's lamp (decisions.md R48), on the panel, over QUALITY.
 pub(crate) const ULTRA_AT: (f64, f64) = (3023.0, 92.0);
+/// ENVELOPE SNAP's micro-toggle (#165 Option C), in the MODIFIERS contour bay directly beneath
+/// ATTACK TIME, with its amber pilot jewel to its right.
+pub(crate) const SNAP_AT: (f64, f64) = (2018.0, 738.0);
+pub(crate) const MICRO_TOGGLE: (f64, f64) = (34.0, 34.0 * 291.0 / 180.0);
+pub(crate) const SNAP_JEWEL_DX: f64 = 44.0;
+pub(crate) const SNAP_JEWEL_SIZE: f64 = 26.0;
 
 /// The editor's resize grip, in the drawing's bottom right corner (left, top, right, bottom).
 pub const GRIP: [f64; 4] = [W - 90.0, H - 60.0, W, H];
@@ -1987,6 +1993,12 @@ pub fn bounds(kind: &Kind) -> [f64; 4] {
         Kind::Rocker { w, h, .. } | Kind::Toggle { w, h, .. } => {
             [-w / 2.0 - 4.0, -h / 2.0 - 4.0, w / 2.0 + 4.0, h / 2.0 + 4.0]
         }
+        Kind::MicroToggle { w, h } => [
+            -w / 2.0 - 6.0,
+            -h / 2.0 - 6.0,
+            SNAP_JEWEL_DX + 24.0,
+            h / 2.0 + 14.0,
+        ],
         Kind::Wheel { .. } => {
             let (hx, hy) = (
                 SLOT_W / 2.0 * WHEEL_SCALE + 2.0,
@@ -2214,6 +2226,7 @@ pub fn control(c: &Control, v: f64, midi: f64) -> Layer {
                 toggle_body(&mut s, at);
             }
         }
+        Kind::MicroToggle { .. } => return snap_control(c, v >= 0.5, 0.01, false),
         Kind::Rocker {
             w,
             h,
@@ -2742,6 +2755,7 @@ pub fn control_worn(c: &Control, v: f64, midi: f64) -> Layer {
                 ..Layer::default()
             }
         }
+        Kind::MicroToggle { .. } => snap_control(c, v >= 0.5, 0.01, true),
         Kind::Rocker {
             w,
             h,
@@ -3149,6 +3163,101 @@ fn jewel_light(r: f64, level: f64) -> String {
     )
 }
 
+/// An amber pilot jewel's warm incandescent glow for ENVELOPE SNAP.
+fn jewel_light_amber(r: f64, level: f64) -> String {
+    format!(
+        "<defs><radialGradient id='snap-lit' fx='0.38' fy='0.36'><stop offset='0' stop-color='#fff6cc'/><stop offset='0.42' stop-color='#ffad2e'/><stop offset='0.82' stop-color='#e06808' stop-opacity='0.9'/><stop offset='1' stop-color='#b84400' stop-opacity='0.3'/></radialGradient><filter id='snap-halo' x='-1.2' y='-1.2' width='3.4' height='3.4'><feGaussianBlur stdDeviation='{}'/></filter></defs><g opacity='{}'><circle r='{}' fill='#ff9418' fill-opacity='0.65' filter='url(#snap-halo)'/><circle r='{}' fill='url(#snap-lit)'/></g>",
+        N(r * 0.6),
+        N(level),
+        N(r * 1.35),
+        N(r)
+    )
+}
+
+/// ENVELOPE SNAP's micro-toggle switch + amber pilot jewel + minimum-time readout (#165 Option C).
+pub fn snap_control(c: &Control, on: bool, ms: f64, worn: bool) -> Layer {
+    let (w, h) = match c.kind {
+        Kind::MicroToggle { w, h } => (w, h),
+        _ => MICRO_TOGGLE,
+    };
+    let origin = c.centre();
+    let bounds = bounds(&c.kind);
+    let ms_text = format!("{:.2}", ms.clamp(0.01, 1.0));
+    let ms_fill = if on { "#f5a838" } else { "#7e7567" };
+    let ms_opacity = if on { 0.96 } else { 0.56 };
+    let readout = format!(
+        "<text x='{}' y='26' text-anchor='middle' font-size='12' font-weight='600' letter-spacing='0.3' fill='{ms_fill}' opacity='{}'>{ms_text}</text>",
+        N(SNAP_JEWEL_DX),
+        N(ms_opacity)
+    );
+    if worn {
+        let toggle = sprite(
+            if on {
+                Part::ToggleUp
+            } else {
+                Part::ToggleDown
+            },
+            (w, h),
+            0.0,
+            (false, false),
+        );
+        let jewel = Sprite {
+            at: (SNAP_JEWEL_DX, 0.0),
+            ..sprite(
+                Part::JewelAmber,
+                (SNAP_JEWEL_SIZE, SNAP_JEWEL_SIZE),
+                0.0,
+                (false, false),
+            )
+        };
+        let mut over = String::new();
+        if on {
+            over.push_str(&format!(
+                "<g transform='translate({} 0)'>{}</g>",
+                N(SNAP_JEWEL_DX),
+                jewel_light_amber(8.2, 1.0)
+            ));
+        }
+        over.push_str(&readout);
+        Layer {
+            origin,
+            bounds,
+            sprites: vec![toggle, jewel],
+            over,
+            ..Layer::default()
+        }
+    } else {
+        let mut s = Svg::default();
+        let scale = w / TOGGLE.0;
+        put!(s, "<g transform='scale({})'>", N(scale));
+        toggle_body(&mut s, if on { 2 } else { 0 });
+        s.0.push_str("</g>");
+        put!(s, "<g transform='translate({} 0)'>", N(SNAP_JEWEL_DX));
+        shadow(&mut s, 2.0, 3.0, 12.5);
+        put!(
+            s,
+            "<circle r='12.5' fill='url(#cap)' stroke='{CAP_DARK}' stroke-width='1.2'/>"
+        );
+        put!(
+            s,
+            "<circle r='8.5' fill='{}'/>",
+            if on { "#f29418" } else { "#4d2f0e" }
+        );
+        if on {
+            s.0.push_str(&jewel_light_amber(8.2, 1.0));
+        }
+        put!(s, "<circle cx='-2.6' cy='-2.6' r='2.1' fill='{CAP_LIGHT}'/>");
+        s.0.push_str("</g>");
+        s.0.push_str(&readout);
+        Layer {
+            origin,
+            bounds,
+            body: s.0,
+            ..Layer::default()
+        }
+    }
+}
+
 /// The POWER lamp in the worn skin: a red jewel in its chrome bezel, its filament lit while
 /// the plug-in plays.
 pub fn lamp_worn(on: bool) -> Layer {
@@ -3272,6 +3381,17 @@ pub fn worn_overlay(arrangement: &Arrangement) -> String {
                 N(x + 2.0),
                 N(y + 3.0),
                 N(w.min(h) * 0.46)
+            ),
+            // SNAP's micro-toggle nut and its amber pilot jewel.
+            Kind::MicroToggle { w, h } => put!(
+                s,
+                "<circle cx='{}' cy='{}' r='{}' fill='#000' fill-opacity='0.5' filter='url(#softer)'/><circle cx='{}' cy='{}' r='{}' fill='#000' fill-opacity='0.55' filter='url(#softer)'/>",
+                N(x + 1.5),
+                N(y + 2.5),
+                N(w.min(h) * 0.44),
+                N(x + SNAP_JEWEL_DX + 1.5),
+                N(y + 2.5),
+                N(SNAP_JEWEL_SIZE * 0.5)
             ),
             // A rocker's own shadow goes with its layer; its opening's is the panel's.
             Kind::Rocker { w, h, .. } => put!(

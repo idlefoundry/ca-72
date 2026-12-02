@@ -13,7 +13,7 @@
 
 format = 1
 # The revision of the CA-72's panel controls this layout was made for.
-controls = 8
+controls = 9
 
 [fixtures]
 # POWER's switch, its lamp and OVERLOAD's lamp: centres.
@@ -278,6 +278,12 @@ param = "quality"
 at = [3023, 266]
 size = [50, 80.83333333333333]
 across = false
+
+# ENVELOPE SNAP's micro-toggle and amber pilot jewel, directly beneath ATTACK TIME.
+[[control]]
+param = "env_snap"
+at = [2018, 738]
+size = [34, 54.96666666666667]
 
 # The rules: from, to, width. Drawn first, then the titles, the dials' marks, and the legends.
 # The section dividers (broken where a legend or a switch sits across one).
@@ -595,6 +601,12 @@ at = [2483, 486]
 text = "LOUDNESS CONTOUR"
 at = [2284, 462]
 size = 27
+
+[[text]]
+text = "SNAP"
+at = [2040, 690]
+size = 15
+large_size = 17
 
 # OUTPUT.
 [[text]]

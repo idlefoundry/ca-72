@@ -249,6 +249,7 @@ pub fn hit_bounds(kind: &Kind) -> [f64; 4] {
         Kind::Selector(_) => [-60.0, -60.0, 60.0, 60.0],
         // (Its cap and its sign's row: not its note's stem above it.)
         Kind::Key => crate::interact::KEY_HIT,
+        Kind::MicroToggle { .. } => crate::interact::MICRO_TOGGLE_HIT,
         _ => art::bounds(kind),
     }
 }
@@ -914,6 +915,14 @@ fn look_of(official: Kind, e: &ControlEntry) -> Result<Kind, String> {
                 across: e.across.unwrap_or(across),
             }
         }
+        Kind::MicroToggle { w, h } => {
+            none("big", e.big.is_some())?;
+            none("colour", e.colour.is_some())?;
+            none("on", e.on.is_some())?;
+            none("across", e.across.is_some())?;
+            let (w, h) = size(w, h)?;
+            Kind::MicroToggle { w, h }
+        }
         Kind::Key => {
             none("big", e.big.is_some())?;
             none("size", e.size.is_some())?;
@@ -943,18 +952,18 @@ mod tests {
             assert_eq!(c, o, "{}", o.param);
         }
         assert_eq!(a.power, art::POWER);
-        assert_eq!(a.texts.len(), 61);
+        assert_eq!(a.texts.len(), 62);
         assert_eq!(a.titles.len(), 5);
         assert_eq!(a.lines.len(), 15);
     }
 
-    /// QUALITY's small print and OSC. 3 CONTROL follow LARGE (R-READABILITY-4K,
+    /// QUALITY's small print, SNAP, and OSC. 3 CONTROL follow LARGE (R-READABILITY-4K,
     /// R-READABILITY-MINIMUM), while older packs keep their fixed sizes.
     #[test]
     fn large_small_print_is_optional_and_checked() {
         use art::Lettering::{Large, Standard};
         let a = Arrangement::official();
-        assert_eq!(a.texts.iter().filter(|t| t.large_size.is_some()).count(), 5);
+        assert_eq!(a.texts.iter().filter(|t| t.large_size.is_some()).count(), 6);
         for text in a.texts.iter().filter(|t| t.size == Some(15.0)) {
             assert_eq!(text.size_in(Standard), 15.0, "{}", text.text);
             assert_eq!(text.size_in(Large), 17.0, "{}", text.text);
@@ -1046,11 +1055,11 @@ mod tests {
 
     // ---- A later CA-72, simulated: the panel's controls as they might change.
 
-    /// A later revision than this build's (8): A-440 added in revision 9, OSC MOD once called
-    /// `oscillator_modulation` (renamed in 9), an `old_knob` retired in 9, TUNE's kind changed
-    /// in 9; the panel's controls added before, as they were.
+    /// A later revision than this build's (9): A-440 added in revision 10, OSC MOD once called
+    /// `oscillator_modulation` (renamed in 10), an `old_knob` retired in 10, TUNE's kind changed
+    /// in 10; the panel's controls added before, as they were.
     const LATER: ControlSet = ControlSet {
-        revision: 9,
+        revision: 10,
         added: &[
             ("osc2_timed", 2),
             ("osc3_timed", 2),
@@ -1058,15 +1067,16 @@ mod tests {
             ("osc2_shape_mod", 3),
             ("osc3_shape_mod", 3),
             ("filter_poles", 8),
-            ("a440", 9),
+            ("env_snap", 9),
+            ("a440", 10),
         ],
-        renamed: &[("oscillator_modulation", "osc_mod", 9)],
-        retired: &[("old_knob", 9)],
-        kind_changed: &[("filter_mode", 8), ("tune", 9)],
+        renamed: &[("oscillator_modulation", "osc_mod", 10)],
+        retired: &[("old_knob", 10)],
+        kind_changed: &[("filter_mode", 8), ("tune", 10)],
     };
 
     /// The official layout's revision line.
-    const MADE_FOR: &str = "controls = 8";
+    const MADE_FOR: &str = "controls = 9";
 
     /// The official layout as a revision-3 layout without A-440.
     fn without_a440() -> String {

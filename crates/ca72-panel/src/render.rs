@@ -164,6 +164,9 @@ pub struct Scene {
     pub shape: [Shaped; 3],
     /// GLIDE in LONG: ×5 printed beside its dial (decisions.md R-GLIDE-LONG).
     pub glide_long: bool,
+    /// ENVELOPE SNAP minimum attack rise time in milliseconds (0.01–1.00), printed beneath
+    /// SNAP's amber pilot jewel.
+    pub env_snap_ms: f64,
     /// The left hand's VELOCITY meter's lamps lit (decisions.md R-VELOCITY:
     /// `strip::velocity::lit`).
     pub velocity_lit: usize,
@@ -246,6 +249,7 @@ impl Default for Scene {
             timed: [Timed::default(); 2],
             shape: [Shaped::default(); 3],
             glide_long: false,
+            env_snap_ms: 0.01,
             velocity_lit: 0,
         }
     }
@@ -1117,6 +1121,10 @@ impl Renderer {
                     && scene.shape[n].continuous
                 {
                     return art::selector_turned(c, art::shape_angle(scene.shape[n].at), worn);
+                }
+                // ENVELOPE SNAP micro-toggle + amber pilot jewel + ms readout (#165 Option C).
+                if matches!(c.kind, Kind::MicroToggle { .. }) {
+                    return art::snap_control(c, v >= 0.5, scene.env_snap_ms, worn);
                 }
                 let mut layer = control(c, v, midi);
                 // A pack's rocker drawn in its two states: its picture on or off, neither

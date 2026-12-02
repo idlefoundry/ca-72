@@ -216,9 +216,11 @@ pub enum Part {
     RockerIvoryOn,
     /// The POWER rocker, its upper half raised.
     Power,
-    /// The POWER lamp's red jewel in its chrome bezel, and OVERLOAD's darker one.
+    /// The POWER lamp's red jewel in its chrome bezel, OVERLOAD's darker one, and SNAP's amber
+    /// pilot jewel.
     Jewel,
     JewelDark,
+    JewelAmber,
     Jack,
     Screw,
     /// A knob's spun aluminium cap alone, cut from its picture, for drawing unturned over the
@@ -298,6 +300,7 @@ pub struct Pictures {
     power: Pixmap,
     jewel: Pixmap,
     jewel_dark: Pixmap,
+    jewel_amber: Pixmap,
     jack: Pixmap,
     screw: Pixmap,
     caps: [Pixmap; 3],
@@ -327,7 +330,7 @@ impl std::fmt::Debug for Pictures {
 /// The most parts kept at their sizes (a scale's: the knobs, three pointer and jewel sizes,
 /// six rockers', the jacks', the screws', QUALITY's toggle, and what QUALITY's opening holds:
 /// two lamps, the hamster and his wheel).
-const KEPT: usize = 76;
+const KEPT: usize = 82;
 
 /// The face's picture, its grey coloured: a black a touch warm.
 pub(crate) fn face_picture() -> Pixmap {
@@ -402,6 +405,15 @@ impl Pictures {
                 [r, g, f32::from(c[2])]
             }
         });
+        // SNAP's pilot jewel: warm unlit amber glass behind the same chrome bezel.
+        let jewel_amber = recoloured(&jewel, |c| {
+            let (r, g) = (f32::from(c[0]), f32::from(c[1]));
+            if r > g * 1.5 && r > 40.0 {
+                [r * 0.56, r * 0.34, r * 0.08]
+            } else {
+                [r, g, f32::from(c[2])]
+            }
+        });
         let (knob, knob_big, pointer) = (png("knob"), png("knob-big"), png("pointer"));
         let caps = if caps_turn {
             // Nothing drawn still over the turned knob: its cap is in its picture.
@@ -452,6 +464,7 @@ impl Pictures {
             power: png("power"),
             jewel,
             jewel_dark,
+            jewel_amber,
             jack: png("jack"),
             screw: png("screw"),
             caps,
@@ -495,6 +508,7 @@ impl Pictures {
             Part::Power => &self.power,
             Part::Jewel => &self.jewel,
             Part::JewelDark => &self.jewel_dark,
+            Part::JewelAmber => &self.jewel_amber,
             Part::Jack => &self.jack,
             Part::Screw => &self.screw,
             Part::KnobCap => &self.caps[0],

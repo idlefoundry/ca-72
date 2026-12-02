@@ -81,6 +81,7 @@ fn hit_control(layout: &Layout, i: usize, c: &Control, x: f64, y: f64) -> Option
         Kind::Jack => dx.hypot(dy) <= crate::strip::lfo::JACK_R + 10.0,
         Kind::Toggle { across: false, .. } => in_rect(dx, dy, TOGGLE_HIT),
         Kind::Toggle { across: true, .. } => in_rect(dx, dy, TOGGLE_HIT_ACROSS),
+        Kind::MicroToggle { .. } => in_rect(dx, dy, MICRO_TOGGLE_HIT),
     };
     found.then_some(Target::Control(i))
 }
@@ -137,7 +138,9 @@ pub fn drag(kind: &Kind, start: f64, dx: f64, dy: f64, fine: bool) -> Option<f64
         }
         Kind::Wheel { .. } => (start - dy / 160.0 * rate).clamp(0.0, 1.0),
         Kind::Jack => (start - dy / 240.0 * rate).clamp(0.0, 1.0),
-        Kind::Rocker { .. } | Kind::Toggle { .. } | Kind::Key => return None,
+        Kind::Rocker { .. } | Kind::Toggle { .. } | Kind::MicroToggle { .. } | Kind::Key => {
+            return None;
+        }
     })
 }
 
@@ -216,7 +219,7 @@ pub fn scroll(kind: &Kind, v: f64, notches: f64, fine: bool) -> f64 {
         Kind::Selector(set) => set.at(art::position(v) as f64 + notches),
         Kind::Wheel { .. } => (v + notches * if fine { 0.005 } else { 0.05 }).clamp(0.0, 1.0),
         Kind::Jack => (v + notches * if fine { 0.002 } else { 0.02 }).clamp(0.0, 1.0),
-        Kind::Rocker { .. } | Kind::Key => {
+        Kind::Rocker { .. } | Kind::MicroToggle { .. } | Kind::Key => {
             if notches > 0.0 {
                 1.0
             } else {
@@ -247,6 +250,9 @@ pub const TOGGLE_HIT: [f64; 4] = [-58.0, -64.0, 28.0, 64.0];
 /// centre: the lever's travel, LAST's legend above, LOW's and HIGH's under its ends.
 pub const TOGGLE_HIT_ACROSS: [f64; 4] = [-60.0, -44.0, 64.0, 48.0];
 
+/// Where ENVELOPE SNAP's micro-toggle and adjacent amber pilot jewel answer a pointer.
+pub const MICRO_TOGGLE_HIT: [f64; 4] = [-22.0, -32.0, 62.0, 34.0];
+
 /// A toggle's position, 0 (down), 1 (out) or 2 (up), from its normalized value.
 pub fn toggle_position(v: f64) -> usize {
     (v.clamp(0.0, 1.0) * 2.0).round() as usize
@@ -258,7 +264,9 @@ pub fn toggle_position(v: f64) -> usize {
 /// on its side (left of its nut left, right of it right, on it or on LAST's legend above out).
 pub fn click(kind: &Kind, v: f64, dx: f64, dy: f64) -> Option<f64> {
     match kind {
-        Kind::Rocker { .. } | Kind::Key => Some(if v >= 0.5 { 0.0 } else { 1.0 }),
+        Kind::Rocker { .. } | Kind::MicroToggle { .. } | Kind::Key => {
+            Some(if v >= 0.5 { 0.0 } else { 1.0 })
+        }
         Kind::Toggle { across: true, .. } => Some(if dx < -TOGGLE_NUT {
             0.0
         } else if dx > TOGGLE_NUT {

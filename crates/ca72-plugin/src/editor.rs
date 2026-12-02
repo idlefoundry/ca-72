@@ -721,6 +721,7 @@ fn param<'a>(p: &'a Ca72Params, id: &str) -> Option<&'a dyn Operated> {
         "loudness_attack" => &p.loudness_attack,
         "loudness_decay" => &p.loudness_decay,
         "loudness_sustain" => &p.loudness_sustain,
+        "env_snap" => &p.env_snap,
         "volume" => &p.volume,
         "feedback" => &p.feedback,
         "main_output" => &p.main_output,
@@ -3983,7 +3984,11 @@ impl Editing {
                     return;
                 }
                 let kind = self.kind_of(i);
-                if double && !matches!(kind, Kind::Rocker { .. } | Kind::Toggle { .. } | Kind::Key)
+                if double
+                    && !matches!(
+                        kind,
+                        Kind::Rocker { .. } | Kind::Toggle { .. } | Kind::MicroToggle { .. } | Kind::Key
+                    )
                 {
                     if let Some(p) = self.operated(i) {
                         self.set_once(i, f64::from(p.default()));
@@ -3992,8 +3997,10 @@ impl Editing {
                     return;
                 }
                 let value = self.value_of(i);
-                if !matches!(kind, Kind::Rocker { .. } | Kind::Toggle { .. } | Kind::Key)
-                    && let Some(p) = self.operated(i)
+                if !matches!(
+                    kind,
+                    Kind::Rocker { .. } | Kind::Toggle { .. } | Kind::MicroToggle { .. } | Kind::Key
+                ) && let Some(p) = self.operated(i)
                 {
                     p.begin(&self.setter());
                 }
@@ -4474,7 +4481,10 @@ impl Editing {
             return;
         };
         let s = self.setter();
-        if matches!(kind, Kind::Rocker { .. } | Kind::Toggle { .. } | Kind::Key) {
+        if matches!(
+            kind,
+            Kind::Rocker { .. } | Kind::Toggle { .. } | Kind::MicroToggle { .. } | Kind::Key
+        ) {
             if v != d.value {
                 p.begin(&s);
                 p.set(&s, v as f32);
@@ -4757,7 +4767,10 @@ impl Editing {
                     if d.control == i
                         && !matches!(
                             c.kind,
-                            Kind::Rocker { .. } | Kind::Toggle { .. } | Kind::Key
+                            Kind::Rocker { .. }
+                                | Kind::Toggle { .. }
+                                | Kind::MicroToggle { .. }
+                                | Kind::Key
                         ) =>
                 {
                     d.value
@@ -4774,6 +4787,7 @@ impl Editing {
         self.scene.timed = timed_scene(&self.params);
         self.scene.glide_long = self.params.glide_range.value() == crate::params::GlideRange::Long;
         self.learning.glide_long = self.scene.glide_long;
+        self.scene.env_snap_ms = f64::from(self.params.env_snap_ms.value());
         // Each oscillator's waveform: CONTINUOUS's arc, its MOD key in its way's colour, its
         // switch where its shape is, MOD's orb where the voices have the shape (decisions.md
         // R-CONTINUOUS-WAVE).
@@ -5131,7 +5145,24 @@ impl Editing {
                 // (What a modulation control does, while it is pointed at rather than turned:
                 // R-MOD-WORDING.)
                 let note = mod_note(&self.params, c.param).filter(|_| operated.is_none());
-                Some(if c.param == "retrigger" {
+                Some(if c.param == "env_snap" {
+                    let ms = self.scene.env_snap_ms.clamp(0.01, 1.0);
+                    let state = if v >= 0.5 {
+                        format!("ON ({ms:.2} ms)")
+                    } else {
+                        "OFF".to_owned()
+                    };
+                    let text = if operated.is_none() {
+                        format!(
+                            "ENVELOPE SNAP: {state}\nLinear 0.01–1.00 ms attack · Snap Attack Minimum via host/MIDI Learn"
+                        )
+                    } else {
+                        format!("ENVELOPE SNAP: {state}")
+                    };
+                    let b =
+                        art::tip_bounds(self.renderer.fonts(), &text, self.renderer.text_size());
+                    (text, x.clamp(-b[0], art::W - b[2]), tip.2)
+                } else if c.param == "retrigger" {
                     let text = format!(
                         "RETRIGGER: {} · On: each key strikes.\nNOTE PRIORITY LAST: new pitch with attack.\nLOW/HIGH: a held key may keep the old pitch until lifted.",
                         p.text(v)
@@ -14676,6 +14707,96 @@ mod tests {
             assert_eq!(e.scene.glide_long, !long);
             assert_eq!(params.controls().panel.glide_long, !long);
         }
+    }
+
+    /// Option C ENVELOPE SNAP micro-toggle + amber pilot jewel in the MODIFIERS contour bay:
+    /// clicking either the toggle or the amber jewel toggles `env_snap` with a host gesture,
+    /// hover tooltip shows live ON (xx ms) / OFF state, MIDI Learn binds to it, and preset
+    /// save/load reflects both `env_snap` and `env_snap_ms`.
+    #[test]
+    fn env_snap_micro_toggle_jewel_tip_and_midi_learn_work_together() {
+        let (mut e, host, params) = editing();
+        e.draw();
+        let snap_idx = ca72_panel::controls::index("env_snap").expect("SNAP control");
+        assert_eq!(e.scene.values[snap_idx], 0.0);
+        assert!((e.scene.env_snap_ms - 0.01).abs() < 1e-6);
+
+        // Hover over the toggle: OFF tooltip.
+        let toggle_pt = at(&e, centre("env_snap"));
+        go(&mut e, toggle_pt);
+        let tip_off = e.tip().expect("OFF tip").0;
+        assert!(tip_off.starts_with("ENVELOPE SNAP: OFF"), "{tip_off}");
+
+        // Clicking the micro-toggle emits a single Begin/Set(1.0)/End host gesture.
+        host.take();
+        click(&mut e, toggle_pt);
+        let p_snap = params.env_snap.as_ptr();
+        assert_eq!(
+            host.take(),
+            vec![Call::Begin(p_snap), Call::Set(p_snap, 1.0), Call::End(p_snap)]
+        );
+
+        // Apply host automation (ON + 0.25 ms) and verify scene + tooltip reflect both.
+        let context = nih_plug::context::process::TestProcessContext::<crate::Ca72>::new(
+            params.clone(),
+            48_000.0,
+            ProcessMode::Realtime,
+        );
+        assert!(context.automate(p_snap, 1.0));
+        let norm_025 = params.env_snap_ms.preview_normalized(0.25);
+        assert!(context.automate(params.env_snap_ms.as_ptr(), norm_025));
+        e.draw();
+        assert_eq!(e.scene.values[snap_idx], 1.0);
+        assert!((e.scene.env_snap_ms - 0.25).abs() < 1e-3);
+        go(&mut e, toggle_pt);
+        let tip_on = e.tip().expect("ON tip").0;
+        assert!(tip_on.starts_with("ENVELOPE SNAP: ON (0.25 ms)"), "{tip_on}");
+
+        // Clicking the amber pilot jewel (44 panel units right of the toggle center) turns it OFF.
+        let (sx, sy) = centre("env_snap");
+        let jewel_pt = at(&e, (sx + 44.0, sy));
+        host.take();
+        click(&mut e, jewel_pt);
+        assert_eq!(
+            host.take(),
+            vec![Call::Begin(p_snap), Call::Set(p_snap, 0.0), Call::End(p_snap)]
+        );
+
+        // Right-clicking opens the MIDI Learn menu for ENVELOPE SNAP and MIDI Learn recognizes it.
+        let learn_id = crate::learn::index("env_snap").expect("env_snap learnable");
+        assert_eq!(
+            crate::learning::learnable_at(
+                crate::learning::Place::Panel(snap_idx),
+                e.learning.timed
+            ),
+            Some(learn_id)
+        );
+        right_click(&mut e, toggle_pt);
+        let menu = e.learning.menu().expect("SNAP context menu");
+        assert!(
+            menu.title.starts_with("ENVELOPE SNAP"),
+            "unexpected SNAP menu title: {}",
+            menu.title
+        );
+        e.learning.close_menu();
+
+        // Preset round-trip reflects env_snap and env_snap_ms on the panel scene.
+        let saved = crate::presets::values_now(&params);
+        assert!(context.automate(p_snap, 0.0));
+        assert!(context.automate(params.env_snap_ms.as_ptr(), 0.0));
+        e.draw();
+        assert_eq!(e.scene.values[snap_idx], 0.0);
+        for (id, value) in saved {
+            if id == "env_snap" {
+                assert!(context.automate(p_snap, value as f32));
+            } else if id == "env_snap_ms" {
+                let norm = params.env_snap_ms.preview_normalized(value as f32);
+                assert!(context.automate(params.env_snap_ms.as_ptr(), norm));
+            }
+        }
+        e.draw();
+        assert_eq!(e.scene.values[snap_idx], 1.0);
+        assert!((e.scene.env_snap_ms - 0.25).abs() < 1e-3);
     }
 
     /// A WAVEFORM switch's menu (decisions.md R-CONTINUOUS-WAVE): a WAVEFORM head, STEPPED (the

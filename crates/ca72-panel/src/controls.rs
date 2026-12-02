@@ -164,6 +164,12 @@ pub enum Kind {
         h: f64,
         across: bool,
     },
+    /// A two-position chrome micro-toggle with an adjacent amber pilot jewel (ENVELOPE SNAP),
+    /// `w` by `h` for the lever (up ON, down OFF); flips on click like a rocker.
+    MicroToggle {
+        w: f64,
+        h: f64,
+    },
     /// `detent`: centred (PITCH); `span`: its turn over its travel, in degrees.
     Wheel {
         mark: Mark,
@@ -622,7 +628,7 @@ pub const FILTER_POLES_AT: (f64, f64) = (1907.0, 160.0);
 const ROWS: [f64; 5] = [170.0, 274.0, 377.0, 481.0, 583.0];
 
 /// Every control, in the order they are drawn.
-pub const CONTROLS: [Control; 117] = [
+pub const CONTROLS: [Control; 118] = [
     // CONTROLLERS.
     knob("tune", "TUNE", 229.0, 273.0, Dial::Tune),
     switch(
@@ -1066,8 +1072,7 @@ pub const CONTROLS: [Control; 117] = [
     mpe_knob("velocity_curve", "VELOCITY CURVE", 4, Dial::Reach),
     mpe_knob("velocity_floor", "VELOCITY FLOOR", 5, Dial::Ten),
     // FILTER POLES (decisions.md R-POLES), at the switch column's head: the ladder's stage the
-    // filter's output is taken from, or the slopes of its band-pass and high-pass. Last, so that
-    // no control moves.
+    // filter's output is taken from, or the slopes of its band-pass and high-pass.
     selector(
         "filter_poles",
         "FILTER POLES (1 to 4)",
@@ -1075,6 +1080,19 @@ pub const CONTROLS: [Control; 117] = [
         FILTER_POLES_AT.1,
         Legends::Poles,
     ),
+    // ENVELOPE SNAP (#165 Option C): chrome micro-toggle + amber pilot jewel in the MODIFIERS
+    // contour bay directly beneath ATTACK TIME. Last, so that no control moves.
+    Control {
+        param: "env_snap",
+        label: "ENVELOPE SNAP",
+        place: Place::Panel,
+        x: crate::art::SNAP_AT.0,
+        y: crate::art::SNAP_AT.1,
+        kind: Kind::MicroToggle {
+            w: crate::art::MICRO_TOGGLE.0,
+            h: crate::art::MICRO_TOGGLE.1,
+        },
+    },
 ];
 
 /// The panel's controls' history (decisions.md R-SKIN-PACKS), so that a skin pack's layout made
@@ -1105,7 +1123,7 @@ pub struct ControlSet {
 /// Never edit an entry once released: add to it (and raise `revision`) as controls come, go, or
 /// change.
 pub const CONTROL_SET: ControlSet = ControlSet {
-    revision: 8,
+    revision: 9,
     added: &[
         ("osc2_timed", 2),
         ("osc3_timed", 2),
@@ -1159,6 +1177,7 @@ pub const CONTROL_SET: ControlSet = ControlSet {
         ("lfo3_level", 7),
         ("lfo4_level", 7),
         ("filter_poles", 8),
+        ("env_snap", 9),
     ],
     renamed: &[],
     retired: &[],
