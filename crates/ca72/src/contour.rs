@@ -677,6 +677,29 @@ impl Contours {
         self.h = h;
     }
 
+    /// Whether Snap needs audio-rate stepping on the next contour tick: while either
+    /// section's flip-flop is actively in its Snap attack, or while a trigger edge is
+    /// imminent (so V-trig crossing half-rail and sample 1 of the Snap attack run at
+    /// audio rate without sub-rate interpolation smearing).
+    pub(crate) fn snap_needs_audio_rate(&self, key: bool, s_trig: bool) -> bool {
+        if self.sections[0].set || self.sections[1].set {
+            return true;
+        }
+        if self.vtrig < 0.5 * self.circuit.p93 {
+            if s_trig {
+                return true;
+            }
+            // C7 charges at <= ~1.1 V/ms near 0 V, so at most ~0.2 V per Potato tick
+            // (8 samples @ 44.1 kHz). Switching to audio rate once v7 >= -0.25 V ensures
+            // Q20's turn-on (~0.5 V) and V-trig's rising edge are always resolved at
+            // audio rate, while staying at stock control rate for decay/sustain/release/idle.
+            if (key || self.t2 > self.v7) && self.v7 >= -0.25 {
+                return true;
+            }
+        }
+        false
+    }
+
     pub fn new(circuit: ContourCircuit, rate: f64) -> Contours {
         Contours {
             circuit,

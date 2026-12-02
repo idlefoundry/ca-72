@@ -2305,9 +2305,12 @@ impl ControlPart {
         let _fast = crate::ulp::FastScope::new(p.quality != Quality::NoCompromises);
         let mut laps = crate::prof::Laps::start();
         if self.count.is_multiple_of(self.contour_every) {
-            // Snap can peak in a single audio sample. Interpolating a sub-rate
-            // update would spread that attack across two to eight samples.
-            let every = if p.snap_min_ms.is_some() {
+            // Snap can peak in a single audio sample. Step at audio rate while a
+            // trigger edge is imminent or either contour is actively attacking in Snap
+            // mode, then drop back to stock control rate once both sections reach peak.
+            let every = if p.snap_min_ms.is_some()
+                && self.contours.snap_needs_audio_rate(c.gate, c.s_trig)
+            {
                 1
             } else {
                 contour_every(p.quality)
@@ -2331,7 +2334,14 @@ impl ControlPart {
         // Each as late as the sound it shapes (interpolated between samples).
         self.env_at = (self.env_at + 1) % ENV_PAST;
         self.env_past[self.env_at] = (env_f, env_l);
-        let (late_f, late_l) = contour_delays(audio, self.contour_every);
+        // Keep the delay tap fixed while Snap is enabled so switching between audio-rate
+        // attack and stock control-rate decay/sustain/release never jumps across `env_past`.
+        let delay_every = if p.snap_min_ms.is_some() {
+            1
+        } else {
+            self.contour_every
+        };
+        let (late_f, late_l) = contour_delays(audio, delay_every);
         let at = |late: f64| {
             let (whole, part) = (late as usize, late.fract());
             let k = |k: usize| self.env_past[(self.env_at + ENV_PAST - k) % ENV_PAST];
@@ -3118,5 +3128,190 @@ mod waveform_source_tests {
                 assert!((triangle_current + reverse_current - at_load / load).abs() < 1e-12);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod snap_control_rate_tests {
+    use super::*;
+
+    fn hi_snap_panel(ms: Option<f64>) -> Panel {
+        Panel {
+            quality: Quality::Potato,
+            snap_min_ms: ms,
+            filter_contour: ContourKnobs {
+                attack: 0.0,
+                decay: 0.4,
+                sustain: 0.5,
+            },
+            loudness_contour: ContourKnobs {
+                attack: 0.0,
+                decay: 0.4,
+                sustain: 0.8,
+            },
+            ..Panel::default()
+        }
+    }
+
+    fn gate_contacts(gate: bool) -> Contacts {
+        Contacts {
+            gate,
+            s_trig: false,
+            foot: 0,
+            keys: None,
+        }
+    }
+
+    #[test]
+    fn hi_snap_runs_audio_rate_only_for_attack_and_hands_off_click_free() {
+        let rate = 48_000.0;
+        let p = hi_snap_panel(Some(0.01));
+        let mut voice = Voice::new(rate, p);
+        let cp = contour_panel(&p, false, &mut voice.ctl.pots);
+        let peaks = voice.ctl.contours.peaks(&cp);
+
+        // Settle idle in HI (Potato): contour_every should drop to stock 8.
+        for _ in 0..256 {
+            voice.ctl.tick(&p, gate_contacts(false));
+        }
+        assert_eq!(voice.ctl.contour_every, contour_every(Quality::Potato));
+
+        // Trigger a note, hold through attack/decay/sustain, release, then retrigger.
+        let mut saw_audio_rate = false;
+        let mut dropped_back = false;
+        let mut audio_rate_ticks = 0usize;
+        let mut prev_f = voice.ctl.env_past[voice.ctl.env_at].0;
+        let mut prev_l = voice.ctl.env_past[voice.ctl.env_at].1;
+        let mut max_handoff_step_f = 0.0f64;
+        let mut max_handoff_step_l = 0.0f64;
+        let mut prev_out = voice.ctl.tick(&p, gate_contacts(false));
+        let mut hit_peak = [false; 2];
+
+        for i in 0..8000 {
+            let gate = !(4000..5200).contains(&i);
+            let prev_every = voice.ctl.contour_every;
+            let out = voice.ctl.tick(&p, gate_contacts(gate));
+            let now_every = voice.ctl.contour_every;
+            if now_every == 1 {
+                saw_audio_rate = true;
+                audio_rate_ticks += 1;
+            }
+            if saw_audio_rate && prev_every == 1 && now_every == 8 {
+                dropped_back = true;
+            }
+            let cur = voice.ctl.env_past[voice.ctl.env_at];
+            if (cur.0 - peaks[0]).abs() < 1e-6 {
+                hit_peak[0] = true;
+            }
+            if (cur.1 - peaks[1]).abs() < 1e-6 {
+                hit_peak[1] = true;
+            }
+            // Across the 1 -> 8 handoff and the 8 -> 1 retrigger transition, delayed output
+            // must remain continuous (no 7-sample jump / click across env_past).
+            if prev_every != now_every {
+                max_handoff_step_f = max_handoff_step_f.max((out.env_f - prev_out.env_f).abs());
+                max_handoff_step_l = max_handoff_step_l.max((out.env_l - prev_out.env_l).abs());
+            }
+            // After peak is reached (when contour_every == 8), envelope changes smoothly each sample.
+            if prev_every == 8 && now_every == 8 {
+                assert!(
+                    (cur.0 - prev_f).abs() < 0.05 && (cur.1 - prev_l).abs() < 0.05,
+                    "unexpected step during control-rate decay/sustain at {i}: df={} dl={}",
+                    cur.0 - prev_f,
+                    cur.1 - prev_l
+                );
+            }
+            prev_f = cur.0;
+            prev_l = cur.1;
+            prev_out = out;
+        }
+
+        assert!(saw_audio_rate, "Snap attack never stepped at audio rate");
+        assert!(dropped_back, "HI Snap never dropped back to stock 8x rate");
+        assert!(hit_peak[0] && hit_peak[1], "Snap did not reach exact peak");
+        // Two notes at 0.01 ms should spend only a tiny fraction of 8000 samples at audio rate.
+        assert!(
+            audio_rate_ticks < 250,
+            "too many audio-rate contour ticks: {audio_rate_ticks}"
+        );
+        assert!(
+            max_handoff_step_f < 0.02 && max_handoff_step_l < 0.02,
+            "handoff discontinuity: df={max_handoff_step_f} dl={max_handoff_step_l}"
+        );
+    }
+
+    #[test]
+    fn hi_snap_preserves_sample_exact_attack_times_across_sample_rates() {
+        for (rate, expected_samples) in [(48_000.0, 1usize), (192_000.0, 2usize)] {
+            let mut p = hi_snap_panel(Some(0.01));
+            p.filter_contour.decay = 0.0;
+            p.loudness_contour.decay = 0.0;
+            let mut voice = Voice::new(rate, p);
+            let cp = contour_panel(&p, false, &mut voice.ctl.pots);
+            let peaks = voice.ctl.contours.peaks(&cp);
+            for _ in 0..64 {
+                voice.ctl.tick(&p, gate_contacts(false));
+            }
+            let mut started = [None; 2];
+            let mut peaked = [None; 2];
+            let rest = voice.ctl.env_past[voice.ctl.env_at];
+            let mut prev = [rest.0, rest.1];
+            let max_ticks = (0.05 * rate) as usize;
+            for n in 0..max_ticks {
+                voice.ctl.tick(&p, gate_contacts(true));
+                let cur = voice.ctl.env_past[voice.ctl.env_at];
+                let vals = [cur.0, cur.1];
+                for k in 0..2 {
+                    if started[k].is_none() && vals[k] > prev[k] + 0.05 {
+                        started[k] = Some(n);
+                    }
+                    if let Some(s) = started[k]
+                        && peaked[k].is_none()
+                        && (vals[k] - peaks[k]).abs() < 1e-6
+                    {
+                        peaked[k] = Some(n - s + 1);
+                    }
+                    prev[k] = vals[k];
+                }
+                if peaked.iter().all(Option::is_some) {
+                    break;
+                }
+            }
+            assert_eq!(
+                peaked,
+                [Some(expected_samples), Some(expected_samples)],
+                "rate={rate}"
+            );
+        }
+    }
+
+    #[test]
+    fn hi_snap_stays_at_audio_rate_until_both_asymmetric_attacks_finish() {
+        let rate = 48_000.0;
+        let mut p = hi_snap_panel(Some(0.01));
+        p.filter_contour.attack = 0.0; // peaks in 1 sample
+        p.loudness_contour.attack = 0.05; // longer Snap attack (~2 ms)
+        let mut voice = Voice::new(rate, p);
+        let cp = contour_panel(&p, false, &mut voice.ctl.pots);
+        let peaks = voice.ctl.contours.peaks(&cp);
+        let mut filter_peaked = false;
+        let mut loudness_peaked = false;
+        let mut dropped_early = false;
+        for _ in 0..2500 {
+            voice.ctl.tick(&p, gate_contacts(true));
+            let cur = voice.ctl.env_past[voice.ctl.env_at];
+            if (cur.0 - peaks[0]).abs() < 1e-6 {
+                filter_peaked = true;
+            }
+            if (cur.1 - peaks[1]).abs() < 1e-6 {
+                loudness_peaked = true;
+            }
+            if filter_peaked && !loudness_peaked && voice.ctl.contour_every != 1 {
+                dropped_early = true;
+            }
+        }
+        assert!(filter_peaked && loudness_peaked);
+        assert!(!dropped_early, "dropped to control rate before loudness peaked");
+        assert_eq!(voice.ctl.contour_every, contour_every(Quality::Potato));
     }
 }
