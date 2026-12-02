@@ -995,7 +995,7 @@ pub(crate) struct Lent<'a> {
 }
 
 /// The keys: which are held, and which released keys' pitch contacts are still closed.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct Keys {
     rate: f64,
     /// Keys held (as key numbers from the lowest), in the order pressed.
@@ -1015,6 +1015,24 @@ pub struct Keys {
     samples: u64,
     /// The string's foot as last set (it stays while no key's contact is closed).
     foot: i32,
+}
+
+impl Clone for Keys {
+    fn clone(&self) -> Self {
+        fn copy_notes<T: Copy>(notes: &[T]) -> Vec<T> {
+            let mut copy = Vec::with_capacity(128);
+            copy.extend_from_slice(notes);
+            copy
+        }
+
+        // Cloning happens during setup. Leave room for every MIDI note during playback.
+        Self {
+            held: copy_notes(&self.held),
+            releasing: copy_notes(&self.releasing),
+            waiting: copy_notes(&self.waiting),
+            ..*self
+        }
+    }
 }
 
 /// A sample's contacts: the lowest and highest keys whose pitch contacts are closed, the
@@ -1568,7 +1586,7 @@ impl Voice {
             .lock()
             .ok()
             .and_then(|c| c.iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone()));
-        let mut v = match cached {
+        match cached {
             Some(v) => v,
             None => {
                 let v = Voice::new(rate, Panel::default());
@@ -1577,11 +1595,7 @@ impl Voice {
                 }
                 v
             }
-        };
-        // A clone keeps the key lists' contents, not their room: a key press must not
-        // allocate on the audio thread.
-        v.keys.reserve();
-        v
+        }
     }
 
     /// The plug-in's DRIVE (its decisions.md R45, the CA-74's R29): the mixer's signal
@@ -2093,12 +2107,11 @@ impl Keys {
         c
     }
 
-    /// Room for every key, so a key press does not allocate (a clone keeps the lists'
-    /// contents, not their room).
+    /// Ensure room for every MIDI note.
     pub fn reserve(&mut self) {
-        self.held.reserve(128);
-        self.releasing.reserve(128);
-        self.waiting.reserve(128);
+        self.held.reserve(128 - self.held.len());
+        self.releasing.reserve(128 - self.releasing.len());
+        self.waiting.reserve(128 - self.waiting.len());
     }
 
     /// Whether a key is held (or pressed and waiting to come down).

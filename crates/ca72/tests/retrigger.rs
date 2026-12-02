@@ -3,7 +3,7 @@
 //! "Trigger section"), so a key pressed sooner carries the contours on without a new attack,
 //! as on the instrument. The plug-in's POLY (decisions.md) leans on it: a note that takes a voice whose
 //! key is still down lifts that key and presses the new one `RETRIGGER_GAP` later
-//! (13 ms), so the voice's contours retrigger. Checked at three rates in every mode.
+//! (13 ms), so the voice's contours retrigger. Checked at four rates in every mode.
 
 use ca72::voice::{Panel, Quality, RETRIGGER_GAP, Voice};
 
@@ -36,7 +36,7 @@ fn rise(rate: f64, quality: Quality, gap: f64) -> f64 {
 
 #[test]
 fn the_contours_retrigger_after_the_trigger_has_been_open_twelve_ms() {
-    for rate in [44_100.0, 48_000.0, 96_000.0] {
+    for rate in [44_100.0, 48_000.0, 96_000.0, 192_000.0] {
         for q in [
             Quality::NoCompromises,
             Quality::HighFidelity,

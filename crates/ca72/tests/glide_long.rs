@@ -5,10 +5,10 @@ use ca72::voice::{Contacts, Panel, Quality, Voice};
 
 const RATE: f64 = 12_000.0;
 
-fn middle(mut tick: impl FnMut() -> f64, from: f64, to: f64) -> f64 {
+fn middle(rate: f64, mut tick: impl FnMut() -> f64, from: f64, to: f64) -> f64 {
     let mut at = [None; 2];
     let mut before = 0.0;
-    for i in 0..(100.0 * RATE) as usize {
+    for i in 0..(100.0 * rate) as usize {
         let progress = (tick() - from) / (to - from);
         assert!(progress.is_finite());
         for (k, threshold) in [0.2, 0.8].into_iter().enumerate() {
@@ -17,19 +17,19 @@ fn middle(mut tick: impl FnMut() -> f64, from: f64, to: f64) -> f64 {
             }
         }
         if let [Some(a), Some(b)] = at {
-            return (b - a) / RATE;
+            return (b - a) / rate;
         }
         before = progress;
     }
     panic!("the slide did not finish: {at:?}");
 }
 
-fn slide(setting: f64, long: bool, falling: bool, beyond: bool) -> f64 {
+fn slide(rate: f64, setting: f64, long: bool, falling: bool, beyond: bool) -> f64 {
     let mut p = Panel {
         quality: Quality::HighFidelity,
         ..Panel::default()
     };
-    let v = Voice::new(RATE, p);
+    let v = Voice::new(rate, p);
     let (low, high) = if beyond { (43, 43) } else { (8, 20) };
     let (a, b) = if falling { (high, low) } else { (low, high) };
     let foot = if beyond {
@@ -55,13 +55,14 @@ fn slide(setting: f64, long: bool, falling: bool, beyond: bool) -> f64 {
         foot,
         ..Contacts::default()
     };
-    for _ in 0..12_000 {
+    for _ in 0..rate as usize {
         k.tick(&p, contacts(a, foot.0));
     }
     p.glide_on = true;
     p.glide = setting;
     p.glide_long = long;
     middle(
+        rate,
         || k.tick(&p, contacts(b, foot.1)),
         base_a + step * foot.0 as f64,
         base_b + step * foot.1 as f64,
@@ -73,8 +74,8 @@ fn long_glide_takes_five_times_as_long_rising_and_falling() {
     for setting in [0.3, 0.5, 0.8, 1.0] {
         for falling in [false, true] {
             for beyond in [false, true] {
-                let normal = slide(setting, false, falling, beyond);
-                let long = slide(setting, true, falling, beyond);
+                let normal = slide(RATE, setting, false, falling, beyond);
+                let long = slide(RATE, setting, true, falling, beyond);
                 let ratio = long / normal;
                 eprintln!(
                     "GLIDE {setting}, falling {falling}, beyond {beyond}: {ratio:.8} ({normal:.6} s, {long:.6} s)"
@@ -85,5 +86,19 @@ fn long_glide_takes_five_times_as_long_rising_and_falling() {
                 );
             }
         }
+    }
+}
+
+#[test]
+fn glide_duration_in_seconds_is_independent_of_sample_rate() {
+    let reference = slide(48_000.0, 0.3, false, false, false);
+    for rate in [44_100.0, 96_000.0, 192_000.0] {
+        let duration = slide(rate, 0.3, false, false, false);
+        let relative_error = (duration / reference - 1.0).abs();
+        eprintln!("{rate} Hz: {duration:.9} s, {relative_error:.2e} relative to 48 kHz");
+        assert!(
+            relative_error < 0.002,
+            "{rate} Hz: {duration} s vs {reference} s"
+        );
     }
 }
