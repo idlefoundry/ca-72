@@ -825,7 +825,7 @@ impl Plugin for Ca72 {
         state
             .params
             .entry("env_snap_ms".into())
-            .or_insert(ParamValue::F32(0.1));
+            .or_insert(ParamValue::F32(0.01));
         // And before GLIDE's LONG range: NORMAL, the instrument's capacitor (R-GLIDE-LONG).
         state
             .params
@@ -2105,6 +2105,19 @@ mod tests {
     }
 
     #[test]
+    fn snap_attack_host_controls_select_the_minimum_and_restore_stock() {
+        let params = std::sync::Arc::new(Ca72Params::default());
+        let host = TestProcessContext::<Ca72>::new(params.clone(), 48_000.0, ProcessMode::Realtime);
+        assert_eq!(params.controls().panel.snap_min_ms, None);
+        assert!(host.automate(params.env_snap.as_ptr(), 1.0));
+        assert_eq!(params.controls().panel.snap_min_ms, Some(0.01_f32 as f64));
+        assert!(host.automate(params.env_snap_ms.as_ptr(), 1.0));
+        assert_eq!(params.controls().panel.snap_min_ms, Some(1.0));
+        assert!(host.automate(params.env_snap.as_ptr(), 0.0));
+        assert_eq!(params.controls().panel.snap_min_ms, None);
+    }
+
+    #[test]
     fn snap_minimum_is_opt_in_when_restoring_sessions() {
         assert_eq!(Ca72Params::default().controls().panel.snap_min_ms, None);
         for saved in [false, true] {
@@ -2124,7 +2137,7 @@ mod tests {
             Ca72::filter_state(&mut state);
             assert!(matches!(state.params["env_snap"], ParamValue::Bool(b) if b == saved));
             assert!(
-                matches!(state.params["env_snap_ms"], ParamValue::F32(ms) if ms == if saved { 0.75 } else { 0.1 })
+                matches!(state.params["env_snap_ms"], ParamValue::F32(ms) if ms == if saved { 0.75 } else { 0.01 })
             );
         }
     }

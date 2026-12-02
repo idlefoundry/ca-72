@@ -115,6 +115,36 @@ fn serve(e: &mut Engine, b: usize, due: &mut bool) {
 }
 
 #[test]
+fn snap_attack_neither_allocates_nor_frees() {
+    let _serial = start();
+    let mut engine = Engine::new();
+    let mut controls = Controls::default();
+    engine.set(&controls);
+    engine.prepare(RATE, 7);
+    let (mut left, mut right) = ([0.0; BLOCK], [0.0; BLOCK]);
+    HERE.with(|h| h.set(true));
+    ARMED.store(true, Ordering::SeqCst);
+    for lo in [false, true] {
+        controls.potato = lo;
+        for ms in [Some(0.01), None] {
+            controls.panel.snap_min_ms = ms;
+            engine.set(&controls);
+            for on in [true, false] {
+                engine.event(Event::Note { key: 57, on });
+                for _ in 0..16 {
+                    engine.render(&[0.0; BLOCK], &mut left, &mut right);
+                    engine.end_block(BLOCK);
+                    assert!(left.iter().chain(&right).all(|x| x.is_finite()));
+                }
+            }
+        }
+    }
+    ARMED.store(false, Ordering::SeqCst);
+    assert_eq!(ALLOCS.load(Ordering::SeqCst), 0);
+    assert_eq!(FREES.load(Ordering::SeqCst), 0);
+}
+
+#[test]
 fn the_engine_neither_allocates_nor_frees_while_it_plays() {
     let _serial = start();
     let mut e = Engine::new();

@@ -1286,9 +1286,12 @@ impl Default for Ca72Params {
             glide_on: BoolParam::new("Glide Switch", false),
             env_snap: BoolParam::new("Envelope Snap", false),
             env_snap_ms: FloatParam::new(
-                "Snap Minimum",
-                0.1,
-                FloatRange::Linear { min: 0.1, max: 1.0 },
+                "Snap Attack Minimum",
+                0.01,
+                FloatRange::Linear {
+                    min: 0.01,
+                    max: 1.0,
+                },
             )
             .with_unit(" ms"),
             decay_on: BoolParam::new("Decay Switch", true),

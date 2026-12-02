@@ -282,7 +282,7 @@ pub struct Panel {
     pub glide_on: bool,
     /// LONG: the hold capacitor C6 five times larger (decisions.md R-GLIDE-LONG).
     pub glide_long: bool,
-    /// Optional nominal contour minimum in milliseconds (0.1 to 1).
+    /// Optional minimum attack rise time in milliseconds (0.01 to 1).
     pub snap_min_ms: Option<f64>,
     pub decay: bool,
     /// The noise's mixer switch and VOLUME, and the NOISE switch (SW14): WHITE (false) sends
@@ -2305,8 +2305,13 @@ impl ControlPart {
         let _fast = crate::ulp::FastScope::new(p.quality != Quality::NoCompromises);
         let mut laps = crate::prof::Laps::start();
         if self.count.is_multiple_of(self.contour_every) {
-            // The sub-rate as the quality mode has it, changed at a sub-sample's start.
-            let every = contour_every(p.quality);
+            // Snap can peak in a single audio sample. Interpolating a sub-rate
+            // update would spread that attack across two to eight samples.
+            let every = if p.snap_min_ms.is_some() {
+                1
+            } else {
+                contour_every(p.quality)
+            };
             if every != self.contour_every {
                 self.contour_every = every;
                 self.count = 0;

@@ -1263,6 +1263,7 @@ pub fn shaped(shape: Shape, y: f32, taps: &[f32; 5]) -> f32 {
 /// instrument with its own gate may start every one).
 #[derive(Debug, Clone, Copy)]
 pub struct Contour {
+    snap_rise: crate::contour::SnapRise,
     volts: f64,
     /// The timing capacitor's absorbed charge: each of its three branches' voltage.
     absorbed: [f64; 3],
@@ -1275,6 +1276,7 @@ pub struct Contour {
 /// levels it aims at, stops at, holds and rests at (V).
 #[derive(Debug, Clone, Copy, Default)]
 pub struct ContourLaw {
+    snap_fraction: Option<f64>,
     attack: f64,
     decay: f64,
     release: f64,
@@ -1338,28 +1340,20 @@ impl ContourLaw {
             let tau = rk * c * ck / (c + ck);
             (per(tau), ck / (c + ck), c / (c + ck))
         });
-        let adjust = |time: f64, base: f64| match snap_ms {
-            Some(ms) => time - base + ms.clamp(0.1, 1.0) * 0.001,
-            None => time,
-        };
-        let tau_a = adjust(tau_a, laws::ATTACK_TIME[which].2);
-        let tau_r = adjust(
-            tau_r,
-            if decay_switch {
-                laws::RELEASE_TIME[which].2
-            } else {
-                laws::RELEASE_OFF[which][0]
-            },
-        );
         ContourLaw {
+            snap_fraction: snap_ms.map(|ms| {
+                1.0 / (rate
+                    * crate::contour::snap_attack_seconds(ms, time_pot(k.attack, attack_law), c))
+            }),
             attack: per(tau_a * ka),
-            decay: per(adjust(
-                time(laws::DECAY_TIME[which], r_decay),
-                laws::DECAY_TIME[which].2,
-            ) * kd),
+            decay: per(time(laws::DECAY_TIME[which], r_decay) * kd),
             release: per(tau_r * kr),
             aim,
-            stop: peak - (aim - peak) * laws::ATTACK_ESR[which] / tau_a,
+            stop: if snap_ms.is_some() {
+                peak
+            } else {
+                peak - (aim - peak) * laws::ATTACK_ESR[which] / tau_a
+            },
             sustain: c0 + s * (c1 + s * (c2 + s * c3)),
             released,
             fall: laws::DECAY_FALL[which],
@@ -1372,6 +1366,7 @@ impl Contour {
     /// At rest: where the circuit's rests with these settings (its DECAY and the switch).
     pub fn at_rest(law: &ContourLaw) -> Contour {
         Contour {
+            snap_rise: Default::default(),
             volts: law.released,
             absorbed: [law.released; 3],
             attacking: false,
@@ -1382,6 +1377,7 @@ impl Contour {
     /// Its gate's rise: an attack if `attack` (the trigger re-armed), else on from where it is
     /// to the sustain.
     pub fn start(&mut self, attack: bool) {
+        self.snap_rise = Default::default();
         self.attacking = attack;
     }
 
@@ -1395,6 +1391,17 @@ impl Contour {
     pub fn tick(&mut self, gate: bool, law: &ContourLaw) -> f64 {
         if gate {
             self.fresh = false;
+            if self.attacking
+                && let Some(fraction) = law.snap_fraction
+            {
+                let (level, done) = self.snap_rise.step(self.volts, law.stop, fraction);
+                self.volts = level;
+                self.attacking = !done;
+                for (u, &(a, _, to_u)) in self.absorbed.iter_mut().zip(&law.absorb) {
+                    *u += (level - *u) * a * to_u;
+                }
+                return level;
+            }
             if self.attacking {
                 let next = self.volts + (law.aim - self.volts) * law.attack;
                 if next >= law.stop {
@@ -2999,35 +3006,40 @@ mod tests {
     use super::*;
 
     #[test]
-    fn snap_minimum_matches_the_selected_or_original_time_constants() {
+    fn snap_attack_light_rise_to_peak() {
         let p = Panel::default();
-        assert_eq!(p.snap_min_ms, None);
-        let rate = 48000.0;
         for (which, knobs) in [p.filter_contour, p.loudness_contour]
             .into_iter()
             .enumerate()
         {
-            let knobs = ContourKnobs {
-                decay: 0.0,
-                ..knobs
-            };
-            for decay_on in [true, false] {
-                for snap in [None, Some(0.1), Some(0.55), Some(1.0)] {
-                    let law = ContourLaw::with_snap(knobs, decay_on, which, rate, snap);
-                    let original = [
-                        [0.0007, 0.0008][which],
-                        0.0003,
-                        if decay_on { 0.0003 } else { 0.0005 },
-                    ];
-                    for ((actual, base), scale) in [law.attack, law.decay, law.release]
-                        .into_iter()
-                        .zip(original)
-                        .zip(laws::ABSORB_TIME_SCALE)
-                    {
-                        let tau = snap.map_or(base, |ms| ms * 0.001);
-                        let expected = 1.0 - (-1.0 / (tau * scale * rate)).exp();
-                        assert_eq!(actual.to_bits(), expected.to_bits());
-                    }
+            for (rate, ms) in [
+                (1e6, None),
+                (1e6, Some(0.01)),
+                (1e6, Some(0.1)),
+                (1e6, Some(1.0)),
+                (48e3, Some(0.01)),
+                (192e3, Some(0.01)),
+            ] {
+                let law = ContourLaw::with_snap(knobs, true, which, rate, ms);
+                let mut dsp = Contour::at_rest(&law);
+                dsp.start(true);
+                let mut previous = dsp.volts();
+                let n = (0..5000)
+                    .find(|_| {
+                        let v = dsp.tick(true, &law);
+                        let peaked = previous > laws::PEAK[which] - 0.2 && v < previous;
+                        if peaked && ms.is_some() {
+                            assert!((previous - laws::PEAK[which]).abs() < 1e-8);
+                        }
+                        previous = v;
+                        peaked
+                    })
+                    .unwrap();
+                println!("LO {which}, {rate} Hz, {ms:?}: {n} samples");
+                if let Some(ms) = ms {
+                    assert_eq!(n, (ms * 0.001 * rate).ceil() as usize);
+                } else {
+                    assert!(n.abs_diff([488usize, 921][which]) <= 2);
                 }
             }
         }

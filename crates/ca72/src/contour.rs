@@ -318,6 +318,7 @@ impl Default for Loads {
 
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 struct SectionState {
+    snap_rise: SnapRise,
     /// The timing capacitor's voltage.
     v: f64,
     /// The flip-flop: set (attack) or reset.
@@ -332,6 +333,28 @@ struct SectionState {
     attacked: bool,
     /// The absorption branches' capacitors' voltages.
     da: [f64; 3],
+}
+
+/// Fraction of the Snap attack completed, advanced once per contour sample.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub(crate) struct SnapRise(f64);
+
+impl SnapRise {
+    pub(crate) fn step(&mut self, level: f64, peak: f64, fraction: f64) -> (f64, bool) {
+        let remaining = 1.0 - self.0;
+        if fraction >= remaining - 4.0 * f64::EPSILON {
+            (peak, true)
+        } else {
+            self.0 += fraction;
+            (level + (peak - level) * (fraction / remaining), false)
+        }
+    }
+}
+
+/// At zero pot resistance the entire rise takes the selected time. The pot
+/// adds its ordinary RC time as it opens (seconds).
+pub(crate) fn snap_attack_seconds(ms: f64, pot_ohms: f64, farads: f64) -> f64 {
+    ms.clamp(0.01, 1.0) * 0.001 + pot_ohms.max(0.0) * farads
 }
 
 impl SectionState {
@@ -826,8 +849,30 @@ impl Contours {
     /// ground and the peak divider to -10 V; from the last output.
     fn follow(&self, s: &Section, g: f64, v: f64, guess: f64, (n, p): (BjtAt, BjtAt)) -> f64 {
         let c = &self.circuit;
+        let f = |out| self.follower_residual(s, g, v, out, (n, p));
+        // Falling in the output.
+        debug_assert!(f(c.vn) >= 0.0);
+        root_dir(
+            f,
+            c.vn,
+            v + 1.0,
+            guess.clamp(c.vn, v + 1.0),
+            false,
+            self.tol,
+        )
+    }
+
+    fn follower_residual(
+        &self,
+        s: &Section,
+        g: f64,
+        v: f64,
+        out: f64,
+        (n, p): (BjtAt, BjtAt),
+    ) -> f64 {
+        let c = &self.circuit;
         let load = |out: f64| out * g + (out - c.vn) / (s.r_top + s.r_bot);
-        let f = |out: f64| match s.follower {
+        match s.follower {
             Follower::Complementary => {
                 // Q22 carries Q21's base current: the load's current over (1 + beta21); its
                 // base current comes through R48.
@@ -844,17 +889,7 @@ impl Contours {
                     - n.vt * crate::ulp::log1p(ie2 / n.is)
                     - out
             }
-        };
-        // Falling in the output.
-        debug_assert!(f(c.vn) >= 0.0);
-        root_dir(
-            f,
-            c.vn,
-            v + 1.0,
-            guess.clamp(c.vn, v + 1.0),
-            false,
-            self.tol,
-        )
+        }
     }
 
     /// One sample: the key (held or not) and the settings in; the contours out.
@@ -868,20 +903,7 @@ impl Contours {
         panel: &Panel,
         snap_ms: Option<f64>,
     ) -> ContourOut {
-        let mut panel = *panel;
-        let mut c = self.circuit;
-        if let Some(ms) = snap_ms {
-            // R*C sets the zero-pot time constant. ESR is in series on both paths.
-            for (section, controls) in [
-                (&mut c.filter, &mut panel.filter),
-                (&mut c.loudness, &mut panel.loudness),
-            ] {
-                let resistance = ms.clamp(0.1, 1.0) * 0.001 / section.c - section.esr;
-                section.r7 = resistance;
-                controls.decay += resistance - 5.0;
-            }
-        }
-        let panel = &panel;
+        let c = self.circuit;
         let mut laps = crate::prof::Laps::start();
         let setup = self.setup(panel);
         let h = self.h;
@@ -1193,10 +1215,32 @@ impl Contours {
                 if i_feed > 20e-6 {
                     st.set = false;
                 } else if rising {
+                    st.snap_rise = SnapRise::default();
                     st.set = true;
                 }
                 if st.set != was_set || (vtrig - vtrig_old).abs() >= SETTLED {
                     self.sec_settled[k] = false;
+                }
+                if st.set
+                    && let Some(ms) = snap_ms
+                {
+                    let fraction = h / snap_attack_seconds(ms, ctl.attack, s.c);
+                    let (level, done) = st.snap_rise.step(st.out, su.peak, fraction);
+                    let v_old = st.v;
+                    // Invert the follower at the requested output so decay starts
+                    // from the charge reached on this sample.
+                    st.v = -self.follower_residual(&s, g, 0.0, level, (npn, pnp));
+                    st.absorb(&s, h, v_old);
+                    st.out = level;
+                    st.attacked = true;
+                    st.set = !done;
+                    self.sections[k] = st;
+                    if k == 0 {
+                        out.filter = level;
+                    } else {
+                        out.loudness = level;
+                    }
+                    continue;
                 }
                 if self.sec_settled[k] {
                     if k == 0 {
@@ -1491,7 +1535,7 @@ mod snap_tests {
     use super::*;
 
     #[test]
-    fn snap_minimum_circuit_trace_matches_the_selected_rc_network() {
+    fn snap_attack_circuit_rise_to_peak() {
         let ctl = Controls {
             attack: 0.0,
             decay: 0.0,
@@ -1503,24 +1547,55 @@ mod snap_tests {
             decay_on: true,
             s_trig: false,
         };
-        for ms in [None, Some(0.1), Some(0.55), Some(1.0)] {
-            let mut reference = ContourCircuit::default();
-            let mut expected_panel = panel;
-            if let Some(ms) = ms {
-                let ohms = (ms * 0.001) / 10e-6 - C_ESR;
-                reference.filter.r7 = ohms;
-                reference.loudness.r7 = ohms;
-                expected_panel.filter.decay = ohms - 5.0;
-                expected_panel.loudness.decay = ohms - 5.0;
+        for (rate, ms) in [
+            (1e6, None),
+            (1e6, Some(0.01)),
+            (1e6, Some(0.1)),
+            (1e6, Some(1.0)),
+            (48e3, Some(0.01)),
+            (192e3, Some(0.01)),
+        ] {
+            let mut dsp = Contours::new(ContourCircuit::default(), 48000.0);
+            for _ in 0..1200 {
+                dsp.tick(false, &panel);
             }
-            let mut actual = Contours::new(ContourCircuit::default(), 12000.0);
-            let mut expected = Contours::new(reference, 12000.0);
-            for tick in 0..720 {
-                let gate = (120..420).contains(&tick);
-                let got = actual.tick_snap(gate, &panel, ms);
-                let want = expected.tick(gate, &expected_panel);
-                assert_eq!(got.filter.to_bits(), want.filter.to_bits());
-                assert_eq!(got.loudness.to_bits(), want.loudness.to_bits());
+            dsp.set_step(1.0 / rate);
+            let mut start = None;
+            let mut duration = [None; 2];
+            let peaks = dsp.peaks(&panel);
+            let mut previous = [0.0; 2];
+            for n in 0..30000 {
+                let out = dsp.tick_snap(true, &panel, ms);
+                if start.is_none() && out.vtrig >= 0.5 * dsp.circuit.p93 {
+                    start = Some(n);
+                }
+                if let Some(first) = start {
+                    for (i, level) in [out.filter, out.loudness].into_iter().enumerate() {
+                        // First sampled maximum after trigger, measured on the output.
+                        if duration[i].is_none()
+                            && previous[i] > peaks[i] - 0.2
+                            && level < previous[i]
+                        {
+                            duration[i] = Some(n - first);
+                            if ms.is_some() {
+                                assert!((previous[i] - peaks[i]).abs() < 1e-8);
+                            }
+                        }
+                        previous[i] = level;
+                    }
+                }
+                if duration.iter().all(Option::is_some) {
+                    break;
+                }
+            }
+            let samples = duration.map(Option::unwrap);
+            println!("circuit {rate} Hz, {ms:?}: {samples:?} samples");
+            if let Some(ms) = ms {
+                for n in samples {
+                    assert_eq!(n, (ms * 0.001 * rate).ceil() as usize);
+                }
+            } else {
+                assert!(samples[0].abs_diff(701usize) <= 2 && samples[1].abs_diff(1142usize) <= 2);
             }
         }
     }

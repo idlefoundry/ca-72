@@ -94,7 +94,7 @@ pub const KNOBS: [&str; 42] = [
 /// notes start and stop, each note taking them as it is played (`crate::arp`), so that a change
 /// has no level to step and a glide would only make it late (decisions.md R-KNOB-GLIDE); and the
 /// velocity's CURVE and FLOOR, which shape the value each note takes as it is struck
-/// (R-VELOCITY). Snap Minimum sets the envelope time constant directly.
+/// (R-VELOCITY). Snap Attack Minimum sets the attack rise time directly.
 pub const TIMING: [&str; 5] = [
     "arp_gate",
     "arp_swing",

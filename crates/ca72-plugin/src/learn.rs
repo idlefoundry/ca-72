@@ -286,7 +286,7 @@ pub const LEARNABLE: [Learnable; 171] = [
         kind: Kind::Action,
     },
     switch("env_snap", "ENVELOPE SNAP"),
-    knob("env_snap_ms", "SNAP MINIMUM"),
+    knob("env_snap_ms", "SNAP ATTACK MINIMUM"),
     // The standalone's effects' pins, learned by the pin (decisions.md R-FX-PARAMS): the
     // controller follows the pin, not its slot. Last, and listed only where there are effects
     // ([`listed`]), so that no other's place in the list moves.

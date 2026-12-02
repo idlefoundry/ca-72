@@ -361,6 +361,12 @@ are [standalone-spec.md](docs/standalone-spec.md) and
   instrument ignores the pedal, as before). Every setting
   is a host parameter that can be automated or learned, and is saved with presets and
   projects. It sends no MIDI out.
+- **Envelope Snap** is off by default. Enable it in the host parameter list to give the
+  filter and loudness envelopes a linear attack. With either ATTACK knob at zero,
+  **Snap Attack Minimum** sets the rise from the triggered level to peak, from 0.01 to
+  1 ms. Turning ATTACK up lengthens the rise. At 48 kHz, a 0.01 ms attack reaches peak
+  on the first sample after triggering. The DECAY knobs and switch still control decay
+  and release.
 - **Wheels:** MIDI pitch bend moves the pitch by MIDI BEND RANGE semitones (2 by
   default, 0 to 8.07, the PITCH wheel's full travel): a full throw of your keyboard's wheel
   bends by that much. In a plug-in your host sets it as a parameter. In the standalone,
