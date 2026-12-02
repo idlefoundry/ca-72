@@ -13,7 +13,7 @@ use std::time::Instant;
 use plugin_kit_materials::{
     Glow, Lighting, Tint, Underlight, fill, font, glass, place, sprite, widened,
 };
-use resvg::tiny_skia::{PathBuilder, Pixmap, PixmapPaint, Transform};
+use resvg::tiny_skia::{IntRect, PathBuilder, Pixmap, PixmapPaint, Transform};
 use resvg::usvg;
 
 use super::{
@@ -1351,6 +1351,25 @@ pub(super) fn readout_cells(
         top: top as i32,
         patch,
     })
+}
+
+/// The stock amber segments and glow, clipped to the glass of a modeled readout.
+pub fn readout_overlay(
+    options: &usvg::Options<'_>,
+    scale: f64,
+    (width, height): (u32, u32),
+    cells: usize,
+    text: &str,
+) -> Option<Pixmap> {
+    let window = (
+        0.0,
+        0.0,
+        f64::from(width) / scale,
+        f64::from(height) / scale,
+    );
+    let reading = readout_cells(options, scale, window, cells, text, true, &Lamp::ORANGE)?;
+    let glass = IntRect::from_xywh(-reading.left, -reading.top, width, height)?;
+    reading.patch.clone_rect(glass)
 }
 
 /// Seven-segment digits, `cells` of them, in the readout `(x, y, w, h)`, right-aligned, lit

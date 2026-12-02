@@ -15,17 +15,26 @@ The [surface index](surfaces.md) lists the views. [The outlined proof](layout-pr
 
 `visibility.tsv` records how many pixels in the Cycles object-index pass belong to each mapped target. The exporter checks every target in its own view. Extra presets and menu choices show repeated data rows and do not add source mappings. The Blender scene opened by default is the primary hero.
 
+## Stock display correction
+
+The [concept render folder](/home/idlewile/plugin-ui-renders/ca-72/pneumatic-works/concept/stock-display/) contains the corrected straight-on and angled heroes, the matching layout proof, and the ARP, EXP, FX, GLOBAL, KEYS, LFO and MACRO views. The stock CA-72 renderer supplies the three- and four-cell seven-segment artwork and the full nine-row dot matrix. The modeled display bezels and the layout are the Round 3 design. ARP RATE reads `16` in the stock segmented notation, and the GLOBAL AUTO GAIN window shows a signed dB value.
+
+Generate the stock overlays before drawing the layout proof or building the Blender scene. For a full reproduction, use `--pages` in place of the individual `--page` options below, then run `python3 design/check_render.py "$out"`.
+
 ```sh
 cargo test -j 4 -p ca72-plugin --test panel_3d_inventory -- --nocapture
 python3 design/check_layout.py
-out="$HOME/plugin-ui-renders/ca-72/pneumatic-works/concept/round-3"
+out="$HOME/plugin-ui-renders/ca-72/pneumatic-works/concept/stock-display"
 mkdir -p "$out/source"
-python3 design/proof.py "$out/layout-source.svg"
+python3 design/artwork.py > "$out/source/display-spec.tsv"
+cargo run -j 4 -p ca72-panel --example pneumatic_reference -- \
+  "$out/source" - "$out/source/display-spec.tsv"
+python3 design/proof.py "$out/layout-source.svg" --assets "$out/source"
 cargo run -j 4 -p ca72-panel --example pneumatic_reference -- "$out/source" "$out/layout-source.svg"
 cp "$out/source/layout-proof.svg" "$out/source/layout-proof.png" "$out/"
 blender -b --factory-startup -t 8 --python-exit-code 1 \
-  --python design/hero.py -- --out "$out" --assets "$out/source" --samples 24 --pages --wait-for-gpu
-python3 design/check_render.py "$out"
+  --python design/hero.py -- --out "$out" --assets "$out/source" --samples 24 --wait-for-gpu \
+  --page main --page arp --page exp --page fx --page global --page keys --page lfo --page macro
 ```
 
 ## Round 2 findings

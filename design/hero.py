@@ -14,8 +14,8 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artwork import (  # noqa: E402
     CONTROLS, DRAWERS, HEIGHT, LABEL_FONT, SPEC, TITLE_FONT, WIDTH, SURFACES, PRIMARY, Legend,
-    cap_label, dial_angle, dial_marks, dot_marks, hardware_size, is_segment, knob_radius,
-    legends, page_controls, polar, segment_marks, selector_legends, shown_value, star_points,
+    cap_label, dial_angle, dial_marks, display_glass_size, display_ink, hardware_size,
+    knob_radius, legends, page_controls, polar, selector_legends, shown_value, star_points,
 )
 
 from editor_scene import build as build_editor_scene
@@ -29,17 +29,13 @@ parser.add_argument("--check-only", action="store_true", help="Build and check t
 parser.add_argument("--wait-for-gpu", action="store_true", help="Wait until other GPU batches exit")
 parser.add_argument("--pages", action="store_true", help="Render all concept surface witnesses")
 parser.add_argument("--assets", type=Path, help="Folder from pneumatic_reference")
-parser.add_argument("--page", action="append", default=[], choices=sorted(SURFACES - PRIMARY),
+parser.add_argument("--page", action="append", default=[], choices=["main", *sorted(SURFACES - PRIMARY)],
                     help="Re-render only the named surface (repeatable)")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 if args.pages and args.page:
     parser.error("--pages and --page are mutually exclusive")
 args.out.mkdir(parents=True, exist_ok=True)
 assets = args.assets or args.out
-dot_font = {}
-for line in (assets / "dot-font.txt").read_text().splitlines():
-    char, *rows = map(int, line.split())
-    dot_font[chr(char)] = rows
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 ids = {entry["id"]: i for i,entry in enumerate(CONTROLS,1)}
@@ -416,20 +412,36 @@ def quality_witness(x,y,mode,parent):
     finish(obj,"Original stock opening",mat,parent)
 
 
-def pixel_filaments(positions,pitch,parent):
-    vertices,faces = [],[]
-    ring = [(cos(i*pi/4)*pitch*.37,sin(i*pi/4)*pitch*.37) for i in range(8)]
-    for x,y in positions:
-        start = len(vertices)
-        vertices.extend(xyz(x+dx,y+dy,7.6) for dx,dy in ring)
-        faces.append(tuple(reversed(range(start,start+8))))
-    if not vertices:
-        return
-    mesh = bpy.data.meshes.new("Stock dot matrix")
-    mesh.from_pydata(vertices,[],faces)
-    obj = bpy.data.objects.new("Amber pixel filaments",mesh)
-    scene.collection.objects.link(obj)
-    finish(obj,"Amber pixel filaments",screen_ink,parent)
+def stock_display(control, parent):
+    id_ = control["id"]
+    w, h = display_glass_size(control)
+    x, y = control["pos"]
+    bpy.ops.mesh.primitive_plane_add(size=1, location=xyz(x, y, 7.6))
+    obj = bpy.context.object
+    obj.scale = (w * S, h * S, 1)
+    mat = bpy.data.materials.new(f"{id_} stock display ink")
+    mat.use_nodes = True
+    nodes, link = mat.node_tree.nodes, mat.node_tree.links.new
+    tex = nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(str(assets / "displays" / f"{id_}.png"), check_existing=True)
+    tex.extension = "CLIP"
+    glow = nodes.new("ShaderNodeEmission")
+    # Lift the lit glyphs for the studio exposure while keeping the idle grid dim.
+    strength = nodes.new("ShaderNodeMapRange")
+    strength.inputs["From Min"].default_value = .07
+    strength.inputs["From Max"].default_value = .52
+    strength.inputs["To Min"].default_value = 1.0
+    strength.inputs["To Max"].default_value = 6.0
+    link(tex.outputs["Alpha"], strength.inputs["Value"])
+    link(strength.outputs[0], glow.inputs["Strength"])
+    link(tex.outputs["Color"], glow.inputs["Color"])
+    mix = nodes.new("ShaderNodeMixShader")
+    link(tex.outputs["Alpha"], mix.inputs[0])
+    link(nodes.new("ShaderNodeBsdfTransparent").outputs[0], mix.inputs[1])
+    link(glow.outputs[0], mix.inputs[2])
+    link(mix.outputs[0], nodes["Material Output"].inputs["Surface"])
+    obj.visible_shadow = False
+    finish(obj, "Stock CA-72 display ink", mat, parent)
 
 
 def drawer_affordance(c,parent,w,h):
@@ -501,40 +513,21 @@ def display(c,parent,w,h):
     box("Beveled inset rim",x,y,3,w,h,6,brass,4,parent)
     box("Inset amber glass or cap",x,y,8 if raised else 5.6,w-6,h-6,8 if raised else 3,
                black,3,parent)
-    if kind == "display" and is_segment(c):
-        unit = min(10,h*.13,w*.11)
-        values = {"global.voices":"6","global.auto":"On","global.drive":"32",
-                  "global.detune":"08","global.entropy":"12","global.level":"84","global.width":"85",
-                  "global.inner":"24","arp_rate.readout":"1/16","arp_gate.readout":"50",
-                  "arp_swing.readout":"12","arp_octaves.readout":"2",
-                  "pressure_filter.readout":"32","pressure_mod.readout":"15",
-                  "timbre_filter.readout":"-18","timbre_mod.readout":"42",
-                  "velocity_floor.readout":"08","velocity_curve.readout":"60"}
-        value = values[id_]
-        if value in {"On","1/16"}:
-            pitch = min(h/10,9)
-            pixel_filaments(dot_marks(dot_font,value,x,y,pitch),pitch,parent)
-        else:
-            for points in segment_marks(value,x,y,unit):
-                mark("Seven-segment filament",points,8,unit*.21,screen_ink,parent)
-        return
+    if display_ink(c):
+        stock_display(c,parent)
     elif id_ == "global.voice_field":
         for i in range(6):
             dx = (.12*i-.30)*w
             dy = (i%2-.5)*h*.21
             metal_round("Amber voice-position drop",x+dx,y+dy,7.7,5+(i%3)*2,1,
                         screen_ink,sides=16,parent=parent)
-    elif kind == "display" and c["surface"] in {"rail","standalone","macro","lfo","keys","fx","exp"}:
-        title = cap_label(c).replace("–","-") if "scope" not in id_ else " "
-        pitch = min(9.0 if c["surface"] in {"keys","fx","macro"} else 5.0,h/9,(w-14)/max(6*len(title),1))
-        pixel_filaments(dot_marks(dot_font,title,x,y,pitch),pitch,parent)
-        if "scope" in id_ or id_ in {"exp.response","global.voice_field"}:
-            pts = [(x+w*(i/28-.5)*.87,y+sin(i*pi/7)*h*.30) for i in range(29)]
-            mark("Oscillographic trace",pts,8,1.4,screen_ink,parent)
-    else:
+    elif not (kind == "display" and id_.endswith(".scope")):
         text = cap_label(c)
         size = 31 if c["surface"]=="rail" else min(42,h*.63)
         lettering(Legend(x,y,text,size),12.3 if raised else 8,ivory,parent,width=w-25)
+    if kind == "display" and (id_.endswith(".scope") or id_ == "exp.response"):
+        pts = [(x+w*(i/28-.5)*.87,y+sin(i*pi/7)*h*.30) for i in range(29)]
+        mark("Oscillographic trace",pts,8,1.4,screen_ink,parent)
 
 
 def keycap(c,parent):
@@ -925,7 +918,7 @@ scene.render.resolution_x, scene.render.resolution_y = 3840, 1512
 scene.render.resolution_percentage = args.scale
 
 lights_and_cameras = set(scene.objects)
-all_pages = sorted(SURFACES - PRIMARY) if args.pages else args.page
+all_pages = sorted(SURFACES - PRIMARY) if args.pages else [page for page in args.page if page != "main"]
 seen = set()
 
 
@@ -992,14 +985,16 @@ if not args.check_only:
     witness_file = args.out/"visibility.tsv"
     previous = []
     if args.page and witness_file.exists():
-        replaced = {f"{page.replace('_','-')}.png" for page in args.page}
+        replaced = {f"{page.replace('_','-')}.png" for page in all_pages}
+        if "main" in args.page:
+            replaced.update(("hero.png","hero-angled.png"))
         if "keys" in args.page:
             replaced.update(("keys-ortho.png","keys-travel.png"))
         previous = [row for row in witness_file.read_text().splitlines()[1:]
                     if row.split("\t",1)[0] not in replaced]
     witness_file.write_text("\n".join(["image\ttarget\tpixels",*previous])+"\n")
     sink.mute = True
-if not args.page:
+if not args.page or "main" in args.page:
     seen.update(board("main"))
     if not args.check_only:
         scene.camera = front
@@ -1009,10 +1004,11 @@ if not args.page:
             bpy.ops.wm.save_as_mainfile(filepath=str(args.out / "pneumatic-works.blend"))
         render(front,"hero.png")
         render(angled,"hero-angled.png")
-        clear_board()
-        visible_targets.clear()
-        quality_board()
-        render(front,"quality.png")
+        if not args.page:
+            clear_board()
+            visible_targets.clear()
+            quality_board()
+            render(front,"quality.png")
 for page in all_pages:
     clear_board()
     seen.update(board(page))

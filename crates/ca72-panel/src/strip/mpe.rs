@@ -17,7 +17,7 @@ use std::sync::Arc;
 use std::thread::JoinHandle;
 
 use plugin_kit_materials::glass;
-use resvg::tiny_skia::{IntRect, Pixmap};
+use resvg::tiny_skia::Pixmap;
 use resvg::usvg;
 
 use super::lower::{self, Look};
@@ -169,18 +169,10 @@ pub fn readout(i: usize) -> (f64, f64, f64, f64) {
 pub fn readout_overlay(
     options: &usvg::Options<'_>,
     scale: f64,
-    (width, height): (u32, u32),
+    size: (u32, u32),
     text: &str,
 ) -> Option<Pixmap> {
-    let window = (
-        0.0,
-        0.0,
-        f64::from(width) / scale,
-        f64::from(height) / scale,
-    );
-    let reading = readout_cells(options, scale, window, CELLS, text, true, &Lamp::ORANGE)?;
-    let glass = IntRect::from_xywh(-reading.left, -reading.top, width, height)?;
-    reading.patch.clone_rect(glass)
+    super::readout_overlay(options, scale, size, CELLS, text)
 }
 
 /// The Expression text screens use the rail's amber dot matrix.

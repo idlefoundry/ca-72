@@ -273,7 +273,7 @@ def cap_label(control):
     if "caption" in control:
         return control["caption"]
     replacement = {
-        "global.auto_gain.on":"AUTO GAIN", "rail.prev":"<", "rail.next":">", "rail.star":"FAV", "rail.name":"INIT CA-72",
+        "global.auto_gain.on":"AUTO GAIN", "rail.prev":"<", "rail.next":">", "rail.star":"FAV", "rail.name":"Init CA-72",
         "standalone.tempo":"120 BPM", "octave_up":"+ OCT", "octave_down":"− OCT",
         "keyboard_range":"F2 – C6", "fx.lock":"LOCK", "standalone_settings.apply_done":"APPLY / DONE",
         "notices.ultra_notice_dismiss":"ULTRA · HIGH FIDELITY",
@@ -290,33 +290,35 @@ def cap_label(control):
     return replacement.get(ident, control["label"].upper())
 
 
-def is_segment(control):
+SEGMENT_VALUES = {
+    "global.voices": "6", "global.auto": "-2.4", "global.drive": "12",
+    "global.detune": "8", "global.entropy": "12", "global.level": "8.4",
+    "global.width": "85", "global.inner": "24", "arp_rate.readout": "16",
+    "arp_gate.readout": "50", "arp_swing.readout": "12", "arp_octaves.readout": "2",
+    "pressure_filter.readout": "3.2", "pressure_mod.readout": "15",
+    "timbre_filter.readout": "-1.8", "timbre_mod.readout": "42",
+    "velocity_floor.readout": "8", "velocity_curve.readout": "60",
+}
+
+
+def display_ink(control):
+    """Return the stock display font and witness text placed inside the modeled bezel."""
+    if control["kind"] != "display":
+        return None
     id_, surface = control["id"], control["surface"]
-    return (surface == "global" and id_ not in {"global.voice_field"}
-            or id_.endswith(".readout"))
+    if id_ in SEGMENT_VALUES:
+        return ("mpe" if surface == "exp" else "seven", SEGMENT_VALUES[id_])
+    if id_ != "global.voice_field" and not id_.endswith(".scope"):
+        return "matrix", cap_label(control)
+    return None
 
 
-def segment_marks(value, x, y, unit):
-    # Segment order and glyph table from ca72-panel/src/strip/worn.rs::seven.
-    digits = dict(zip("0123456789", ("abcdef","bc","abged","abgcd","fgbc",
-                  "afgcd","afgedc","abc","abcdefg","abcdfg")))
-    digits["-"] = "g"
-    edges = {"a":((-1,-2),(1,-2)), "b":((1,-1.7),(1,-.3)),
-             "c":((1,.3),(1,1.7)), "d":((-1,2),(1,2)),
-             "e":((-1,.3),(-1,1.7)), "f":((-1,-1.7),(-1,-.3)), "g":((-1,0),(1,0))}
-    for i,digit in enumerate(value):
-        cx = x + (i-(len(value)-1)/2)*3*unit
-        for label, points in edges.items():
-            if label in digits.get(digit,""):
-                yield tuple((cx + dx*unit-dy*unit*.12, y+dy*unit) for dx,dy in points)
-
-
-def dot_marks(font, value, x, y, pitch):
-    for i, letter in enumerate(value):
-        for row,bits in enumerate(font.get(letter, ())):
-            for col in range(5):
-                if bits & (1 << (4-col)):
-                    yield x + (i*6 + col -(len(value)*6-2)/2)*pitch, y + (row-3)*pitch
+def display_glass_size(control):
+    w, h = hardware_size(control)
+    if control["surface"] == "arp":
+        # Center the stock three-cell window within the wider ARP bezel.
+        w = min(w, 156)
+    return w - 6, h - 6
 
 
 def dial_marks(control):
@@ -353,3 +355,18 @@ def selector_legends(control):
         elif control["id"].endswith("_waveform") and len(control["detents"]) == 6:
             wave = REVERSE_SAW if i == 1 and control["id"] == "osc3_waveform" else WAVEFORMS[i]
             yield [(px + 1.15 * u, py + 1.15 * v) for u, v in wave]
+
+
+if __name__ == "__main__":
+    for page in ("main", *sorted(SURFACES - PRIMARY)):
+        for control in page_controls(page):
+            if not (ink := display_ink(control)):
+                continue
+            kind, value = ink
+            w, h = display_glass_size(control)
+            scale = 1.0
+            if kind == "matrix":
+                # Scale the grid uniformly, including room for two descender rows.
+                nominal = 1.8 if page in {"keys", "fx", "macro"} else 1.0
+                scale = min(nominal, h / 48, w / (30 * len(value) + 16))
+            print(control["id"], kind, round(w * 4), round(h * 4), scale * 4, value, sep="\t")

@@ -1,16 +1,18 @@
 """Draw layout proofs using the same centres, profiles and legends as the concept model."""
 import argparse
+from base64 import b64encode
 from html import escape
 from pathlib import Path
 
 from artwork import (
-    HEIGHT, SPEC, WIDTH, Legend, cap_label, dial_angle, dial_marks, hardware_size,
-    knob_radius, legends, page_controls, polar, selector_legends,
+    HEIGHT, SPEC, WIDTH, Legend, cap_label, dial_angle, dial_marks, display_glass_size,
+    display_ink, hardware_size, knob_radius, legends, page_controls, polar, selector_legends,
 )
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("out", type=Path)
 parser.add_argument("--page", default="main")
+parser.add_argument("--assets", type=Path, help="Folder from pneumatic_reference")
 args = parser.parse_args()
 elements = []
 
@@ -111,6 +113,11 @@ def hardware(c):
                 run([(x-w*.34,y+dy),(x+w*.34,y+dy)],"#706553",3)
         elif kind in {"switch","vertical_switch"}:
             rect(x-w*.32,y-h*.28,w*.64,h*.56,"#544636","#655644",3)
+        elif args.assets and (ink := display_ink(c)):
+            w, h = display_glass_size(c)
+            png = (args.assets / "displays" / f'{c["id"]}.png').read_bytes()
+            encoded = b64encode(png).decode("ascii")
+            elements.append(f'<image x="{x-w/2:g}" y="{y-h/2:g}" width="{w:g}" height="{h:g}" aria-label="{escape(ink[1])}" xlink:href="data:image/png;base64,{encoded}"/>')
         else:
             label = cap_label(c)
             if kind == "row":
@@ -130,5 +137,5 @@ for c in sorted(controls,key=lambda c: c["kind"]=="black_key"):
     hardware(c)
 for label in legends(args.page,controls):
     text(label)
-args.out.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img">\n'
+args.out.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{WIDTH}" height="{HEIGHT}" viewBox="0 0 {WIDTH} {HEIGHT}" role="img">\n'
                     +"\n".join(elements)+"\n</svg>\n")

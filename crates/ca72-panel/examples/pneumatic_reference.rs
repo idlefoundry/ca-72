@@ -1,7 +1,7 @@
 //! Export the stock display artwork and outline a Pneumatic Works layout proof.
 use std::path::Path;
 
-use ca72_panel::{Renderer, Scene, fonts::Fonts, ultra::Opening};
+use ca72_panel::{Renderer, Scene, fonts::Fonts, strip, ultra::Opening};
 use resvg::{
     tiny_skia::{IntRect, Pixmap, Transform},
     usvg,
@@ -39,24 +39,29 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         include_bytes!("../assets/worn/tesla-lens-on.png"),
     )?;
 
-    let dot_font = (' '..='~')
-        .map(|c| {
-            let rows = plugin_kit_materials::font::glyph(c);
-            format!(
-                "{} {}",
-                u32::from(c),
-                rows[..7]
-                    .iter()
-                    .map(u8::to_string)
-                    .collect::<Vec<_>>()
-                    .join(" ")
-            )
-        })
-        .collect::<Vec<_>>()
-        .join("\n");
-    std::fs::write(out.join("dot-font.txt"), dot_font)?;
+    if let Some(spec) = args.get(2) {
+        let displays = out.join("displays");
+        std::fs::create_dir_all(&displays)?;
+        let options = usvg::Options::default();
+        for line in std::fs::read_to_string(spec)?.lines() {
+            let fields: Vec<_> = line.splitn(6, '\t').collect();
+            let [id, kind, width, height, scale, text] = fields.as_slice() else {
+                return Err(format!("invalid display spec {line:?}").into());
+            };
+            let size = (width.parse()?, height.parse()?);
+            let scale = scale.parse()?;
+            let ink = match *kind {
+                "seven" => strip::readout_overlay(&options, scale, size, 3, text),
+                "mpe" => strip::mpe::readout_overlay(&options, scale, size, text),
+                "matrix" => strip::mpe::screen_overlay(scale, size, text),
+                _ => return Err(format!("unknown display kind {kind:?}").into()),
+            }
+            .ok_or_else(|| format!("could not render display {id}"))?;
+            ink.save_png(displays.join(format!("{id}.png")))?;
+        }
+    }
 
-    if let Some(input) = args.get(1) {
+    if let Some(input) = args.get(1).filter(|path| path.as_os_str() != "-") {
         let mut fonts = (*Fonts::new().database()).clone();
         fonts.load_font_data(std::fs::read(
             "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
