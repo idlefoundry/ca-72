@@ -114,3 +114,9 @@ play it in GarageBand or Logic, and record the tag, commit and hash here.
    `native-occlusion-capability` checks dispatch, default policy, version rejection,
    instance isolation and preservation of the standard GUI extension. Actual host
    visible, hidden and reopen checks remain separate from this unit test.
+
+8. **AUv2 forwards the host's offline render mode to CLAP.** The global
+   `kAudioUnitProperty_OfflineRender` maps to the CLAP render extension on the
+   AU property call, including before activation. Without this handoff the synth
+   could apply its real-time worker deadline during an AU bounce. The AU host
+   regression checks both transitions and re-initialisation at 96 kHz.

@@ -830,6 +830,32 @@ impl<V: Play> Pool<V> {
         threads: usize,
         deadline: Option<Instant>,
     ) -> [bool; MAX] {
+        self.play_with_clock(
+            list,
+            n,
+            ext,
+            rate,
+            mix,
+            pairs,
+            threads,
+            deadline,
+            Instant::now,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn play_with_clock(
+        &mut self,
+        list: &[usize],
+        n: usize,
+        ext: &[f64; CHUNK],
+        rate: f64,
+        mix: &Mix,
+        pairs: bool,
+        threads: usize,
+        deadline: Option<Instant>,
+        mut now: impl FnMut() -> Instant,
+    ) -> [bool; MAX] {
         let count = list.len().min(MAX);
         let mut played = [false; MAX];
         // Keep sharing until the full callback period ends (R-DROPOUTS). The deadline
@@ -837,7 +863,7 @@ impl<V: Play> Pool<V> {
         // and can shift its state relative to other voices. Finish outstanding work
         // even when this means that the host receives a late callback.
         let until = deadline.map(|d| self.grace.unwrap_or(d));
-        if self.threads.is_empty() || until.is_some_and(|end| Instant::now() >= end) {
+        if self.threads.is_empty() || until.is_some_and(|end| now() >= end) {
             for (ok, &slot) in played.iter_mut().zip(&list[..count]) {
                 if let Ok(mut p) = self.board.voices[slot].try_lock() {
                     p.play(n, ext, rate, mix);
@@ -912,7 +938,7 @@ impl<V: Play> Pool<V> {
                 if spin {
                     looks = looks.wrapping_add(1);
                     if looks.is_multiple_of(16) {
-                        spin = until.is_some_and(|end| Instant::now() < end);
+                        spin = until.is_some_and(|end| now() < end);
                     }
                     std::hint::spin_loop();
                 } else {
@@ -1485,6 +1511,8 @@ mod tests {
         /// it is set (5 s at most) rather than 2 ms, so a loaded system's late worker still
         /// takes a voice.
         elsewhere: Option<Arc<AtomicBool>>,
+        /// A simulated competing job holds the worker until the callback reaches its cutoff.
+        worker_stall: Option<Arc<AtomicBool>>,
         worker_delay: Duration,
     }
 
@@ -1518,6 +1546,11 @@ mod tests {
                 }
             } else if let Some(e) = &self.elsewhere {
                 e.store(true, Ordering::Release);
+                if let Some(gate) = &self.worker_stall {
+                    while !gate.load(Ordering::Acquire) {
+                        std::thread::yield_now();
+                    }
+                }
                 if !self.worker_delay.is_zero() {
                     std::thread::sleep(self.worker_delay);
                 }
@@ -1725,6 +1758,57 @@ mod tests {
         );
         assert!(claimed.load(Ordering::Acquire));
         assert_eq!(&played[..2], &[true; 2]);
+    }
+
+    /// Issue #53: a competing job stalls a claimed POLY voice through the 75% cutoff
+    /// of a 96 kHz callback. The caller must collect the voice before returning.
+    #[test]
+    fn a_contended_96_khz_callback_collects_its_claimed_voice() {
+        const RATE: f64 = 96_000.0;
+        const FRAMES: usize = 64;
+        let voices = fakes(2);
+        let claimed = Arc::new(AtomicBool::new(false));
+        let release = Arc::new(AtomicBool::new(false));
+        for voice in &voices {
+            let mut voice = voice.lock().unwrap();
+            voice.slow_on = Some(std::thread::current().id());
+            voice.elsewhere = Some(claimed.clone());
+            voice.worker_stall = Some(release.clone());
+        }
+        let mut pool = Pool::start(1, &voices, None).unwrap();
+        let start = Instant::now();
+        let period = Duration::from_secs_f64(FRAMES as f64 / RATE);
+        let cutoff = start + period.mul_f64(0.75);
+        pool.block(FRAMES, Some(start + period));
+        let mut entering = true;
+        let played = pool.play_with_clock(
+            &[0, 1],
+            FRAMES,
+            &EXT,
+            RATE,
+            &mix(),
+            false,
+            MAX,
+            Some(cutoff),
+            || {
+                if std::mem::take(&mut entering) {
+                    start
+                } else {
+                    release.store(true, Ordering::Release);
+                    cutoff
+                }
+            },
+        );
+        release.store(true, Ordering::Release);
+        assert!(
+            claimed.load(Ordering::Acquire),
+            "worker did not claim a voice"
+        );
+        assert_eq!(
+            &played[..2],
+            &[true; 2],
+            "returned with a missing voice run"
+        );
     }
 
     /// A worker held up between taking a voice and locking it, which locks it only after
