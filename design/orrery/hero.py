@@ -83,12 +83,23 @@ def material(name, color, metallic, rough, *, wear=None, grain=None, anisotropy=
     return mat
 
 
-def brushed_finish(name, color, low, high, axes, *, metal, rough, relief, transmission=0):
+def brushed_finish(name, color, low, high, axes, *, metal, rough, relief, transmission=0,
+                   brush_axis=None):
     """A part-local finish. Brush marks turn with each paddle rather than the faceplate."""
     mat = material(name, color, metal, rough, transmission=transmission)
     nodes = mat.node_tree.nodes
     link = mat.node_tree.links.new
     shader = nodes["Principled BSDF"]
+    if brush_axis is not None:
+        # Grain changes the direction of the highlight along the machined face.
+        # Rotate the tangent with the paddle so its reflection follows the throw.
+        tangent = nodes.new("ShaderNodeVectorTransform")
+        tangent.vector_type = "VECTOR"
+        tangent.convert_from = "OBJECT"
+        tangent.convert_to = "WORLD"
+        tangent.inputs["Vector"].default_value = brush_axis
+        link(tangent.outputs[0], shader.inputs["Tangent"])
+        shader.inputs["Anisotropic"].default_value = .46
     scale = nodes.new("ShaderNodeVectorMath")
     scale.operation = "MULTIPLY"
     scale.inputs[1].default_value = axes
@@ -717,10 +728,12 @@ if __name__ == "__main__":
     BONE.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = .14
     WHEEL_VELVET = material("Wheel welt / dark petrol velvet","101b1c",0,.93)
     WHEEL_VELVET.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = .12
-    PADDLE = brushed_finish("Drawn brass / rocker faces","947144","634a2b","a78355",
-                            (460,3400,560),metal=.87,rough=.58,relief=.00011)
-    PADDLE_VERTICAL = brushed_finish("Drawn brass / upright rocker faces","947144","634a2b","a78355",
-                                     (3400,460,560),metal=.87,rough=.58,relief=.00011)
+    PADDLE = brushed_finish("Drawn brass / rocker faces","94774b","896e44","a28656",
+                            (870,4600,620),metal=.93,rough=.46,relief=.000061,
+                            brush_axis=(1,0,0))
+    PADDLE_VERTICAL = brushed_finish("Drawn brass / upright rocker faces","94774b","896e44","a28656",
+                                     (4600,870,620),metal=.93,rough=.46,relief=.000061,
+                                     brush_axis=(0,1,0))
     PADDLE_EDGE = material("Rubbed brass edge","b18e5d",.91,.35)
     BADGE = brushed_finish("Blackened brass / engraved badge","24221c","201c18","393125",
                            (410,2700,600),metal=.77,rough=.56,relief=.00014)
