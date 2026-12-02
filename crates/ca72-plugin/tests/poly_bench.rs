@@ -207,3 +207,79 @@ fn realtime_voices_counts_once_within_the_range() {
     assert!(n <= 10, "{n}");
     assert_eq!(realtime_voices(48_000.0, 512, false, w), n);
 }
+
+// At 16 voices, a host runs two eight-voice instances on the same audio thread.
+// Keep both modes warm and alternate which one is measured first in each pair.
+#[test]
+#[ignore = "release-mode Envelope Snap CPU measurement"]
+fn envelope_snap_budget() {
+    const BLOCK: usize = 128;
+    const BLOCKS: usize = 96;
+    const RATE: f64 = 48_000.0;
+    const PAIRS: usize = 4;
+    for lo in [true, false] {
+        for voices in [1usize, 4, 8, 16] {
+            let instances = if voices == 16 { 2 } else { 1 };
+            let per_instance = voices / instances;
+            let mut modes = [None, Some(0.01)].map(|snap| {
+                (0..instances)
+                    .map(|i| {
+                        let mut controls = Controls {
+                            poly: voices != 1,
+                            voices: per_instance.max(2),
+                            potato: lo,
+                            auto_gain: false,
+                            ..Controls::default()
+                        };
+                        controls.panel.snap_min_ms = snap;
+                        let mut engine = Engine::new();
+                        engine.set(&controls);
+                        engine.prepare(RATE, 1 + i as u64);
+                        assert_eq!(engine.workers(), 0);
+                        engine
+                    })
+                    .collect::<Vec<_>>()
+            });
+            let cycle = |engines: &mut [Engine]| {
+                let (mut left, mut right) = ([0.0; BLOCK], [0.0; BLOCK]);
+                let mut peak = 0.0_f32;
+                for block in 0..BLOCKS {
+                    for (i, engine) in engines.iter_mut().enumerate() {
+                        if block == 0 || block == BLOCKS - 8 {
+                            for k in 0..per_instance {
+                                engine.event(Event::Note {
+                                    key: (45 + i * per_instance + k) as u8,
+                                    on: block == 0,
+                                });
+                            }
+                        }
+                        engine.render(&[], &mut left, &mut right);
+                        engine.end_block(BLOCK);
+                        peak = peak.max(left[BLOCK / 2].abs());
+                        if block == BLOCKS / 2 {
+                            assert_eq!(engine.sounding_mask().count_ones() as usize, per_instance);
+                        }
+                    }
+                }
+                assert!(peak.is_finite() && peak > 0.001);
+            };
+            for engines in &mut modes {
+                cycle(engines);
+            }
+            let mut elapsed = [Duration::ZERO; 2];
+            for pair in 0..PAIRS {
+                for mode in [pair % 2, 1 - pair % 2] {
+                    let started = Instant::now();
+                    cycle(&mut modes[mode]);
+                    elapsed[mode] += started.elapsed();
+                }
+            }
+            let budget = (BLOCK * BLOCKS * PAIRS) as f64 / RATE;
+            println!(
+                "SNAP_BENCH lo={lo} voices={voices} stock_ns={} snap_ns={} audio_s={budget}",
+                elapsed[0].as_nanos(),
+                elapsed[1].as_nanos()
+            );
+        }
+    }
+}
