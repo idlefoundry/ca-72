@@ -37,6 +37,29 @@ circuit's (board2.md, B2-3): C7 rests near -10 V and must charge past Q20's thre
 before the trigger fires. A unit whose Q20 emitter-base junction breaks down would rest
 higher and fire sooner. This is a candidate for the owner's comparison.
 
+## Monophonic glide
+
+With POLY off, the lowest held key determines the pitch target. Pressing a higher key
+while the lower one is held leaves the lower target in place. Releasing the lower key
+hands pitch over to the higher one after the modeled pitch-contact delay. Pressing a
+lower key during overlap changes the target at the press. The two closed contacts can
+introduce a small pitch offset.
+
+With GLIDE on, the keyboard CV also glides on a detached press. During the gap, the
+hold capacitor keeps the voltage it reached when the hold switch opened, even if the
+previous glide was still in progress. An upward and a downward move of the same
+interval can take different times because Board 2 charges and discharges toward
+different rails. A higher GLIDE setting increases the resistance and slows the move.
+The GLIDE switch bypasses the pot when off.
+
+`crates/ca72/tests/glide.rs` exercises this pitch path at 48 kHz in Potato, the
+plug-in's quality mode, using MIDI 45 with 50 or 57. It covers both directions,
+50 ms gaps and overlaps, GLIDE off and dial settings 3 and 5, and a release during
+glide. It measures keyboard CV independently of the contour outputs. The results
+characterize CA-72 and agree qualitatively with the Board 2 circuit description.
+Timing fidelity to a particular original Mini still requires a matched hardware
+capture. The model's pot taper and contact delay are assumptions A9 and A18.
+
 ## Tests
 
 `crates/ca72/tests/voice.rs` (no ngspice needed):
