@@ -2264,14 +2264,16 @@ pub(crate) fn put(dst: &mut Pixmap, src: &Pixmap, (x, y): (i32, i32), opacity: f
             for (d, s) in d.chunks_exact_mut(4).zip(s.chunks_exact(4)) {
                 let keep = 255 - s[3];
                 for j in 0..4 {
-                    d[j] = s[j] + mul255(d[j], keep);
+                    // Saturate: a resampled picture can carry a channel one count above
+                    // its alpha.
+                    d[j] = s[j].saturating_add(mul255(d[j], keep));
                 }
             }
         } else {
             for (d, s) in d.chunks_exact_mut(4).zip(s.chunks_exact(4)) {
                 let keep = 255 - mul255(s[3], o);
                 for j in 0..4 {
-                    d[j] = mul255(s[j], o) + mul255(d[j], keep);
+                    d[j] = mul255(s[j], o).saturating_add(mul255(d[j], keep));
                 }
             }
         }

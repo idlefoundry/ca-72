@@ -33,6 +33,7 @@ mod resizing;
 pub mod seats;
 pub mod settings;
 pub mod smooth;
+pub mod stage2;
 #[cfg(feature = "standalone-production")]
 pub mod standalone_error;
 #[cfg(feature = "standalone-production")]

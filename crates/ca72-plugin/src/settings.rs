@@ -36,6 +36,10 @@ pub struct Settings {
     /// `skin_pack`, with `skin` its base look (what an older CA-72, or this one without the
     /// pack, draws instead).
     pub pack: Option<PackId>,
+    /// A Stage 2 native-4K 3D theme drawn over the panel (`crate::stage2`), by its id: kept as
+    /// `stage2_theme`, with `skin` (and `skin_pack`) what is drawn without it. A built-in look
+    /// or a skin pack chosen clears it.
+    pub stage2: Option<crate::stage2::Theme>,
     /// How large the editor's lettering is printed, chosen with the same key: as the panel
     /// has it unless LARGE is chosen (the owner, 2026-10-15: "this is just SOME people, so I
     /// want it as an option, not as a general change"; decisions.md R-LETTERING). Kept as
@@ -140,6 +144,8 @@ pub enum Change {
     Skin(Skin),
     /// A skin pack's look, and its base look.
     Pack(PackId, Skin),
+    /// A Stage 2 3D theme drawn over the panel, or none.
+    Stage2(Option<crate::stage2::Theme>),
     Lettering(Lettering),
     TicksTitles(TicksTitles),
     Frequency(Law),
@@ -174,12 +180,19 @@ impl Change {
             Change::NoteRead => ("ultra_note_read", true.into()),
             Change::Skin(skin) => {
                 t.remove("skin_pack");
+                t.remove("stage2_theme");
                 ("skin", name(skin).into())
             }
             Change::Pack(id, base) => {
+                t.remove("stage2_theme");
                 t.insert("skin_pack".into(), id.as_str().into());
                 ("skin", name(base).into())
             }
+            Change::Stage2(None) => {
+                t.remove("stage2_theme");
+                return;
+            }
+            Change::Stage2(Some(theme)) => ("stage2_theme", theme.id().into()),
             Change::Lettering(Lettering::Standard) => ("lettering", "standard".into()),
             Change::Lettering(Lettering::Large) => ("lettering", "large".into()),
             Change::TicksTitles(TicksTitles::Standard) => ("ticks_and_titles", "standard".into()),
@@ -236,6 +249,7 @@ impl Default for Settings {
             ultra_note_read: false,
             skin: Skin::Worn,
             pack: None,
+            stage2: None,
             lettering: Lettering::Standard,
             ticks_titles: TicksTitles::Standard,
             frequency: Law::Semitones,
@@ -347,6 +361,10 @@ impl Settings {
                 .get("skin_pack")
                 .and_then(toml::Value::as_str)
                 .and_then(PackId::new),
+            stage2: t
+                .get("stage2_theme")
+                .and_then(toml::Value::as_str)
+                .and_then(crate::stage2::Theme::of_id),
             // (Anything but LARGE, the standard lettering.)
             lettering: match t.get("lettering").and_then(toml::Value::as_str) {
                 Some("large") => Lettering::Large,
@@ -401,11 +419,14 @@ impl Settings {
             Change::Skin(skin) => {
                 self.skin = skin;
                 self.pack = None;
+                self.stage2 = None;
             }
             Change::Pack(id, base) => {
                 self.skin = base;
                 self.pack = Some(id);
+                self.stage2 = None;
             }
+            Change::Stage2(theme) => self.stage2 = theme,
             Change::Lettering(lettering) => self.lettering = lettering,
             Change::TicksTitles(print) => self.ticks_titles = print,
             Change::Frequency(law) => self.frequency = law,
@@ -1337,6 +1358,7 @@ mod tests {
             ultra_note_read: true,
             skin: Skin::Drawn,
             pack: None,
+            stage2: None,
             lettering: Lettering::Large,
             ticks_titles: TicksTitles::Quiet,
             frequency: Law::Hardware,
@@ -1445,6 +1467,7 @@ mod tests {
                 ultra_note_read: true,
                 skin: Skin::Drawn,
                 pack: None,
+                stage2: None,
                 lettering: Lettering::Large,
                 ticks_titles: TicksTitles::Standard,
                 frequency: Law::Hardware,
@@ -1470,5 +1493,42 @@ mod tests {
             .filter(|n| n.ends_with(".tmp"))
             .collect();
         assert!(left.is_empty(), "temporary files left: {left:?}");
+    }
+
+    /// A Stage 2 3D theme is kept as `stage2_theme` and read back; a built-in look or a skin
+    /// pack chosen after clears it (in the file and in memory); an unknown id reads as none.
+    #[test]
+    fn stage2_theme_is_kept_and_cleared_by_another_look() {
+        use crate::stage2::Theme;
+        let dir = tempfile::tempdir().expect("folder");
+        let path = dir.path().join("settings.toml");
+        Settings::keep(&path, Change::Stage2(Some(Theme::PneumaticWorks))).expect("kept");
+        assert!(
+            std::fs::read_to_string(&path)
+                .unwrap()
+                .contains("stage2_theme = \"pneumatic-works\"")
+        );
+        assert_eq!(Settings::read(&path).stage2, Some(Theme::PneumaticWorks));
+        Settings::keep(&path, Change::Skin(Skin::Drawn)).expect("kept");
+        assert_eq!(Settings::read(&path).stage2, None);
+        Settings::keep(&path, Change::Stage2(Some(Theme::PneumaticWorks))).expect("kept");
+        let id = PackId::new("org.example.night-panel").expect("an id");
+        Settings::keep(&path, Change::Pack(id, Skin::Worn)).expect("kept");
+        assert_eq!(Settings::read(&path).stage2, None);
+        Settings::keep(&path, Change::Stage2(Some(Theme::PneumaticWorks))).expect("kept");
+        Settings::keep(&path, Change::Stage2(None)).expect("kept");
+        assert_eq!(Settings::read(&path).stage2, None);
+        std::fs::write(
+            &path,
+            "stage2_theme = \"../evil\"
+",
+        )
+        .expect("written");
+        assert_eq!(Settings::read(&path).stage2, None);
+        let mut s = Settings::default();
+        s.apply(Change::Stage2(Some(Theme::PneumaticWorks)));
+        assert_eq!(s.stage2, Some(Theme::PneumaticWorks));
+        s.apply(Change::Skin(Skin::Worn));
+        assert_eq!(s.stage2, None);
     }
 }

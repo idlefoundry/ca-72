@@ -1466,6 +1466,25 @@ thread_local! {
     static TEST_PACKS: std::cell::RefCell<Vec<Installed>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
+#[cfg(test)]
+thread_local! {
+    /// Whether the settings' menu lists the Stage 2 themes in a test (only the Stage 2 tests':
+    /// the others count the menu's rows as they were).
+    static TEST_STAGE2_MENU: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Whether the settings' menu lists the Stage 2 3D themes (`crate::stage2`).
+fn stage2_listed() -> bool {
+    #[cfg(test)]
+    {
+        TEST_STAGE2_MENU.with(std::cell::Cell::get)
+    }
+    #[cfg(not(test))]
+    {
+        true
+    }
+}
+
 /// The skin packs installed on this computer, each read and checked (in the tests, the test's).
 fn installed() -> Vec<Installed> {
     #[cfg(test)]
@@ -1575,6 +1594,11 @@ struct Editing {
     live_due: Option<Instant>,
     tempo_travel: f64,
     composed: Option<ca72_panel::Pixmap>,
+    /// A Stage 2 3D theme over the panel (`crate::stage2`), when one is chosen and could be
+    /// read, and whether it was over the frame last composed (a menu, a note or a typed value
+    /// over the panel shows the panel drawn under it instead).
+    stage2: Option<crate::stage2::Layer>,
+    stage2_shown: bool,
     /// Where the window's frame changed in the last `draw` that changed it (pixels: left,
     /// top, right, bottom), or none when it may have changed anywhere (decisions.md R58).
     damage: Option<Vec<[i32; 4]>>,
@@ -2001,6 +2025,8 @@ impl Editing {
             live_due: None,
             tempo_travel: 0.0,
             composed: None,
+            stage2: None,
+            stage2_shown: false,
             damage: None,
             resizing_window: false,
             panel_due: false,
@@ -2104,16 +2130,30 @@ impl Editing {
         let size = self.renderer.text_size() * MENU_TEXT;
         // The packs installed now (one may have been added since the editor opened).
         self.installed = installed();
-        let packs: Vec<(String, bool)> = self
+        let mut packs: Vec<(String, bool)> = self
             .installed
             .iter()
             .map(|p| (p.name.clone(), p.look.is_some()))
             .collect();
+        // (The Stage 2 3D themes after the installed packs, each usable where its folder is.)
+        if stage2_listed() {
+            packs.extend(
+                crate::stage2::Theme::ALL
+                    .iter()
+                    .map(|t| (t.menu_name().to_string(), t.dir().is_some())),
+            );
+        }
         let shown = &self.renderer.look().id;
-        let pack = self
-            .installed
-            .iter()
-            .position(|p| p.look.as_ref().is_some_and(|l| &l.id == shown));
+        let pack = match &self.stage2 {
+            Some(layer) => crate::stage2::Theme::ALL
+                .iter()
+                .position(|t| *t == layer.theme)
+                .map(|k| self.installed.len() + k),
+            None => self
+                .installed
+                .iter()
+                .position(|p| p.look.as_ref().is_some_and(|l| &l.id == shown)),
+        };
         let agents = self.agents_menu();
         self.learning.open_settings_menu(
             self.renderer.fonts(),
@@ -2162,6 +2202,7 @@ impl Editing {
             choose_panel(self.panel());
             self.panel_due = true;
         }
+        self.stage2_from_settings();
         self.meters.watchers.fetch_add(1, Ordering::Relaxed);
         let _ = self.meters.take_levels();
         self.motion = Motion::at(self.params.quality.value(), 0.0);
@@ -2200,6 +2241,7 @@ impl Editing {
     /// panel's renderer made again in it (its pictures decoded as it first draws).
     fn set_look(&mut self, skin: Skin) {
         self.keep_settings(Change::Skin(skin));
+        self.drop_stage2();
         let look = Look::of(skin);
         if self.renderer.look().id != look.id {
             self.draw_in(look);
@@ -2215,9 +2257,62 @@ impl Editing {
         if let Some(id) = PackId::new(&look.id) {
             self.keep_settings(Change::Pack(id, look.base));
         }
+        self.drop_stage2();
         if self.renderer.look().id != look.id {
             self.draw_in(look);
         }
+    }
+
+    /// Stage 2 3D theme `theme` drawn over the panel from now on, on this computer, or none
+    /// (`crate::stage2`): kept in the settings, never the session. A theme's base is the
+    /// built-in look chosen (a skin pack's look is left for it). A theme that cannot be read
+    /// leaves the built-in look drawn and the setting kept, as a missing skin pack does.
+    pub(crate) fn set_stage2(&mut self, theme: Option<crate::stage2::Theme>) {
+        let Some(theme) = theme else {
+            self.keep_settings(Change::Stage2(None));
+            self.drop_stage2();
+            return;
+        };
+        if self.settings.pack.is_some()
+            || self.renderer.look().id != Look::of(self.settings.skin).id
+        {
+            let skin = self.settings.skin;
+            self.set_look(skin);
+        }
+        self.keep_settings(Change::Stage2(Some(theme)));
+        if self.stage2.as_ref().map(|l| l.theme) != Some(theme) {
+            self.load_stage2(theme);
+        }
+    }
+
+    /// The Stage 2 theme the settings choose read, as the editor opens.
+    fn stage2_from_settings(&mut self) {
+        if let Some(theme) = self.settings.stage2 {
+            self.load_stage2(theme);
+        }
+    }
+
+    /// Theme `theme` read for the panel (on this, the editor's, thread): whether it could be.
+    fn load_stage2(&mut self, theme: crate::stage2::Theme) -> bool {
+        self.composed = None;
+        match crate::stage2::Layer::load(theme) {
+            Ok(layer) => {
+                self.stage2 = Some(layer);
+                true
+            }
+            Err(why) => {
+                nih_log!("The Stage 2 theme {} cannot be used: {why}", theme.id());
+                self.stage2 = None;
+                false
+            }
+        }
+    }
+
+    fn drop_stage2(&mut self) {
+        if self.stage2.take().is_some() {
+            self.composed = None;
+        }
+        self.stage2_shown = false;
     }
 
     /// The panel's renderer made again in `look` (its pictures decoded as it first draws).
@@ -2606,6 +2701,17 @@ impl Editing {
             }
             if y >= DRAWER_TOP {
                 return None;
+            }
+        }
+        // (A Stage 2 theme's face over the panel: its controls where it draws them.)
+        if let Some(layer) = &self.stage2 {
+            match layer.hit(x, y) {
+                crate::stage2::Hit::Outside => {}
+                crate::stage2::Hit::Miss => return None,
+                crate::stage2::Hit::Target(t) => {
+                    return Some(t)
+                        .filter(|t| !matches!(t, Target::Control(i) if self.off_panel(*i)));
+                }
             }
         }
         // (The macros' knobs while they show, in the wheels' place: decisions.md R-MACROS.)
@@ -3751,7 +3857,11 @@ impl Editing {
                 return;
             }
             Pressed::Pack(i) => {
-                self.set_pack(i);
+                if let Some(k) = i.checked_sub(self.installed.len()) {
+                    self.set_stage2(crate::stage2::Theme::ALL.get(k).copied());
+                } else {
+                    self.set_pack(i);
+                }
                 return;
             }
             Pressed::Lettering(lettering) => {
@@ -4464,7 +4574,12 @@ impl Editing {
                 Target::Legend(_, k) if variable => Some(interact::continuous_legend(k)),
                 Target::Legend(_, k) => Some(k as f64 / 5.0),
                 _ => {
-                    let (cx, cy) = placed.centre();
+                    // (Where a Stage 2 theme's face draws it, while one is shown.)
+                    let (cx, cy) = self
+                        .stage2
+                        .as_ref()
+                        .and_then(|l| l.centre_of(d.control))
+                        .unwrap_or_else(|| placed.centre());
                     let (x, y) = self.in_drawing(d.from);
                     if variable {
                         Some(interact::continuous_click(v, x - cx))
@@ -5362,7 +5477,23 @@ impl Editing {
         let drawer = k > 0.0
             && (self.drawer.render(&self.browser.drawer) || self.browser.sliding() || moved);
         let shut = k <= 0.0 && moved;
+        // A Stage 2 theme's face: the controls' values from the scene, composited and scaled
+        // where they changed (this thread's work alone: the audio thread never sees it).
+        let stage2_shown = self.stage2.is_some()
+            && self.scene.menu.is_none()
+            && self.scene.note.is_none()
+            && self.scene.entry.is_none();
+        let mut stage2 = false;
+        if let Some(layer) = &mut self.stage2 {
+            layer.sync(&self.scene);
+            stage2 = layer.render(self.physical_width);
+        }
+        if stage2_shown != self.stage2_shown {
+            self.stage2_shown = stage2_shown;
+            self.composed = None;
+        }
         if !(panel
+            || stage2
             || strip
             || drawer
             || shut
@@ -5463,6 +5594,19 @@ impl Editing {
             expanded,
             (self.physical_width, height),
         );
+        if stage2_shown
+            && let Some(layer) = &self.stage2
+            && let Some(frame) = &mut self.composed
+        {
+            let top = -self.renderer.top_px();
+            layer.paint(frame, top);
+            if let Some(places) = &mut self.damage {
+                let left = layer.left_px(frame.width());
+                for &[x0, y0, x1, y1] in layer.changed() {
+                    places.push([x0 + left, y0 + top, x1 + left, y1 + top]);
+                }
+            }
+        }
         #[cfg(feature = "standalone-production")]
         if let Some(dialog) = &self.standalone_dialog
             && let Some(frame) = &mut self.composed
@@ -7328,6 +7472,7 @@ fn power_switched(on: bool, power: bool, bypass: bool) -> (Option<bool>, Option<
 mod tests {
     mod fx_pins;
     mod readability;
+    mod stage2;
     use std::sync::Mutex;
 
     use baseview::Point;
