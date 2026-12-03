@@ -13,7 +13,7 @@ DESIGN = ROOT / "design"
 PANEL = ROOT / "crates/ca72-panel/src"
 PLUGIN = ROOT / "crates/ca72-plugin/src"
 STOCK = Path.home() / "plugin-ui-themes/inputs/inventories/ca-72-stock-453.toml"
-BASE = "a561a27e135c699823a4360534b3fca5af26348a"
+BASE = "bd7f5ad8082c73f67ca5702effa574dd42316102"
 SUPPLEMENT = "f331211ce11287a8e90c4cb59b9ad7a7250ec340"
 WIDTH, HEIGHT, TOP, COMPACT = 3108, 1775, 130, 1041
 
