@@ -152,6 +152,10 @@ fn the_engine_neither_allocates_nor_frees_while_it_plays() {
         if b.is_multiple_of(131) {
             e.event(Event::AllNotesOff);
         }
+        // Exercise the hard host reset and the first render after it at HI and ULTRA.
+        if matches!(b % 200, 13 | 187) {
+            e.reset();
+        }
         hush(&mut e, b);
         // Every kind of control: knobs, switches, selectors, the output and bend range, and
         // QUALITY's ULTRA (the circuit's model with High Fidelity numerics) on and off.

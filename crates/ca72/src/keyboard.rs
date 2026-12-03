@@ -221,8 +221,9 @@ const PREDICT_LIMIT: f64 = 0.05;
 const STEP_ITERATIONS: usize = 16;
 const FAST_V: f64 = 1e-3;
 
+crate::reusable_clone::reusable_clone! {
 /// The keyboard circuit.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct Keyboard {
     pub circuit: KeyboardCircuit,
     net: Circuit,
@@ -258,6 +259,7 @@ pub struct Keyboard {
     /// even so (the output then holds): tests require none.
     pub subdivided: usize,
     pub failed: usize,
+}
 }
 
 impl KeyboardCircuit {

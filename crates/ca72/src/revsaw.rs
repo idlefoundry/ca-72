@@ -90,8 +90,9 @@ struct Plain {
 /// [`Plain`]'s Newton steps stop below this, V.
 const PLAIN_TOL: f64 = 1e-9;
 
+crate::reusable_clone::reusable_clone! {
 /// The stage.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct RevSaw {
     pub circuit: RevSawCircuit,
     net: Circuit,
@@ -105,6 +106,7 @@ pub struct RevSaw {
     /// Samples whose Newton iterations failed even at a sixteenth of the step (the outputs
     /// then hold): tests require none.
     pub failed: usize,
+}
 }
 
 impl RevSaw {

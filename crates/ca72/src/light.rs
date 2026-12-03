@@ -1447,8 +1447,9 @@ struct Setting {
     contours: [ContourLaw; 2],
 }
 
+crate::reusable_clone::reusable_clone! {
 /// Potato mode's voice.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct Light {
     rate: f64,
     /// MOD's share of CONTINUOUS's travel (onward), the last sample's ([`Light::probe_shape_mod`]).
@@ -1584,6 +1585,7 @@ pub struct Light {
     drive_top: f32,
     ring_lift: f32,
     limit: (f32, f32, f32),
+}
 }
 
 /// Oscillator `o`'s pitch offset from its key on panel `p`, semitones: its RANGE, its

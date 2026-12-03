@@ -3,13 +3,15 @@
 //! its frequency response, and its discretisation by the trapezoidal rule for one input
 //! (x1 = A x0 + B (u0 + u1)): a fixed matrix update per step.
 
+crate::reusable_clone::reusable_clone! {
 /// A small-signal model: G, C (row-major, n x n) and the input's column.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct SmallSignal {
     pub n: usize,
     pub g: Vec<f64>,
     pub c: Vec<f64>,
     pub g_in: Vec<f64>,
+}
 }
 
 /// Solves `m x = rhs` in place for a dense n x n system (partial pivoting); `m` is
@@ -121,9 +123,10 @@ impl SmallSignal {
     }
 }
 
+crate::reusable_clone::reusable_clone! {
 /// A discretised linear circuit: its state is the solved nodes' deviations from the
 /// operating point.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct Discrete {
     n: usize,
     a: Vec<f64>,
@@ -134,6 +137,7 @@ pub struct Discrete {
     h: f64,
     /// Scratch for [`Discrete::rebuild`]: three n x n matrices.
     work: Vec<f64>,
+}
 }
 
 impl Discrete {

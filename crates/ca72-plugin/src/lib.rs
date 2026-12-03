@@ -956,15 +956,15 @@ impl Plugin for Ca72 {
     fn reset(&mut self) {
         self.preset_actions.cancel();
         self.clear_note_sources();
-        self.arp.clear();
+        self.arp = Arp::new(self.params.seed());
+        self.played = velocity::Played::default();
         self.timed_clock.clear();
         self.smooth.land(&self.params);
         self.preset_held.fill(false);
         self.preset_notes.fill(false);
         self.engine.set(&self.params.controls());
-        self.engine.release_all();
-        self.expressions.reset_controllers();
-        self.engine.event(Event::ResetControllers);
+        self.expressions.reset();
+        self.engine.reset();
     }
 
     fn process(

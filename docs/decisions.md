@@ -18590,3 +18590,14 @@ US mapping. On Windows the active layout supplies the fallback translation.
 Headless tests exercise the VST3 view callback, X11 key events, the Windows translation
 fallback, and the editor's save and rename workflows. The preset list is read back from disk
 and checked for the typed case. The reports' host behavior still needs a real session.
+
+## R-HOST-RESET. Discard voice and output history on host reset
+
+The CLAP reset callback released the keys and let their contours run out. The latency
+alignment ring also held samples rendered before the reset. At LO with seed 51826, note 57
+and 48 kHz, the first sample after reset was -0.02097258 on both channels. A freshly loaded
+instance at the same settings returned zero on both channels.
+
+The engine clears the output ring and resamplers at reset. Each slot restores its voices
+from prepared state before taking a note or producing audio again. The restore reuses
+the voices' storage and reapplies the current panel and session seed.
