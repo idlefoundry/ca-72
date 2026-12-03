@@ -962,7 +962,7 @@ impl Plugin for Ca72 {
         self.preset_held.fill(false);
         self.preset_notes.fill(false);
         self.engine.set(&self.params.controls());
-        self.engine.release_all();
+        self.engine.reset_audio();
         self.expressions.reset_controllers();
         self.engine.event(Event::ResetControllers);
     }
@@ -1484,6 +1484,32 @@ mod tests {
                 "external standalone panic clears local input too"
             );
             adapter.deactivate();
+        }
+    }
+
+    #[test]
+    fn a_host_reset_clears_sounding_audio_before_the_next_block() {
+        for poly in [false, true] {
+            let mut p = initialised(poly);
+            let mut c = hostless(&p);
+            c.push_event(note(0, 0, 60, true));
+            for _ in 0..8 {
+                block(&mut p, &mut c, 128);
+            }
+            let before = block(&mut p, &mut c, 128);
+            assert!(before.iter().any(|sample| sample.abs() > 1e-3));
+            p.reset();
+            let after = block(&mut p, &mut c, 128);
+            assert!(
+                after.iter().all(|sample| sample.abs() < 1e-4),
+                "audio from before a host reset, POLY={poly}"
+            );
+            c.push_event(note(0, 0, 60, true));
+            for _ in 0..8 {
+                block(&mut p, &mut c, 128);
+            }
+            let fresh = block(&mut p, &mut c, 128);
+            assert!(fresh.iter().any(|sample| sample.abs() > 1e-3));
         }
     }
 
