@@ -256,6 +256,7 @@ pub struct Vco {
     pub table_on: bool,
     /// Last table lookup, keyed by the exact drive, trims and temperature.
     table_last: Option<([u64; 4], (f64, f64))>,
+    precise_last: Option<(ExpoCircuit, [u64; 2], (f64, f64))>,
     // State.
     v: f64,
     hold_left: f64,
@@ -327,6 +328,7 @@ impl Vco {
             table: None,
             table_on: false,
             table_last: None,
+            precise_last: None,
             dec_other: [
                 Decimator::for_oscillators(oversample),
                 Decimator::for_oscillators(oversample),
@@ -373,6 +375,7 @@ impl Vco {
             crate::shared::Shared::new();
         let (expo, celsius) = (self.expo, self.celsius);
         self.table_last = None;
+        self.precise_last = None;
         self.table = Some(TABLES.get((expo, celsius.to_bits()), || {
             ConverterTable::new(&expo, celsius)
         }));
@@ -502,6 +505,16 @@ impl Vco {
     /// summing junction (see [`ExpoCircuit::input_current`]), and the rectangle's width
     /// bias in volts (0, -1.5 or -2.5 from the waveform switch).
     pub fn tick(&mut self, i_in: f64, width: f64) -> VcoOut {
+        self.tick_with_table::<false>(i_in, width)
+    }
+
+    /// High Fidelity tick for a voice. It reads only the outputs selected by
+    /// the voice's current shape, while continuing to feed every decimator.
+    pub(crate) fn tick_precise(&mut self, i_in: f64, width: f64) -> VcoOut {
+        self.tick_with_table::<true>(i_in, width)
+    }
+
+    fn tick_with_table<const PRECISE: bool>(&mut self, i_in: f64, width: f64) -> VcoOut {
         // The timing current is linear in the ramp voltage (the Early effect, amplified a
         // little by R42's feedback): I(v) = i0 + b v, from the converter at 0 V and -4 V.
         let key = (
@@ -511,7 +524,21 @@ impl Vco {
         );
         // (Potato: from the converter's table, where it has the drive; the solves' cache
         // looked in only without it.)
-        let from_table = if self.table_on {
+        let from_table = if PRECISE {
+            let key = [i_in.to_bits(), self.celsius.to_bits()];
+            match self.precise_last {
+                Some((expo, k, value)) if k == key && expo == self.expo => Some(value),
+                _ => {
+                    let u = self.expo.drive_u(i_in, self.celsius);
+                    let value = self
+                        .table
+                        .as_ref()
+                        .and_then(|t| t.lookup_precise(&self.expo, self.celsius, u));
+                    self.precise_last = value.map(|v| (self.expo, key, v));
+                    value
+                }
+            }
+        } else if self.table_on {
             let u = self.expo.drive_u(i_in, self.celsius);
             let key = [
                 u.to_bits(),
@@ -573,7 +600,7 @@ impl Vco {
         };
         self.guess = Some(top);
         let b = (top - bottom) / 4.0;
-        self.tick_current(top, b, width)
+        self.tick_net::<PRECISE>(top - self.core.i_leak, b, width)
     }
 
     /// The last sample's timing current with the ramp at 0 V, A: the converter's output,
@@ -593,7 +620,7 @@ impl Vco {
     /// One output sample for a timing current given directly: `i0` at a ramp of 0 V and its
     /// slope `b` per volt (the Early effect). [`Vco::tick`] computes them from the inputs.
     pub fn tick_current(&mut self, i0: f64, b: f64, width: f64) -> VcoOut {
-        self.tick_net(i0 - self.core.i_leak, b, width)
+        self.tick_net::<false>(i0 - self.core.i_leak, b, width)
     }
 
     /// One output sample of the oscillator held to a clock (decisions.md R-OSC-TIMED): its
@@ -644,7 +671,7 @@ impl Vco {
         let b = TIMED_EARLY * a;
         self.guess = Some(a + self.core.i_leak);
         self.timed_delay = self.core.delay_at((a + b * self.core.v_threshold) / c);
-        self.tick_net(a, b, width)
+        self.tick_net::<false>(a, b, width)
     }
 
     /// How far down its ramp the voltage `v` is in a timed ramp's time from the top: the log
@@ -700,7 +727,7 @@ impl Vco {
 
     /// One output sample for the ramp's net current `a` at 0 V (the timing current less the
     /// leakage) and its slope `b` a volt.
-    fn tick_net(&mut self, a: f64, b: f64, width: f64) -> VcoOut {
+    fn tick_net<const SELECT: bool>(&mut self, a: f64, b: f64, width: f64) -> VcoOut {
         let c = self.core.c1 + self.core.c_par;
         let sh = self.shaper;
         let (fall_buf, rise_buf) = self.rect_thresholds(width);
@@ -715,9 +742,11 @@ impl Vco {
         }
         self.last_width = width;
         let mut out = VcoOut::default();
+        // Each complete substep has the same duration and timing current.
+        let decay = crate::ulp::exp(-b * self.dt / c);
         for k in 0..self.oversample {
             self.sub = k;
-            self.step(a, b, c, v_fall, rise_buf);
+            self.step(a, b, c, v_fall, rise_buf, decay);
             let buf = sh.buf_gain * self.v + sh.buf_offset;
             let level = if self.rect_is_low {
                 sh.rect_low
@@ -727,13 +756,13 @@ impl Vco {
             let s = self.saw.push(sh.saw_ratio * buf);
             let t = self.tri.push(triangle(buf));
             let r = self.rect.push(level);
-            if let Some(v) = self.dec[0].push(s) {
+            if let Some(v) = self.dec[0].push_output(s, !SELECT || self.outputs[0]) {
                 out.saw = v;
             }
-            if let Some(v) = self.dec[1].push(t) {
+            if let Some(v) = self.dec[1].push_output(t, !SELECT || self.outputs[1]) {
                 out.tri = v;
             }
-            if let Some(v) = self.dec[2].push(r) {
+            if let Some(v) = self.dec[2].push_output(r, !SELECT || self.outputs[2]) {
                 out.rect = v;
             }
         }
@@ -744,12 +773,19 @@ impl Vco {
     /// One oversampled step: the ramp (C dv/dt = -(a + b v)) and its events, taken in
     /// time order: the threshold, the reset after the comparator's delay, the end of the
     /// hold, the ramp passing the rectangle's threshold, and the rectangle's delayed edges.
-    fn step(&mut self, a: f64, b: f64, c: f64, v_fall: f64, rise_buf: f64) {
+    fn step(&mut self, a: f64, b: f64, c: f64, v_fall: f64, rise_buf: f64, decay: f64) {
         let dt = self.dt;
         let mut t = 0.0;
         // v(t) = -A + (v0 + A) e^(-b t / C), A = a / b.
         let big_a = a / b;
-        let advance = |v: f64, h: f64| -big_a + (v + big_a) * crate::ulp::exp(-b * h / c);
+        let advance = |v: f64, h: f64| {
+            let scale = if h == dt {
+                decay
+            } else {
+                crate::ulp::exp(-b * h / c)
+            };
+            -big_a + (v + big_a) * scale
+        };
         let cross = |v0: f64, v1: f64| (c / b) * crate::ulp::log((v0 + big_a) / (v1 + big_a));
         let th = self.core.v_threshold;
         loop {
@@ -798,7 +834,11 @@ impl Vco {
             }
             // Move everything to it.
             if !holding {
-                self.v = advance(self.v, next);
+                self.v = if which == 0 {
+                    v_end
+                } else {
+                    advance(self.v, next)
+                };
             }
             self.hold_left = (self.hold_left - next).max(0.0);
             for x in [&mut self.reset_in, &mut self.rise_in, &mut self.fall_in]

@@ -162,16 +162,38 @@ pub fn degenerated_warm(a: f64, b: f64, two_vt: f64, w: &mut PairWarm) -> (f64, 
 /// [`degenerated_warm`] to a relative tolerance `tol` of its Newton step (Potato's
 /// looser).
 pub fn degenerated_warm_to(a: f64, b: f64, two_vt: f64, w: &mut PairWarm, tol: f64) -> (f64, f64) {
+    degenerated_warm_scaled(a, b, w, tol, |x| x / two_vt)
+}
+
+/// High Fidelity uses the same warm solve with the inverse thermal voltage
+/// shared by all evaluations of this junction in the ladder step.
+pub(crate) fn degenerated_warm_recip(
+    a: f64,
+    b: f64,
+    inv_two_vt: f64,
+    w: &mut PairWarm,
+) -> (f64, f64) {
+    degenerated_warm_scaled(a, b, w, 1e-15, |x| x * inv_two_vt)
+}
+
+#[inline]
+fn degenerated_warm_scaled(
+    a: f64,
+    b: f64,
+    w: &mut PairWarm,
+    tol: f64,
+    scale: impl Fn(f64) -> f64,
+) -> (f64, f64) {
     let mut x = if w.z.is_finite() {
         w.z
     } else {
-        a / (1.0 + b / two_vt)
+        a / (1.0 + scale(b))
     };
     let mut t = 0.0;
     let mut last = 0.0;
     for _ in 0..8 {
-        t = w.tanh(x / two_vt);
-        last = (x + b * t - a) / (1.0 + b * (1.0 - t * t) / two_vt);
+        t = w.tanh(scale(x));
+        last = (x + b * t - a) / (1.0 + scale(b * (1.0 - t * t)));
         x -= last;
         if last.abs() <= tol * (1.0 + a.abs()) {
             break;
@@ -182,11 +204,11 @@ pub fn degenerated_warm_to(a: f64, b: f64, two_vt: f64, w: &mut PairWarm, tol: f
     }
     w.z = x;
     let t = if last.abs() <= 1e-12 * (1.0 + a.abs()) {
-        t - (1.0 - t * t) * last / two_vt
+        t - scale((1.0 - t * t) * last)
     } else {
-        w.tanh(x / two_vt)
+        w.tanh(scale(x))
     };
-    let s = (1.0 - t * t) / two_vt;
+    let s = scale(1.0 - t * t);
     (t, s / (1.0 + b * s))
 }
 
