@@ -105,7 +105,7 @@ on = "right"
 
 [[control]]
 param = "ext_volume"
-at = [1340, 708]
+at = [1340, 680]
 
 [[control]]
 param = "ext_on"
@@ -389,7 +389,7 @@ size = 16
 
 [[text]]
 text = "NOISE"
-at = [1035, 784]
+at = [1035, 776]
 size = 19
 
 [[text]]
