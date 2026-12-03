@@ -1,6 +1,7 @@
 """Common geometry and legends for the proof and Cycles concept."""
 from dataclasses import dataclass
 import json
+import os
 from math import cos, radians, sin
 from pathlib import Path
 import tomllib
@@ -13,7 +14,8 @@ SPEC = json.loads((DESIGN / "spec.json").read_text())
 WIDTH, HEIGHT = SPEC["panel"]
 CONTROLS = tomllib.loads((DESIGN / "controls.toml").read_text())["controls"]
 LABEL_FONT = ROOT / "third_party/urw-gothic/URWGothic-Demi.otf"
-TITLE_FONT = Path("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf")
+# Debian/Ubuntu fonts-dejavu path; hosts without it can point PNEUMATIC_TITLE_FONT at the same file.
+TITLE_FONT = Path(os.environ.get("PNEUMATIC_TITLE_FONT", "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"))
 SURFACES = {c["surface"] for c in CONTROLS}
 PRIMARY = {"upper", "standalone", "rail", "window"}
 DRAWERS = {"presets","preset_list","preset_edit","settings","settings_submenu",
