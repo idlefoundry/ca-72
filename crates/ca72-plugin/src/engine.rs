@@ -580,6 +580,8 @@ impl PolyKey {
 #[derive(Debug)]
 struct Slot {
     play: Shared,
+    /// A host reset is applied before the slot next plays or receives a key.
+    reset_pending: bool,
     note: u8,
     gate: bool,
     /// The gate the voice saw at its last sample, and a one-sample drop pending (a new note
@@ -611,6 +613,29 @@ struct Slot {
 }
 
 impl Slot {
+    fn new(play: Shared) -> Slot {
+        Slot {
+            play,
+            reset_pending: false,
+            note: 0,
+            gate: false,
+            shown: false,
+            drop: false,
+            age: 0,
+            active: false,
+            peak: 0.0,
+            heard: 0.0,
+            span: 0,
+            lift: false,
+            notes: [(0, false); 32],
+            pending: 0,
+            rest: false,
+            expression: Expression::NONE,
+            fresh: false,
+            velocity: Velocity::new(),
+        }
+    }
+
     /// The run's gate, note and drop to its voice. A drop it was given for a run it did not
     /// play (a worker late, the run closed before it began) stays with it for its next.
     fn hand(&self, p: &mut Playing) {
@@ -678,6 +703,14 @@ fn made_twin(rate: f64, seed: u64, k: usize) -> Box<Twin> {
         live: false,
         quiet: 0,
     })
+}
+
+/// Pristine voice states, prepared off the audio thread. They can reset any slot
+/// repeatedly, even while the helper is replenishing the All Sound Off spares.
+#[derive(Debug)]
+struct VoicePrototype {
+    circuit: Voice,
+    light: Light,
 }
 
 /// A voice as it plays: the voice, its character and its key, and a run's gate, note and
@@ -965,6 +998,34 @@ struct Lane {
 }
 
 impl Playing {
+    fn reset(&mut self, prototype: &VoicePrototype, seed: u64, k: usize) {
+        let twin = k + POLY_VOICES.2;
+        for (voice, light, character, slot) in [
+            (&mut self.voice, &mut self.light, &mut self.character, k),
+            (
+                &mut self.twin.voice,
+                &mut self.twin.light,
+                &mut self.twin.character,
+                twin,
+            ),
+        ] {
+            voice.reset_from_prototype(&prototype.circuit);
+            light.clone_from(&prototype.light);
+            seeded(voice, seed, slot);
+            light_seeded(light, seed, slot);
+            *character = Character::new(voice_seed(seed, slot), slot, 3, ENTROPY_KNOBS);
+        }
+        self.key.rest();
+        self.twin.key.rest();
+        (self.gate, self.note, self.drop) = (false, 0, false);
+        (self.broken, self.closed, self.split_now) = (false, false, false);
+        (self.pan, self.turn, self.peak) = (None, None, 0.0);
+        self.out.fill([0.0; CHUNK]);
+        (self.twin.live, self.twin.quiet, self.twin.pan) = (false, 0, None);
+        self.expressed = Expressed::default();
+        self.sweep = Sweep::default();
+    }
+
     /// A run of `n` samples with `ext` at EXTERNAL INPUT: its key moved on a sample at a time
     /// (the drop at the first), its character's offsets and its place; with DOUBLE its twin
     /// too; the samples in `out`, the peak in `peak`. A sample that is not finite marks the
@@ -1706,6 +1767,7 @@ fn fill(place: &Mutex<Spare>, rate: f64, wanted: impl Fn(&Spare) -> bool) {
 #[derive(Debug)]
 pub struct Engine {
     slots: Vec<Slot>,
+    prototype: Option<Box<VoicePrototype>>,
     /// Each voice's output's peak over the last block (the editor's drops and lamps follow
     /// them; each slot's peak is kept anyway, for knowing when its voice falls silent).
     levels: [f32; LEVELS],
@@ -1890,6 +1952,7 @@ impl Engine {
         let controls = Controls::default();
         Engine {
             slots: Vec::new(),
+            prototype: None,
             levels: [0.0; LEVELS],
             rest: Rest::default(),
             over: None,
@@ -2061,6 +2124,10 @@ impl Engine {
             down: [Decimator::new(factor), Decimator::new(factor)],
         });
         let voice_rate = rate * factor as f64;
+        self.prototype = Some(Box::new(VoicePrototype {
+            circuit: Voice::prototype(voice_rate),
+            light: Light::new(voice_rate),
+        }));
         self.glide = glide_share(voice_rate);
         self.turn_glide = 1.0 - (-1.0 / (TURN_GLIDE * voice_rate)).exp();
         (self.auto_now, self.auto_share) = (self.auto, glide_share(rate));
@@ -2070,8 +2137,8 @@ impl Engine {
             c.set_rate(voice_rate);
         }
         self.slots = (0..POLY_VOICES.2)
-            .map(|k| Slot {
-                play: Arc::new(Mutex::new(Playing {
+            .map(|k| {
+                let play = Arc::new(Mutex::new(Playing {
                     voice: made_voice(voice_rate, seed, k),
                     light: made_light(voice_rate, seed, k),
                     potato: false,
@@ -2095,23 +2162,8 @@ impl Engine {
                     split_runs: 0,
                     expressed: Expressed::default(),
                     sweep: Sweep::default(),
-                })),
-                note: 0,
-                gate: false,
-                shown: false,
-                drop: false,
-                age: 0,
-                active: false,
-                peak: 0.0,
-                heard: 0.0,
-                span: 0,
-                lift: false,
-                notes: [(0, false); 32],
-                pending: 0,
-                rest: false,
-                expression: Expression::NONE,
-                fresh: false,
-                velocity: Velocity::new(),
+                }));
+                Slot::new(play)
             })
             .collect();
         // (Each voice's lock taken once here, off the audio thread: on macOS the standard
@@ -2617,8 +2669,18 @@ impl Engine {
     /// instruments.
     fn one_note(&mut self, key: i32, on: bool) {
         for k in 0..self.instruments().max(1) {
+            let play = self.slots[k].play.clone();
+            let played = if let Ok(mut p) = play.try_lock() {
+                if self.slots[k].reset_pending {
+                    self.bring_up(k, &mut p);
+                }
+                p.note(key, on);
+                true
+            } else {
+                false
+            };
             let s = &mut self.slots[k];
-            if with_voice(s, |p| p.note(key, on)).is_none() && s.pending < s.notes.len() {
+            if !played && s.pending < s.notes.len() {
                 s.notes[s.pending] = (key, on);
                 s.pending += 1;
             }
@@ -3061,10 +3123,54 @@ impl Engine {
             .min(self.slots.len())
     }
 
+    /// Immediately discard processing history for a host reset. Each slot restores
+    /// its DSP state before it is next used, under the same lock that guards rendering.
+    pub fn reset(&mut self) {
+        self.held.fill(false);
+        self.keys.fill(Expression::NONE);
+        self.pressed.fill(0);
+        self.velocities.fill(Velocity::FULL);
+        (self.counter, self.presses, self.sounding) = (0, 0, None);
+        (self.bend, self.modulation, self.pressure, self.timbre) = (0.0, 0.0, 0.0, 0.0);
+        (self.velocity, self.last_velocity) = (Velocity::new(), 0.0);
+        (self.turn, self.restart) = (0, false);
+        for slot in &mut self.slots {
+            *slot = Slot::new(slot.play.clone());
+            slot.reset_pending = true;
+        }
+        self.rest.wake();
+        self.line_up.clear();
+        if let Some(over) = &mut self.over {
+            over.up.reset();
+            over.down.iter_mut().for_each(Decimator::reset);
+        }
+        self.levels.fill(0.0);
+        self.lamp = 0.0;
+        (self.hush, self.hush_waited) = (false, 0);
+        self.fade = f64::from(self.base.power);
+        (self.since, self.cursor, self.played, self.block_from) = (0.0, 0.0, 0, 0);
+        if self.rate > 0.0 {
+            self.position = Position::start(crate::timed::FALLBACK_TEMPO, self.rate);
+        }
+        *self.bank = crate::lfo::Bank::default();
+        self.lfo_dt = 0.0;
+        self.ahead.on = false;
+        self.fx.clear();
+        let base = self.base;
+        let controls = if base.lfo.active() {
+            let values = base
+                .lfo
+                .source_values(&self.bank.shared_values, self.velocity.now);
+            base.lfo.modulated(&base, &values)
+        } else {
+            base
+        };
+        self.take(&controls, true);
+        self.auto_now = self.auto;
+    }
+
     /// Every held key released (the contours then run out as the DECAY switch has them), and
-    /// the one instrument's pattern started again from the first place (decisions.md
-    /// R62): the host resets the plug-in, and sends All Notes Off as its transport
-    /// stops, so that a part plays and renders its places alike each time.
+    /// the one instrument's pattern started again from the first place (decisions.md R62).
     pub fn release_all(&mut self) {
         self.rest.wake();
         for key in 0..self.held.len() {
@@ -3466,7 +3572,12 @@ impl Engine {
     /// if it broke ([`Engine::restore`]), the panel, its key lifted and the one instrument's
     /// keys.
     fn bring_up(&mut self, k: usize, p: &mut Playing) {
-        if p.broken {
+        if std::mem::take(&mut self.slots[k].reset_pending) {
+            if let Some(prototype) = &self.prototype {
+                p.reset(prototype, self.seed, k);
+            }
+            self.voice_panel(k, p, &self.panel());
+        } else if p.broken {
             self.restore(k, p);
         }
         // (The panel before the keys: DOUBLE's, which the twin takes keys by.)
@@ -3656,6 +3767,7 @@ impl Engine {
             let state = self
                 .slots
                 .first()
+                .filter(|s| !s.reset_pending)
                 .and_then(|s| with_voice(s, |p| slow_state(p)));
             self.rest.after(state.flatten(), len);
         }
@@ -3675,7 +3787,9 @@ impl Engine {
                 let twin = p.twin.voice.take_overload_peak();
                 p.voice.take_overload_peak().max(twin)
             };
-            if let Some(p) = with_voice(s, overload) {
+            if !s.reset_pending
+                && let Some(p) = with_voice(s, overload)
+            {
                 peak = peak.max(p);
             }
             (s.heard, s.span) = (s.heard.max(s.peak), s.span + len);
@@ -3827,9 +3941,10 @@ impl Engine {
     fn apply(&mut self) {
         self.panel_gen = self.panel_gen.wrapping_add(1);
         let p = self.panel();
-        for k in 0..self.slots.len() {
-            let play = self.slots[k].play.clone();
-            if let Ok(mut v) = play.try_lock() {
+        for (k, s) in self.slots.iter().enumerate() {
+            if !s.reset_pending
+                && let Ok(mut v) = s.play.try_lock()
+            {
                 self.voice_panel(k, &mut v, &p);
             }
         }

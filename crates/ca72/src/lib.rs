@@ -22,6 +22,7 @@ pub mod preamp;
 pub mod prof;
 pub mod pulse;
 pub mod resample;
+mod reusable_clone;
 pub mod revsaw;
 pub mod shared;
 pub mod tables;

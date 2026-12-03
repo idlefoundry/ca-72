@@ -235,8 +235,9 @@ pub const TIMED_EARLY: f64 = 0.014493;
 /// a locate, a loop, the transport started), it is put where the clock is at once.
 pub const TIMED_TOLERANCE: f64 = 0.02;
 
+crate::reusable_clone::reusable_clone! {
 /// An oscillator of board 1.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct Vco {
     pub expo: ExpoCircuit,
     pub core: CoreParams,
@@ -291,6 +292,7 @@ pub struct Vco {
     solved: [Option<Solved>; 2],
     /// The comparator's delay at a timed ramp's last slope, s ([`Vco::tick_timed`]).
     timed_delay: f64,
+}
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]

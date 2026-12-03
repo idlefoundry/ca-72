@@ -211,6 +211,7 @@ pub enum InLoop {
     Plain,
 }
 
+crate::reusable_clone::reusable_clone! {
 /// The historical preamplifier in FEEDBACK's delayed loop (decisions.md R11; HI now uses
 /// the exact solve at the filter's rate, R-HI-FEEDBACK): [`Plain`]'s equations at
 /// twice the sample rate between sparse halfband resamplers, its input delayed so that its
@@ -219,7 +220,7 @@ pub enum InLoop {
 /// is some 45 samples shorter than the circuit's, and falls into another oscillation (R8).
 /// The input's coupling, C20 and the lamp run at the sample rate (each a one-pole, C26's
 /// and the lamp's slow).
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct Delayed {
     up: Interpolator,
     down: Decimator,
@@ -242,6 +243,7 @@ pub struct Delayed {
     k_20: f64,
     k_26: f64,
     fall: f64,
+}
 }
 
 impl Delayed {
@@ -347,8 +349,9 @@ pub struct PreampOut {
     pub lamp: f64,
 }
 
+crate::reusable_clone::reusable_clone! {
 /// The preamplifier and lamp driver.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct Preamp {
     pub circuit: PreampCircuit,
     /// The preamplifier's circuit: its netlist and operating point, and where [`Reduced`],
@@ -383,6 +386,7 @@ pub struct Preamp {
     /// Steps whose Newton iterations failed even at a sixteenth of the step (the outputs
     /// then hold): tests require none.
     pub failed: usize,
+}
 }
 
 impl Preamp {

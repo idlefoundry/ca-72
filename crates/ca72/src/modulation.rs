@@ -239,10 +239,12 @@ pub struct LineLoads {
     pub filter_node: f64,
 }
 
+crate::reusable_clone::reusable_clone! {
 /// The modulation path.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct Modulation {
     table: Vec<MixTransfer>,
+}
 }
 
 impl Modulation {

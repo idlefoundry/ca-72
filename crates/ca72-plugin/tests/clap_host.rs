@@ -1665,9 +1665,13 @@ fn bouncing(rate: f64, block: u32) -> Instance {
 
 /// A session's state with the panel's `params` set and its noise seed fixed.
 fn session(params: &[(&'static str, f64)]) -> Vec<u8> {
+    seeded_session(params, 51826)
+}
+
+fn seeded_session(params: &[(&'static str, f64)], seed: u64) -> Vec<u8> {
     let p = Instance::with_block(64);
     let mut state = json_of(&p.save());
-    state["fields"]["noise_seed"] = "51826".into();
+    state["fields"]["noise_seed"] = seed.to_string().into();
     assert!(p.load(&bytes_of(&state)));
     let ev: Vec<In> = params.iter().map(|&(k, v)| In::Param(0, k, v)).collect();
     p.audio(1, &ev);
@@ -1920,4 +1924,73 @@ fn a_parameter_change_first_in_a_block_is_set_at_its_sample() {
     let early = play(&[(BLOCK, Some(0)), (BLOCK, None)]);
     assert_eq!(whole, split);
     assert_ne!(whole, early);
+}
+
+fn capture_after_reset(instance: &Instance, key: i16) -> (Vec<f32>, Vec<f32>) {
+    let (mut left, mut right) = (Vec::new(), Vec::new());
+    for frames in [1, 33, 129, 257, 257] {
+        let (_, l, r) = instance.stereo(frames, &[]);
+        left.extend(l);
+        right.extend(r);
+    }
+    let first_note = left.len();
+    let note = [In::Note(0, CLAP_EVENT_NOTE_ON, -1, 0, key, 0.8)];
+    for block in 0..16 {
+        let events: &[In] = if block == 0 { &note } else { &[] };
+        let (_, l, r) = instance.stereo(257, events);
+        left.extend(l);
+        right.extend(r);
+    }
+    assert!(
+        left[first_note..].iter().any(|sample| sample.abs() > 1e-4),
+        "key {key}: replay was silent"
+    );
+    (left, right)
+}
+
+#[test]
+fn reset_after_a_note_matches_a_fresh_instance() {
+    for (quality, name) in [(0.0, "LO"), (1.0, "HI"), (2.0, "ULTRA")] {
+        for (seed, rate, key) in [(51826, 48_000.0, 57), (7, 44_100.0, 36), (42, 96_000.0, 84)] {
+            let case = format!("{name}, seed {seed}, {rate} Hz, key {key}");
+            let state = seeded_session(&[("quality", quality)], seed);
+            let fresh = bouncing(rate, 257);
+            let instance = bouncing(rate, 257);
+            for p in [&fresh, &instance] {
+                assert!(p.load(&state), "{case}");
+                assert_eq!(p.value("quality"), quality, "{case}");
+            }
+            let reference = capture_after_reset(&fresh, key);
+            instance.audio(257, &[In::Note(0, CLAP_EVENT_NOTE_ON, -1, 0, key, 1.0)]);
+            for resets in [1, 2, 1] {
+                for _ in 0..15 {
+                    instance.audio(257, &[]);
+                }
+                let (_, heard) = instance.audio(257, &[]);
+                assert!(
+                    heard.iter().any(|sample| sample.abs() > 1e-4),
+                    "{case}: warmup was silent"
+                );
+                for _ in 0..resets {
+                    // SAFETY: the host calls reset between process calls on the same thread.
+                    unsafe { ((*instance.plugin).reset.unwrap())(instance.plugin) };
+                }
+                let reset = capture_after_reset(&instance, key);
+                for (channel, (fresh, reset)) in
+                    [(&reference.0, &reset.0), (&reference.1, &reset.1)]
+                        .into_iter()
+                        .enumerate()
+                {
+                    assert_eq!(fresh.len(), reset.len(), "{case}, channel {channel}");
+                    for (sample, (&a, &b)) in fresh.iter().zip(reset).enumerate() {
+                        assert_eq!(
+                            a.to_bits(),
+                            b.to_bits(),
+                            "{case}, channel {channel}, sample {sample}: fresh {a}, after reset {b}"
+                        );
+                    }
+                }
+            }
+        }
+    }
 }

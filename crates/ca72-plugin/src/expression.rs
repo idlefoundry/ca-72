@@ -578,6 +578,18 @@ impl Expressions {
         }
     }
 
+    /// A host reset clears the performance state, including timbre. Keep the
+    /// controller's MPE configuration and the computer's timbre rest setting.
+    pub fn reset(&mut self) {
+        self.reset_controllers();
+        self.timbre.fill(UNHEARD);
+        fill(&mut self.member_start, UNHEARD);
+        self.shared = [0.0, UNHEARD];
+        self.shared_start = UNHEARD;
+        self.sent.fill(Expression::NONE);
+        self.sent_shared.fill(0.0);
+    }
+
     /// Every key let go (All Notes Off, All Sound Off, a panic, the host's reset): no note's
     /// expression left (the voices letting go keep theirs).
     pub fn release(&mut self) {

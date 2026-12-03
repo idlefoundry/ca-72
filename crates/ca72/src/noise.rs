@@ -189,8 +189,9 @@ fn circuit_with(k: &NoiseCircuit, loads: &NoiseLoads, q: &Bjt) -> Result<Circuit
     Ok(c)
 }
 
+crate::reusable_clone::reusable_clone! {
 /// The noise generator.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct Noise {
     pub circuit: NoiseCircuit,
     loads: NoiseLoads,
@@ -204,7 +205,7 @@ pub struct Noise {
     /// its transistors without RB, RE and RC: their internal nodes, 12 of 34, gone, and a
     /// step's work under half), and the pairs of the two models' indices of each of the
     /// circuit's solved nodes (full, plain).
-    other: (SmallSignal, Discrete, [usize; 3]),
+    @[0, 1, 2] other: (SmallSignal, Discrete, [usize; 3]),
     plain: bool,
     pairs: Vec<(usize, usize)>,
     /// The source's standard deviation per oversampled step, V.
@@ -214,6 +215,7 @@ pub struct Noise {
     since_loads: usize,
     /// Steps a sample: [`OVERSAMPLE`], or one in Potato (its decimators then unused).
     os: usize,
+}
 }
 
 /// The fewest output samples between two changes of the outputs' loads.

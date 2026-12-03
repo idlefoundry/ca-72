@@ -1330,8 +1330,9 @@ impl Shape {
     }
 }
 
+crate::reusable_clone::reusable_clone! {
 /// The filter in real time.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct Vcf {
     pub circuit: VcfCircuit,
     pub expo: FilterExpo,
@@ -1360,7 +1361,7 @@ pub struct Vcf {
     pub split_output: bool,
     /// Another oversampling and its resamplers ([`Vcf::prepare`], [`Vcf::set_oversample`]).
     other: usize,
-    other_rs: (Interpolator, Interpolator, Decimator),
+    @[0, 1, 2] other_rs: (Interpolator, Interpolator, Decimator),
     /// Potato: its ladder bias table (made by [`Vcf::prepare`] for the ladder and
     /// temperature then) and Newton's tolerance ([`Vcf::set_quality`]).
     bias_table: std::sync::Arc<Vec<LadderBias>>,
@@ -1396,6 +1397,7 @@ pub struct Vcf {
     /// fourth stage's following it, in their pairs' tanh, at the last step's end; none while
     /// no mix is heard.
     free: Option<(f64, f64)>,
+}
 }
 
 /// The loop Jacobian's entries that are not always zero ([`VcfCircuit::eval_full`]), row by

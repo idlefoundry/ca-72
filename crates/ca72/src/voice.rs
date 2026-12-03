@@ -950,11 +950,12 @@ pub fn feedback_law(knob: f64) -> f64 {
 /// [`feedback_law`]'s exponent: ln 0.3 / ln 0.6, so that 60 % of the knob sends 30 %.
 pub const FEEDBACK_TAPER: f64 = 2.356_915_448_856_724;
 
+crate::reusable_clone::reusable_clone! {
 /// The instrument's voice: its panel and four parts. The keys' contacts, the keyboard
 /// circuit and the contours (with the noise source) depend only on the keys and the panel,
 /// not on the audio path, so a caller may run them on threads of their own ahead of it
 /// ([`crate::threaded`]); [`Voice::tick_in`] runs them in turn.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct Voice {
     pub panel: Panel,
     keys: Keys,
@@ -981,6 +982,7 @@ pub struct Voice {
     /// The last output sample, for FEEDBACK.
     fed_back: f64,
 }
+}
 
 /// A voice's parts lent for a run ([`Voice::lend`]).
 pub(crate) struct Lent<'a> {
@@ -994,8 +996,9 @@ pub(crate) struct Lent<'a> {
     pub back: &'a mut BackPart,
 }
 
+crate::reusable_clone::reusable_clone! {
 /// The keys: which are held, and which released keys' pitch contacts are still closed.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct Keys {
     rate: f64,
     /// Keys held (as key numbers from the lowest), in the order pressed.
@@ -1015,6 +1018,7 @@ pub struct Keys {
     samples: u64,
     /// The string's foot as last set (it stays while no key's contact is closed).
     foot: i32,
+}
 }
 
 /// A sample's contacts: the lowest and highest keys whose pitch contacts are closed, the
@@ -1072,8 +1076,9 @@ pub struct Swept {
 /// together (100K) make the filter follow the keyboard's 1.013 V an octave about as closely.
 pub const FILTER_VOLTS_PER_OCTAVE: f64 = 0.98;
 
+crate::reusable_clone::reusable_clone! {
 /// The keyboard circuit (board 1), driven by the contacts: the pitch voltage.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct KeyboardPart {
     keyboard: Keyboard,
     /// The sample rate, Hz; the circuit's sub-rate (samples a tick, [`keyboard_every`]),
@@ -1090,10 +1095,12 @@ pub struct KeyboardPart {
     step: f64,
     beyond: f64,
 }
+}
 
+crate::reusable_clone::reusable_clone! {
 /// The contour generators at their sub-rate, interpolated, and the noise source: what
 /// depends only on the trigger contact and the panel.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct ControlPart {
     contours: Contours,
     contour_every: usize,
@@ -1114,6 +1121,7 @@ pub struct ControlPart {
     last_noise: NoiseOut,
     mix: Modulation,
     noise_gain: Memo<f64>,
+}
 }
 
 /// A knob law's last input and value: taken again only when its knob moves
@@ -1159,11 +1167,12 @@ pub struct ControlOut {
     pub noise: NoiseOut,
 }
 
+crate::reusable_clone::reusable_clone! {
 /// The audio path: the external input's preamplifier, then the front (modulation,
 /// oscillators, mixer, the filter's control node), then the back (filter, VCA, the A-440).
 /// Each depends only on what comes before it, so on threads they run side by side, each a
 /// few samples behind the one before (`threaded.rs`), doing what [`AudioPart::tick`] does.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct AudioPart {
     pub(crate) pre: PreampPart,
     pub(crate) front: FrontPart,
@@ -1172,9 +1181,11 @@ pub struct AudioPart {
     /// filter's output, V.
     last: (f64, f64, f64),
 }
+}
 
+crate::reusable_clone::reusable_clone! {
 /// The external input's preamplifier and the OVERLOAD lamp's driver.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct PreampPart {
     preamp: Preamp,
     /// The OVERLOAD lamp (0 off, 1 fully lit), its brightest since it was last read
@@ -1192,6 +1203,7 @@ pub struct PreampPart {
     /// at the filter's next step, A.
     i_fed: f64,
 }
+}
 
 /// The mixer's own noise as a Norton current on its bus, A RMS from 0 to 24 kHz (white):
 /// the hardware reference's MIX jack carries 82.2 dB under a sawtooth at VOLUME 10 with
@@ -1204,8 +1216,9 @@ pub const MIXER_HISS: f64 = 2.48e-9;
 /// A seed for the mixer's noise, apart from the noise source's.
 const HISS_SEED: u64 = 0x6869_7373;
 
+crate::reusable_clone::reusable_clone! {
 /// The modulation line, the oscillators, the mixer and the filter's control node.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct FrontPart {
     rate: f64,
     /// The mixer's noise ([`MIXER_HISS`]): its generator, and its RMS a sample at the
@@ -1240,6 +1253,7 @@ pub struct FrontPart {
     /// panel: decisions.md R-CONTINUOUS-WAVE).
     shape_now: [Option<f64>; 3],
 }
+}
 
 /// What the front gives the back each sample: the mixer bus's Norton current (A) and
 /// conductance (S), and the filter's control current (A).
@@ -1262,8 +1276,9 @@ pub struct FrontOut {
     pub i0: f64,
 }
 
+crate::reusable_clone::reusable_clone! {
 /// The filter, the VCA and the A-440.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct BackPart {
     vcf: Vcf,
     /// The VCA's signal path ([`Vca::signal`]) on the bias [`ControlPart`] works out: at the
@@ -1302,6 +1317,7 @@ pub struct BackPart {
     /// voice it does not pair (ULTRA, whose VCA takes the filter's own samples, or two voices
     /// at different qualities), for [`Voice::after_filter`] to give.
     ready: Option<f64>,
+}
 }
 
 impl BackPart {
@@ -1582,6 +1598,21 @@ impl Voice {
         // allocate on the audio thread.
         v.keys.reserve();
         v
+    }
+
+    /// Restore a factory voice from a pristine `prototype` at the same sample rate.
+    /// Both oversampling configurations already have storage. Put it back in the
+    /// prototype's layout first so copying their state cannot grow or free buffers.
+    pub fn reset_from_prototype(&mut self, prototype: &Voice) {
+        debug_assert_eq!(self.rate(), prototype.rate());
+        let quality = Quality::NoCompromises;
+        let (oscillator, filter) = oversampling(quality);
+        self.ctl.noise.set_quality(quality);
+        for vco in &mut self.audio.front.vcos {
+            vco.set_oversample(oscillator);
+        }
+        self.audio.back.vcf.set_oversample(filter);
+        self.clone_from(prototype);
     }
 
     /// The plug-in's DRIVE (its decisions.md R45, the CA-74's R29): the mixer's signal

@@ -275,8 +275,9 @@ pub struct NoConvergence {
     pub residual: f64,
 }
 
+crate::reusable_clone::reusable_clone! {
 /// A circuit and its solution.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct Circuit {
     pub parts: Vec<Part>,
     /// Each resistor's conductance (0 for other parts), kept with its resistance.
@@ -363,8 +364,8 @@ pub struct Circuit {
     pattern: [([u64; MAX_SOLVED], [u64; MAX_SOLVED]); 2],
     slots_ready: bool,
     /// Tests only: load just the parts of this kind (see [`Circuit::census`]'s order).
-    #[cfg(test)]
-    only: Option<usize>,
+    %[test] only: Option<usize>,
+}
 }
 
 /// A stamp's nodes: the one its current leaves, the one it enters, its slopes' nodes and
@@ -457,6 +458,30 @@ impl Clone for LuProgram {
             },
             flat_back_off: self.flat_back_off,
         }
+    }
+
+    fn clone_from(&mut self, source: &Self) {
+        if source.n != self.n {
+            *self = source.clone();
+            return;
+        }
+        self.ready = source.ready;
+        self.pattern = source.pattern;
+        self.piv = source.piv;
+        self.cand.clone_from(&source.cand);
+        self.cols.clone_from(&source.cols);
+        self.rows.clone_from(&source.rows);
+        self.cand_off = source.cand_off;
+        self.cols_off = source.cols_off;
+        self.rows_off = source.rows_off;
+        self.snap_rows.clone_from(&source.snap_rows);
+        self.snap_cols.clone_from(&source.snap_cols);
+        self.flat_ok = source.flat_ok;
+        self.flat_tgt.clone_from(&source.flat_tgt);
+        self.flat_tgt_off = source.flat_tgt_off;
+        self.flat_ops.clone_from(&source.flat_ops);
+        self.flat_back.clone_from(&source.flat_back);
+        self.flat_back_off = source.flat_back_off;
     }
 }
 

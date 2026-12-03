@@ -273,8 +273,9 @@ pub fn halfband_taps(len: usize, beta: f64) -> Vec<f64> {
         .collect()
 }
 
+crate::reusable_clone::reusable_clone! {
 /// A decimator by two: a halfband FIR evaluated every other input sample.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct Halfband {
     taps: Vec<f64>,
     line: Vec<f64>,
@@ -284,6 +285,7 @@ pub struct Halfband {
     /// halfband's are zero but for rounding (about 1e-17 of the rest), exactly zero and
     /// skipped.
     sparse: bool,
+}
 }
 
 impl Halfband {
@@ -424,10 +426,12 @@ pub const LAST_HALFBAND: usize = 79;
 /// kHz there; decisions.md R-BLEP, the owner's choice of 2026-10-16).
 pub const OSCILLATOR_LAST_HALFBAND: usize = 139;
 
+crate::reusable_clone::reusable_clone! {
 /// Decimation by 2^stages: a short halfband first, a long one last.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct Decimator {
     stages: Vec<Halfband>,
+}
 }
 
 impl Decimator {
@@ -502,12 +506,14 @@ impl Decimator {
     }
 }
 
+crate::reusable_clone::reusable_clone! {
 /// Interpolation by 2^stages: zero-stuffing and the same halfband filters as [`Decimator`]
 /// in the reverse order (long first), with the gain of two each stage needs.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct Interpolator {
     stages: Vec<Halfband>,
     factor: usize,
+}
 }
 
 impl Interpolator {
