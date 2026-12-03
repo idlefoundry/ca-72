@@ -583,6 +583,8 @@ pub struct Ca72Params {
     /// until it is resized, when it uses the computer's preferred width or fits the screen.
     #[persist = "editor_width"]
     pub editor_width: Arc<AtomicU32>,
+    /// The last nonzero switch amounts, kept for this instance when its editor closes.
+    pub(crate) last_switch_amounts: [AtomicU32; 4],
     /// Whether the lower panel's controls are shown, saved with the session, outside presets.
     #[persist = "editor_panel"]
     pub editor_panel: Arc<AtomicBool>,
@@ -1198,6 +1200,7 @@ impl Default for Ca72Params {
             noise_seed: Arc::new(AtomicU64::new(fresh_seed())),
             tempo: Arc::new(AtomicU64::new(DEFAULT_TEMPO.to_bits())),
             editor_width: Arc::new(AtomicU32::new(0)),
+            last_switch_amounts: std::array::from_fn(|_| AtomicU32::new(0.5_f32.to_bits())),
             editor_panel: Arc::new(AtomicBool::new(true)),
             editor_expanded: Arc::new(AtomicBool::new(true)),
             editor_panel_applied: Arc::new(AtomicBool::new(true)),
