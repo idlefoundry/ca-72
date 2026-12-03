@@ -687,7 +687,13 @@ pub fn tid() -> i32 {
 /// nothing). For measurements (`ca72-lab worst`): a host does not pin its threads.
 #[cfg(target_os = "linux")]
 pub fn pin(tid: i32, cpu: usize) -> Result<(), String> {
-    // SAFETY: a zeroed cpu_set_t is a valid empty set.
+    let max_cpu = libc::CPU_SETSIZE as usize - 1;
+    if cpu > max_cpu {
+        return Err(format!(
+            "CPU index {cpu} is out of range (expected 0..={max_cpu})"
+        ));
+    }
+    // SAFETY: a zeroed cpu_set_t is a valid empty set and cpu is within its bounds.
     unsafe {
         let mut set: libc::cpu_set_t = std::mem::zeroed();
         libc::CPU_SET(cpu, &mut set);
@@ -1592,5 +1598,21 @@ mod tests {
         let _ = (stop_host.send(()), stop_ours.send(()));
         let _ = (h1.join(), h2.join());
         assert!(!watchdog::ours().contains(&ours));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn pin_rejects_out_of_range_cpu_indices() {
+        let first_invalid = libc::CPU_SETSIZE as usize;
+        for cpu in [first_invalid, 99_999] {
+            // A negative thread ID cannot change any thread's affinity.
+            assert_eq!(
+                super::pin(-1, cpu),
+                Err(format!(
+                    "CPU index {cpu} is out of range (expected 0..={})",
+                    first_invalid - 1
+                ))
+            );
+        }
     }
 }
