@@ -58,3 +58,20 @@ fn work_directories_with_spaces_work() {
         .expect("runs");
     assert!((plots[0].scalar("b") - 1.0).abs() < 1e-9);
 }
+
+#[test]
+fn relative_work_directory_keeps_artifacts() {
+    let Some(spice) = for_test("relative_work_directory_keeps_artifacts") else {
+        return;
+    };
+    let dir = tempfile::tempdir_in(".").expect("temp dir");
+    let work = std::path::Path::new(dir.path().file_name().expect("temp dir name"))
+        .join("a dir with spaces");
+    let plots = spice
+        .run("divider\nv1 a 0 2\nr1 a b 1k\nr2 b 0 1k\n", &["op"], &work)
+        .expect("runs");
+    assert!((plots[0].scalar("b") - 1.0).abs() < 1e-9);
+    for artifact in ["circuit.cir", "ngspice.log", "plot0.raw"] {
+        assert!(work.join(artifact).is_file(), "missing {artifact}");
+    }
+}
