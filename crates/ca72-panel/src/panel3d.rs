@@ -71,6 +71,12 @@ pub struct Manifest {
     /// The center of the QUALITY opening, in face pixels. Older packs bake the lamp into the face.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub quality_opening: Option<[f32; 2]>,
+    /// When `true`, render the `quality` control from its 3D atlas instead of the stock worn toggle.
+    #[serde(default)]
+    pub use_quality_sprite: bool,
+    /// Optional horizontal studio lighting gain `[left, right]` overriding the default left-to-right falloff.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub studio_light_x: Option<[f32; 2]>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -879,7 +885,8 @@ impl Panel3DRenderer {
             return;
         }
         let c = &self.assets.manifest.controls[idx];
-        if let Some(quality) = &mut self.quality
+        if !self.assets.manifest.use_quality_sprite
+            && let Some(quality) = &mut self.quality
             && quality.control == idx
             && let Some((x, y, px)) = quality.paint_switch(c.pos, val)
         {
@@ -901,11 +908,17 @@ impl Panel3DRenderer {
         let Some(atlas) = self.assets.atlases.get(&c.sprite) else {
             return;
         };
+        let face_w = self.assets.manifest.face.w as f32;
         let face_h = self.assets.manifest.face.h as f32;
-        let v = (c.pos[1] / face_h).clamp(0.0, 1.0);
+        let u = (c.pos[0] / face_w.max(1.0)).clamp(0.0, 1.0);
+        let v = (c.pos[1] / face_h.max(1.0)).clamp(0.0, 1.0);
         let [top, bottom] = self.sprite_falloff;
-        let gain = studio_light_gain(c.pos, self.assets.manifest.face.w as f32, face_h)
-            * (top + (bottom - top) * v);
+        let base_gain = if let Some([gl, gr]) = self.assets.manifest.studio_light_x {
+            gl + (gr - gl) * u
+        } else {
+            studio_light_gain(c.pos, face_w, face_h)
+        };
+        let gain = base_gain * (top + (bottom - top) * v);
         let px = match c.kind.as_str() {
             "knob" => render_knob_smooth(atlas, sp, val, gain),
             "selector" => {
@@ -913,7 +926,7 @@ impl Panel3DRenderer {
                 let frame_idx = (val.clamp(0.0, 1.0) * (steps - 1) as f32).round() as u32;
                 extract_cell_lit(atlas, sp, frame_idx, gain)
             }
-            "rocker" => {
+            "rocker" | "button" => {
                 let frame_idx = u32::from(val >= 0.5);
                 extract_cell_lit(atlas, sp, frame_idx, gain)
             }
@@ -1192,7 +1205,7 @@ impl DragController {
         let idx = Self::hit_test(manifest, fx, fy)?;
         let c = &manifest.controls[idx];
         match c.kind.as_str() {
-            "rocker" => {
+            "rocker" | "button" => {
                 state.values[idx] = if state.values[idx] >= 0.5 { 0.0 } else { 1.0 };
                 Some(idx)
             }
@@ -1292,7 +1305,7 @@ impl DragController {
             let step = if delta_steps > 0.0 { 1.0 } else { -1.0 };
             let cur = (state.values[idx] * n).round();
             state.values[idx] = (cur + step).clamp(0.0, n) / n;
-        } else if c.kind == "rocker" {
+        } else if matches!(c.kind.as_str(), "rocker" | "button") {
             state.values[idx] = if delta_steps > 0.0 { 1.0 } else { 0.0 };
         } else {
             let step = if shift { 0.004 } else { 0.025 };
@@ -1348,6 +1361,8 @@ mod tests {
                 default_drive: 0.9,
             }],
             quality_opening: None,
+            use_quality_sprite: false,
+            studio_light_x: None,
         }
     }
 
