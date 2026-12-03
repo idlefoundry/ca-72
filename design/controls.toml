@@ -1255,8 +1255,8 @@ param = ["glide"]
 surface = "upper"
 element = "glide"
 states = ["glide: minimum", "glide: interpolated", "glide: maximum"]
-pos = [610, 825]
-hit = [548.0, 763.0, 672.0, 887.0]
+pos = [610, 808]
+hit = [548.0, 746.0, 672.0, 870.0]
 
 [[controls]]
 id = "glide_on"
@@ -2960,8 +2960,8 @@ param = ["mod_mix"]
 surface = "upper"
 element = "mod_mix"
 states = ["mod_mix: minimum", "mod_mix: interpolated", "mod_mix: maximum"]
-pos = [845, 825]
-hit = [783.0, 763.0, 907.0, 887.0]
+pos = [845, 810]
+hit = [783.0, 748.0, 907.0, 872.0]
 
 [[controls]]
 id = "mod_wheel"
@@ -3521,8 +3521,8 @@ param = ["osc3_shape_mod", "osc3_shape_mod_dir"]
 surface = "upper"
 element = "osc3_shape_mod"
 states = ["released", "pressed", "osc3_shape_mod: Off", "osc3_shape_mod: On", "osc3_shape_mod_dir: Clockwise", "osc3_shape_mod_dir: Anticlockwise", "osc3_shape_mod_dir: Both Ways"]
-pos = [582, 729]
-hit = [546, 711, 651, 747]
+pos = [582, 728]
+hit = [546, 710.0, 651, 746.0]
 
 [[controls]]
 id = "osc3_shape_mode"
@@ -3565,8 +3565,8 @@ param = ["osc3_waveform", "osc3_shape"]
 surface = "upper"
 element = "osc3_waveform"
 states = ["osc3_waveform: Triangle", "osc3_waveform: Reverse Sawtooth", "osc3_waveform: Sawtooth", "osc3_waveform: Square", "osc3_waveform: Wide Rectangle", "osc3_waveform: Narrow Rectangle", "osc3_shape: minimum", "osc3_shape: interpolated", "osc3_shape: maximum"]
-pos = [582, 650]
-hit = [522.0, 590.0, 642.0, 710.0]
+pos = [582, 649]
+hit = [522.0, 589.0, 642.0, 709.0]
 
 [[controls]]
 id = "osc_mod"

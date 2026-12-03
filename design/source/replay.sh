@@ -22,7 +22,7 @@ git diff --cached --quiet
     git log -1 --format='commit=%H%nparent=%P%nsubject=%s'
     git branch --show-current
     printf 'branch_base='
-    git merge-base HEAD origin/main
+    git merge-base HEAD bd7f5ad8082c73f67ca5702effa574dd42316102
     printf 'host='
     hostname
     printf 'python='
