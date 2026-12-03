@@ -71,6 +71,11 @@ pub struct Manifest {
     /// The center of the QUALITY opening, in face pixels. Older packs bake the lamp into the face.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub quality_opening: Option<[f32; 2]>,
+    /// Face pixels per stock unit for the stock QUALITY insert (and the stock toggle, without
+    /// `use_quality_sprite`), when a themed face's opening is not the stock size at the face's
+    /// own `px_per_unit`. (From Ligne Claire Explorer's compositor, 5a6b133f.)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quality_opening_px_per_unit: Option<f32>,
     /// When `true`, render the `quality` control from its 3D atlas instead of the stock worn toggle.
     #[serde(default)]
     pub use_quality_sprite: bool,
@@ -760,7 +765,11 @@ impl QualityOpening {
             .controls
             .iter()
             .find(|c| c.param == "quality")?;
-        let scale = f64::from(manifest.face.px_per_unit);
+        let scale = f64::from(
+            manifest
+                .quality_opening_px_per_unit
+                .unwrap_or(manifest.face.px_per_unit),
+        );
         Some(Self {
             painter: Renderer::for_parts(Skin::Worn, scale),
             control,
@@ -960,7 +969,8 @@ impl Panel3DRenderer {
                 let frame_idx = (val.clamp(0.0, 1.0) * 2.0).round() as u32;
                 extract_cell_lit(atlas, sp, frame_idx, gain)
             }
-            "meter" => {
+            // A wheel shows its nearest pre-rendered roll position and drags like a knob.
+            "meter" | "wheel" => {
                 let frames = sp.frames.max(1);
                 let frame_idx = (val.clamp(0.0, 1.0) * (frames - 1) as f32).round() as u32;
                 extract_cell_lit(atlas, sp, frame_idx, gain)
@@ -1401,6 +1411,7 @@ mod tests {
             }],
             quality_opening: None,
             use_quality_sprite: false,
+            quality_opening_px_per_unit: None,
             studio_light_x: None,
             cables: Vec::new(),
         }

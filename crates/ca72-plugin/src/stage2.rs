@@ -21,16 +21,18 @@ use ca72_panel::{CONTROLS, Pixmap, Scene, Target, art};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Theme {
     PneumaticWorks,
+    MarbleRun,
 }
 
 impl Theme {
     /// Every theme wired into the editor, in the menu's order.
-    pub const ALL: [Theme; 1] = [Theme::PneumaticWorks];
+    pub const ALL: [Theme; 2] = [Theme::PneumaticWorks, Theme::MarbleRun];
 
     /// Its id in the settings' file, and its folder's name.
     pub fn id(self) -> &'static str {
         match self {
             Theme::PneumaticWorks => "pneumatic-works",
+            Theme::MarbleRun => "marble-run",
         }
     }
 
@@ -38,6 +40,7 @@ impl Theme {
     pub fn menu_name(self) -> &'static str {
         match self {
             Theme::PneumaticWorks => "PNEUMATIC WORKS (STAGE 2 3D)",
+            Theme::MarbleRun => "MARBLE RUN (STAGE 2 3D)",
         }
     }
 
@@ -104,6 +107,12 @@ pub struct Layer {
     sources: Vec<Source>,
     /// Face rows shown (those over the panel; the rail under it stays the plug-in's own).
     crop_h: u32,
+    /// Drawing units a face pixel, and the face's left edge in the drawing. A face drawn with
+    /// the rail under its panel (Pneumatic Works) fills the panel's width, cut off at the
+    /// panel's foot; one that is all panel (Marble Run) is fitted into the panel's height,
+    /// centred, the panel's sides dark beside it.
+    k: f64,
+    ox: f64,
     /// The face scaled to the window's pixels, and the face's places not yet scaled into it.
     scaled: Option<Pixmap>,
     pending: Vec<FaceRect>,
@@ -153,7 +162,10 @@ impl Layer {
                 return Err(format!("{}: atlas {} missing", c.param, sp.file));
             };
             if atlas.width() < sp.cell_w * sp.cols || atlas.height() < sp.cell_h * sp.rows {
-                return Err(format!("{}: atlas {} smaller than its cells", c.param, sp.file));
+                return Err(format!(
+                    "{}: atlas {} smaller than its cells",
+                    c.param, sp.file
+                ));
             }
         }
         let sources = m
@@ -168,8 +180,17 @@ impl Layer {
                     .map_or(Source::Rest, Source::Control),
             })
             .collect();
-        let k = Layer::units_per_px_of(m.face.w);
-        let crop_h = ((art::PANEL_H / k).floor() as u32).min(m.face.h);
+        let with_rail = m.controls.iter().any(|c| c.param.starts_with("rail."));
+        let width_k = art::PW / f64::from(m.face.w);
+        let (k, crop_h) = if with_rail {
+            (
+                width_k,
+                ((art::PANEL_H / width_k).floor() as u32).min(m.face.h),
+            )
+        } else {
+            (width_k.min(art::PANEL_H / f64::from(m.face.h)), m.face.h)
+        };
+        let ox = ((art::PW - f64::from(m.face.w) * k) / 2.0).max(0.0);
         let state = Panel3DState::from_defaults(m);
         Ok(Layer {
             theme,
@@ -177,19 +198,27 @@ impl Layer {
             state,
             sources,
             crop_h,
+            k,
+            ox,
             scaled: None,
             pending: Vec::new(),
             changed: Vec::new(),
         })
     }
 
-    fn units_per_px_of(face_w: u32) -> f64 {
-        art::PW / f64::from(face_w)
-    }
-
     /// Drawing units a face pixel.
     pub fn units_per_px(&self) -> f64 {
-        Layer::units_per_px_of(self.renderer.manifest().face.w)
+        self.k
+    }
+
+    /// A face pixel's place in the drawing.
+    pub fn to_drawing(&self, [x, y]: [f32; 2]) -> (f64, f64) {
+        (self.ox + f64::from(x) * self.k, f64::from(y) * self.k)
+    }
+
+    /// The face's left edge in a frame `width` pixels wide.
+    pub fn left_px(&self, width: u32) -> i32 {
+        (self.ox / art::PW * f64::from(width)).round() as i32
     }
 
     pub fn manifest(&self) -> &ca72_panel::panel3d::Manifest {
@@ -229,14 +258,16 @@ impl Layer {
         }
     }
 
-    /// The face composited where it changed and scaled into a frame `width` pixels wide
+    /// The face composited where it changed and scaled for a frame `frame_width` pixels wide
     /// (all of it at a new width): whether anything changed.
-    pub fn render(&mut self, width: u32) -> bool {
+    pub fn render(&mut self, frame_width: u32) -> bool {
         self.changed.clear();
         let dirty = self.renderer.render_dirty(&self.state);
         self.pending.extend(dirty);
         let face_w = self.renderer.manifest().face.w;
-        let height = ((u64::from(self.crop_h) * u64::from(width)) / u64::from(face_w)) as u32;
+        let px = f64::from(frame_width) / art::PW * self.k;
+        let width = (f64::from(face_w) * px).round() as u32;
+        let height = (f64::from(self.crop_h) * px).round() as u32;
         if width == 0 || height == 0 {
             return false;
         }
@@ -287,13 +318,15 @@ impl Layer {
         self.scaled.as_ref()
     }
 
-    /// The scaled face copied over `frame` with its top at row `top` (it may be above 0).
+    /// The scaled face copied over `frame` with its top at row `top` (it may be above 0), the
+    /// panel's sides beside a face narrower than it dark.
     pub fn paint(&self, frame: &mut Pixmap, top: i32) {
         let Some(src) = &self.scaled else {
             return;
         };
         let (fw, fh) = (frame.width() as usize, frame.height() as i64);
-        let w = (src.width() as usize).min(fw) * 4;
+        let left = (self.left_px(frame.width()).max(0) as usize).min(fw);
+        let w = (src.width() as usize).min(fw - left);
         let src_stride = src.width() as usize * 4;
         let dst_stride = fw * 4;
         let src_data = src.data();
@@ -305,7 +338,12 @@ impl Layer {
             }
             let s = y as usize * src_stride;
             let d = row as usize * dst_stride;
-            dst[d..d + w].copy_from_slice(&src_data[s..s + w]);
+            if left > 0 {
+                for px in dst[d..d + dst_stride].chunks_exact_mut(4) {
+                    px.copy_from_slice(&[14, 13, 12, 255]);
+                }
+            }
+            dst[d + left * 4..d + (left + w) * 4].copy_from_slice(&src_data[s..s + w * 4]);
         }
     }
 
@@ -315,7 +353,7 @@ impl Layer {
         if !(0.0..art::PW).contains(&x) || !(0.0..self.bottom()).contains(&y) {
             return Hit::Outside;
         }
-        let (fx, fy) = ((x / k) as f32, (y / k) as f32);
+        let (fx, fy) = (((x - self.ox) / k) as f32, (y / k) as f32);
         match DragController::hit_test(self.renderer.manifest(), fx, fy) {
             Some(i) => match self.sources[i] {
                 Source::Control(c) => Hit::Target(Target::Control(c)),
@@ -330,9 +368,7 @@ impl Layer {
     /// drawing, if the face has it.
     pub fn centre_of(&self, c: usize) -> Option<(f64, f64)> {
         let i = self.sources.iter().position(|s| *s == Source::Control(c))?;
-        let k = self.units_per_px();
-        let [x, y] = self.renderer.manifest().controls[i].pos;
-        Some((f64::from(x) * k, f64::from(y) * k))
+        Some(self.to_drawing(self.renderer.manifest().controls[i].pos))
     }
 
     /// The panel control a manifest control operates, if any.

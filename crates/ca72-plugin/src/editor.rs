@@ -2273,7 +2273,8 @@ impl Editing {
             self.drop_stage2();
             return;
         };
-        if self.settings.pack.is_some() || self.renderer.look().id != Look::of(self.settings.skin).id
+        if self.settings.pack.is_some()
+            || self.renderer.look().id != Look::of(self.settings.skin).id
         {
             let skin = self.settings.skin;
             self.set_look(skin);
@@ -5600,8 +5601,9 @@ impl Editing {
             let top = -self.renderer.top_px();
             layer.paint(frame, top);
             if let Some(places) = &mut self.damage {
+                let left = layer.left_px(frame.width());
                 for &[x0, y0, x1, y1] in layer.changed() {
-                    places.push([x0, y0 + top, x1, y1 + top]);
+                    places.push([x0 + left, y0 + top, x1 + left, y1 + top]);
                 }
             }
         }

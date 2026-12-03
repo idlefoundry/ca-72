@@ -56,10 +56,11 @@ fn face_rect(e: &Editing) -> [usize; 4] {
     let s = layer.scaled().expect("scaled");
     let top = (-e.renderer.top_px()).max(0) as usize;
     let frame = e.composed.as_ref().expect("a frame");
+    let left = layer.left_px(frame.width()).max(0) as usize;
     [
-        0,
+        left,
         top,
-        s.width().min(frame.width()) as usize,
+        (left + s.width() as usize).min(frame.width() as usize),
         (top + s.height() as usize).min(frame.height() as usize),
     ]
 }
@@ -104,7 +105,11 @@ fn stage2_themes_load_and_draw_in_the_live_editor() {
             e.draw();
             host.take();
             choose(&mut e, theme);
-            assert_eq!(e.settings.stage2, Some(theme), "{theme:?} kept in the settings");
+            assert_eq!(
+                e.settings.stage2,
+                Some(theme),
+                "{theme:?} kept in the settings"
+            );
             assert_eq!(
                 e.stage2.as_ref().map(|l| l.theme),
                 Some(theme),
@@ -119,10 +124,10 @@ fn stage2_themes_load_and_draw_in_the_live_editor() {
             let r = face_rect(&e);
             let shown = region(frame, r);
             let scaled = e.stage2.as_ref().and_then(Layer::scaled).expect("scaled");
-            assert_eq!(scaled.width(), 1554);
+            assert!(scaled.width() <= 1554 && scaled.width() > 1000);
             assert_eq!(
                 shown,
-                region(scaled, [0, 0, r[2], r[3] - r[1]]),
+                region(scaled, [0, 0, r[2] - r[0], r[3] - r[1]]),
                 "{theme:?}: the frame shows the theme's face"
             );
             let sd = spread(&shown);
@@ -130,24 +135,39 @@ fn stage2_themes_load_and_draw_in_the_live_editor() {
                 let out = std::path::PathBuf::from(out).join(format!("{}-editor.png", theme.id()));
                 frame.save_png(&out).expect("png written");
             }
-            assert!(sd > 8.0, "{theme:?}: face looks blank (luma spread {sd:.1})");
+            assert!(
+                sd > 8.0,
+                "{theme:?}: face looks blank (luma spread {sd:.1})"
+            );
             let dir = theme.dir().expect("found");
-            let audit: Audit = serde_json::from_str(
+            // (Each pack's audit as it records it: Pneumatic Works a seam limit, Marble Run
+            // its atlases' border alpha.)
+            let audit: serde_json::Value = serde_json::from_str(
                 &std::fs::read_to_string(dir.join("seam-audit.json")).expect("seam-audit.json"),
             )
             .expect("an audit");
-            assert!(audit.all_seams_within_limit, "{theme:?}");
-            assert!(audit.max_seam_ring_delta_srgb <= audit.seam_limit_srgb, "{theme:?}");
+            let seam = if let Ok(a) = serde_json::from_value::<Audit>(audit.clone()) {
+                assert!(a.all_seams_within_limit, "{theme:?}");
+                assert!(a.max_seam_ring_delta_srgb <= a.seam_limit_srgb, "{theme:?}");
+                format!(
+                    "seam max {:.2} <= {:.2}",
+                    a.max_seam_ring_delta_srgb, a.seam_limit_srgb
+                )
+            } else {
+                let border = audit["global_border_max_alpha"].as_u64();
+                assert_eq!(border, Some(0), "{theme:?}: atlas border alpha");
+                "atlas border alpha 0".to_owned()
+            };
             assert!(host.take().is_empty(), "{theme:?}: a look set a parameter");
             eprintln!(
-                "STAGE2 LOAD {}: frame {}x{}, face rows {}..{}, luma spread {sd:.1}, seam max {:.2} <= {:.2}",
+                "STAGE2 LOAD {}: frame {}x{}, face {}..{} x {}..{}, luma spread {sd:.1}, {seam}",
                 theme.id(),
                 frame.width(),
                 frame.height(),
+                r[0],
+                r[2],
                 r[1],
                 r[3],
-                audit.max_seam_ring_delta_srgb,
-                audit.seam_limit_srgb
             );
         });
     }
@@ -194,7 +214,13 @@ fn stage2_theme_survives_resizes_switching_and_reopening() {
             choose(&mut e, theme);
             let mut fresh = Layer::load(theme).expect("fresh");
             let mut at_1380 = None;
-            for (dpr, width) in [(1.0, 860), (1.0, 1380), (1.5, 1380), (2.0, 1554), (1.0, 3108)] {
+            for (dpr, width) in [
+                (1.0, 860),
+                (1.0, 1380),
+                (1.5, 1380),
+                (2.0, 1554),
+                (1.0, 3108),
+            ] {
                 let physical = (f64::from(width) * dpr).round() as u32;
                 e.fit(dpr, width, physical);
                 e.draw();
@@ -205,7 +231,10 @@ fn stage2_theme_survives_resizes_switching_and_reopening() {
                 // The same state, rendered from nothing at this size.
                 fresh.state = e.stage2.as_ref().expect("theme").state.clone();
                 fresh.render(physical);
-                let want = region(fresh.scaled().expect("scaled"), [0, 0, r[2], r[3] - r[1]]);
+                let want = region(
+                    fresh.scaled().expect("scaled"),
+                    [0, 0, r[2] - r[0], r[3] - r[1]],
+                );
                 assert!(
                     shown == want,
                     "{theme:?} at {dpr}x {width}: the frame is not a fresh render's"
@@ -230,7 +259,10 @@ fn stage2_theme_survives_resizes_switching_and_reopening() {
             assert_eq!(e.settings.stage2, None);
             e.draw();
             let built_in = region(e.composed.as_ref().expect("frame"), r);
-            assert_ne!(built_in, with_theme, "{theme:?}: switching away changed nothing");
+            assert_ne!(
+                built_in, with_theme,
+                "{theme:?}: switching away changed nothing"
+            );
             // And back.
             choose(&mut e, theme);
             e.draw();
@@ -284,8 +316,13 @@ fn stage2_hit_targets_match_what_is_drawn() {
             .collect();
         let manifest = e.stage2.as_ref().expect("theme").manifest().clone();
         let face_w = manifest.face.w as f64;
-        let px_per_face = f64::from(width) / face_w;
-        let k = e.stage2.as_ref().expect("theme").units_per_px();
+        let px_per_face = f64::from(
+            e.stage2
+                .as_ref()
+                .and_then(Layer::scaled)
+                .expect("scaled")
+                .width(),
+        ) / face_w;
         let crop = f64::from(e.stage2.as_ref().expect("theme").crop_h());
         let (mut checked, mut dead, mut out_of_bounds, mut operated, mut id_match) =
             (0, Vec::new(), Vec::new(), 0, 0);
@@ -352,7 +389,7 @@ fn stage2_hit_targets_match_what_is_drawn() {
                     && (b[3] as f64) > hit_px[1]
             });
             // The editor's hit test at the hit area's centre.
-            let (dx, dy) = (f64::from(c.pos[0]) * k, f64::from(c.pos[1]) * k);
+            let (dx, dy) = e.stage2.as_ref().expect("theme").to_drawing(c.pos);
             let found = e.hit(dx, dy);
             let resolves = found == Some(target);
             // (A TIMED or MOD key away from where it works is off the panel by design: R-OSC-TIMED,
@@ -388,7 +425,13 @@ fn stage2_hit_targets_match_what_is_drawn() {
                     button: MouseButton::Left,
                     modifiers: Modifiers::empty(),
                 });
-                go(&mut e, Point { x: p.x, y: p.y + dy });
+                go(
+                    &mut e,
+                    Point {
+                        x: p.x,
+                        y: p.y + dy,
+                    },
+                );
                 e.mouse(MouseEvent::ButtonReleased {
                     button: MouseButton::Left,
                     modifiers: Modifiers::empty(),

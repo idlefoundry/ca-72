@@ -1503,7 +1503,11 @@ mod tests {
         let dir = tempfile::tempdir().expect("folder");
         let path = dir.path().join("settings.toml");
         Settings::keep(&path, Change::Stage2(Some(Theme::PneumaticWorks))).expect("kept");
-        assert!(std::fs::read_to_string(&path).unwrap().contains("stage2_theme = \"pneumatic-works\""));
+        assert!(
+            std::fs::read_to_string(&path)
+                .unwrap()
+                .contains("stage2_theme = \"pneumatic-works\"")
+        );
         assert_eq!(Settings::read(&path).stage2, Some(Theme::PneumaticWorks));
         Settings::keep(&path, Change::Skin(Skin::Drawn)).expect("kept");
         assert_eq!(Settings::read(&path).stage2, None);
@@ -1514,8 +1518,12 @@ mod tests {
         Settings::keep(&path, Change::Stage2(Some(Theme::PneumaticWorks))).expect("kept");
         Settings::keep(&path, Change::Stage2(None)).expect("kept");
         assert_eq!(Settings::read(&path).stage2, None);
-        std::fs::write(&path, "stage2_theme = \"../evil\"
-").expect("written");
+        std::fs::write(
+            &path,
+            "stage2_theme = \"../evil\"
+",
+        )
+        .expect("written");
         assert_eq!(Settings::read(&path).stage2, None);
         let mut s = Settings::default();
         s.apply(Change::Stage2(Some(Theme::PneumaticWorks)));
