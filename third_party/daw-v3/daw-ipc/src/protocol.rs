@@ -6,10 +6,9 @@
 use crate::layout::TransportName;
 use serde::{Deserialize, Serialize};
 
-/// Protocol version; the helper refuses a host with another version (3: `LoadState`, a
-/// running plugin's state in `param_values`, D234; 4: `Params`, `ParamText`, the
-/// `params_changed` notice and `ParamInfo`'s new fields, the CA-72's PATCHES.md change 6).
-pub const VERSION: u32 = 4;
+/// Hello and shared-memory transport version, aligned with Ohr v5. CA retains its
+/// own parameter queries; see PATCHES.md for the scope of the shared wire format.
+pub const VERSION: u32 = 5;
 
 /// Starts every protocol line in both directions.
 pub const PREFIX: &str = "\u{1e}DAW1 ";

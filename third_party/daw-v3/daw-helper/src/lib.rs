@@ -427,7 +427,7 @@ impl Helper {
                         eprintln!("instance {instance}: no real-time priority: {e}");
                     }
                 }
-                audio_loop(processor, &t, start)
+                audio_loop(processor, &t, start, sample_rate)
             })
             .map_err(|e| e.to_string())?;
         h.running = Some(Running { transport, thread });
@@ -755,7 +755,7 @@ impl Hosted {
 /// meanwhile (a CLAP flush, D222).
 const IDLE: Duration = Duration::from_millis(50);
 
-fn audio_loop(mut p: Processor, t: &Transport, start: u32) {
+fn audio_loop(mut p: Processor, t: &Transport, start: u32, sample_rate: f64) {
     let started = p.start();
     let mut last = start;
     let mut events = [Event::default(); MAX_EVENTS];
@@ -781,7 +781,16 @@ fn audio_loop(mut p: Processor, t: &Transport, start: u32) {
             let frames = ((&raw const (*s).frames).read_volatile() as usize).min(MAX_BLOCK);
             let n = ((&raw const (*s).n_events).read_volatile() as usize).min(MAX_EVENTS);
             let steady = (&raw const (*s).steady_time).read_volatile();
-            let timing = (&raw const (*s).timing).read_volatile();
+            let transport = (&raw const (*s).transport).read_volatile();
+            let timing = if transport.flags & daw_ipc::layout::TR_VALID != 0 {
+                daw_ipc::Timing {
+                    tempo: transport.bpm,
+                    beats: transport.beat,
+                    rate: sample_rate,
+                }
+            } else {
+                daw_ipc::Timing::default()
+            };
             std::ptr::copy_nonoverlapping(
                 (&raw const (*s).events) as *const Event,
                 events.as_mut_ptr(),
