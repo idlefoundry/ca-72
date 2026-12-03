@@ -1358,6 +1358,7 @@ mod tests {
             ultra_note_read: true,
             skin: Skin::Drawn,
             pack: None,
+            stage2: None,
             lettering: Lettering::Large,
             ticks_titles: TicksTitles::Quiet,
             frequency: Law::Hardware,
@@ -1466,6 +1467,7 @@ mod tests {
                 ultra_note_read: true,
                 skin: Skin::Drawn,
                 pack: None,
+                stage2: None,
                 lettering: Lettering::Large,
                 ticks_titles: TicksTitles::Standard,
                 frequency: Law::Hardware,
@@ -1491,5 +1493,34 @@ mod tests {
             .filter(|n| n.ends_with(".tmp"))
             .collect();
         assert!(left.is_empty(), "temporary files left: {left:?}");
+    }
+
+    /// A Stage 2 3D theme is kept as `stage2_theme` and read back; a built-in look or a skin
+    /// pack chosen after clears it (in the file and in memory); an unknown id reads as none.
+    #[test]
+    fn stage2_theme_is_kept_and_cleared_by_another_look() {
+        use crate::stage2::Theme;
+        let dir = tempfile::tempdir().expect("folder");
+        let path = dir.path().join("settings.toml");
+        Settings::keep(&path, Change::Stage2(Some(Theme::PneumaticWorks))).expect("kept");
+        assert!(std::fs::read_to_string(&path).unwrap().contains("stage2_theme = \"pneumatic-works\""));
+        assert_eq!(Settings::read(&path).stage2, Some(Theme::PneumaticWorks));
+        Settings::keep(&path, Change::Skin(Skin::Drawn)).expect("kept");
+        assert_eq!(Settings::read(&path).stage2, None);
+        Settings::keep(&path, Change::Stage2(Some(Theme::PneumaticWorks))).expect("kept");
+        let id = PackId::new("org.example.night-panel").expect("an id");
+        Settings::keep(&path, Change::Pack(id, Skin::Worn)).expect("kept");
+        assert_eq!(Settings::read(&path).stage2, None);
+        Settings::keep(&path, Change::Stage2(Some(Theme::PneumaticWorks))).expect("kept");
+        Settings::keep(&path, Change::Stage2(None)).expect("kept");
+        assert_eq!(Settings::read(&path).stage2, None);
+        std::fs::write(&path, "stage2_theme = \"../evil\"
+").expect("written");
+        assert_eq!(Settings::read(&path).stage2, None);
+        let mut s = Settings::default();
+        s.apply(Change::Stage2(Some(Theme::PneumaticWorks)));
+        assert_eq!(s.stage2, Some(Theme::PneumaticWorks));
+        s.apply(Change::Skin(Skin::Worn));
+        assert_eq!(s.stage2, None);
     }
 }

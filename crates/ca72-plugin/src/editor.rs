@@ -1466,6 +1466,25 @@ thread_local! {
     static TEST_PACKS: std::cell::RefCell<Vec<Installed>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
+#[cfg(test)]
+thread_local! {
+    /// Whether the settings' menu lists the Stage 2 themes in a test (only the Stage 2 tests':
+    /// the others count the menu's rows as they were).
+    static TEST_STAGE2_MENU: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Whether the settings' menu lists the Stage 2 3D themes (`crate::stage2`).
+fn stage2_listed() -> bool {
+    #[cfg(test)]
+    {
+        TEST_STAGE2_MENU.with(std::cell::Cell::get)
+    }
+    #[cfg(not(test))]
+    {
+        true
+    }
+}
+
 /// The skin packs installed on this computer, each read and checked (in the tests, the test's).
 fn installed() -> Vec<Installed> {
     #[cfg(test)]
@@ -2117,11 +2136,13 @@ impl Editing {
             .map(|p| (p.name.clone(), p.look.is_some()))
             .collect();
         // (The Stage 2 3D themes after the installed packs, each usable where its folder is.)
-        packs.extend(
-            crate::stage2::Theme::ALL
-                .iter()
-                .map(|t| (t.menu_name().to_string(), t.dir().is_some())),
-        );
+        if stage2_listed() {
+            packs.extend(
+                crate::stage2::Theme::ALL
+                    .iter()
+                    .map(|t| (t.menu_name().to_string(), t.dir().is_some())),
+            );
+        }
         let shown = &self.renderer.look().id;
         let pack = match &self.stage2 {
             Some(layer) => crate::stage2::Theme::ALL
@@ -2181,9 +2202,7 @@ impl Editing {
             choose_panel(self.panel());
             self.panel_due = true;
         }
-        if let Some(theme) = self.settings.stage2 {
-            self.load_stage2(theme);
-        }
+        self.stage2_from_settings();
         self.meters.watchers.fetch_add(1, Ordering::Relaxed);
         let _ = self.meters.take_levels();
         self.motion = Motion::at(self.params.quality.value(), 0.0);
@@ -2261,6 +2280,13 @@ impl Editing {
         }
         self.keep_settings(Change::Stage2(Some(theme)));
         if self.stage2.as_ref().map(|l| l.theme) != Some(theme) {
+            self.load_stage2(theme);
+        }
+    }
+
+    /// The Stage 2 theme the settings choose read, as the editor opens.
+    fn stage2_from_settings(&mut self) {
+        if let Some(theme) = self.settings.stage2 {
             self.load_stage2(theme);
         }
     }
@@ -4547,7 +4573,12 @@ impl Editing {
                 Target::Legend(_, k) if variable => Some(interact::continuous_legend(k)),
                 Target::Legend(_, k) => Some(k as f64 / 5.0),
                 _ => {
-                    let (cx, cy) = placed.centre();
+                    // (Where a Stage 2 theme's face draws it, while one is shown.)
+                    let (cx, cy) = self
+                        .stage2
+                        .as_ref()
+                        .and_then(|l| l.centre_of(d.control))
+                        .unwrap_or_else(|| placed.centre());
                     let (x, y) = self.in_drawing(d.from);
                     if variable {
                         Some(interact::continuous_click(v, x - cx))
@@ -7439,6 +7470,7 @@ fn power_switched(on: bool, power: bool, bypass: bool) -> (Option<bool>, Option<
 mod tests {
     mod fx_pins;
     mod readability;
+    mod stage2;
     use std::sync::Mutex;
 
     use baseview::Point;

@@ -326,6 +326,15 @@ impl Layer {
         }
     }
 
+    /// Where panel control `c` (by its index in [`CONTROLS`]) is drawn on the face, in the
+    /// drawing, if the face has it.
+    pub fn centre_of(&self, c: usize) -> Option<(f64, f64)> {
+        let i = self.sources.iter().position(|s| *s == Source::Control(c))?;
+        let k = self.units_per_px();
+        let [x, y] = self.renderer.manifest().controls[i].pos;
+        Some((f64::from(x) * k, f64::from(y) * k))
+    }
+
     /// The panel control a manifest control operates, if any.
     pub fn control_of(&self, i: usize) -> Option<Target> {
         match self.sources.get(i)? {
