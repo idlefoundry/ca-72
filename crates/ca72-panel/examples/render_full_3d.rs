@@ -191,6 +191,7 @@ fn lower_assets(
         manifest,
         face,
         atlases,
+        cables: Vec::new(),
     }
 }
 

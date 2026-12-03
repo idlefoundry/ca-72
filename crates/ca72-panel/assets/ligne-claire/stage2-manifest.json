@@ -1,0 +1,2150 @@
+{
+ "format": "ca72-ligne-claire-stage2-v1",
+ "theme": "ligne-claire-explorer",
+ "projection": "flat-orthographic-0deg",
+ "width_px": 3840,
+ "height_px": 1958,
+ "design_units": [
+  1500,
+  765
+ ],
+ "px_per_unit": 2.56,
+ "total_controls": 88,
+ "sprite_controls": 68,
+ "backdrops": {
+  "upper": {
+   "file": "face-3d.png",
+   "w": 3840,
+   "h": 1958,
+   "moving_controls_baked": 0,
+   "lit_lamps_baked": 0,
+   "dynamic_text_baked": 0
+  }
+ },
+ "atlases": {
+  "button_osc1_shape_mod": {
+   "file": "button-osc1-shape-mod-atlas.png",
+   "frames": 2,
+   "rep": "osc1_shape_mod",
+   "members": [
+    "osc1_shape_mod"
+   ]
+  },
+  "button_osc2_shape_mod": {
+   "file": "button-osc2-shape-mod-atlas.png",
+   "frames": 2,
+   "rep": "osc2_shape_mod",
+   "members": [
+    "osc2_shape_mod"
+   ]
+  },
+  "button_osc2_timed": {
+   "file": "button-osc2-timed-atlas.png",
+   "frames": 2,
+   "rep": "osc2_timed",
+   "members": [
+    "osc2_timed"
+   ]
+  },
+  "button_osc3_shape_mod": {
+   "file": "button-osc3-shape-mod-atlas.png",
+   "frames": 2,
+   "rep": "osc3_shape_mod",
+   "members": [
+    "osc3_shape_mod"
+   ]
+  },
+  "button_osc3_timed": {
+   "file": "button-osc3-timed-atlas.png",
+   "frames": 2,
+   "rep": "osc3_timed",
+   "members": [
+    "osc3_timed"
+   ]
+  },
+  "button_rail_arp": {
+   "file": "button-rail-arp-atlas.png",
+   "frames": 2,
+   "rep": "rail.arp",
+   "members": [
+    "rail.arp"
+   ]
+  },
+  "button_rail_exp": {
+   "file": "button-rail-exp-atlas.png",
+   "frames": 2,
+   "rep": "rail.exp",
+   "members": [
+    "rail.exp"
+   ]
+  },
+  "button_rail_fx": {
+   "file": "button-rail-fx-atlas.png",
+   "frames": 2,
+   "rep": "rail.fx",
+   "members": [
+    "rail.fx"
+   ]
+  },
+  "button_rail_global": {
+   "file": "button-rail-global-atlas.png",
+   "frames": 2,
+   "rep": "rail.global",
+   "members": [
+    "rail.global"
+   ]
+  },
+  "button_rail_keys": {
+   "file": "button-rail-keys-atlas.png",
+   "frames": 2,
+   "rep": "rail.keys",
+   "members": [
+    "rail.keys"
+   ]
+  },
+  "button_rail_lfo": {
+   "file": "button-rail-lfo-atlas.png",
+   "frames": 2,
+   "rep": "rail.lfo",
+   "members": [
+    "rail.lfo"
+   ]
+  },
+  "button_rail_macro": {
+   "file": "button-rail-macro-atlas.png",
+   "frames": 2,
+   "rep": "rail.macro",
+   "members": [
+    "rail.macro"
+   ]
+  },
+  "button_rail_next": {
+   "file": "button-rail-next-atlas.png",
+   "frames": 2,
+   "rep": "rail.next",
+   "members": [
+    "rail.next"
+   ]
+  },
+  "button_rail_panel": {
+   "file": "button-rail-panel-atlas.png",
+   "frames": 2,
+   "rep": "rail.panel",
+   "members": [
+    "rail.panel"
+   ]
+  },
+  "button_rail_prev": {
+   "file": "button-rail-prev-atlas.png",
+   "frames": 2,
+   "rep": "rail.prev",
+   "members": [
+    "rail.prev"
+   ]
+  },
+  "button_rail_save": {
+   "file": "button-rail-save-atlas.png",
+   "frames": 2,
+   "rep": "rail.save",
+   "members": [
+    "rail.save"
+   ]
+  },
+  "button_rail_settings": {
+   "file": "button-rail-settings-atlas.png",
+   "frames": 2,
+   "rep": "rail.settings",
+   "members": [
+    "rail.settings"
+   ]
+  },
+  "button_rail_star": {
+   "file": "button-rail-star-atlas.png",
+   "frames": 2,
+   "rep": "rail.star",
+   "members": [
+    "rail.star"
+   ]
+  },
+  "knob20_mixer": {
+   "file": "knob20-mixer-atlas.png",
+   "frames": 49,
+   "rep": "osc3_volume",
+   "members": [
+    "ext_volume",
+    "noise_volume",
+    "osc1_volume",
+    "osc2_volume",
+    "osc3_volume"
+   ]
+  },
+  "knob22_east": {
+   "file": "knob22-east-atlas.png",
+   "frames": 49,
+   "rep": "loudness_decay",
+   "members": [
+    "feedback",
+    "loudness_attack",
+    "loudness_decay",
+    "loudness_sustain"
+   ]
+  },
+  "knob22_filter": {
+   "file": "knob22-filter-atlas.png",
+   "frames": 49,
+   "rep": "filter_decay",
+   "members": [
+    "contour_amount",
+    "emphasis",
+    "filter_attack",
+    "filter_decay",
+    "filter_sustain"
+   ]
+  },
+  "knob22_west": {
+   "file": "knob22-west-atlas.png",
+   "frames": 49,
+   "rep": "tune",
+   "members": [
+    "glide",
+    "mod_mix",
+    "tune"
+   ]
+  },
+  "knob25_east": {
+   "file": "knob25-east-atlas.png",
+   "frames": 49,
+   "rep": "volume",
+   "members": [
+    "volume"
+   ]
+  },
+  "knob25_filter": {
+   "file": "knob25-filter-atlas.png",
+   "frames": 49,
+   "rep": "cutoff",
+   "members": [
+    "cutoff"
+   ]
+  },
+  "knob25_mixer": {
+   "file": "knob25-mixer-atlas.png",
+   "frames": 49,
+   "rep": "osc2_frequency",
+   "members": [
+    "osc2_frequency",
+    "osc3_frequency"
+   ]
+  },
+  "rocker_a440": {
+   "file": "rocker-a440-atlas.png",
+   "frames": 2,
+   "rep": "a440",
+   "members": [
+    "a440"
+   ]
+  },
+  "rocker_decay_on": {
+   "file": "rocker-decay-on-atlas.png",
+   "frames": 2,
+   "rep": "decay_on",
+   "members": [
+    "decay_on"
+   ]
+  },
+  "rocker_ext_on": {
+   "file": "rocker-ext-on-atlas.png",
+   "frames": 2,
+   "rep": "ext_on",
+   "members": [
+    "ext_on"
+   ]
+  },
+  "rocker_filter_mod": {
+   "file": "rocker-filter-mod-atlas.png",
+   "frames": 2,
+   "rep": "filter_mod",
+   "members": [
+    "filter_mod"
+   ]
+  },
+  "rocker_glide_on": {
+   "file": "rocker-glide-on-atlas.png",
+   "frames": 2,
+   "rep": "glide_on",
+   "members": [
+    "glide_on"
+   ]
+  },
+  "rocker_keyboard_control_1": {
+   "file": "rocker-keyboard-control-1-atlas.png",
+   "frames": 2,
+   "rep": "keyboard_control_1",
+   "members": [
+    "keyboard_control_1"
+   ]
+  },
+  "rocker_keyboard_control_2": {
+   "file": "rocker-keyboard-control-2-atlas.png",
+   "frames": 2,
+   "rep": "keyboard_control_2",
+   "members": [
+    "keyboard_control_2"
+   ]
+  },
+  "rocker_main_output": {
+   "file": "rocker-main-output-atlas.png",
+   "frames": 2,
+   "rep": "main_output",
+   "members": [
+    "main_output"
+   ]
+  },
+  "rocker_noise_on": {
+   "file": "rocker-noise-on-atlas.png",
+   "frames": 2,
+   "rep": "noise_on",
+   "members": [
+    "noise_on"
+   ]
+  },
+  "rocker_noise_type": {
+   "file": "rocker-noise-type-atlas.png",
+   "frames": 2,
+   "rep": "noise_type",
+   "members": [
+    "noise_type"
+   ]
+  },
+  "rocker_osc1_on": {
+   "file": "rocker-osc1-on-atlas.png",
+   "frames": 2,
+   "rep": "osc1_on",
+   "members": [
+    "osc1_on"
+   ]
+  },
+  "rocker_osc2_on": {
+   "file": "rocker-osc2-on-atlas.png",
+   "frames": 2,
+   "rep": "osc2_on",
+   "members": [
+    "osc2_on"
+   ]
+  },
+  "rocker_osc3_control": {
+   "file": "rocker-osc3-control-atlas.png",
+   "frames": 2,
+   "rep": "osc3_control",
+   "members": [
+    "osc3_control"
+   ]
+  },
+  "rocker_osc3_on": {
+   "file": "rocker-osc3-on-atlas.png",
+   "frames": 2,
+   "rep": "osc3_on",
+   "members": [
+    "osc3_on"
+   ]
+  },
+  "rocker_osc_mod": {
+   "file": "rocker-osc-mod-atlas.png",
+   "frames": 2,
+   "rep": "osc_mod",
+   "members": [
+    "osc_mod"
+   ]
+  },
+  "rocker_power": {
+   "file": "rocker-power-atlas.png",
+   "frames": 2,
+   "rep": "power",
+   "members": [
+    "power"
+   ]
+  },
+  "rocker_retrigger": {
+   "file": "rocker-retrigger-atlas.png",
+   "frames": 2,
+   "rep": "retrigger",
+   "members": [
+    "retrigger"
+   ]
+  },
+  "selector4": {
+   "file": "selector4-atlas.png",
+   "frames": 4,
+   "rep": "filter_mode",
+   "members": [
+    "filter_mode",
+    "filter_poles"
+   ]
+  },
+  "selector6": {
+   "file": "selector6-atlas.png",
+   "frames": 6,
+   "rep": "osc2_range",
+   "members": [
+    "osc1_range",
+    "osc1_waveform",
+    "osc2_range",
+    "osc2_waveform",
+    "osc3_range",
+    "osc3_waveform"
+   ]
+  },
+  "toggle_note_priority": {
+   "file": "toggle-note-priority-atlas.png",
+   "frames": 3,
+   "rep": "note_priority",
+   "members": [
+    "note_priority"
+   ]
+  },
+  "toggle_quality": {
+   "file": "toggle-quality-atlas.png",
+   "frames": 3,
+   "rep": "quality",
+   "members": [
+    "quality"
+   ]
+  },
+  "wheel_mod_wheel": {
+   "file": "wheel-mod-wheel-atlas.png",
+   "frames": 25,
+   "rep": "mod_wheel",
+   "members": [
+    "mod_wheel"
+   ]
+  },
+  "wheel_pitch_wheel": {
+   "file": "wheel-pitch-wheel-atlas.png",
+   "frames": 25,
+   "rep": "pitch_wheel",
+   "members": [
+    "pitch_wheel"
+   ]
+  }
+ },
+ "displays": {
+  "rail.name": {
+   "rect_px": [
+    436.48,
+    1743.16,
+    1672.96,
+    1840.44
+   ],
+   "glass_u": [
+    483,
+    38
+   ],
+   "text_kind": "matrix",
+   "sample": "INIT PATCH"
+  }
+ },
+ "controls": [
+  {
+   "id": "tune",
+   "surface": "upper",
+   "kind": "knob",
+   "params": [
+    "tune"
+   ],
+   "concept_kind": "knob",
+   "concept_section": "performance",
+   "class": "sprite",
+   "asset": "knob22_west",
+   "pos_u": [
+    78,
+    221
+   ],
+   "pos_px": [
+    199.68,
+    565.56
+   ]
+  },
+  {
+   "id": "glide",
+   "surface": "upper",
+   "kind": "knob",
+   "params": [
+    "glide"
+   ],
+   "concept_kind": "knob",
+   "concept_section": "performance",
+   "class": "sprite",
+   "asset": "knob22_west",
+   "pos_u": [
+    166,
+    221
+   ],
+   "pos_px": [
+    424.96,
+    565.56
+   ]
+  },
+  {
+   "id": "mod_mix",
+   "surface": "upper",
+   "kind": "knob",
+   "params": [
+    "mod_mix"
+   ],
+   "concept_kind": "knob",
+   "concept_section": "performance",
+   "class": "sprite",
+   "asset": "knob22_west",
+   "pos_u": [
+    78,
+    324
+   ],
+   "pos_px": [
+    199.68,
+    829.24
+   ]
+  },
+  {
+   "id": "osc_mod",
+   "surface": "upper",
+   "kind": "switch",
+   "params": [
+    "osc_mod"
+   ],
+   "concept_kind": "rocker",
+   "concept_section": "performance",
+   "class": "sprite",
+   "asset": "rocker_osc_mod",
+   "pos_u": [
+    164,
+    320
+   ],
+   "pos_px": [
+    419.84,
+    819.0
+   ]
+  },
+  {
+   "id": "glide_on",
+   "surface": "wheels",
+   "kind": "switch",
+   "params": [
+    "glide_on"
+   ],
+   "concept_kind": "rocker",
+   "concept_section": "performance",
+   "class": "sprite",
+   "asset": "rocker_glide_on",
+   "pos_u": [
+    80,
+    406
+   ],
+   "pos_px": [
+    204.8,
+    1039.16
+   ]
+  },
+  {
+   "id": "decay_on",
+   "surface": "wheels",
+   "kind": "switch",
+   "params": [
+    "decay_on"
+   ],
+   "concept_kind": "rocker",
+   "concept_section": "performance",
+   "class": "sprite",
+   "asset": "rocker_decay_on",
+   "pos_u": [
+    166,
+    406
+   ],
+   "pos_px": [
+    424.96,
+    1039.16
+   ]
+  },
+  {
+   "id": "pitch_wheel",
+   "surface": "wheels",
+   "kind": "wheel",
+   "params": [
+    "pitch_wheel"
+   ],
+   "concept_kind": "wheel",
+   "concept_section": "performance",
+   "class": "sprite",
+   "asset": "wheel_pitch_wheel",
+   "pos_u": [
+    78,
+    573
+   ],
+   "pos_px": [
+    199.68,
+    1466.68
+   ]
+  },
+  {
+   "id": "mod_wheel",
+   "surface": "wheels",
+   "kind": "wheel",
+   "params": [
+    "mod_wheel"
+   ],
+   "concept_kind": "wheel",
+   "concept_section": "performance",
+   "class": "sprite",
+   "asset": "wheel_mod_wheel",
+   "pos_u": [
+    166,
+    573
+   ],
+   "pos_px": [
+    424.96,
+    1466.68
+   ]
+  },
+  {
+   "id": "glide_jack",
+   "surface": "wheels",
+   "kind": "jack",
+   "params": [],
+   "concept_kind": "jack",
+   "concept_section": "performance",
+   "class": "static",
+   "asset": "static_face",
+   "pos_u": [
+    42,
+    406
+   ],
+   "pos_px": [
+    107.52,
+    1039.16
+   ]
+  },
+  {
+   "id": "decay_jack",
+   "surface": "wheels",
+   "kind": "jack",
+   "params": [],
+   "concept_kind": "jack",
+   "concept_section": "performance",
+   "class": "static",
+   "asset": "static_face",
+   "pos_u": [
+    127,
+    406
+   ],
+   "pos_px": [
+    325.12,
+    1039.16
+   ]
+  },
+  {
+   "id": "osc1_range",
+   "surface": "upper",
+   "kind": "selector",
+   "params": [
+    "osc1_range"
+   ],
+   "concept_kind": "selector",
+   "concept_section": "oscillators",
+   "class": "sprite",
+   "asset": "selector6",
+   "pos_u": [
+    296,
+    221
+   ],
+   "pos_px": [
+    757.76,
+    565.56
+   ]
+  },
+  {
+   "id": "osc1_waveform",
+   "surface": "upper",
+   "kind": "selector",
+   "params": [
+    "osc1_waveform",
+    "osc1_shape"
+   ],
+   "concept_kind": "selector",
+   "concept_section": "oscillators",
+   "class": "sprite",
+   "asset": "selector6",
+   "pos_u": [
+    456,
+    221
+   ],
+   "pos_px": [
+    1167.36,
+    565.56
+   ]
+  },
+  {
+   "id": "osc2_range",
+   "surface": "upper",
+   "kind": "selector",
+   "params": [
+    "osc2_range"
+   ],
+   "concept_kind": "selector",
+   "concept_section": "oscillators",
+   "class": "sprite",
+   "asset": "selector6",
+   "pos_u": [
+    296,
+    370
+   ],
+   "pos_px": [
+    757.76,
+    947.0
+   ]
+  },
+  {
+   "id": "osc2_waveform",
+   "surface": "upper",
+   "kind": "selector",
+   "params": [
+    "osc2_waveform",
+    "osc2_shape"
+   ],
+   "concept_kind": "selector",
+   "concept_section": "oscillators",
+   "class": "sprite",
+   "asset": "selector6",
+   "pos_u": [
+    456,
+    370
+   ],
+   "pos_px": [
+    1167.36,
+    947.0
+   ]
+  },
+  {
+   "id": "osc2_frequency",
+   "surface": "upper",
+   "kind": "knob",
+   "params": [
+    "osc2_frequency",
+    "osc2_division"
+   ],
+   "concept_kind": "knob",
+   "concept_section": "oscillators",
+   "class": "sprite",
+   "asset": "knob25_mixer",
+   "pos_u": [
+    376,
+    370
+   ],
+   "pos_px": [
+    962.56,
+    947.0
+   ]
+  },
+  {
+   "id": "osc3_range",
+   "surface": "upper",
+   "kind": "selector",
+   "params": [
+    "osc3_range"
+   ],
+   "concept_kind": "selector",
+   "concept_section": "oscillators",
+   "class": "sprite",
+   "asset": "selector6",
+   "pos_u": [
+    296,
+    519
+   ],
+   "pos_px": [
+    757.76,
+    1328.44
+   ]
+  },
+  {
+   "id": "osc3_waveform",
+   "surface": "upper",
+   "kind": "selector",
+   "params": [
+    "osc3_waveform",
+    "osc3_shape"
+   ],
+   "concept_kind": "selector",
+   "concept_section": "oscillators",
+   "class": "sprite",
+   "asset": "selector6",
+   "pos_u": [
+    456,
+    519
+   ],
+   "pos_px": [
+    1167.36,
+    1328.44
+   ]
+  },
+  {
+   "id": "osc3_frequency",
+   "surface": "upper",
+   "kind": "knob",
+   "params": [
+    "osc3_frequency",
+    "osc3_division"
+   ],
+   "concept_kind": "knob",
+   "concept_section": "oscillators",
+   "class": "sprite",
+   "asset": "knob25_mixer",
+   "pos_u": [
+    376,
+    514
+   ],
+   "pos_px": [
+    962.56,
+    1315.64
+   ]
+  },
+  {
+   "id": "osc3_control",
+   "surface": "upper",
+   "kind": "switch",
+   "params": [
+    "osc3_control"
+   ],
+   "concept_kind": "rocker",
+   "concept_section": "oscillators",
+   "class": "sprite",
+   "asset": "rocker_osc3_control",
+   "pos_u": [
+    376,
+    580
+   ],
+   "pos_px": [
+    962.56,
+    1484.6
+   ]
+  },
+  {
+   "id": "osc1_volume",
+   "surface": "upper",
+   "kind": "knob",
+   "params": [
+    "osc1_volume"
+   ],
+   "concept_kind": "knob",
+   "concept_section": "mixer",
+   "class": "sprite",
+   "asset": "knob20_mixer",
+   "pos_u": [
+    651,
+    218
+   ],
+   "pos_px": [
+    1666.56,
+    557.88
+   ]
+  },
+  {
+   "id": "osc1_on",
+   "surface": "upper",
+   "kind": "switch",
+   "params": [
+    "osc1_on"
+   ],
+   "concept_kind": "rocker",
+   "concept_section": "mixer",
+   "class": "sprite",
+   "asset": "rocker_osc1_on",
+   "pos_u": [
+    727,
+    218
+   ],
+   "pos_px": [
+    1861.12,
+    557.88
+   ]
+  },
+  {
+   "id": "osc2_volume",
+   "surface": "upper",
+   "kind": "knob",
+   "params": [
+    "osc2_volume"
+   ],
+   "concept_kind": "knob",
+   "concept_section": "mixer",
+   "class": "sprite",
+   "asset": "knob20_mixer",
+   "pos_u": [
+    651,
+    296
+   ],
+   "pos_px": [
+    1666.56,
+    757.56
+   ]
+  },
+  {
+   "id": "osc2_on",
+   "surface": "upper",
+   "kind": "switch",
+   "params": [
+    "osc2_on"
+   ],
+   "concept_kind": "rocker",
+   "concept_section": "mixer",
+   "class": "sprite",
+   "asset": "rocker_osc2_on",
+   "pos_u": [
+    727,
+    296
+   ],
+   "pos_px": [
+    1861.12,
+    757.56
+   ]
+  },
+  {
+   "id": "osc3_volume",
+   "surface": "upper",
+   "kind": "knob",
+   "params": [
+    "osc3_volume"
+   ],
+   "concept_kind": "knob",
+   "concept_section": "mixer",
+   "class": "sprite",
+   "asset": "knob20_mixer",
+   "pos_u": [
+    651,
+    374
+   ],
+   "pos_px": [
+    1666.56,
+    957.24
+   ]
+  },
+  {
+   "id": "osc3_on",
+   "surface": "upper",
+   "kind": "switch",
+   "params": [
+    "osc3_on"
+   ],
+   "concept_kind": "rocker",
+   "concept_section": "mixer",
+   "class": "sprite",
+   "asset": "rocker_osc3_on",
+   "pos_u": [
+    727,
+    374
+   ],
+   "pos_px": [
+    1861.12,
+    957.24
+   ]
+  },
+  {
+   "id": "noise_volume",
+   "surface": "upper",
+   "kind": "knob",
+   "params": [
+    "noise_volume"
+   ],
+   "concept_kind": "knob",
+   "concept_section": "mixer",
+   "class": "sprite",
+   "asset": "knob20_mixer",
+   "pos_u": [
+    651,
+    452
+   ],
+   "pos_px": [
+    1666.56,
+    1156.92
+   ]
+  },
+  {
+   "id": "noise_on",
+   "surface": "upper",
+   "kind": "switch",
+   "params": [
+    "noise_on"
+   ],
+   "concept_kind": "rocker",
+   "concept_section": "mixer",
+   "class": "sprite",
+   "asset": "rocker_noise_on",
+   "pos_u": [
+    727,
+    452
+   ],
+   "pos_px": [
+    1861.12,
+    1156.92
+   ]
+  },
+  {
+   "id": "ext_volume",
+   "surface": "upper",
+   "kind": "knob",
+   "params": [
+    "ext_volume"
+   ],
+   "concept_kind": "knob",
+   "concept_section": "mixer",
+   "class": "sprite",
+   "asset": "knob20_mixer",
+   "pos_u": [
+    651,
+    530
+   ],
+   "pos_px": [
+    1666.56,
+    1356.6
+   ]
+  },
+  {
+   "id": "ext_on",
+   "surface": "upper",
+   "kind": "switch",
+   "params": [
+    "ext_on"
+   ],
+   "concept_kind": "rocker",
+   "concept_section": "mixer",
+   "class": "sprite",
+   "asset": "rocker_ext_on",
+   "pos_u": [
+    727,
+    530
+   ],
+   "pos_px": [
+    1861.12,
+    1356.6
+   ]
+  },
+  {
+   "id": "noise_type",
+   "surface": "upper",
+   "kind": "switch",
+   "params": [
+    "noise_type"
+   ],
+   "concept_kind": "rocker",
+   "concept_section": "mixer",
+   "class": "sprite",
+   "asset": "rocker_noise_type",
+   "pos_u": [
+    551,
+    483
+   ],
+   "pos_px": [
+    1410.56,
+    1236.28
+   ]
+  },
+  {
+   "id": "overload",
+   "surface": "upper",
+   "kind": "lamp",
+   "params": [],
+   "concept_kind": "lamp",
+   "concept_section": "mixer",
+   "class": "dynamic_lamp",
+   "asset": "dynamic_lamp",
+   "pos_u": [
+    727,
+    575
+   ],
+   "pos_px": [
+    1861.12,
+    1471.8
+   ]
+  },
+  {
+   "id": "cutoff",
+   "surface": "upper",
+   "kind": "knob",
+   "params": [
+    "cutoff"
+   ],
+   "concept_kind": "knob",
+   "concept_section": "filter",
+   "class": "sprite",
+   "asset": "knob25_filter",
+   "pos_u": [
+    834,
+    220
+   ],
+   "pos_px": [
+    2135.04,
+    563.0
+   ]
+  },
+  {
+   "id": "emphasis",
+   "surface": "upper",
+   "kind": "knob",
+   "params": [
+    "emphasis"
+   ],
+   "concept_kind": "knob",
+   "concept_section": "filter",
+   "class": "sprite",
+   "asset": "knob22_filter",
+   "pos_u": [
+    928,
+    220
+   ],
+   "pos_px": [
+    2375.68,
+    563.0
+   ]
+  },
+  {
+   "id": "contour_amount",
+   "surface": "upper",
+   "kind": "knob",
+   "params": [
+    "contour_amount"
+   ],
+   "concept_kind": "knob",
+   "concept_section": "filter",
+   "class": "sprite",
+   "asset": "knob22_filter",
+   "pos_u": [
+    1022,
+    220
+   ],
+   "pos_px": [
+    2616.32,
+    563.0
+   ]
+  },
+  {
+   "id": "filter_attack",
+   "surface": "upper",
+   "kind": "knob",
+   "params": [
+    "filter_attack"
+   ],
+   "concept_kind": "knob",
+   "concept_section": "filter",
+   "class": "sprite",
+   "asset": "knob22_filter",
+   "pos_u": [
+    834,
+    430
+   ],
+   "pos_px": [
+    2135.04,
+    1100.6
+   ]
+  },
+  {
+   "id": "filter_decay",
+   "surface": "upper",
+   "kind": "knob",
+   "params": [
+    "filter_decay"
+   ],
+   "concept_kind": "knob",
+   "concept_section": "filter",
+   "class": "sprite",
+   "asset": "knob22_filter",
+   "pos_u": [
+    928,
+    430
+   ],
+   "pos_px": [
+    2375.68,
+    1100.6
+   ]
+  },
+  {
+   "id": "filter_sustain",
+   "surface": "upper",
+   "kind": "knob",
+   "params": [
+    "filter_sustain"
+   ],
+   "concept_kind": "knob",
+   "concept_section": "filter",
+   "class": "sprite",
+   "asset": "knob22_filter",
+   "pos_u": [
+    1022,
+    430
+   ],
+   "pos_px": [
+    2616.32,
+    1100.6
+   ]
+  },
+  {
+   "id": "filter_mod",
+   "surface": "upper",
+   "kind": "switch",
+   "params": [
+    "filter_mod"
+   ],
+   "concept_kind": "rocker",
+   "concept_section": "filter",
+   "class": "sprite",
+   "asset": "rocker_filter_mod",
+   "pos_u": [
+    833,
+    538
+   ],
+   "pos_px": [
+    2132.48,
+    1377.08
+   ]
+  },
+  {
+   "id": "keyboard_control_1",
+   "surface": "upper",
+   "kind": "switch",
+   "params": [
+    "keyboard_control_1"
+   ],
+   "concept_kind": "rocker",
+   "concept_section": "filter",
+   "class": "sprite",
+   "asset": "rocker_keyboard_control_1",
+   "pos_u": [
+    928,
+    538
+   ],
+   "pos_px": [
+    2375.68,
+    1377.08
+   ]
+  },
+  {
+   "id": "keyboard_control_2",
+   "surface": "upper",
+   "kind": "switch",
+   "params": [
+    "keyboard_control_2"
+   ],
+   "concept_kind": "rocker",
+   "concept_section": "filter",
+   "class": "sprite",
+   "asset": "rocker_keyboard_control_2",
+   "pos_u": [
+    1022,
+    538
+   ],
+   "pos_px": [
+    2616.32,
+    1377.08
+   ]
+  },
+  {
+   "id": "loudness_attack",
+   "surface": "upper",
+   "kind": "knob",
+   "params": [
+    "loudness_attack"
+   ],
+   "concept_kind": "knob",
+   "concept_section": "amplifier",
+   "class": "sprite",
+   "asset": "knob22_east",
+   "pos_u": [
+    1126,
+    376
+   ],
+   "pos_px": [
+    2882.56,
+    962.36
+   ]
+  },
+  {
+   "id": "loudness_decay",
+   "surface": "upper",
+   "kind": "knob",
+   "params": [
+    "loudness_decay"
+   ],
+   "concept_kind": "knob",
+   "concept_section": "amplifier",
+   "class": "sprite",
+   "asset": "knob22_east",
+   "pos_u": [
+    1208,
+    376
+   ],
+   "pos_px": [
+    3092.48,
+    962.36
+   ]
+  },
+  {
+   "id": "loudness_sustain",
+   "surface": "upper",
+   "kind": "knob",
+   "params": [
+    "loudness_sustain"
+   ],
+   "concept_kind": "knob",
+   "concept_section": "amplifier",
+   "class": "sprite",
+   "asset": "knob22_east",
+   "pos_u": [
+    1280,
+    376
+   ],
+   "pos_px": [
+    3276.8,
+    962.36
+   ]
+  },
+  {
+   "id": "a440",
+   "surface": "upper",
+   "kind": "switch",
+   "params": [
+    "a440"
+   ],
+   "concept_kind": "rocker",
+   "concept_section": "amplifier",
+   "class": "sprite",
+   "asset": "rocker_a440",
+   "pos_u": [
+    1195,
+    490
+   ],
+   "pos_px": [
+    3059.2,
+    1254.2
+   ]
+  },
+  {
+   "id": "feedback",
+   "surface": "upper",
+   "kind": "knob",
+   "params": [
+    "feedback"
+   ],
+   "concept_kind": "knob",
+   "concept_section": "amplifier",
+   "class": "sprite",
+   "asset": "knob22_east",
+   "pos_u": [
+    1238,
+    540
+   ],
+   "pos_px": [
+    3169.28,
+    1382.2
+   ]
+  },
+  {
+   "id": "phones",
+   "surface": "upper",
+   "kind": "jack",
+   "params": [],
+   "concept_kind": "jack",
+   "concept_section": "amplifier",
+   "class": "static",
+   "asset": "static_face",
+   "pos_u": [
+    1134,
+    548
+   ],
+   "pos_px": [
+    2903.04,
+    1402.68
+   ]
+  },
+  {
+   "id": "volume",
+   "surface": "upper",
+   "kind": "knob",
+   "params": [
+    "volume"
+   ],
+   "concept_kind": "knob",
+   "concept_section": "output",
+   "class": "sprite",
+   "asset": "knob25_east",
+   "pos_u": [
+    1393,
+    220
+   ],
+   "pos_px": [
+    3566.08,
+    563.0
+   ]
+  },
+  {
+   "id": "main_output",
+   "surface": "upper",
+   "kind": "switch",
+   "params": [
+    "main_output"
+   ],
+   "concept_kind": "rocker",
+   "concept_section": "output",
+   "class": "sprite",
+   "asset": "rocker_main_output",
+   "pos_u": [
+    1393,
+    337
+   ],
+   "pos_px": [
+    3566.08,
+    862.52
+   ]
+  },
+  {
+   "id": "power",
+   "surface": "upper",
+   "kind": "switch",
+   "params": [
+    "power"
+   ],
+   "concept_kind": "rocker",
+   "concept_section": "output",
+   "class": "sprite",
+   "asset": "rocker_power",
+   "pos_u": [
+    1393,
+    537
+   ],
+   "pos_px": [
+    3566.08,
+    1374.52
+   ]
+  },
+  {
+   "id": "power_lamp",
+   "surface": "upper",
+   "kind": "lamp",
+   "params": [],
+   "concept_kind": "lamp",
+   "concept_section": "output",
+   "class": "dynamic_lamp",
+   "asset": "dynamic_lamp",
+   "pos_u": [
+    1393,
+    481
+   ],
+   "pos_px": [
+    3566.08,
+    1231.16
+   ]
+  },
+  {
+   "id": "nameplate",
+   "surface": "upper",
+   "kind": "badge",
+   "params": [],
+   "concept_kind": "badge",
+   "concept_section": "header",
+   "class": "static",
+   "asset": "static_face",
+   "pos_u": [
+    174,
+    60
+   ],
+   "pos_px": [
+    445.44,
+    153.4
+   ]
+  },
+  {
+   "id": "osc1_shape_mod",
+   "surface": "upper",
+   "kind": "button",
+   "params": [
+    "osc1_shape_mod",
+    "osc1_shape_mod_dir"
+   ],
+   "concept_kind": "button",
+   "concept_section": "oscillators",
+   "class": "sprite",
+   "asset": "button_osc1_shape_mod",
+   "pos_u": [
+    456,
+    280
+   ],
+   "pos_px": [
+    1167.36,
+    716.6
+   ]
+  },
+  {
+   "id": "osc2_shape_mod",
+   "surface": "upper",
+   "kind": "button",
+   "params": [
+    "osc2_shape_mod",
+    "osc2_shape_mod_dir"
+   ],
+   "concept_kind": "button",
+   "concept_section": "oscillators",
+   "class": "sprite",
+   "asset": "button_osc2_shape_mod",
+   "pos_u": [
+    456,
+    430
+   ],
+   "pos_px": [
+    1167.36,
+    1100.6
+   ]
+  },
+  {
+   "id": "osc3_shape_mod",
+   "surface": "upper",
+   "kind": "button",
+   "params": [
+    "osc3_shape_mod",
+    "osc3_shape_mod_dir"
+   ],
+   "concept_kind": "button",
+   "concept_section": "oscillators",
+   "class": "sprite",
+   "asset": "button_osc3_shape_mod",
+   "pos_u": [
+    456,
+    581
+   ],
+   "pos_px": [
+    1167.36,
+    1487.16
+   ]
+  },
+  {
+   "id": "osc2_timed",
+   "surface": "upper",
+   "kind": "button",
+   "params": [
+    "osc2_timed"
+   ],
+   "concept_kind": "button",
+   "concept_section": "oscillators",
+   "class": "sprite",
+   "asset": "button_osc2_timed",
+   "pos_u": [
+    296,
+    430
+   ],
+   "pos_px": [
+    757.76,
+    1100.6
+   ]
+  },
+  {
+   "id": "osc3_timed",
+   "surface": "upper",
+   "kind": "button",
+   "params": [
+    "osc3_timed"
+   ],
+   "concept_kind": "button",
+   "concept_section": "oscillators",
+   "class": "sprite",
+   "asset": "button_osc3_timed",
+   "pos_u": [
+    296,
+    581
+   ],
+   "pos_px": [
+    757.76,
+    1487.16
+   ]
+  },
+  {
+   "id": "filter_mode",
+   "surface": "upper",
+   "kind": "selector",
+   "params": [
+    "filter_shape"
+   ],
+   "concept_kind": "selector",
+   "concept_section": "filter",
+   "class": "sprite",
+   "asset": "selector4",
+   "pos_u": [
+    1001,
+    312
+   ],
+   "pos_px": [
+    2562.56,
+    798.52
+   ]
+  },
+  {
+   "id": "filter_poles",
+   "surface": "upper",
+   "kind": "selector",
+   "params": [
+    "filter_poles"
+   ],
+   "concept_kind": "selector",
+   "concept_section": "filter",
+   "class": "sprite",
+   "asset": "selector4",
+   "pos_u": [
+    853,
+    312
+   ],
+   "pos_px": [
+    2183.68,
+    798.52
+   ]
+  },
+  {
+   "id": "quality",
+   "surface": "upper",
+   "kind": "toggle",
+   "params": [
+    "quality"
+   ],
+   "concept_kind": "toggle",
+   "concept_section": "output",
+   "class": "sprite",
+   "asset": "toggle_quality",
+   "pos_u": [
+    1364,
+    420
+   ],
+   "pos_px": [
+    3491.84,
+    1075.0
+   ]
+  },
+  {
+   "id": "quality_indicator",
+   "surface": "upper",
+   "kind": "lamp",
+   "params": [],
+   "concept_kind": "lamp",
+   "concept_section": "output",
+   "class": "dynamic_quality_opening",
+   "asset": "dynamic_quality_opening",
+   "pos_u": [
+    1442,
+    420
+   ],
+   "pos_px": [
+    3691.52,
+    1075.0
+   ]
+  },
+  {
+   "id": "retrigger",
+   "surface": "wheels",
+   "kind": "switch",
+   "params": [
+    "retrigger"
+   ],
+   "concept_kind": "rocker",
+   "concept_section": "performance",
+   "class": "sprite",
+   "asset": "rocker_retrigger",
+   "pos_u": [
+    159,
+    453
+   ],
+   "pos_px": [
+    407.04,
+    1159.48
+   ]
+  },
+  {
+   "id": "note_priority",
+   "surface": "wheels",
+   "kind": "toggle",
+   "params": [
+    "note_priority"
+   ],
+   "concept_kind": "toggle",
+   "concept_section": "performance",
+   "class": "sprite",
+   "asset": "toggle_note_priority",
+   "pos_u": [
+    77,
+    453
+   ],
+   "pos_px": [
+    197.12,
+    1159.48
+   ]
+  },
+  {
+   "id": "velocity_jack",
+   "surface": "wheels",
+   "kind": "jack",
+   "params": [],
+   "concept_kind": "jack",
+   "concept_section": "performance",
+   "class": "static",
+   "asset": "static_face",
+   "pos_u": [
+    38,
+    508
+   ],
+   "pos_px": [
+    97.28,
+    1300.28
+   ]
+  },
+  {
+   "id": "velocity_lamp.1",
+   "surface": "wheels",
+   "kind": "lamp",
+   "params": [],
+   "concept_kind": "lamp",
+   "concept_section": "performance",
+   "class": "dynamic_lamp",
+   "asset": "dynamic_lamp",
+   "pos_u": [
+    63,
+    508
+   ],
+   "pos_px": [
+    161.28,
+    1300.28
+   ]
+  },
+  {
+   "id": "velocity_lamp.2",
+   "surface": "wheels",
+   "kind": "lamp",
+   "params": [],
+   "concept_kind": "lamp",
+   "concept_section": "performance",
+   "class": "dynamic_lamp",
+   "asset": "dynamic_lamp",
+   "pos_u": [
+    75,
+    508
+   ],
+   "pos_px": [
+    192.0,
+    1300.28
+   ]
+  },
+  {
+   "id": "velocity_lamp.3",
+   "surface": "wheels",
+   "kind": "lamp",
+   "params": [],
+   "concept_kind": "lamp",
+   "concept_section": "performance",
+   "class": "dynamic_lamp",
+   "asset": "dynamic_lamp",
+   "pos_u": [
+    87,
+    508
+   ],
+   "pos_px": [
+    222.72,
+    1300.28
+   ]
+  },
+  {
+   "id": "velocity_lamp.4",
+   "surface": "wheels",
+   "kind": "lamp",
+   "params": [],
+   "concept_kind": "lamp",
+   "concept_section": "performance",
+   "class": "dynamic_lamp",
+   "asset": "dynamic_lamp",
+   "pos_u": [
+    99,
+    508
+   ],
+   "pos_px": [
+    253.44,
+    1300.28
+   ]
+  },
+  {
+   "id": "velocity_lamp.5",
+   "surface": "wheels",
+   "kind": "lamp",
+   "params": [],
+   "concept_kind": "lamp",
+   "concept_section": "performance",
+   "class": "dynamic_lamp",
+   "asset": "dynamic_lamp",
+   "pos_u": [
+    111,
+    508
+   ],
+   "pos_px": [
+    284.16,
+    1300.28
+   ]
+  },
+  {
+   "id": "velocity_lamp.6",
+   "surface": "wheels",
+   "kind": "lamp",
+   "params": [],
+   "concept_kind": "lamp",
+   "concept_section": "performance",
+   "class": "dynamic_lamp",
+   "asset": "dynamic_lamp",
+   "pos_u": [
+    123,
+    508
+   ],
+   "pos_px": [
+    314.88,
+    1300.28
+   ]
+  },
+  {
+   "id": "velocity_lamp.7",
+   "surface": "wheels",
+   "kind": "lamp",
+   "params": [],
+   "concept_kind": "lamp",
+   "concept_section": "performance",
+   "class": "dynamic_lamp",
+   "asset": "dynamic_lamp",
+   "pos_u": [
+    135,
+    508
+   ],
+   "pos_px": [
+    345.6,
+    1300.28
+   ]
+  },
+  {
+   "id": "velocity_lamp.8",
+   "surface": "wheels",
+   "kind": "lamp",
+   "params": [],
+   "concept_kind": "lamp",
+   "concept_section": "performance",
+   "class": "dynamic_lamp",
+   "asset": "dynamic_lamp",
+   "pos_u": [
+    147,
+    508
+   ],
+   "pos_px": [
+    376.32,
+    1300.28
+   ]
+  },
+  {
+   "id": "velocity_lamp.9",
+   "surface": "wheels",
+   "kind": "lamp",
+   "params": [],
+   "concept_kind": "lamp",
+   "concept_section": "performance",
+   "class": "dynamic_lamp",
+   "asset": "dynamic_lamp",
+   "pos_u": [
+    159,
+    508
+   ],
+   "pos_px": [
+    407.04,
+    1300.28
+   ]
+  },
+  {
+   "id": "velocity_lamp.10",
+   "surface": "wheels",
+   "kind": "lamp",
+   "params": [],
+   "concept_kind": "lamp",
+   "concept_section": "performance",
+   "class": "dynamic_lamp",
+   "asset": "dynamic_lamp",
+   "pos_u": [
+    171,
+    508
+   ],
+   "pos_px": [
+    437.76,
+    1300.28
+   ]
+  },
+  {
+   "id": "rail.macro",
+   "surface": "rail",
+   "kind": "button",
+   "params": [],
+   "concept_kind": "button",
+   "concept_section": "rail",
+   "class": "sprite",
+   "asset": "button_rail_macro",
+   "pos_u": [
+    55,
+    700
+   ],
+   "pos_px": [
+    140.8,
+    1791.8
+   ]
+  },
+  {
+   "id": "rail.star",
+   "surface": "rail",
+   "kind": "button",
+   "params": [],
+   "concept_kind": "button",
+   "concept_section": "rail",
+   "class": "sprite",
+   "asset": "button_rail_star",
+   "pos_u": [
+    128,
+    700
+   ],
+   "pos_px": [
+    327.68,
+    1791.8
+   ]
+  },
+  {
+   "id": "rail.name",
+   "surface": "rail",
+   "kind": "display",
+   "params": [],
+   "concept_kind": "readout",
+   "concept_section": "rail",
+   "class": "dynamic_display",
+   "asset": "dynamic_display",
+   "pos_u": [
+    412,
+    700
+   ],
+   "pos_px": [
+    1054.72,
+    1791.8
+   ]
+  },
+  {
+   "id": "rail.prev",
+   "surface": "rail",
+   "kind": "button",
+   "params": [],
+   "concept_kind": "button",
+   "concept_section": "rail",
+   "class": "sprite",
+   "asset": "button_rail_prev",
+   "pos_u": [
+    691.0,
+    700
+   ],
+   "pos_px": [
+    1768.96,
+    1791.8
+   ]
+  },
+  {
+   "id": "rail.next",
+   "surface": "rail",
+   "kind": "button",
+   "params": [],
+   "concept_kind": "button",
+   "concept_section": "rail",
+   "class": "sprite",
+   "asset": "button_rail_next",
+   "pos_u": [
+    749.0,
+    700
+   ],
+   "pos_px": [
+    1917.44,
+    1791.8
+   ]
+  },
+  {
+   "id": "rail.save",
+   "surface": "rail",
+   "kind": "button",
+   "params": [],
+   "concept_kind": "button",
+   "concept_section": "rail",
+   "class": "sprite",
+   "asset": "button_rail_save",
+   "pos_u": [
+    824.0,
+    700
+   ],
+   "pos_px": [
+    2109.44,
+    1791.8
+   ]
+  },
+  {
+   "id": "rail.panel",
+   "surface": "rail",
+   "kind": "button",
+   "params": [],
+   "concept_kind": "button",
+   "concept_section": "rail",
+   "class": "sprite",
+   "asset": "button_rail_panel",
+   "pos_u": [
+    911.0,
+    700
+   ],
+   "pos_px": [
+    2332.16,
+    1791.8
+   ]
+  },
+  {
+   "id": "rail.global",
+   "surface": "rail",
+   "kind": "button",
+   "params": [],
+   "concept_kind": "button",
+   "concept_section": "rail",
+   "class": "sprite",
+   "asset": "button_rail_global",
+   "pos_u": [
+    997.0,
+    700
+   ],
+   "pos_px": [
+    2552.32,
+    1791.8
+   ]
+  },
+  {
+   "id": "rail.keys",
+   "surface": "rail",
+   "kind": "button",
+   "params": [],
+   "concept_kind": "button",
+   "concept_section": "rail",
+   "class": "sprite",
+   "asset": "button_rail_keys",
+   "pos_u": [
+    1079.0,
+    700
+   ],
+   "pos_px": [
+    2762.24,
+    1791.8
+   ]
+  },
+  {
+   "id": "rail.lfo",
+   "surface": "rail",
+   "kind": "button",
+   "params": [],
+   "concept_kind": "button",
+   "concept_section": "rail",
+   "class": "sprite",
+   "asset": "button_rail_lfo",
+   "pos_u": [
+    1151.5,
+    700
+   ],
+   "pos_px": [
+    2947.84,
+    1791.8
+   ]
+  },
+  {
+   "id": "rail.arp",
+   "surface": "rail",
+   "kind": "button",
+   "params": [],
+   "concept_kind": "button",
+   "concept_section": "rail",
+   "class": "sprite",
+   "asset": "button_rail_arp",
+   "pos_u": [
+    1223.0,
+    700
+   ],
+   "pos_px": [
+    3130.88,
+    1791.8
+   ]
+  },
+  {
+   "id": "rail.fx",
+   "surface": "rail",
+   "kind": "button",
+   "params": [],
+   "concept_kind": "button",
+   "concept_section": "rail",
+   "class": "sprite",
+   "asset": "button_rail_fx",
+   "pos_u": [
+    1288.0,
+    700
+   ],
+   "pos_px": [
+    3297.28,
+    1791.8
+   ]
+  },
+  {
+   "id": "rail.exp",
+   "surface": "rail",
+   "kind": "button",
+   "params": [],
+   "concept_kind": "button",
+   "concept_section": "rail",
+   "class": "sprite",
+   "asset": "button_rail_exp",
+   "pos_u": [
+    1353.0,
+    700
+   ],
+   "pos_px": [
+    3463.68,
+    1791.8
+   ]
+  },
+  {
+   "id": "rail.settings",
+   "surface": "rail",
+   "kind": "button",
+   "params": [],
+   "concept_kind": "button",
+   "concept_section": "rail",
+   "class": "sprite",
+   "asset": "button_rail_settings",
+   "pos_u": [
+    1427.0,
+    700
+   ],
+   "pos_px": [
+    3653.12,
+    1791.8
+   ]
+  },
+  {
+   "id": "resize_grip",
+   "surface": "window",
+   "kind": "grip",
+   "params": [],
+   "concept_kind": "grip",
+   "concept_section": "window",
+   "class": "static",
+   "asset": "static_face",
+   "pos_u": [
+    1456,
+    742
+   ],
+   "pos_px": [
+    3727.36,
+    1899.32
+   ]
+  }
+ ]
+}

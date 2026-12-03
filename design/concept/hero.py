@@ -635,10 +635,13 @@ class PlatePrint(Print):
 
 
 def register(c):
+    before = set(bpy.data.objects.keys())
     obj = fixture(c)
     if obj.name != c["element"] or obj.type != "MESH":
         raise RuntimeError(f"Scene element unresolved: {c['id']}")
     obj["manifest_id"] = c["id"]
+    # Stage 2 renders each fixture's own objects as its sprite.
+    obj["fixture_parts"] = sorted(set(bpy.data.objects.keys()) - before)
     obj["concept_states"] = ", ".join(c["states"])
 
 
@@ -920,6 +923,10 @@ glare.inputs["Strength"].default_value = .32
 output = compositor.nodes.new("NodeGroupOutput")
 compositor.links.new(source.outputs["Image"],glare.inputs["Image"])
 compositor.links.new(glare.outputs["Image"],output.inputs["Image"])
+
+if "--scene-only" in ARGS:
+    # design/stage2/export_stage2.py builds the lit scene this way and renders it itself.
+    raise SystemExit(0)
 
 views = [
     ("hero", main, (0,0,1.05), .788, (3000,1570)),
