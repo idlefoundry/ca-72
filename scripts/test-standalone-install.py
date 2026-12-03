@@ -8,6 +8,8 @@ import tempfile
 import time
 import unittest
 
+from installer_fixture import stage_standalone_payload
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -22,11 +24,8 @@ class Installation(unittest.TestCase):
         self.home = self.root / "home"
         self.data = self.home / ".local/share"
         self.environment = {**os.environ, "HOME": str(self.home), "XDG_DATA_HOME": str(self.data)}
-        self.payload.mkdir()
-        shutil.copy(ROOT / "scripts/installer/install.sh", self.payload / "install.sh")
-        shutil.copy(ROOT / "scripts/standalone/CA-72.desktop", self.payload / "CA-72.desktop")
-        for name in ["ca72-standalone", "ca72-mcp", "ca72-fx-helper", "com.idlefoundry.ca72.png", "LICENSE.txt", "THIRD-PARTY-NOTICES.txt", "CA-72.clap"]:
-            (self.payload / name).write_text("fixture\n")
+        stage_standalone_payload(self.payload)
+        (self.payload / "CA-72.clap").write_text("fixture\n")
         (self.payload / "CA-72.vst3").mkdir()
         (self.payload / "CA-72.vst3/binary").write_text("old\n")
 
@@ -170,6 +169,78 @@ class Installation(unittest.TestCase):
                 while not marker.exists() and time.monotonic() < deadline:
                     time.sleep(0.01)
                 self.assertEqual(marker.read_text(), "launched safely")
+
+
+class LinuxArchive(unittest.TestCase):
+    def test_packaged_standalone_installs_its_companion_executables(self):
+        for size in (1, 257, 4097):
+            with self.subTest(payload_bytes=size):
+                self.check_archive(size)
+
+    def check_archive(self, size):
+        with tempfile.TemporaryDirectory(prefix="ohr-linux-package-") as directory:
+            root = Path(directory)
+            package_script = root / "scripts/package.sh"
+            (root / "scripts/installer").mkdir(parents=True)
+            for name in ("Cargo.toml", "LICENSE", "THIRD-PARTY-NOTICES.txt",
+                         "scripts/package.sh", "scripts/installer/install.sh"):
+                shutil.copyfile(ROOT / name, root / name)
+
+            bundles = root / "target/bundled"
+            bundles.parent.mkdir()
+            stage_standalone_payload(bundles)
+            (bundles / "CA-72.vst3").mkdir()
+            (bundles / "CA-72.clap").touch()
+            companions = ("ca72-mcp", "ca72-fx-helper")
+            payloads = {
+                name: bytes((offset + index * 127) % 256 for offset in range(size))
+                for index, name in enumerate(companions)
+            }
+            for name, contents in payloads.items():
+                (bundles / name).write_bytes(contents)
+
+            # The archive uses prebuilt bundles. Skip only the unrelated retired-preset build.
+            cargo = root / "cargo"
+            cargo.write_text(
+                '#!/bin/sh\n'
+                '[ "$#" -eq 8 ] && '
+                '[ "${1} ${2} ${3} ${4} ${5} ${6} ${7}" = '
+                '"run -q -p ca72-plugin --example preset_pack --" ]\n'
+            )
+            cargo.chmod(0o755)
+            env = {
+                "PATH": os.pathsep.join((str(root), os.environ["PATH"])),
+                "HOME": str(root / "home"),
+                "XDG_DATA_HOME": str(root / "data"),
+            }
+            packaged = subprocess.run(
+                ["bash", str(package_script)], env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(packaged.returncode, 0, packaged.stderr)
+            extract = root / "extracted"
+            extract.mkdir()
+            archive, = (root / "target/packages").glob("*-Linux-*.tar.gz")
+            subprocess.run(["tar", "-xzf", str(archive)], cwd=extract, check=True)
+            installer, = extract.glob("*/install.sh")
+            installed = subprocess.run(
+                ["sh", str(installer), "--standalone-only"],
+                env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(
+                installed.returncode, 0,
+                f"{installed.stderr}Keep the standalone payload in sync with "
+                "scripts/package.sh and scripts/installer/install.sh.",
+            )
+            for name in companions:
+                with self.subTest(executable=name):
+                    executable = root / "home/.local/bin" / name
+                    self.assertTrue(
+                        executable.is_file(),
+                        f"Missing {name}. Include it in scripts/package.sh and install it "
+                        "from scripts/installer/install.sh beside the standalone.",
+                    )
+                    self.assertEqual(executable.read_bytes(), payloads[name])
+                    self.assertTrue(os.access(executable, os.X_OK))
 
 
 if __name__ == "__main__":
