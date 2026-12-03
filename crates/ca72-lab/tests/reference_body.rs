@@ -162,6 +162,11 @@ fn oscillator_body_at_the_mixer() {
         let measured = db(rms(&rendered.mix) / rms(&saw.mix));
         eprintln!("MIX A2 saw VOLUME {volume:.1}: {measured:.2} dB vs hardware {reference:.2} dB");
         assert!(measured < previous && measured.is_finite());
+        // A 1 dB allowance leaves room for the different hardware and model excitation.
+        assert!(
+            (measured - reference).abs() < 1.0,
+            "mixer VOLUME {volume:.1}: {measured:.2} dB vs hardware {reference:.2} dB"
+        );
         previous = measured;
     }
 }
