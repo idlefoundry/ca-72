@@ -7,6 +7,7 @@ pub mod art;
 pub mod controls;
 pub mod fonts;
 pub mod interact;
+pub mod orrery3d;
 pub mod render;
 pub mod strip;
 mod svg;

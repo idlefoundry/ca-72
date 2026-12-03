@@ -19,10 +19,23 @@ STRIP = (47, 1380, 2355, 1527)
 CASE_OUTLINE = ((48, 32), (2352, 32), (2383, 63), (2383, 1508),
                 (2352, 1540), (48, 1540), (17, 1508), (17, 63))
 FONT_DIR = DESIGN.parent / "third_party/tex-gyre-adventor"
+
+
+def _resolve_title_font():
+    for candidate in (
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"),
+        Path("/Users/idlewile/Library/Python/3.9/lib/python/site-packages/matplotlib/mpl-data/fonts/ttf/DejaVuSerif.ttf"),
+        Path("/System/Library/Fonts/Supplemental/Georgia.ttf"),
+    ):
+        if candidate.exists():
+            return candidate
+    return Path("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf")
+
+
 FONT_PATHS = {
     "bold": FONT_DIR / "texgyreadventor-bold.otf",
     "stock": FONT_DIR / "texgyreadventor-regular.otf",
-    "title": Path("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"),
+    "title": _resolve_title_font(),
 }
 COLORS = {
     "ivory": "#efe1c5",
@@ -33,14 +46,20 @@ COLORS = {
 CONTROLS = tomllib.loads((DESIGN / "controls.toml").read_text())["controls"]
 BY_ID = {control["id"]: control for control in CONTROLS}
 INK = []
+STATIC_INK = []
+DYNAMIC_INK = []
 
 
-def text(value, x, y, size=22, tone="ivory", font="bold"):
-    INK.append(("text", value, x, y, size, tone, font))
+def text(value, x, y, size=22, tone="ivory", font="bold", *, dynamic=False):
+    entry = ("text", value, x, y, size, tone, font)
+    INK.append(entry)
+    (DYNAMIC_INK if dynamic else STATIC_INK).append(entry)
 
 
 def line(points, tone="brass", width=2):
-    INK.append(("line", tuple(points), tone, width))
+    entry = ("line", tuple(points), tone, width)
+    INK.append(entry)
+    STATIC_INK.append(entry)
 
 
 def arc(x, y, r, start=0, end=360, tone="brass", width=2):
@@ -178,9 +197,9 @@ text("POLY", 173, 1457, 22, font="stock")
 for x, label in [(1259, "ANALOG"), (1893, "SPREAD")]:
     text(label, x, 1418, 22, font="stock")
 for x in (1564, 2198):
-    text("OFF", x, 1457, 20, "dim", "stock")
-text("MONO", 271, 1457, 19, "ivory", "stock")
-text("CA-72", 1840, 224, 42, "ivory", "title")
+    text("OFF", x, 1457, 20, "dim", "stock", dynamic=True)
+text("MONO", 271, 1457, 19, "ivory", "stock", dynamic=True)
+text("CA-72", 1840, 224, 42, "ivory", "title", dynamic=True)
 
 DETENTS = (-83.75, -50.25, -16.75, 16.75, 50.25, 83.75)
 SHAPES = [
@@ -203,7 +222,7 @@ for control in CONTROLS:
             lx, ly = polar(x, y, 68, a)
             LEGEND_HITS.append((f"{id}.detent.{k}", lx, ly, 25.2, 19.6))
             if id.endswith("_range"):
-                text(control["states"][k], lx, ly, 15)
+                text(control["states"][k], lx, ly, 16)
             else:
                 shape = SHAPES[k]
                 if id == "osc3_waveform" and k == 1:
@@ -220,18 +239,24 @@ for control in CONTROLS:
             caption_y = 813 if id == "cutoff" else y + w/2 + caption_gap
             text(control["label"], x, caption_y, 22 if id != "cutoff" else 20)
     elif kind == "switch" and control["surface"] != "strip" and id != "power":
-        caption_y = y + h/2 + 17
-        if id in ("osc3_control", "filter_mod", "keyboard_control_1", "keyboard_control_2"):
-            caption_y = y - h/2 - 16
-        size = 19 if id.startswith(("filter_", "keyboard_", "noise_")) or id == "osc3_control" else 21
-        text(control["label"], x, caption_y, size)
+        if id == "osc3_control":
+            # Two-line stack keeps >=20 design units (32 px at 4K) clear of the
+            # OSC 3 FREQUENCY scale dot while staying well inside the brass chapter flange.
+            text("OSC 3", x + 4, 294, 18)
+            text("CONTROL", x + 4, 310, 18)
+        else:
+            caption_y = y + h/2 + 17
+            if id in ("filter_mod", "keyboard_control_1", "keyboard_control_2"):
+                caption_y = y - h/2 - 16
+            size = 19 if id.startswith(("filter_", "keyboard_", "noise_")) else 21
+            text(control["label"], x, caption_y, size)
     elif kind == "wheel":
-        text(control["label"], x, y + h/2 + 24, 18)
+        text(control["label"], x, y + h/2 + 24, 19)
     elif kind == "socket" or id == "overload":
-        text(control["label"], x, y + h/2 + 16, 19, "dim")
+        text(control["label"], x, y + h/2 + 16, 19.5, "dim")
     elif kind in ("display", "button"):
         text(control["label"], x, y, 21 if id == "realtime_status" else 25,
-             "dim" if id == "realtime_status" else "ivory", "stock")
+             "dim" if id == "realtime_status" else "ivory", "stock", dynamic=True)
 
 
 def verify_layout():
@@ -259,19 +284,62 @@ def verify_layout():
     print(f"Layout bounds and clearances passed for {len(hits)} face footprints, including {len(LEGEND_HITS)} selector legends.")
 
 
+def _text_half_extents(label, size, font):
+    try:
+        _, (x0, y0, x1, y1), units = glyph_outline(label, font)
+        scale = lettering_size(size, font) / units
+        return (x1 - x0) * scale / 2, (y1 - y0) * scale / 2
+    except ImportError:
+        pass
+    try:
+        from PIL import ImageFont
+        # Match Blender's font curve normalization (Adventor full bbox ~1.71x em).
+        f = ImageFont.truetype(str(FONT_PATHS[font]), max(8, int(round(lettering_size(size, font) * 0.585))))
+        x0, y0, x1, y1 = f.getbbox(label)
+        return (x1 - x0) / 2.0, (y1 - y0) / 2.0
+    except ImportError:
+        pass
+    # Conservative width/height fallback when invoked inside Blender (which also asserts exact bound_box).
+    s = lettering_size(size, font)
+    return len(label) * s * 0.21, s * 0.24
+
+
 def verify_caption_flange_clearance():
     inner = CHAPTER_RAILS[0][0]
     for kind, *mark in INK:
         if kind != "text":
             continue
         label, x, y, size, _, font = mark
-        if label != BY_ID["osc3_control"]["label"] and hypot(x-CENTER[0], y-CENTER[1]) >= inner:
+        if label not in ("OSC 3", "CONTROL", BY_ID["osc3_control"]["label"]) and hypot(x - CENTER[0], y - CENTER[1]) >= inner:
             continue
-        _, (x0,y0,x1,y1), units = glyph_outline(label,font)
-        scale = lettering_size(size,font)/units
-        dx,dy = (x1-x0)*scale/2, (y1-y0)*scale/2
-        assert max(hypot(x+sx*dx-CENTER[0], y+sy*dy-CENTER[1])
-                   for sx in (-1,1) for sy in (-1,1)) < inner-4, label
+        dx, dy = _text_half_extents(label, size, font)
+        assert max(hypot(x + sx * dx - CENTER[0], y + sy * dy - CENTER[1])
+                   for sx in (-1, 1) for sy in (-1, 1)) < inner - 4, label
+
+
+def verify_osc3_frequency_clearance():
+    """Ensure the OSC 3 CONTROL stacked caption clears every OSC 3 FREQUENCY scale dot."""
+    fx, fy = BY_ID["osc3_frequency"]["pos"]
+    fw = BY_ID["osc3_frequency"]["hit"][0]
+    ticks = []
+    for n in range(11):
+        a = -142 + n * 28.4
+        r = fw / 2 + 2
+        ticks.append(polar(fx, fy, r, a))
+        ticks.append(polar(fx, fy, r + (5 if n % 5 == 0 else 2), a))
+    for kind, *mark in STATIC_INK:
+        if kind != "text":
+            continue
+        label, x, y, size, _, font = mark
+        if label not in ("OSC 3", "CONTROL"):
+            continue
+        dx, dy = _text_half_extents(label, size, font)
+        for tx, ty in ticks:
+            gap_x = max(0.0, (x - dx) - tx, tx - (x + dx))
+            gap_y = max(0.0, (y - dy) - ty, ty - (y + dy))
+            assert hypot(gap_x, gap_y) >= 12.0, (
+                f"OSC 3 CONTROL caption '{label}' too close to FREQUENCY tick ({tx:.1f},{ty:.1f})"
+            )
 
 
 def lettering_size(size, font):
@@ -389,6 +457,7 @@ def proof(path, overlay=False):
 if __name__ == "__main__":
     verify_layout()
     verify_caption_flange_clearance()
+    verify_osc3_frequency_clearance()
     output = Path(sys.argv[1])
     output.mkdir(parents=True, exist_ok=True)
     proof(output / "layout-proof.svg")

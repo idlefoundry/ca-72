@@ -321,3 +321,56 @@ fn brass_orrery_completeness() {
         "missing {missing:?}\nduplicate {duplicate:?}\nunmapped {unmapped:?}"
     );
 }
+
+#[test]
+fn brass_orrery_stage2_manifest_matches_canonical_params() {
+    let pack = ca72_panel::orrery3d::OrreryPack::embedded()
+        .expect("load embedded Stage 2 Brass Orrery 4K pack");
+    assert_eq!(pack.manifest.stage, 2);
+    assert_eq!((pack.face.width(), pack.face.height()), (3840, 2480));
+    assert_eq!(pack.atlases.len(), 16);
+    assert_eq!(pack.max_atlas_border_alpha(), 0);
+
+    let toml_manifest: Manifest = toml::from_str(include_str!("../../../../design/controls.toml"))
+        .expect("parse design/controls.toml");
+    assert_eq!(pack.manifest.controls.len(), toml_manifest.controls.len());
+
+    let params = Ca72Params::default();
+    let param_ids: BTreeSet<String> = params
+        .param_map()
+        .into_iter()
+        .map(|(id, _, _)| id)
+        .collect();
+    let excluded: BTreeSet<String> = toml_manifest.excluded.keys().cloned().collect();
+
+    let mut stage2_owners = BTreeSet::new();
+    let mut stage2_ids = BTreeSet::new();
+    for (stage2, stage1) in pack
+        .manifest
+        .controls
+        .iter()
+        .zip(toml_manifest.controls.iter())
+    {
+        assert!(stage2_ids.insert(stage2.id.as_str()), "duplicate {}", stage2.id);
+        assert_eq!(stage2.id, stage1.id);
+        assert_eq!(stage2.kind, stage1.kind);
+        assert_eq!(stage2.surface, stage1.surface);
+        assert_eq!(stage2.param, stage1.param);
+        assert_eq!(stage2.operates, stage1.operates);
+        assert_eq!(stage2.element, stage1.element);
+        assert_eq!(stage2.states, stage1.states);
+        if let Some(p) = &stage2.param {
+            assert!(stage2_owners.insert(p.clone()), "duplicate param owner {p}");
+        }
+        if let Some(atlas) = &stage2.atlas {
+            assert!(
+                pack.atlases.contains_key(atlas),
+                "missing atlas {atlas} for {}",
+                stage2.id
+            );
+        }
+    }
+
+    let accounted: BTreeSet<String> = stage2_owners.union(&excluded).cloned().collect();
+    assert_eq!(accounted, param_ids, "Stage 2 manifest must cover all 50 Params::param_map IDs");
+}
