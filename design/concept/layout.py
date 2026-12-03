@@ -26,7 +26,7 @@ CAPTIONS = {
     "output": (1393, "OUTPUT"),
 }
 JOINS = [(218, 303, 0), (512, 320, 32), (775, 337, 28),
-         (1080, 299, 30), (1310, 285, -26), (1479, 303, 0)]
+         (1080, 299, 30), (1318, 285, -26), (1479, 303, 0)]
 WAVES = [
     [(-1, .7), (0, -.7), (1, .7)],
     [(-1, .7), (.25, -.7), (.25, 0), (1, .7)],
@@ -84,6 +84,41 @@ def radial(x, y, angle, r):
     return x + math.sin(a)*r, y - math.cos(a)*r
 
 
+# URW Gothic Demi digit ink in em: (left, right, advance, top, bottom) from the cap line.
+# The time-scale numerals are placed from these boxes; clearance.py checks them against the font.
+DEMI_DIGITS = {
+    ".": (.072, .205, .28, .611, .739), "0": (.03, .525, .56, -.013, .752),
+    "1": (.153, .379, .56, 0, .739), "2": (.034, .52, .56, -.013, .739),
+    "3": (.015, .518, .56, -.013, .752), "4": (0, .53, .56, 0, .739),
+    "5": (.012, .52, .56, 0, .752), "6": (.021, .533, .56, 0, .752),
+    "7": (.065, .5, .56, 0, .739), "8": (.031, .523, .56, -.013, .752),
+    "9": (.022, .532, .56, -.013, .739),
+}
+TEXT_EM = 1.52 * .7344     # rendered ink per drawing size: hero.py's 1.52 x Blender's 0.7344 em
+TICK_END = 8               # a major tick reaches r + 8
+SCALE_GAP = 2.0            # from the tick axis: about 1.3 of paper past the stroke edge
+
+
+def numeral_ink(value, size):
+    """Ink box of a centred numeral relative to its anchor, as Blender sets it."""
+    em, pen, boxes = TEXT_EM*size, -sum(DEMI_DIGITS[ch][2] for ch in value)/2, []
+    for ch in value:
+        left, right, advance, top, bottom = DEMI_DIGITS[ch]
+        boxes.append((pen + left, pen + right, top, bottom))
+        pen += advance
+    height = max(b[3] for b in boxes) - min(b[2] for b in boxes)
+    return (min(b[0] for b in boxes)*em, -height*em/2, max(b[1] for b in boxes)*em, height*em/2)
+
+
+def scale_anchor(x, y, angle, r, value, size):
+    """Anchor that sets a numeral's ink just past its tick, on the tick's ray."""
+    x0, y0, x1, y1 = numeral_ink(value, size)
+    a = math.radians(angle)
+    reach = abs(math.sin(a))*(x1 - x0)/2 + abs(math.cos(a))*(y1 - y0)/2
+    cx, cy = radial(x, y, angle, r + TICK_END + SCALE_GAP + reach)
+    return cx - (x0 + x1)/2, cy
+
+
 def body_radius(c):
     if "radius" in c:
         return c["radius"]
@@ -121,7 +156,7 @@ def artwork(pen):
     for i, (cx, caption) in enumerate(CAPTIONS.values()):
         pen.text(cx, 134, caption, 19, title=True, color=ACCENTS[i-1] if i else None)
     pen.line([(33, 154), (201, 154)], 1.2)
-    for a, b, tint in zip([239,512,775,1080,1310], [512,775,1080,1310,1459], ACCENTS):
+    for a, b, tint in zip([239,512,775,1080,1318], [512,775,1080,1318,1459], ACCENTS):
         pen.line([(a,154), (b,154)], 2.6, tint)
         arrow(pen, [(b-17,154),(b+7,154)], width=2, size=9, color=tint)
     for x in [247, 645, 928, 1195, 1393]:
@@ -142,7 +177,7 @@ def artwork(pen):
     pen.text(603, 546, "SIDECHAIN", 9, align="right")
     # Filter and amp contours, with legible area titles.
     for x1, x2, y, caption in [(807, 1048, 367, "FILTER CONTOUR"),
-                                 (1104, 1287, 318, "LOUDNESS CONTOUR"),
+                                 (1116, 1290, 318, "LOUDNESS CONTOUR"),
                                  (807, 1048, 482, "FILTER CONTROL")]:
         pen.line([(x1, y), (x2, y)], 1.2)
         pen.text((x1+x2)/2, y+14, caption, 12, title=True)
@@ -150,7 +185,7 @@ def artwork(pen):
               (1247, 231), (1268, 268)], 2)
     for x, y in [(1139, 268), (1168, 197), (1218, 231), (1247, 231)]:
         pen.circle(x, y, 3.6)
-    pen.text(1195, 289, "ATTACK • DECAY • SUSTAIN", 11)
+    pen.text(1199, 289, "ATTACK • DECAY • SUSTAIN", 11)
     # The delayed return is intentionally separate from the forward route.
     pen.line([(1273, 548), (1286, 548), (1286, 606)], 1.5)
     dotted(pen, 616, 1286, 606)
@@ -204,6 +239,8 @@ def legends(pen, c):
                 pen.line([(tx + 4.8*px, ty + 3.7*py) for px, py in pts], 1)
             elif sel:
                 pen.text(tx, ty, c["states"][tag], 8.5)
+            elif tag and c["dial"] == "time":
+                pen.text(*scale_anchor(x, y, a, r, tag, 9), tag, 9)
             elif tag:
                 pen.text(tx, ty, tag, 8.4 if c["dial"] == "mix" else 9)
         if c["surface"] == "mixer":
