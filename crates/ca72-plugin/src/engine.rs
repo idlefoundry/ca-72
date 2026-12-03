@@ -19,13 +19,15 @@
 //! where its phrase began (decisions.md R62); ENTROPY at 5 % and SPREAD at 0 by default (R-ENTROPY-FLOOR).
 
 use crate::timed::{Length, Position};
+use ca72::a440::A440;
 use ca72::light::Light;
 use ca72::modulation::PITCH_WHEEL_SEMITONES;
 use ca72::resample::{Decimator, Interpolator};
+use ca72::vca::{Vca, VcaCircuit, VcaDrive};
 use ca72::vco::Timed;
 use ca72::voice::{
-    Jacks, LINE_UP, Panel, Priority, Quality, RETRIGGER_GAP, Swept, Voice, audio_taper,
-    cutoff_track,
+    INPUT_VOLTS, Jacks, LINE_UP, Panel, Priority, Quality, RETRIGGER_GAP, Swept, Voice,
+    audio_taper, cutoff_track,
 };
 
 use crate::character::{Character, Placement};
@@ -587,6 +589,7 @@ struct Slot {
     shown: bool,
     drop: bool,
     age: u64,
+    released_at: u64,
     /// Whether it is played (from its note until it falls silent), and its output's peak
     /// over the block so far.
     active: bool,
@@ -611,6 +614,14 @@ struct Slot {
 }
 
 impl Slot {
+    fn release(&mut self, counter: &mut u64) {
+        if self.gate {
+            self.gate = false;
+            *counter += 1;
+            self.released_at = *counter;
+        }
+    }
+
     /// The run's gate, note and drop to its voice. A drop it was given for a run it did not
     /// play (a worker late, the run closed before it began) stays with it for its next.
     fn hand(&self, p: &mut Playing) {
@@ -1702,6 +1713,40 @@ fn fill(place: &Mutex<Spare>, rate: f64, wanted: impl Fn(&Spare) -> bool) {
     drop((voice, twin));
 }
 
+/// POLY's shared tuning oscillator and its path through the VCA at idle bias.
+#[derive(Debug)]
+struct Reference {
+    oscillator: A440,
+    vca: Vca,
+    drive: VcaDrive,
+    started: bool,
+}
+
+impl Reference {
+    fn new(rate: f64) -> Self {
+        let mut vca = Vca::new(VcaCircuit::default().calibrated(), rate, 0.0);
+        vca.plain_signal = true;
+        let drive = vca.drive();
+        Self {
+            oscillator: A440::new(rate),
+            vca,
+            drive,
+            started: false,
+        }
+    }
+
+    fn tick(&mut self, on: bool) -> f64 {
+        self.started |= on;
+        if !self.started {
+            return 0.0;
+        }
+        // Keep the VCA's coupling capacitors running after SW18 opens.
+        let _fast = ca72::ulp::FastScope::new(true);
+        self.vca.a440 = self.oscillator.tick(on);
+        self.vca.signal(0.0, &self.drive) / INPUT_VOLTS
+    }
+}
+
 /// The voices, the MIDI input's state and the controls they play with.
 #[derive(Debug)]
 pub struct Engine {
@@ -1712,6 +1757,7 @@ pub struct Engine {
     /// The one instrument asleep, or how near it is (decisions.md R68).
     rest: Rest,
     over: Option<Oversampled>,
+    reference: Option<Reference>,
     /// HI's and LO's output held back to come out with ULTRA's ([`LINE_UP`]).
     line_up: OutputDelay,
     rate: f64,
@@ -1724,7 +1770,7 @@ pub struct Engine {
     render_sanitised: u64,
     /// Keys held (MIDI numbers), played on by voices built for a new rate (POLY off).
     held: [bool; 128],
-    /// POLY's notes taken so far (each voice's age).
+    /// Order of POLY's gate transitions.
     counter: u64,
     bend: f32,
     modulation: f32,
@@ -1893,6 +1939,7 @@ impl Engine {
             levels: [0.0; LEVELS],
             rest: Rest::default(),
             over: None,
+            reference: None,
             line_up: OutputDelay::new(),
             rate: 0.0,
             position: Position::start(crate::timed::FALLBACK_TEMPO, 48_000.0),
@@ -2061,6 +2108,7 @@ impl Engine {
             down: [Decimator::new(factor), Decimator::new(factor)],
         });
         let voice_rate = rate * factor as f64;
+        self.reference = Some(Reference::new(voice_rate));
         self.glide = glide_share(voice_rate);
         self.turn_glide = 1.0 - (-1.0 / (TURN_GLIDE * voice_rate)).exp();
         (self.auto_now, self.auto_share) = (self.auto, glide_share(rate));
@@ -2101,6 +2149,7 @@ impl Engine {
                 shown: false,
                 drop: false,
                 age: 0,
+                released_at: 0,
                 active: false,
                 peak: 0.0,
                 heard: 0.0,
@@ -2435,8 +2484,13 @@ impl Engine {
             if c.voices < self.controls.voices {
                 // The voices past the new count let go (they run on until silent).
                 for s in self.slots.iter_mut().skip(c.voices.max(1)) {
-                    s.gate = false;
+                    s.release(&mut self.counter);
                 }
+            }
+            if (!c.poly || c.unison)
+                && let Some(reference) = &mut self.reference
+            {
+                reference.oscillator.tick(false);
             }
             self.controls = *c;
             self.gain = output_gain(c.volume, c.main_output)
@@ -2753,8 +2807,8 @@ impl Engine {
                     self.poly_on(key);
                 } else {
                     for s in &mut self.slots {
-                        if s.gate && s.note == key {
-                            s.gate = false;
+                        if s.note == key {
+                            s.release(&mut self.counter);
                         }
                     }
                 }
@@ -3034,7 +3088,7 @@ impl Engine {
             .or_else(|| {
                 (0..n)
                     .filter(|&k| !self.slots[k].gate)
-                    .min_by_key(|&k| self.slots[k].age)
+                    .min_by_key(|&k| self.slots[k].released_at)
             })
             .or_else(|| (0..n).min_by_key(|&k| self.slots[k].age))
             .unwrap_or(0);
@@ -3043,7 +3097,7 @@ impl Engine {
         let v = self.velocities[usize::from(key)];
         self.velocity.take(v, true);
         let s = &mut self.slots[pick];
-        s.drop = s.active && s.shown;
+        s.drop = s.shown;
         (s.note, s.gate, s.age, s.active, s.peak) = (key, true, self.counter, true, 0.0);
         (s.heard, s.span) = (0.0, 0);
         (s.expression, s.fresh) = (e, true);
@@ -3073,7 +3127,7 @@ impl Engine {
             }
         }
         for s in &mut self.slots {
-            s.gate = false;
+            s.release(&mut self.counter);
         }
         self.restart = true;
     }
@@ -3085,7 +3139,7 @@ impl Engine {
             if with_voice(s, Playing::lift).is_none() {
                 s.lift = true;
             }
-            s.gate = false;
+            s.release(&mut self.counter);
         }
         if self.instruments() > 0 {
             for key in 0..self.held.len() {
@@ -3309,7 +3363,8 @@ impl Engine {
             }
             for k in 0..n {
                 (left[start + k], right[start + k]) = if k < run {
-                    self.faded(l[k], r[k])
+                    let tuning = self.tuning_reference();
+                    self.faded(l[k] + tuning, r[k] + tuning)
                 } else {
                     (0.0, 0.0)
                 };
@@ -3629,7 +3684,16 @@ impl Engine {
         ins[0] = ext;
         let (mut l, mut r) = ([0.0f64; CHUNK], [0.0f64; CHUNK]);
         self.run(1, &ins, rate, &mix, false, &mut l, &mut r);
-        (l[0], r[0])
+        let tuning = self.tuning_reference();
+        (l[0] + tuning, r[0] + tuning)
+    }
+
+    fn tuning_reference(&mut self) -> f64 {
+        let poly = self.controls.poly && !self.controls.unison;
+        self.reference.as_mut().map_or(0.0, |reference| {
+            let sample = reference.tick(poly && self.controls.panel.a440);
+            if poly { sample } else { 0.0 }
+        })
     }
 
     fn voice_rate(&self) -> f64 {
@@ -3803,6 +3867,7 @@ impl Engine {
         let share = (c.bend_range / PITCH_WHEEL_SEMITONES).clamp(0.0, 1.0);
         let share = if share.is_finite() { share } else { 0.0 };
         let mut p = c.panel;
+        p.a440 &= !c.poly || c.unison;
         p.quality = if c.ultra {
             Quality::HighFidelity
         } else {
@@ -5915,6 +5980,44 @@ mod tests {
             }
             assert!(e.slots.iter().all(|s| !s.active), "note {i} not silent");
         }
+    }
+
+    #[test]
+    fn poly_steals_the_voice_released_first() {
+        let mut e = four_voices(0);
+        for key in [36, 48, 60, 72] {
+            e.event(Event::Note { key, on: true });
+        }
+        for key in [60, 36] {
+            e.event(Event::Note { key, on: false });
+        }
+        e.event(Event::Note { key: 84, on: true });
+        assert_eq!(e.slots[2].note, 84);
+        assert_eq!(e.slots[0].note, 36);
+    }
+
+    #[test]
+    fn poly_a440_is_one_centered_tone_even_with_no_active_voices() {
+        let mut e = Engine::new();
+        let mut c = Controls {
+            poly: true,
+            spread: 1.0,
+            ..Controls::default()
+        };
+        c.panel.a440 = true;
+        e.set(&c);
+        e.prepare(48_000.0, 1);
+        let (mut l, mut r) = ([0.0; 256], [0.0; 256]);
+        let mut peak = 0.0_f32;
+        for _ in 0..16 {
+            e.render(&[], &mut l, &mut r);
+            assert_eq!(l, r);
+            e.end_block(l.len());
+            peak = l.iter().fold(peak, |peak, sample| peak.max(sample.abs()));
+        }
+        assert!(peak > 1e-4, "silent A-440");
+        assert!(e.slots.iter().all(|s| !s.active));
+        assert!(!e.panel().a440, "individual voices must not add A-440");
     }
 
     /// A key played again takes the voice it last had, letting go or fallen silent, so a chord
