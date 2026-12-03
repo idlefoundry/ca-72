@@ -174,6 +174,11 @@ impl Layer {
             .map(|c| match c.param.as_str() {
                 "power" => Source::Power,
                 "overload" => Source::Overload,
+                // (Pneumatic Works names FILTER MODE's selector by its legend, FILTER SHAPE.)
+                "filter_shape" => CONTROLS
+                    .iter()
+                    .position(|k| k.param == "filter_mode")
+                    .map_or(Source::Rest, Source::Control),
                 p => CONTROLS
                     .iter()
                     .position(|k| k.param == p)
