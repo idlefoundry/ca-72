@@ -175,15 +175,16 @@ pub fn readout_overlay(
     super::readout_overlay(options, scale, size, CELLS, text)
 }
 
-/// The Expression text screens use the rail's amber dot matrix.
+/// The rail's amber dot matrix, at up to `scale` so its descenders fit the glass.
 pub fn screen_overlay(scale: f64, (width, height): (u32, u32), text: &str) -> Option<Pixmap> {
     let mut glass = Pixmap::new(width, height)?;
+    let scale = scale.min(f64::from(height) / super::worn::SCREEN_MIN_HEIGHT);
     screen_text(
         &mut glass,
         scale,
         (
             0.0,
-            super::worn::CAP_LIFT,
+            0.0,
             f64::from(width) / scale,
             f64::from(height) / scale,
         ),
@@ -827,6 +828,31 @@ pub fn response_svg(r: &Response, oy: f64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn all_descender_rows_fit_the_pneumatic_display_apertures() {
+        // Glass textures exported by design/artwork.py at four pixels per panel unit.
+        for (display, width, height) in [("MACRO", 1736, 256), ("Hero preset", 6304, 176)] {
+            for text in ["g", "p", "y"] {
+                let ink = screen_overlay(f64::from(height) / 48.0, (width, height), text).unwrap();
+                let rows = ink.pixels().chunks_exact(width as usize);
+                let mut lit_rows = 0;
+                let mut previous_lit = false;
+                for (y, row) in rows.enumerate() {
+                    let lit = row.iter().any(|pixel| pixel.alpha() == u8::MAX);
+                    lit_rows += usize::from(lit && !previous_lit);
+                    previous_lit = lit;
+                    if y == 0 || y + 1 == height as usize {
+                        assert!(
+                            row.iter().all(|pixel| pixel.alpha() == 0),
+                            "{display} {text}: ink reaches the aperture edge at row {y}"
+                        );
+                    }
+                }
+                assert_eq!(lit_rows, 7, "{display} {text}: expected glyph rows 2–8");
+            }
+        }
+    }
 
     /// Each readout is found where it is drawn, within the drawer; nothing past its ends; the
     /// units clear of each other, of the rules and of the titles; INPUT before the first rule.

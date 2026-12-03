@@ -366,7 +366,7 @@ if __name__ == "__main__":
             w, h = display_glass_size(control)
             scale = 1.0
             if kind == "matrix":
-                # Scale the grid uniformly, including room for two descender rows.
+                # Fit the text to the width. The stock overlay fits the grid to the height.
                 nominal = 1.8 if page in {"keys", "fx", "macro"} else 1.0
-                scale = min(nominal, h / 48, w / (30 * len(value) + 16))
+                scale = min(nominal, w / (30 * len(value) + 16))
             print(control["id"], kind, round(w * 4), round(h * 4), scale * 4, value, sep="\t")

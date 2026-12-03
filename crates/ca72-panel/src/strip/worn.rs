@@ -209,12 +209,16 @@ const STEP_S: f64 = 1.0 / 30.0;
 /// The name's dots' pitch, and the drops' sizes (a sounding voice's, an idle one's: the
 /// mock-up's, the owner, 2026-10-10: "I want it to go back to the red pictured here"), units.
 pub(super) const DOT: f64 = 5.0;
+const SCREEN_DOT_RADIUS: f64 = DOT * 0.36;
+const SCREEN_GLOW_RADIUS: f64 = SCREEN_DOT_RADIUS * 2.1;
 const DROP: f64 = 25.0;
 const IDLE_DROP: f64 = 15.0;
 /// Where a capital's middle is, above the name's window's middle: a capital stands in the
 /// window's middle, as near as the descenders below it leave room for (the owner: "the preset
 /// text needs to be vertically centered").
 pub(super) const CAP_LIFT: f64 = 2.0;
+/// Fit the ninth row's glow with a unit of clearance below it.
+pub(super) const SCREEN_MIN_HEIGHT: f64 = 2.0 * (5.0 * DOT - CAP_LIFT + SCREEN_GLOW_RADIUS + 1.0);
 
 /// The strip's parts at a scale: its frame, what never changes, the caps and light resampled,
 /// the readouts as last drawn, the drops.
@@ -1687,19 +1691,20 @@ pub(crate) fn screen_text(
     let start = (places - glyphs.len()) / 2;
     let left = x + (w - (6 * places - 1) as f64 * DOT) / 2.0;
     let top = y + h / 2.0 - CAP_LIFT - 3.0 * DOT;
-    let r = DOT * 0.36 * scale;
+    let r = (SCREEN_DOT_RADIUS * scale) as f32;
+    let halo = (SCREEN_GLOW_RADIUS * scale) as f32;
     let mut unlit = PathBuilder::new();
     let mut glow = PathBuilder::new();
     let mut core = PathBuilder::new();
     screen_dots(scale, left, top, places, |i, j, col, (px, py)| {
-        unlit.push_circle(px, py, r as f32);
+        unlit.push_circle(px, py, r);
         if i >= start
             && glyphs
                 .get(i - start)
                 .is_some_and(|g| g[j] >> (4 - col) & 1 == 1)
         {
-            glow.push_circle(px, py, (r * 2.1) as f32);
-            core.push_circle(px, py, r as f32);
+            glow.push_circle(px, py, halo);
+            core.push_circle(px, py, r);
         }
     });
     fill(frame, unlit, lamp.on, 0.06);
