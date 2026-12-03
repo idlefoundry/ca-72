@@ -188,6 +188,17 @@ impl HelperProc {
             },
             Duration::from_secs(10),
         );
+        let hello = hello.and_then(|reply| {
+            if reply["version"].as_u64() == Some(u64::from(protocol::VERSION)) {
+                Ok(())
+            } else {
+                Err(format!(
+                    "expected protocol version {}, got {}",
+                    protocol::VERSION,
+                    reply["version"],
+                ))
+            }
+        });
         if let Err(e) = hello {
             h.kill();
             return Err(format!("the plugin helper did not start: {e}"));
