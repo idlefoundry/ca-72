@@ -5408,29 +5408,29 @@ mod tests {
         assert!(!s.shown);
     }
 
-    /// A voice whose output goes non-finite (its preamplifier's states poisoned, as one such
-    /// sample at EXTERNAL INPUT left them) is put back to rest: the output stays finite and
-    /// the held key sounds again; and again once the spares are mended (R18). POLY off and on.
+    /// A voice reporting a non-finite sample is put back to rest. The output stays finite,
+    /// the held key sounds again, and recovery works again once the spares are mended (R18).
     #[test]
     fn a_voice_gone_non_finite_is_put_back_to_rest() {
         for poly in [false, true] {
-            let mut c = Controls {
+            let c = Controls {
                 poly,
                 ..Controls::default()
             };
-            c.panel.ext_on = true;
-            c.panel.ext_volume = 1.0;
             let mut e = Engine::new();
             e.set(&c);
             e.prepare(48_000.0, 1);
             e.event(Event::Note { key: 57, on: true });
             let (mut l, mut r) = ([0.0f32; 256], [0.0f32; 256]);
+            let mix = Mix::from_array([0.0; MIX_LEN]);
             for round in 0..3 {
-                if let Ok(mut p) = e.slots[0].play.lock() {
-                    p.voice.tick_jacks(&ca72::voice::Jacks {
-                        ext: f64::NAN,
-                        ..ca72::voice::Jacks::default()
-                    });
+                {
+                    let mut p = e.slots[0].play.lock().unwrap();
+                    let mut lane = p.lane(&mix, 48_000.0);
+                    // Inject a faulty DSP output after the external-input guard.
+                    p.lane_out(&mut lane, 0, f64::NAN, &mix);
+                    assert_eq!(p.out[0][0], 0.0);
+                    assert_eq!(p.out[1][0], 0.0);
                 }
                 let mut last = 0.0f32;
                 for _ in 0..40 {
