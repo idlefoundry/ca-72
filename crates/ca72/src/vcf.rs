@@ -492,6 +492,75 @@ pub struct Drive {
     pub plain: bool,
 }
 
+/// Quantities fixed throughout one loop solve. The Norton drive, bias and prewarping
+/// stay fixed while the capacitor voltages move in Newton's iterations.
+struct LoopDrive<'a> {
+    drive: &'a Drive,
+    r_g: f64,
+    r_tot: f64,
+    r_b5: f64,
+    k_in: f64,
+    r54_seen: f64,
+    b: f64,
+    c_i: f64,
+    c_f: f64,
+    k: [f64; 4],
+    stage_gain: [f64; 4],
+    g_feedback: f64,
+    g_nt: f64,
+    g_bias: f64,
+    g_follower: f64,
+    inv_two_vt: Option<[f64; 5]>,
+}
+
+impl<'a> LoopDrive<'a> {
+    fn new(c: &VcfCircuit, d: &'a Drive, fast_pairs: bool) -> Self {
+        let r73b = c.r73 * (1.0 - c.r73_pos);
+        let r_g = c.r73 * c.r73_pos + c.r76;
+        let r_tot = c.r7 + c.r14 + r73b + r_g;
+        let r_b5 = c.r67 * c.r_chain / (c.r67 + c.r_chain);
+        let k_in = 1.0 / (1.0 + d.g_n * c.r54);
+        // R54 as the input pair sees it: DRIVE's gain on the drop across it.
+        let r54_seen = c.r54 * d.gain;
+        let bias = &d.bias;
+        // The input pair's base currents load R54 and R73/R76.
+        let b = bias.b_in * (r54_seen * k_in + r_g * (1.0 - r_g / r_tot)) + bias.v_in;
+        let c_i = d.g_n * c.r54 * bias.b_in * k_in;
+        let c_f = -r_g * bias.b_in / r_tot;
+        let inv_two_vt = fast_pairs
+            .then(|| {
+                [
+                    bias.vt_in,
+                    bias.vt_stage[0],
+                    bias.vt_stage[1],
+                    bias.vt_stage[2],
+                    bias.vt_stage[3],
+                ]
+            })
+            .map(|vt| vt.map(|v| 1.0 / (2.0 * v)))
+            .filter(|values| values.iter().all(|x| x.is_normal()));
+        let k = bias.c_stage.map(|c_stage| d.p / (2.0 * c_stage));
+        Self {
+            drive: d,
+            r_g,
+            r_tot,
+            r_b5,
+            k_in,
+            r54_seen,
+            b,
+            c_i,
+            c_f,
+            k,
+            stage_gain: std::array::from_fn(|s| k[s] * bias.e[s]),
+            g_feedback: 1.0 / r_tot,
+            g_nt: 1.0 / c.r6,
+            g_bias: 1.0 / r_b5,
+            g_follower: 1.0 / c.r31,
+            inv_two_vt,
+        }
+    }
+}
+
 /// The ladder's currents and its transistors' losses at one tail current.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct LadderBias {
@@ -660,13 +729,35 @@ impl VcfCircuit {
         zs: &mut [PairWarm; 5],
         zero: bool,
     ) -> ([f64; STATES], f64) {
-        let r73b = self.r73 * (1.0 - self.r73_pos);
-        let r_g = self.r73 * self.r73_pos + self.r76;
-        let r_tot = self.r7 + self.r14 + r73b + r_g;
-        let r_b5 = self.r67 * self.r_chain / (self.r67 + self.r_chain);
-        let k_in = 1.0 / (1.0 + d.g_n * self.r54);
-        // (R54 as the input pair sees it: DRIVE's gain on the drop across it.)
-        let r54_seen = self.r54 * d.gain;
+        self.eval_prepared(y, &LoopDrive::new(self, d, false), jac, zs, zero)
+    }
+
+    fn eval_prepared(
+        &self,
+        y: &[f64; STATES],
+        prepared: &LoopDrive<'_>,
+        jac: Option<JacobianOut<'_>>,
+        zs: &mut [PairWarm; 5],
+        zero: bool,
+    ) -> ([f64; STATES], f64) {
+        let LoopDrive {
+            drive: d,
+            r_g,
+            r_tot,
+            r_b5,
+            k_in,
+            r54_seen,
+            b,
+            c_i,
+            c_f,
+            k,
+            stage_gain,
+            g_feedback,
+            g_nt,
+            g_bias,
+            g_follower,
+            inv_two_vt,
+        } = *prepared;
         let bias = &d.bias;
         let e = bias.e;
         let (di, ddi) = table_hermite(&OUT_DI, OUT_DI_MIN, OUT_DI_STEP, y[W]);
@@ -677,17 +768,16 @@ impl VcfCircuit {
         // The pair's base currents (Q29's +b u, Q30's -b u) drop across R54 and R73/R76
         // and, through them, change the bus and emphasis currents: D = A - B u.
         let a = r54_seen * i_in0 - r_g * i_f0;
-        let b = bias.b_in * (r54_seen * k_in + r_g * (1.0 - r_g / r_tot)) + bias.v_in;
-        let pair = |x: f64, b: f64, two_vt: f64, z: &mut PairWarm| {
+        let pair = |x: f64, b: f64, two_vt: f64, index: usize, z: &mut PairWarm| {
             if d.plain {
                 plain_pair(x, b, two_vt)
+            } else if let Some(inverses) = inv_two_vt {
+                crate::devices::degenerated_warm_recip(x, b, inverses[index], z)
             } else {
                 degenerated_warm(x, b, two_vt, z)
             }
         };
-        let (ud, dud) = pair(a, b, 2.0 * bias.vt_in, &mut zs[0]);
-        let c_i = d.g_n * self.r54 * bias.b_in * k_in;
-        let c_f = -r_g * bias.b_in / r_tot;
+        let (ud, dud) = pair(a, b, 2.0 * bias.vt_in, 0, &mut zs[0]);
         let i_in = i_in0 + c_i * ud;
         let i_f = i_f0 + c_f * ud;
         let mut u = [0.0; 4];
@@ -697,21 +787,16 @@ impl VcfCircuit {
                 y[s],
                 bias.v_stage[s],
                 2.0 * bias.vt_stage[s],
+                s + 1,
                 &mut zs[s + 1],
             );
         }
-        let k = [
-            d.p / (2.0 * bias.c_stage[0]),
-            d.p / (2.0 * bias.c_stage[1]),
-            d.p / (2.0 * bias.c_stage[2]),
-            d.p / (2.0 * bias.c_stage[3]),
-        ];
         let load = y[W] / self.r31 + dib;
         let f3 = k[3] * (e[3] * (u[2] - u[3]) - load);
         let f = [
-            -k[0] * e[0] * (ud + u[0]),
-            k[1] * e[1] * (u[0] - u[1]),
-            k[2] * e[2] * (u[1] - u[2]),
+            -stage_gain[0] * (ud + u[0]),
+            stage_gain[1] * (u[0] - u[1]),
+            stage_gain[2] * (u[1] - u[2]),
             f3,
             f3 - load / self.c5,
             i_f / self.c10,
@@ -729,10 +814,10 @@ impl VcfCircuit {
             di_in[Q27] = gi;
             di_in[VB] = gi;
             let mut di_f = [0.0; STATES];
-            di_f[NT] = 1.0 / r_tot;
+            di_f[NT] = g_feedback;
             di_f[W] = -self.r7 * ddi / r_tot;
-            di_f[Q10] = -1.0 / r_tot;
-            di_f[VB] = -1.0 / r_tot;
+            di_f[Q10] = -g_feedback;
+            di_f[VB] = -g_feedback;
             let mut d_ud = [0.0; STATES];
             for n in [W, Q10, NT, VB, Q27] {
                 d_ud[n] = dud * (r54_seen * di_in[n] - r_g * di_f[n]);
@@ -740,16 +825,16 @@ impl VcfCircuit {
             for n in [W, Q10, NT, VB, Q27] {
                 di_in[n] += c_i * d_ud[n];
                 di_f[n] += c_f * d_ud[n];
-                j[0][n] = -k[0] * e[0] * d_ud[n];
+                j[0][n] = -stage_gain[0] * d_ud[n];
             }
-            j[0][0] = -k[0] * e[0] * du[0];
-            j[1][0] = k[1] * e[1] * du[0];
-            j[1][1] = -k[1] * e[1] * du[1];
-            j[2][1] = k[2] * e[2] * du[1];
-            j[2][2] = -k[2] * e[2] * du[2];
-            j[3][2] = k[3] * e[3] * du[2];
-            j[3][3] = -k[3] * e[3] * du[3];
-            let load_w = 1.0 / self.r31 + ddib;
+            j[0][0] = -stage_gain[0] * du[0];
+            j[1][0] = stage_gain[1] * du[0];
+            j[1][1] = -stage_gain[1] * du[1];
+            j[2][1] = stage_gain[2] * du[1];
+            j[2][2] = -stage_gain[2] * du[2];
+            j[3][2] = stage_gain[3] * du[2];
+            j[3][3] = -stage_gain[3] * du[3];
+            let load_w = g_follower + ddib;
             j[3][W] = -k[3] * load_w;
             j[W][2] = j[3][2];
             j[W][3] = j[3][3];
@@ -757,9 +842,9 @@ impl VcfCircuit {
             for n in [W, Q10, NT, VB, Q27] {
                 j[Q10][n] = di_f[n] / self.c10;
                 let d_di = if n == W { ddi } else { 0.0 };
-                let d_nt = if n == NT { 1.0 / self.r6 } else { 0.0 };
+                let d_nt = if n == NT { g_nt } else { 0.0 };
                 j[NT][n] = (-d_nt - d_di - di_f[n]) / self.c9;
-                let d_vb = if n == VB { 1.0 / r_b5 } else { 0.0 };
+                let d_vb = if n == VB { g_bias } else { 0.0 };
                 j[VB][n] = (di_in[n] + di_f[n] - d_vb) / self.c24;
                 j[Q27][n] = di_in[n] / self.c27;
             }
@@ -1914,11 +1999,12 @@ impl Vcf {
         let d = self.drive(i_n, g_n, i0);
         laps.lap(Part::FilterBias);
         let c = self.circuit;
+        let drive = LoopDrive::new(&c, &d, self.recip && !self.potato);
         let h = self.h;
         let y0 = self.y;
         let f_old = match self.f_prev {
             Some(f) => f,
-            None => c.eval_from(&y0, &d, None, &mut self.zs).0,
+            None => c.eval_prepared(&y0, &drive, None, &mut self.zs, false).0,
         };
         let mut y = y0;
         for i in 0..STATES {
@@ -1930,9 +2016,9 @@ impl Vcf {
         let iterations = if self.potato { 2 } else { 20 };
         for it in 0..iterations {
             *iters += 1;
-            let (fy, out) = c.eval_sparse(
+            let (fy, out) = c.eval_prepared(
                 &y,
-                &d,
+                &drive,
                 Some((&mut self.jac, Some(&mut self.gout))),
                 &mut self.zs,
                 false,
@@ -1981,7 +2067,7 @@ impl Vcf {
                 }
                 (f, o)
             }
-            None => c.eval_from(&y, &d, None, &mut self.zs),
+            None => c.eval_prepared(&y, &drive, None, &mut self.zs, false),
         };
         self.f_prev = Some(f_new);
         laps.lap(Part::FilterSolve);
@@ -2232,8 +2318,10 @@ fn solve<const N: usize, const RECIP: bool>(mut m: [[f64; N]; N], mut r: [f64; N
                 p = i;
             }
         }
-        m.swap(col, p);
-        r.swap(col, p);
+        if p != col {
+            m.swap(col, p);
+            r.swap(col, p);
+        }
         let d = m[col][col];
         if d.abs() < 1e-300 {
             continue;
@@ -2247,7 +2335,9 @@ fn solve<const N: usize, const RECIP: bool>(mut m: [[f64; N]; N], mut r: [f64; N
                 m[i][col] / d
             };
             if f != 0.0 {
-                for (a, p) in m[i][col..].iter_mut().zip(&pivot[col..]) {
+                // The eliminated column is outside every remaining row operation and
+                // the back substitution.
+                for (a, p) in m[i][col + 1..].iter_mut().zip(&pivot[col + 1..]) {
                     *a -= f * p;
                 }
                 r[i] -= f * r[col];

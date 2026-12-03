@@ -2697,7 +2697,11 @@ impl FrontPart {
                         d.inputs[5].v += j.detune[n] / 1200.0 * tuning.octave_step;
                     }
                     let i_in = d.apply(&mut self.vcos[n].expo);
-                    self.vcos[n].tick(i_in, width)
+                    if p.quality == Quality::HighFidelity {
+                        self.vcos[n].tick_precise(i_in, width)
+                    } else {
+                        self.vcos[n].tick(i_in, width)
+                    }
                 }
             };
             self.last_i[n] = self.vcos[n].timing_current();

@@ -275,6 +275,7 @@ pub struct ConverterTable {
     bottom: Vec<f64>,
     /// The trims and temperature it was made for (R11, R8's wiper, C).
     key: [u64; 3],
+    circuit: ExpoCircuit,
 }
 
 impl ConverterTable {
@@ -323,6 +324,7 @@ impl ConverterTable {
             top: (0..Self::N).map(|k| ln_ic(at(k), 0.0)).collect(),
             bottom: (0..Self::N).map(|k| ln_ic(at(k), -4.0)).collect(),
             key: [expo.r11.to_bits(), expo.a8.to_bits(), celsius.to_bits()],
+            circuit: *expo,
         }
     }
 
@@ -352,11 +354,90 @@ impl ConverterTable {
             crate::fast::exp(cubic(&self.bottom)),
         ))
     }
+
+    /// High Fidelity uses six points in the converter's smooth interior. Match the
+    /// entire circuit except for the switch and + input, which only change the drive.
+    pub(crate) fn lookup_precise(
+        &self,
+        expo: &ExpoCircuit,
+        celsius: f64,
+        u: f64,
+    ) -> Option<(f64, f64)> {
+        if celsius.to_bits() != self.key[2]
+            || *expo
+                != (ExpoCircuit {
+                    pos_v: expo.pos_v,
+                    pos_g: expo.pos_g,
+                    trim_on: expo.trim_on,
+                    ..self.circuit
+                })
+        {
+            return None;
+        }
+        let f = (u - self.u0) / self.du;
+        if !(2.0..(Self::N - 3) as f64).contains(&f) {
+            return None;
+        }
+        let i = f as usize;
+        let t = f - i as f64;
+        // Newton's forward interpolation on the six uniformly spaced samples
+        // centered about t, using differences to preserve the small curvature.
+        let interpolate = |y: &[f64]| {
+            let mut d = [0.0; 6];
+            d.copy_from_slice(&y[i - 2..i + 4]);
+            let mut sum = d[0];
+            let mut product = 1.0;
+            for order in 1..6 {
+                for j in 0..6 - order {
+                    d[j] = d[j + 1] - d[j];
+                }
+                product *= (t + 3.0 - order as f64) / order as f64;
+                sum += product * d[0];
+            }
+            crate::fast::exp(sum)
+        };
+        Some((interpolate(&self.top), interpolate(&self.bottom)))
+    }
 }
 
 #[cfg(test)]
 mod table_tests {
     use super::*;
+
+    #[test]
+    fn the_precise_converter_table_matches_the_solve() {
+        for celsius in [10.0, 25.0, 40.0] {
+            let expo = ExpoCircuit::default();
+            let table = ConverterTable::new(&expo, celsius);
+            let mut worst = 0.0f64;
+            for (pos_v, pos_g, trim_on) in [(0.0, 0.0, true), (-2.0, 1e-4, true), (0.0, 0.0, false)]
+            {
+                let e = ExpoCircuit {
+                    pos_v,
+                    pos_g,
+                    trim_on,
+                    ..expo
+                };
+                let u0 = e.drive_u(0.0, celsius);
+                let r20 = e.r20 * (1.0 + e.tc20 * (celsius - 25.0));
+                for point in (2..ConverterTable::N - 3).step_by(3) {
+                    let u = table.u0 + table.du * (point as f64 + 0.37);
+                    let i_in = (u0 - u) / r20;
+                    let (top, bottom) =
+                        table.lookup_precise(&e, celsius, u).expect("interior knot");
+                    for (ramp, from_table) in [(0.0, top), (-4.0, bottom)] {
+                        let solved = e.solve_current(i_in, ramp, celsius, None).ic_exp;
+                        worst = worst.max((from_table / solved - 1.0).abs());
+                    }
+                }
+            }
+            assert!(worst < 1e-10, "{celsius} C: relative error {worst:e}");
+            assert!(table.lookup_precise(&expo, celsius, table.u0).is_none());
+            let altered = ExpoCircuit { r42: 210e3, ..expo };
+            let middle = table.u0 + 1000.0 * table.du;
+            assert!(table.lookup_precise(&altered, celsius, middle).is_none());
+        }
+    }
 
     /// Potato's converter table against the full solve at drives between its points, over
     /// the audio range and past it, and for other settings of the + input and trimmer

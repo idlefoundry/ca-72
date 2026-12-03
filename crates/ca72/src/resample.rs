@@ -363,13 +363,19 @@ impl Halfband {
 
     /// Pushes one input sample; returns an output sample every second call.
     pub fn push(&mut self, x: f64) -> Option<f64> {
+        self.push_output(x, true)
+    }
+
+    /// Advance the history and phase, taking the dot product only if it will be read.
+    #[inline]
+    fn push_output(&mut self, x: f64, read: bool) -> Option<f64> {
         let n = self.taps.len();
         // A doubled ring buffer: the window [pos, pos + n) is always contiguous.
         self.line[self.pos] = x;
         self.line[self.pos + n] = x;
         self.pos = if self.pos == 0 { n - 1 } else { self.pos - 1 };
         self.phase = !self.phase;
-        if !self.phase {
+        if !self.phase || !read {
             return None;
         }
         let w = &self.line[self.pos + 1..self.pos + 1 + n];
@@ -484,6 +490,20 @@ impl Decimator {
             v = s.push(v)?;
         }
         Some(v)
+    }
+
+    /// Ticks every stage as usual, skipping the final sum when no consumer needs
+    /// the sample. Keeping both stages' history makes reselection immediate.
+    #[inline]
+    pub(crate) fn push_output(&mut self, x: f64, read: bool) -> Option<f64> {
+        let Some((last, earlier)) = self.stages.split_last_mut() else {
+            return read.then_some(x);
+        };
+        let mut v = x;
+        for stage in earlier {
+            v = stage.push(v)?;
+        }
+        last.push_output(v, read)
     }
 
     /// Group delay in output samples: each stage's delay at its own input rate, which is
@@ -607,6 +627,25 @@ fn stages_len(factor: usize) -> u32 {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn declining_decimator_output_keeps_its_history() {
+        for factor in [1, 2, 4, 8] {
+            let mut reference = super::Decimator::for_oscillators(factor);
+            let mut selected = reference.clone();
+            for index in 0..1000 {
+                let x = (f64::from(index) * 0.14).sin();
+                let read = index % 55 < 15;
+                let all = reference.push(x);
+                let actual = selected.push_output(x, read);
+                assert_eq!(
+                    actual.map(f64::to_bits),
+                    all.filter(|_| read).map(f64::to_bits)
+                );
+            }
+        }
+    }
+
     use super::*;
 
     #[test]
