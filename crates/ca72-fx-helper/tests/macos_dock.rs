@@ -34,10 +34,13 @@ impl Drop for Running {
     }
 }
 
-/// LaunchServices' entry for `pid` (`lsappinfo list`): its type and bundle identifier, once it
-/// has one, waiting up to 10 s.
+/// LaunchServices' type and bundle identifier for `pid`. The helper can check in as
+/// BackgroundOnly before AppKit applies its accessory policy. Wait up to 10 s for that
+/// transition, but return Foreground immediately so the test catches a regular app at startup.
 fn registered(pid: u32) -> Option<(String, String)> {
     let start = Instant::now();
+    let pid_field = format!("pid = {pid} ");
+    let mut background_registration = None;
     while start.elapsed() < Duration::from_secs(10) {
         let out = Command::new("lsappinfo").arg("list").output().unwrap();
         let text = String::from_utf8_lossy(&out.stdout);
@@ -46,15 +49,21 @@ fn registered(pid: u32) -> Option<(String, String)> {
             if let Some(b) = line.trim().strip_prefix("bundleID=") {
                 bundle = b.trim().trim_matches('"').to_owned();
             }
-            if line.contains(&format!("pid = {pid} "))
+            if line.contains(&pid_field)
                 && let Some(t) = line.split("type=\"").nth(1)
             {
-                return Some((t.split('"').next().unwrap_or("").to_owned(), bundle));
+                let kind = t.split('"').next().unwrap_or("");
+                let registration = (kind.to_owned(), bundle);
+                if kind != "BackgroundOnly" {
+                    return Some(registration);
+                }
+                background_registration = Some(registration);
+                break;
             }
         }
         std::thread::sleep(Duration::from_millis(100));
     }
-    None
+    background_registration
 }
 
 #[test]
