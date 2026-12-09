@@ -185,6 +185,17 @@ impl ExpoCircuit {
         celsius: f64,
         guess: Option<f64>,
     ) -> ExpoState {
+        self.solve_from_nodes(i_in, v_ramp, celsius, guess, None)
+    }
+
+    pub(crate) fn solve_from_nodes(
+        &self,
+        i_in: f64,
+        v_ramp: f64,
+        celsius: f64,
+        guess: Option<f64>,
+        bases: Option<[f64; 2]>,
+    ) -> ExpoState {
         let b = &self.bjt;
         let bt = b.at(celsius);
         let vt = bt.vt;
@@ -203,12 +214,13 @@ impl ExpoCircuit {
             0.0
         };
         let fixed = i_in + trim - self.bias;
+        let [vb_ref, vb_exp] = bases.unwrap_or([self.m5; 2]);
         let mut st = ExpoState {
             ic_exp: guess.unwrap_or(ic_ref),
             ic_ref,
             v_sum,
-            vb_ref: self.m5,
-            vb_exp: self.m5,
+            vb_ref,
+            vb_exp,
             ..ExpoState::default()
         };
         let mut converged = false;
@@ -255,6 +267,9 @@ impl ExpoCircuit {
             }
         }
         if !converged {
+            if bases.is_some() {
+                return self.solve_current(i_in, v_ramp, celsius, guess);
+            }
             crate::unconverged::note(crate::unconverged::Solver::Converter);
         }
         st
