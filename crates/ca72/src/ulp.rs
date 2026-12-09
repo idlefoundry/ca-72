@@ -89,7 +89,33 @@ macro_rules! unary {
     )*};
 }
 
-unary!(expm1, log, log1p, log2, tanh, sin, cos, tan);
+unary!(log1p, log2, tanh, sin, cos, tan);
+
+/// The real-time version within a fast scope, libm's elsewhere.
+#[inline]
+#[cfg_attr(feature = "count", track_caller)]
+pub fn log(x: f64) -> f64 {
+    #[cfg(feature = "count")]
+    count::note("log");
+    if fast_enabled() {
+        crate::fast::log(x)
+    } else {
+        nudged(libm::log(x))
+    }
+}
+
+/// The real-time version within a fast scope, libm's elsewhere.
+#[inline]
+#[cfg_attr(feature = "count", track_caller)]
+pub fn expm1(x: f64) -> f64 {
+    #[cfg(feature = "count")]
+    count::note("expm1");
+    if fast_enabled() {
+        crate::fast::expm1(x)
+    } else {
+        nudged(libm::expm1(x))
+    }
+}
 
 thread_local! {
     /// Whether this thread is in a High Fidelity or Potato part's tick ([`FastScope`]).

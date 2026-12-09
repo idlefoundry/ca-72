@@ -359,6 +359,27 @@ impl Bjt {
         let t = celsius + 273.15;
         let tn = self.tnom + 273.15;
         let vt = K_OVER_Q * t;
+        // At the model's nominal temperature its log ratios are zero and all the
+        // exponential factors are one. Keep the general law for invalid model fields.
+        if !cfg!(any(feature = "twins", feature = "count"))
+            && celsius == self.tnom
+            && t.is_normal()
+            && self.eg.is_finite()
+            && self.xti.is_finite()
+            && self.xtb.is_finite()
+            && self.ne != 0.0
+            && !self.ne.is_nan()
+        {
+            return BjtAt {
+                vt,
+                is: self.is,
+                bf: self.bf,
+                ise: self.ise,
+                ne: self.ne,
+                ikf: self.ikf,
+                br: self.br,
+            };
+        }
         let ratlog = crate::ulp::log(t / tn);
         let factlog = (t / tn - 1.0) * self.eg / vt + self.xti * ratlog;
         let bfactor = crate::ulp::exp(ratlog * self.xtb);
