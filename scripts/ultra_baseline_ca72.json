@@ -1,0 +1,693 @@
+{
+  "commit": "bd7f5ad8082c73f67ca5702effa574dd42316102",
+  "rustc": [
+    "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+    "binary: rustc",
+    "commit-hash: 8bab26f4f68e0e26f0bb7960be334d5b520ea452",
+    "commit-date: 2026-07-14",
+    "host: x86_64-pc-windows-gnu",
+    "release: 1.97.1",
+    "LLVM version: 22.1.6"
+  ],
+  "tests": {
+    "tests": [
+      1248,
+      0,
+      110
+    ],
+    "failures": [],
+    "suites": {
+      "unittests src/lib.rs (target/release/deps/ca72_spice.exe)": [
+        0,
+        0,
+        0
+      ],
+      "tests/light_triangle_source.rs (target/release/deps/light_triangle_source.exe)": [
+        1,
+        0,
+        0
+      ],
+      "tests/stress.rs (target/release/deps/stress.exe)": [
+        6,
+        0,
+        0
+      ],
+      "unittests src/lib.rs (target/release/deps/ca72_lab.exe)": [
+        1,
+        0,
+        0
+      ],
+      "tests/light_stages.rs (target/release/deps/light_stages.exe)": [
+        7,
+        0,
+        0
+      ],
+      "tests/filter_poles.rs (target/release/deps/filter_poles.exe)": [
+        8,
+        0,
+        2
+      ],
+      "ca72_plugin": [
+        0,
+        0,
+        0
+      ],
+      "tests/lo_contour_probe.rs (target/release/deps/lo_contour_probe.exe)": [
+        0,
+        0,
+        6
+      ],
+      "tests/poly_bench.rs (target/release/deps/poly_bench.exe)": [
+        1,
+        0,
+        2
+      ],
+      "tests/lfo_stress.rs (target/release/deps/lfo_stress.exe)": [
+        0,
+        0,
+        0
+      ],
+      "tests/resample_factors.rs (target/release/deps/resample_factors.exe)": [
+        4,
+        0,
+        0
+      ],
+      "tests/contour_realtime.rs (target/release/deps/contour_realtime.exe)": [
+        1,
+        0,
+        0
+      ],
+      "daw_test_plugin": [
+        0,
+        0,
+        0
+      ],
+      "tests/vca_gain_law.rs (target/release/deps/vca_gain_law.exe)": [
+        1,
+        0,
+        0
+      ],
+      "ca72_fx": [
+        0,
+        0,
+        0
+      ],
+      "tests/solves_converge.rs (target/release/deps/solves_converge.exe)": [
+        4,
+        0,
+        2
+      ],
+      "tests/lfo_loops.rs (target/release/deps/lfo_loops.exe)": [
+        1,
+        0,
+        1
+      ],
+      "unittests src/lib.rs (target/release/deps/daw_ipc.exe)": [
+        5,
+        0,
+        0
+      ],
+      "daw_test_vst3": [
+        0,
+        0,
+        0
+      ],
+      "tests/chain.rs (target/release/deps/chain.exe)": [
+        15,
+        0,
+        1
+      ],
+      "tests/vco_osc23.rs (target/release/deps/vco_osc23.exe)": [
+        1,
+        0,
+        0
+      ],
+      "tests/pairs.rs (target/release/deps/pairs.exe)": [
+        5,
+        0,
+        0
+      ],
+      "unittests src/lib.rs (target/release/deps/daw_test_vst3.exe)": [
+        3,
+        0,
+        0
+      ],
+      "daw_ipc": [
+        0,
+        0,
+        0
+      ],
+      "tests/expo_table.rs (target/release/deps/expo_table.exe)": [
+        1,
+        0,
+        0
+      ],
+      "tests/panel_laws.rs (target/release/deps/panel_laws.exe)": [
+        9,
+        0,
+        0
+      ],
+      "tests/waveform_source_port.rs (target/release/deps/waveform_source_port.exe)": [
+        1,
+        0,
+        0
+      ],
+      "tests/preset_cost.rs (target/release/deps/preset_cost.exe)": [
+        0,
+        0,
+        1
+      ],
+      "tests/engine_robustness.rs (target/release/deps/engine_robustness.exe)": [
+        2,
+        0,
+        1
+      ],
+      "tests/vca2x_pairs.rs (target/release/deps/vca2x_pairs.exe)": [
+        1,
+        0,
+        0
+      ],
+      "tests/fuzz_bounds.rs (target/release/deps/fuzz_bounds.exe)": [
+        1,
+        0,
+        0
+      ],
+      "tests/factory_presets.rs (target/release/deps/factory_presets.exe)": [
+        3,
+        0,
+        1
+      ],
+      "tests/high_contour.rs (target/release/deps/high_contour.exe)": [
+        4,
+        0,
+        2
+      ],
+      "tests/quality.rs (target/release/deps/quality.exe)": [
+        1,
+        0,
+        0
+      ],
+      "tests/mcp_audio.rs (target/release/deps/mcp_audio.exe)": [
+        6,
+        0,
+        0
+      ],
+      "tests/mna.rs (target/release/deps/mna.exe)": [
+        3,
+        0,
+        0
+      ],
+      "ca72_spice": [
+        0,
+        0,
+        0
+      ],
+      "tests/linux_window_identity.rs (target/release/deps/linux_window_identity.exe)": [
+        0,
+        0,
+        0
+      ],
+      "tests/standalone_adapter.rs (target/release/deps/standalone_adapter.exe)": [
+        0,
+        0,
+        0
+      ],
+      "tests/no_alloc.rs (target/release/deps/no_alloc.exe)": [
+        1,
+        0,
+        0
+      ],
+      "unittests src/lib.rs (target/release/deps/ca72_analysis.exe)": [
+        21,
+        0,
+        0
+      ],
+      "tests/regulator.rs (target/release/deps/regulator.exe)": [
+        1,
+        0,
+        0
+      ],
+      "unittests src/main.rs (target/release/deps/xtask.exe)": [
+        0,
+        0,
+        0
+      ],
+      "tests/runner.rs (target/release/deps/runner.exe)": [
+        3,
+        0,
+        0
+      ],
+      "tests/fuzz_layout.rs (target/release/deps/fuzz_layout.exe)": [
+        1,
+        0,
+        0
+      ],
+      "tests/drive_auto.rs (target/release/deps/drive_auto.exe)": [
+        1,
+        0,
+        2
+      ],
+      "tests/realtime.rs (target/release/deps/realtime.exe)": [
+        14,
+        0,
+        0
+      ],
+      "tests/voice.rs (target/release/deps/voice.exe)": [
+        8,
+        0,
+        0
+      ],
+      "tests/vco_realtime.rs (target/release/deps/vco_realtime.exe)": [
+        2,
+        0,
+        0
+      ],
+      "tests/note_to_note.rs (target/release/deps/note_to_note.exe)": [
+        0,
+        0,
+        3
+      ],
+      "tests/vco_numerics.rs (target/release/deps/vco_numerics.exe)": [
+        1,
+        0,
+        0
+      ],
+      "tests/priority.rs (target/release/deps/priority.exe)": [
+        6,
+        0,
+        0
+      ],
+      "tests/keyboard_realtime.rs (target/release/deps/keyboard_realtime.exe)": [
+        2,
+        0,
+        0
+      ],
+      "tests/vcf_realtime.rs (target/release/deps/vcf_realtime.exe)": [
+        6,
+        0,
+        1
+      ],
+      "tests/arp_renders.rs (target/release/deps/arp_renders.exe)": [
+        0,
+        0,
+        8
+      ],
+      "tests/rt_alloc.rs (target/release/deps/rt_alloc.exe)": [
+        2,
+        0,
+        0
+      ],
+      "tests/noise.rs (target/release/deps/noise.exe)": [
+        2,
+        0,
+        0
+      ],
+      "tests/timed.rs (target/release/deps/timed.exe)": [
+        5,
+        0,
+        0
+      ],
+      "tests/lo_workers.rs (target/release/deps/lo_workers.exe)": [
+        0,
+        0,
+        2
+      ],
+      "tests/aliasing.rs (target/release/deps/aliasing.exe)": [
+        6,
+        0,
+        0
+      ],
+      "tests/clap_host.rs (target/release/deps/clap_host.exe)": [
+        19,
+        0,
+        1
+      ],
+      "tests/board4ext_realtime.rs (target/release/deps/board4ext_realtime.exe)": [
+        1,
+        0,
+        0
+      ],
+      "daw_helper": [
+        0,
+        0,
+        0
+      ],
+      "tests/filter_probe.rs (target/release/deps/filter_probe.exe)": [
+        2,
+        0,
+        0
+      ],
+      "tests/potato_match.rs (target/release/deps/potato_match.exe)": [
+        0,
+        0,
+        2
+      ],
+      "unittests src/lib.rs (target/release/deps/ca72_rt.exe)": [
+        3,
+        0,
+        0
+      ],
+      "tests/preset_render.rs (target/release/deps/preset_render.exe)": [
+        0,
+        0,
+        1
+      ],
+      "unittests src/lib.rs (target/release/deps/daw_test_plugin.exe)": [
+        1,
+        0,
+        0
+      ],
+      "tests/midi_range.rs (target/release/deps/midi_range.exe)": [
+        5,
+        0,
+        0
+      ],
+      "tests/crackle.rs (target/release/deps/crackle.exe)": [
+        0,
+        0,
+        2
+      ],
+      "tests/mcp_bridge.rs (target/release/deps/mcp_bridge.exe)": [
+        0,
+        0,
+        0
+      ],
+      "ca72_panel": [
+        0,
+        0,
+        0
+      ],
+      "tests/sound.rs (target/release/deps/sound.exe)": [
+        17,
+        0,
+        0
+      ],
+      "tests/vcf_control.rs (target/release/deps/vcf_control.exe)": [
+        2,
+        0,
+        0
+      ],
+      "tests/feedback_models.rs (target/release/deps/feedback_models.exe)": [
+        0,
+        0,
+        1
+      ],
+      "tests/macos_dock.rs (target/release/deps/macos_dock.exe)": [
+        0,
+        0,
+        0
+      ],
+      "tests/ultra_split.rs (target/release/deps/ultra_split.exe)": [
+        1,
+        0,
+        1
+      ],
+      "tests/noise_realtime.rs (target/release/deps/noise_realtime.exe)": [
+        1,
+        0,
+        0
+      ],
+      "tests/packs.rs (target/release/deps/packs.exe)": [
+        24,
+        0,
+        0
+      ],
+      "unittests src/lib.rs (target/release/deps/daw_helper.exe)": [
+        16,
+        0,
+        0
+      ],
+      "tests/params.rs (target/release/deps/params.exe)": [
+        11,
+        0,
+        0
+      ],
+      "tests/all/main.rs (target/release/deps/all.exe)": [
+        27,
+        0,
+        0
+      ],
+      "tests/latency.rs (target/release/deps/latency.exe)": [
+        4,
+        0,
+        2
+      ],
+      "tests/threaded.rs (target/release/deps/threaded.exe)": [
+        2,
+        0,
+        0
+      ],
+      "tests/freq_dial.rs (target/release/deps/freq_dial.exe)": [
+        1,
+        0,
+        1
+      ],
+      "tests/vcf_jacobian.rs (target/release/deps/vcf_jacobian.exe)": [
+        2,
+        0,
+        0
+      ],
+      "unittests src/lib.rs (target/release/deps/ca72_plugin.exe)": [
+        668,
+        0,
+        29
+      ],
+      "ca72_rt": [
+        0,
+        0,
+        0
+      ],
+      "unittests src/lib.rs (target/release/deps/ca72_fx.exe)": [
+        3,
+        0,
+        0
+      ],
+      "tests/pulse_realtime.rs (target/release/deps/pulse_realtime.exe)": [
+        2,
+        0,
+        0
+      ],
+      "tests/knob_glide.rs (target/release/deps/knob_glide.exe)": [
+        0,
+        0,
+        3
+      ],
+      "tests/expo_realtime.rs (target/release/deps/expo_realtime.exe)": [
+        2,
+        0,
+        0
+      ],
+      "tests/ultra_split_engine.rs (target/release/deps/ultra_split_engine.exe)": [
+        1,
+        0,
+        0
+      ],
+      "tests/helpers.rs (target/release/deps/helpers.exe)": [
+        2,
+        0,
+        0
+      ],
+      "tests/quality_switch.rs (target/release/deps/quality_switch.exe)": [
+        0,
+        0,
+        2
+      ],
+      "tests/derived_data.rs (target/release/deps/derived_data.exe)": [
+        3,
+        0,
+        0
+      ],
+      "tests/vco_electrical.rs (target/release/deps/vco_electrical.exe)": [
+        4,
+        0,
+        0
+      ],
+      "tests/safety.rs (target/release/deps/safety.exe)": [
+        6,
+        0,
+        0
+      ],
+      "ca72_lab": [
+        0,
+        0,
+        0
+      ],
+      "tests/feedback.rs (target/release/deps/feedback.exe)": [
+        4,
+        0,
+        0
+      ],
+      "tests/retrigger.rs (target/release/deps/retrigger.exe)": [
+        1,
+        0,
+        0
+      ],
+      "tests/potato_ab.rs (target/release/deps/potato_ab.exe)": [
+        0,
+        0,
+        1
+      ],
+      "tests/glide_long.rs (target/release/deps/glide_long.exe)": [
+        1,
+        0,
+        0
+      ],
+      "tests/potato_cost.rs (target/release/deps/potato_cost.exe)": [
+        0,
+        0,
+        1
+      ],
+      "tests/continuous_wave.rs (target/release/deps/continuous_wave.exe)": [
+        8,
+        0,
+        0
+      ],
+      "tests/a440.rs (target/release/deps/a440.exe)": [
+        1,
+        0,
+        0
+      ],
+      "ca72": [
+        0,
+        0,
+        0
+      ],
+      "tests/modmix_realtime.rs (target/release/deps/modmix_realtime.exe)": [
+        1,
+        0,
+        0
+      ],
+      "tests/rt_watchdog.rs (target/release/deps/rt_watchdog.exe)": [
+        0,
+        0,
+        0
+      ],
+      "tests/approved.rs (target/release/deps/approved.exe)": [
+        2,
+        0,
+        0
+      ],
+      "tests/vca2x_switches.rs (target/release/deps/vca2x_switches.exe)": [
+        1,
+        0,
+        0
+      ],
+      "ca72_analysis": [
+        0,
+        0,
+        0
+      ],
+      "tests/cutoff_steps.rs (target/release/deps/cutoff_steps.exe)": [
+        0,
+        0,
+        1
+      ],
+      "tests/filter_cal.rs (target/release/deps/filter_cal.exe)": [
+        1,
+        0,
+        0
+      ],
+      "tests/vca_balance.rs (target/release/deps/vca_balance.exe)": [
+        2,
+        0,
+        0
+      ],
+      "tests/vca_realtime.rs (target/release/deps/vca_realtime.exe)": [
+        9,
+        0,
+        1
+      ],
+      "tests/potato_reference.rs (target/release/deps/potato_reference.exe)": [
+        0,
+        0,
+        2
+      ],
+      "unittests src/bin/mcp.rs (target/release/deps/ca72_mcp.exe)": [
+        0,
+        0,
+        0
+      ],
+      "tests/workers.rs (target/release/deps/workers.exe)": [
+        1,
+        0,
+        0
+      ],
+      "unittests src/bin/ca72-lab.rs (target/release/deps/ca72_lab.exe)": [
+        3,
+        0,
+        0
+      ],
+      "unittests src/lib.rs (target/release/deps/ca72_panel.exe)": [
+        129,
+        0,
+        9
+      ],
+      "tests/one_cpu.rs (target/release/deps/one_cpu.exe)": [
+        0,
+        0,
+        0
+      ],
+      "tests/preset_levels.rs (target/release/deps/preset_levels.exe)": [
+        0,
+        0,
+        1
+      ],
+      "unittests src/main.rs (target/release/deps/ca72_fx_helper.exe)": [
+        0,
+        0,
+        0
+      ],
+      "tests/compat.rs (target/release/deps/compat.exe)": [
+        4,
+        0,
+        0
+      ],
+      "tests/global_key.rs (target/release/deps/global_key.exe)": [
+        3,
+        0,
+        0
+      ],
+      "tests/entropy.rs (target/release/deps/entropy.exe)": [
+        2,
+        0,
+        0
+      ],
+      "tests/vst3_host.rs (target/release/deps/vst3_host.exe)": [
+        15,
+        0,
+        0
+      ],
+      "tests/revsaw_realtime.rs (target/release/deps/revsaw_realtime.exe)": [
+        1,
+        0,
+        0
+      ],
+      "tests/scaling_bench.rs (target/release/deps/scaling_bench.exe)": [
+        0,
+        0,
+        1
+      ],
+      "unittests src/lib.rs (target/release/deps/ca72.exe)": [
+        49,
+        0,
+        12
+      ],
+      "tests/factory_curves.rs (target/release/deps/factory_curves.exe)": [
+        2,
+        0,
+        1
+      ]
+    }
+  },
+  "lints": {
+    "rt_alloc | C:/Users/idlewile/.rustup/toolchains/1.97.1-x86_64-pc-windows-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 1,
+    "ca72_panel | C:/Users/idlewile/.rustup/toolchains/1.97.1-x86_64-pc-windows-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 1,
+    "daw_helper | C:/Users/idlewile/.rustup/toolchains/1.97.1-x86_64-pc-windows-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 4,
+    "vst3_host | C:/Users/idlewile/.rustup/toolchains/1.97.1-x86_64-pc-windows-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 5,
+    "ca72_plugin | C:/Users/idlewile/.rustup/toolchains/1.97.1-x86_64-pc-windows-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 9,
+    "realtime | C:/Users/idlewile/.rustup/toolchains/1.97.1-x86_64-pc-windows-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 1,
+    "no_alloc | C:/Users/idlewile/.rustup/toolchains/1.97.1-x86_64-pc-windows-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 1,
+    "ca72_rt | C:/Users/idlewile/.rustup/toolchains/1.97.1-x86_64-pc-windows-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 2,
+    "ca72 | C:/Users/idlewile/.rustup/toolchains/1.97.1-x86_64-pc-windows-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 4
+  }
+}

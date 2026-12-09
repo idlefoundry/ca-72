@@ -301,6 +301,7 @@ struct Solved {
     expo: ExpoCircuit,
     top: f64,
     bottom: f64,
+    bases: Option<[[f64; 2]; 2]>,
 }
 
 impl Vco {
@@ -543,10 +544,29 @@ impl Vco {
         let (top, bottom) = match from_table.or_else(hit) {
             Some(x) => x,
             None => {
-                let top = self.expo.solve_current(i_in, 0.0, self.celsius, self.guess);
-                let bottom = self
-                    .expo
-                    .solve_current(i_in, -4.0, self.celsius, Some(top.ic_exp));
+                let fast = crate::ulp::fast_enabled();
+                let bases = self.solved[0]
+                    .filter(|s| {
+                        fast && s.celsius == key.2
+                            && s.expo == self.expo
+                            && ((i_in - f64::from_bits(s.i_in)) * self.expo.r20).abs() <= 0.02
+                    })
+                    .and_then(|s| s.bases);
+                let top = self.expo.solve_from_nodes(
+                    i_in,
+                    0.0,
+                    self.celsius,
+                    self.guess,
+                    bases.map(|b| b[0]),
+                );
+                let bottom = self.expo.solve_from_nodes(
+                    i_in,
+                    -4.0,
+                    self.celsius,
+                    Some(top.ic_exp),
+                    bases.map(|b| b[1]),
+                );
+                let nodes = [[top.vb_ref, top.vb_exp], [bottom.vb_ref, bottom.vb_exp]];
                 self.solved = [
                     Some(Solved {
                         i_in: key.0,
@@ -555,6 +575,8 @@ impl Vco {
                         expo: self.expo,
                         top: top.ic_exp,
                         bottom: bottom.ic_exp,
+                        bases: (fast && nodes.iter().flatten().all(|v| v.is_finite()))
+                            .then_some(nodes),
                     }),
                     self.solved[0],
                 ];

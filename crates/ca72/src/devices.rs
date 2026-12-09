@@ -190,6 +190,95 @@ pub fn degenerated_warm_to(a: f64, b: f64, two_vt: f64, w: &mut PairWarm, tol: f
     (t, s / (1.0 + b * s))
 }
 
+/// Advance the ladder's four independent transistor-pair Newton solves together.
+/// A lane that converges retains its final values while the others finish.
+pub(crate) fn degenerated_ladder(
+    a: [f64; 4],
+    b: [f64; 4],
+    two_vt: [f64; 4],
+    w: &mut [PairWarm; 5],
+) -> ([f64; 4], [f64; 4]) {
+    let mut x: [f64; 4] = std::array::from_fn(|i| {
+        if w[i + 1].z.is_finite() {
+            w[i + 1].z
+        } else {
+            a[i] / (1.0 + b[i] / two_vt[i])
+        }
+    });
+    let tolerance: [f64; 4] = a.map(|v| 1e-15 * (1.0 + v.abs()));
+    let (mut t, mut last, mut active) = ([0.0; 4], [0.0; 4], [true; 4]);
+    for _ in 0..8 {
+        let u: [f64; 4] = std::array::from_fn(|i| x[i] / two_vt[i]);
+        for i in 0..4 {
+            if active[i] {
+                t[i] = w[i + 1].tanh(u[i]);
+            }
+        }
+        let residual: [f64; 4] = std::array::from_fn(|i| x[i] + b[i] * t[i] - a[i]);
+        let derivative: [f64; 4] =
+            std::array::from_fn(|i| 1.0 + b[i] * (1.0 - t[i] * t[i]) / two_vt[i]);
+        let dx: [f64; 4] = std::array::from_fn(|i| residual[i] / derivative[i]);
+        for i in 0..4 {
+            if active[i] {
+                last[i] = dx[i];
+                x[i] -= dx[i];
+                if dx[i].abs() <= tolerance[i] {
+                    active[i] = false;
+                }
+            }
+        }
+        if active == [false; 4] {
+            break;
+        }
+    }
+    let mut slope = [0.0; 4];
+    for i in 0..4 {
+        if last[i].abs() > tolerance[i] {
+            crate::unconverged::note(crate::unconverged::Solver::DegeneratedPair);
+        }
+        w[i + 1].z = x[i];
+        t[i] = if last[i].abs() <= 1e-12 * (1.0 + a[i].abs()) {
+            t[i] - (1.0 - t[i] * t[i]) * last[i] / two_vt[i]
+        } else {
+            w[i + 1].tanh(x[i] / two_vt[i])
+        };
+        let s = (1.0 - t[i] * t[i]) / two_vt[i];
+        slope[i] = s / (1.0 + b[i] * s);
+    }
+    (t, slope)
+}
+
+#[cfg(test)]
+mod ladder_tests {
+    use super::{PairWarm, degenerated_ladder, degenerated_warm};
+
+    #[test]
+    fn the_ladder_lanes_match_scalar_solutions_and_warm_starts() {
+        let _fast = crate::ulp::FastScope::new(true);
+        let mut paired = [PairWarm::COLD; 5];
+        let mut scalar = [PairWarm::COLD; 4];
+        for i in 0..512 {
+            let phase = f64::from(i) * 0.037;
+            let a = [
+                0.0,
+                0.011 * libm::sin(phase),
+                if i % 13 < 4 { -0.175 } else { 0.085 },
+                0.036 * libm::cos(phase * 2.6),
+            ];
+            let b = [0.0, 0.005, 0.017, 0.04];
+            let two_vt = [0.052, 0.052, 0.053, if i < 180 { 0.051 } else { 0.057 }];
+            let (values, slopes) = degenerated_ladder(a, b, two_vt, &mut paired);
+            for lane in 0..4 {
+                let (value, slope) =
+                    degenerated_warm(a[lane], b[lane], two_vt[lane], &mut scalar[lane]);
+                assert_eq!(values[lane].to_bits(), value.to_bits(), "value {i}:{lane}");
+                assert_eq!(slopes[lane].to_bits(), slope.to_bits(), "slope {i}:{lane}");
+                assert_eq!(paired[lane + 1], scalar[lane], "warm start {i}:{lane}");
+            }
+        }
+    }
+}
+
 /// The diode parameters the real-time models use (DC).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Diode {
@@ -359,6 +448,27 @@ impl Bjt {
         let t = celsius + 273.15;
         let tn = self.tnom + 273.15;
         let vt = K_OVER_Q * t;
+        // At the model's nominal temperature its log ratios are zero and all the
+        // exponential factors are one. Keep the general law for invalid model fields.
+        if !cfg!(any(feature = "twins", feature = "count"))
+            && celsius == self.tnom
+            && t.is_normal()
+            && self.eg.is_finite()
+            && self.xti.is_finite()
+            && self.xtb.is_finite()
+            && self.ne != 0.0
+            && !self.ne.is_nan()
+        {
+            return BjtAt {
+                vt,
+                is: self.is,
+                bf: self.bf,
+                ise: self.ise,
+                ne: self.ne,
+                ikf: self.ikf,
+                br: self.br,
+            };
+        }
         let ratlog = crate::ulp::log(t / tn);
         let factlog = (t / tn - 1.0) * self.eg / vt + self.xti * ratlog;
         let bfactor = crate::ulp::exp(ratlog * self.xtb);
@@ -406,16 +516,29 @@ impl BjtAt {
     /// Ib = I_f / BF + ISE e^(Vbe/(NE Vt)).
     pub fn base_current(&self, ic: f64, vbc: f64, vaf: f64) -> f64 {
         let (i_f, _) = self.transport(ic, vbc, vaf);
-        let vbe = self.vt * crate::ulp::log(i_f / self.is);
-        i_f / self.bf + self.ise * crate::ulp::exp(vbe / (self.ne * self.vt))
+        i_f / self.bf + self.leakage(i_f)
+    }
+
+    #[inline]
+    fn leakage(&self, i_f: f64) -> f64 {
+        let x = i_f / self.is;
+        if self.ne == 1.5
+            && self.vt.is_normal()
+            && x > 0.0
+            && x.is_normal()
+            && crate::ulp::fast_enabled()
+        {
+            return self.ise * crate::fast::two_thirds(x);
+        }
+        let vbe = self.vt * crate::ulp::log(x);
+        self.ise * crate::ulp::exp(vbe / (self.ne * self.vt))
     }
 
     /// The base current's slope against the collector current (one over the small-signal
     /// beta) at a collector current, from the same laws.
     pub fn base_slope(&self, ic: f64, vbc: f64, vaf: f64) -> f64 {
         let (i_f, qb) = self.transport(ic, vbc, vaf);
-        let vbe = self.vt * crate::ulp::log(i_f / self.is);
-        let ib_ise = self.ise * crate::ulp::exp(vbe / (self.ne * self.vt));
+        let ib_ise = self.leakage(i_f);
         (1.0 / self.bf + ib_ise / (self.ne * i_f)) * self.transport_slope(ic, i_f, qb, vbc, vaf)
     }
 
@@ -633,7 +756,7 @@ pub fn solve_tail_pair(
     let vts = [mt.vt, mt.vt, mp.vt];
     let mut cur = eval(x);
     for _ in 0..iterations {
-        let Some(dx) = solve3(cur.1, cur.0) else {
+        let Some(dx) = solve_tail_step(cur.1, cur.0) else {
             break;
         };
         let want = [-dx[0], -dx[1], -dx[2]];
@@ -666,6 +789,34 @@ pub fn solve_tail_pair(
     (x, cur.2, cur.3, cur.4)
 }
 
+/// The tail Jacobian's first row has no pair-junction term. Reuse its
+/// three minors and one reciprocal, retaining pivoting near cancellation.
+#[inline]
+fn solve_tail_step(matrix: [[f64; 3]; 3], r: [f64; 3]) -> Option<[f64; 3]> {
+    if crate::ulp::fast_enabled() {
+        let [[a, b, _], [d, e, f], [g, h, i]] = matrix;
+        let m0 = e * i - f * h;
+        let m1 = d * i - f * g;
+        let m2 = d * h - e * g;
+        let p0 = a * m0;
+        let p1 = b * m1;
+        let det = p0 - p1;
+        if det.is_normal() && det.abs() > 1e-8 * p0.abs().max(p1.abs()) {
+            let ri = r[1] * i - f * r[2];
+            let inv = 1.0 / det;
+            let x = [
+                (r[0] * m0 - b * ri) * inv,
+                (a * ri - r[0] * m1) * inv,
+                (a * (e * r[2] - r[1] * h) - b * (d * r[2] - r[1] * g) + r[0] * m2) * inv,
+            ];
+            if x.iter().all(|v| v.is_finite()) {
+                return Some(x);
+            }
+        }
+    }
+    solve3(matrix, r)
+}
+
 /// `a x = b` for a 3 by 3 system (Gaussian elimination with partial pivoting); None if it
 /// is singular.
 fn solve3(mut a: [[f64; 3]; 3], mut b: [f64; 3]) -> Option<[f64; 3]> {
@@ -693,6 +844,87 @@ fn solve3(mut a: [[f64; 3]; 3], mut b: [f64; 3]) -> Option<[f64; 3]> {
         x[col] = s / a[col][col];
     }
     x.iter().all(|v| v.is_finite()).then_some(x)
+}
+
+/// The VCA's NPN tail with linear connections to its three terminals.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct LinearTail {
+    pub base: f64,
+    pub base_r: f64,
+    pub emitter_i: f64,
+    pub emitter_g: f64,
+    pub collector: f64,
+    pub collector_r: f64,
+}
+
+impl Terminals for LinearTail {
+    fn at(&self, ic: f64, ib: f64) -> (f64, f64, f64) {
+        (
+            self.base - self.base_r * ib,
+            (ic + ib + self.emitter_i) / self.emitter_g,
+            self.collector - self.collector_r * ic,
+        )
+    }
+}
+
+impl LinearTail {
+    /// Track a moving tail with the analytic derivative of its terminal equations.
+    /// Keep the finite-difference solver for unsettled or out-of-range inputs.
+    pub(crate) fn solve(
+        self,
+        m: &BjtAt,
+        q: &Bjt,
+        start: [f64; 2],
+        iterations: usize,
+    ) -> ([f64; 2], f64, f64) {
+        if !crate::ulp::fast_enabled() {
+            return solve_junctions_limited(m, q, false, start, self, iterations);
+        }
+        let rb = self.base_r + q.rb;
+        let re = 1.0 / self.emitter_g + q.re;
+        let rc = self.collector_r + q.rc;
+        let forward = 2.0 * m.vt;
+        let mut x = start;
+        for _ in 0..iterations {
+            if x.iter().any(|&v| !v.is_finite() || v >= 80.0 * m.vt) {
+                break;
+            }
+            let currents = m.currents_d(x[0], x[1], q.vaf);
+            let (ic, ib) = (currents.ic, currents.ib);
+            let (vb, ve, vc) = self.at(ic, ib);
+            let vbi = vb - q.rb * ib;
+            let vei = ve + q.re * (ic + ib);
+            let vci = vc - q.rc * ic;
+            let residual = [vbi - vei - x[0], vbi - vci - x[1]];
+            let first = |k: usize| -rb * currents.dib[k] - re * (currents.dic[k] + currents.dib[k]);
+            let second = |k: usize| -rb * currents.dib[k] + rc * currents.dic[k];
+            let (a, b, c, d) = (first(0) - 1.0, first(1), second(0), second(1) - 1.0);
+            let det = a * d - b * c;
+            if !det.is_finite() || det == 0.0 {
+                break;
+            }
+            let want = [
+                -(residual[0] * d - residual[1] * b) / det,
+                -(a * residual[1] - c * residual[0]) / det,
+            ];
+            let mut factor = 1.0_f64;
+            for step in want {
+                if step > forward {
+                    factor = factor.min(forward / step);
+                } else if step < -0.2 {
+                    factor = factor.min(-0.2 / step);
+                }
+            }
+            let step = want.map(|d| d * factor);
+            x[0] += step[0];
+            x[1] += step[1];
+            if step.iter().all(|d| d.abs() < 1e-12) {
+                let (ic, ib) = m.currents(x[0], x[1], q.vaf);
+                return (x, ic, ib);
+            }
+        }
+        solve_junctions_limited(m, q, false, start, self, iterations)
+    }
 }
 
 /// [`solve_junctions`] with at most `iterations` Newton steps: for tracking a slowly

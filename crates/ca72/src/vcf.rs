@@ -690,16 +690,26 @@ impl VcfCircuit {
         let c_f = -r_g * bias.b_in / r_tot;
         let i_in = i_in0 + c_i * ud;
         let i_f = i_f0 + c_f * ud;
-        let mut u = [0.0; 4];
-        let mut du = [0.0; 4];
-        for s in 0..4 {
-            (u[s], du[s]) = pair(
-                y[s],
-                bias.v_stage[s],
-                2.0 * bias.vt_stage[s],
-                &mut zs[s + 1],
-            );
-        }
+        let (u, du) = if !d.plain && crate::ulp::fast_enabled() {
+            crate::devices::degenerated_ladder(
+                [y[0], y[1], y[2], y[3]],
+                bias.v_stage,
+                bias.vt_stage.map(|v| 2.0 * v),
+                zs,
+            )
+        } else {
+            let mut u = [0.0; 4];
+            let mut du = [0.0; 4];
+            for s in 0..4 {
+                (u[s], du[s]) = pair(
+                    y[s],
+                    bias.v_stage[s],
+                    2.0 * bias.vt_stage[s],
+                    &mut zs[s + 1],
+                );
+            }
+            (u, du)
+        };
         let k = [
             d.p / (2.0 * bias.c_stage[0]),
             d.p / (2.0 * bias.c_stage[1]),
@@ -1988,10 +1998,9 @@ impl Vcf {
         out
     }
 
-    /// [`Vcf::tick`] for two filters at HI (Potato) and the same oversampling, their loops'
-    /// eliminations solved side by side ([`solve_loop_pair`]): each filter's output and state
-    /// the same to the bit as ticked alone (decisions.md R-HI-PAIRS); otherwise each ticked in
-    /// turn. `x` is each one's (mixer bus current, its conductance, ladder current).
+    /// [`Vcf::tick`] for two filters using the same quality and oversampling. At HI and ULTRA
+    /// their Newton eliminations run side by side when both filters are still iterating.
+    /// Other filters tick independently. `x` is each one's (bus current, conductance, ladder current).
     pub fn tick_pair(
         a: &mut Vcf,
         b: &mut Vcf,
@@ -2011,7 +2020,7 @@ impl Vcf {
         xs: (&mut [f64; 8], &mut [f64; 8]),
     ) -> (f64, f64) {
         let (xsa, xsb) = xs;
-        if !(a.potato && b.potato && a.recip && b.recip && a.oversample == b.oversample) {
+        if !(a.potato == b.potato && a.recip && b.recip && a.oversample == b.oversample) {
             return (
                 a.tick_oversampled(xa.0, xa.1, xa.2, xsa),
                 b.tick_oversampled(xb.0, xb.1, xb.2, xsb),
@@ -2070,8 +2079,7 @@ impl Vcf {
         (ns, gs)
     }
 
-    /// [`Vcf::step`] at Potato for two filters, each its own Newton iterations (at most two,
-    /// one if it converged), their eliminations paired while both iterate.
+    /// [`Vcf::step`] for a pair. Each filter uses its own convergence test and iteration count.
     fn step_pair(
         (a, xa, ia): (&mut Vcf, (f64, f64, f64), &mut usize),
         (b, xb, ib): (&mut Vcf, (f64, f64, f64), &mut usize),
@@ -2098,7 +2106,7 @@ impl Vcf {
             yb[i] = y0b[i] + hb * fb_old[i];
         }
         let (mut done_a, mut done_b): (Done, Done) = (None, None);
-        let iterations = 2;
+        let iterations = if a.potato { 2 } else { 20 };
         for it in 0..iterations {
             // Each filter still iterating: its loop evaluated and its residual.
             let res = |v: &mut Vcf,
@@ -2150,7 +2158,7 @@ impl Vcf {
                         y[i] -= dy[i];
                         big = big.max(dy[i].abs());
                     }
-                    if big < tol || it + 1 == iterations {
+                    if big < tol || (a.potato && it + 1 == iterations) {
                         *done = Some((fy, out, dy));
                     }
                 }
@@ -2159,6 +2167,9 @@ impl Vcf {
             update(&mut yb, b.tol, rb, dyb, &mut done_b);
         }
         let finish = |v: &mut Vcf, c: &VcfCircuit, d: &Drive, y: [f64; STATES], done: Done| {
+            if done.is_none() && !v.potato {
+                crate::unconverged::note(crate::unconverged::Solver::FilterLoop);
+            }
             v.y = y;
             let (f_new, out) = match done {
                 Some((fy, out, dy)) => {
