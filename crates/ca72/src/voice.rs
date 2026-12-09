@@ -1843,11 +1843,12 @@ impl Voice {
         y
     }
 
-    /// Whether [`Voice::filter_pair`] solves this voice's filter beside another's (HI). Not
+    /// Whether [`Voice::filter_pair`] solves this voice's filter beside another's (HI or ULTRA). Not
     /// with FEEDBACK's loop closed ([`tick_looped`]), which runs the filter a
     /// step at a time with its own preamplifier and VCA, so a FEEDBACK voice plays alone.
     pub fn pairs(&self) -> bool {
-        self.panel.quality == Quality::Potato && !loops(&self.panel, self.feedback)
+        matches!(self.panel.quality, Quality::Potato | Quality::HighFidelity)
+            && !loops(&self.panel, self.feedback)
     }
 
     /// [`Voice::tick_jacks`] up to the filter (decisions.md R-HI-PAIRS): the keyboard, the
@@ -1907,9 +1908,8 @@ impl Voice {
     }
 
     /// Two voices' filters over the sample, from [`Voice::before_filter`]: solved side by
-    /// side where both play HI. Otherwise each voice's back runs whole, as
-    /// [`Voice::tick_jacks`] runs it (ULTRA's VCA takes the filter's own samples: decisions.md
-    /// R-BLEP), its output kept for [`Voice::after_filter`].
+    /// side when both play HI or both play ULTRA. Otherwise each voice's back runs whole,
+    /// as [`Voice::tick_jacks`] runs it. Its output is kept for [`Voice::after_filter`].
     pub fn filter_pair(a: &mut Voice, ha: &Halfway, b: &mut Voice, hb: &Halfway) -> (f64, f64) {
         if !(a.pairs() && b.pairs() && ha.p.quality == hb.p.quality) {
             let alone = |v: &mut Voice, h: &Halfway| {
@@ -2968,8 +2968,8 @@ impl BackPart {
     /// [`BackPart::tick`] from the filter's output `y` on: the output sample.
     fn after_filter(&mut self, p: &Panel, y: f64, d: &VcaDrive) -> f64 {
         let _fast = crate::ulp::FastScope::new(p.quality != Quality::NoCompromises);
-        // Only HI comes here (a pair). Its split VCA takes the filter's
-        // own samples ([`Vcf::tick_pair_oversampled`]), switching as in `tick`.
+        // HI and ULTRA take the filter's own samples ([`Vcf::tick_pair_oversampled`]),
+        // switching as in `tick`.
         let ultra = vca_oversampled(p.quality) && self.vcf.oversample() == ULTRA_VCA_OVERSAMPLING;
         if ultra != self.ultra {
             if ultra {
