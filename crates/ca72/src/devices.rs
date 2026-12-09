@@ -406,16 +406,29 @@ impl BjtAt {
     /// Ib = I_f / BF + ISE e^(Vbe/(NE Vt)).
     pub fn base_current(&self, ic: f64, vbc: f64, vaf: f64) -> f64 {
         let (i_f, _) = self.transport(ic, vbc, vaf);
-        let vbe = self.vt * crate::ulp::log(i_f / self.is);
-        i_f / self.bf + self.ise * crate::ulp::exp(vbe / (self.ne * self.vt))
+        i_f / self.bf + self.leakage(i_f)
+    }
+
+    #[inline]
+    fn leakage(&self, i_f: f64) -> f64 {
+        let x = i_f / self.is;
+        if self.ne == 1.5
+            && self.vt.is_normal()
+            && x > 0.0
+            && x.is_normal()
+            && crate::ulp::fast_enabled()
+        {
+            return self.ise * crate::fast::two_thirds(x);
+        }
+        let vbe = self.vt * crate::ulp::log(x);
+        self.ise * crate::ulp::exp(vbe / (self.ne * self.vt))
     }
 
     /// The base current's slope against the collector current (one over the small-signal
     /// beta) at a collector current, from the same laws.
     pub fn base_slope(&self, ic: f64, vbc: f64, vaf: f64) -> f64 {
         let (i_f, qb) = self.transport(ic, vbc, vaf);
-        let vbe = self.vt * crate::ulp::log(i_f / self.is);
-        let ib_ise = self.ise * crate::ulp::exp(vbe / (self.ne * self.vt));
+        let ib_ise = self.leakage(i_f);
         (1.0 / self.bf + ib_ise / (self.ne * i_f)) * self.transport_slope(ic, i_f, qb, vbc, vaf)
     }
 

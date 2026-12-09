@@ -123,6 +123,12 @@ impl Drop for FastScope {
     }
 }
 
+/// Whether this part selected the real-time math functions.
+#[inline(always)]
+pub(crate) fn fast_enabled() -> bool {
+    FAST.with(std::cell::Cell::get)
+}
+
 /// e^x: libm's, or the fast one inside a High Fidelity or Potato part's tick
 /// ([`FastScope`]).
 #[inline(always)]

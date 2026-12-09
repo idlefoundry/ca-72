@@ -1,3 +1,4 @@
 utc	base_sha	tier	label	guard	verify	worst_rms_abs_db	worst_rms_rel_db	worst_peak_db	worst_peak_rel_db	f32_identical	nonfinite	new_subnormal	allocs	frees	bytes	us512_44100	us512_48000	us512_96000	mean_us512	gain_pct	fmt	clippy	tests	decision
 2026-12-09T05:13:19Z	a7d5f350d60e62dcc83a215bdf66beba7ede52f6	screen	Untouched main DSP under the frozen judge	GUARD_OK	VERIFY_OK	-inf	-inf	-inf	-inf	21/21	0	0	0	0	0	15646.281	15663.958	16144.081	15818.106		ok	SKIP	SKIP	BASELINE
 2026-12-09T05:14:45Z	da05d0a9fc7f96b06819790f240c57497be3ce76	screen	A: pair ULTRA filter Newton solves and retain per-voice convergence	GUARD_OK	VERIFY_OK	-inf	-inf	-inf	-inf	21/21	0	0	0	0	0	15289.453	15274.592	15780.228	15448.091	2.34	ok	SKIP	SKIP	KEEP
+2026-12-09T05:16:09Z	e85896853bc3aa9e674035120975320e5113c03f	screen	B: replace log and exp in the real-time NE=1.5 base leakage law	GUARD_OK	VERIFY_OK	-inf	-inf	-inf	-inf	21/21	0	0	0	0	0	14865.769	14894.811	15407.133	15055.905	2.54	ok	SKIP	SKIP	KEEP
