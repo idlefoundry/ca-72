@@ -22,9 +22,7 @@
 //! trapezoidal rule; the pairs are algebraic. Left out: the transistors' capacitances
 //! (their nodes are 100 to 400 ohm) and CR1/CR2, which R29 keeps from conducting.
 
-use crate::devices::{
-    Bjt, PairWarm, TailPair, degenerated_warm_to, solve_junctions_limited, solve_tail_pair,
-};
+use crate::devices::{Bjt, LinearTail, PairWarm, TailPair, degenerated_warm_to, solve_tail_pair};
 use crate::vcf::TIS97;
 use std::cell::Cell;
 
@@ -843,12 +841,15 @@ impl Vca {
         let (drop0, half0) = self.e1_drop;
         let half = 0.5 * self.bias.i_a.max(1e-15);
         let e1 = self.bb - (drop0 + m.vt * crate::ulp::log(half / half0));
-        let q18 = |ic: f64, ib: f64| {
-            let ie = ic + ib;
-            let ve = (ie + c.vn / c.r43) / (1.0 / c.r37 + 1.0 / c.r43);
-            (cont - c.r59 * ib, ve, e1 - c.r35 * ic)
+        let q18 = LinearTail {
+            base: cont,
+            base_r: c.r59,
+            emitter_i: c.vn / c.r43,
+            emitter_g: 1.0 / c.r37 + 1.0 / c.r43,
+            collector: e1,
+            collector_r: c.r35,
         };
-        let (x, ic, _) = solve_junctions_limited(&m, &tis, false, self.x18, q18, FAST_STEPS);
+        let (x, ic, _) = q18.solve(&m, &tis, self.x18, FAST_STEPS);
         self.x18 = x;
         let i_a = ic.max(0.0);
         self.pairs[0] = scale(self.pairs[0], i_a);
@@ -872,12 +873,15 @@ impl Vca {
         let e2 = v_c - (drop2 + m.vt * crate::ulp::log(0.5 * b.i_b.max(1e-15) / half2));
         let v_th = c.ext * c.r51 / (c.r_j3 + c.r51);
         let r_th = c.r_j3 * c.r51 / (c.r_j3 + c.r51);
-        let q21 = |ic: f64, ib: f64| {
-            let ie = ic + ib;
-            let ve = (ie + c.vn / c.r44) / (1.0 / c.r42 + 1.0 / c.r44);
-            (v_th - r_th * ib, ve, e2 - c.r33 * ic)
+        let q21 = LinearTail {
+            base: v_th,
+            base_r: r_th,
+            emitter_i: c.vn / c.r44,
+            emitter_g: 1.0 / c.r42 + 1.0 / c.r44,
+            collector: e2,
+            collector_r: c.r33,
         };
-        let (x, ic, _) = solve_junctions_limited(&m, &tis, false, self.x21, q21, FAST_STEPS);
+        let (x, ic, _) = q21.solve(&m, &tis, self.x21, FAST_STEPS);
         self.x21 = x;
         b.i_b = ic.max(0.0);
         self.pairs[1] = scale(p2, b.i_b);

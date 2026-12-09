@@ -708,6 +708,87 @@ fn solve3(mut a: [[f64; 3]; 3], mut b: [f64; 3]) -> Option<[f64; 3]> {
     x.iter().all(|v| v.is_finite()).then_some(x)
 }
 
+/// The VCA's NPN tail with linear connections to its three terminals.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct LinearTail {
+    pub base: f64,
+    pub base_r: f64,
+    pub emitter_i: f64,
+    pub emitter_g: f64,
+    pub collector: f64,
+    pub collector_r: f64,
+}
+
+impl Terminals for LinearTail {
+    fn at(&self, ic: f64, ib: f64) -> (f64, f64, f64) {
+        (
+            self.base - self.base_r * ib,
+            (ic + ib + self.emitter_i) / self.emitter_g,
+            self.collector - self.collector_r * ic,
+        )
+    }
+}
+
+impl LinearTail {
+    /// Track a moving tail with the analytic derivative of its terminal equations.
+    /// Keep the finite-difference solver for unsettled or out-of-range inputs.
+    pub(crate) fn solve(
+        self,
+        m: &BjtAt,
+        q: &Bjt,
+        start: [f64; 2],
+        iterations: usize,
+    ) -> ([f64; 2], f64, f64) {
+        if !crate::ulp::fast_enabled() {
+            return solve_junctions_limited(m, q, false, start, self, iterations);
+        }
+        let rb = self.base_r + q.rb;
+        let re = 1.0 / self.emitter_g + q.re;
+        let rc = self.collector_r + q.rc;
+        let forward = 2.0 * m.vt;
+        let mut x = start;
+        for _ in 0..iterations {
+            if x.iter().any(|&v| !v.is_finite() || v >= 80.0 * m.vt) {
+                break;
+            }
+            let currents = m.currents_d(x[0], x[1], q.vaf);
+            let (ic, ib) = (currents.ic, currents.ib);
+            let (vb, ve, vc) = self.at(ic, ib);
+            let vbi = vb - q.rb * ib;
+            let vei = ve + q.re * (ic + ib);
+            let vci = vc - q.rc * ic;
+            let residual = [vbi - vei - x[0], vbi - vci - x[1]];
+            let first = |k: usize| -rb * currents.dib[k] - re * (currents.dic[k] + currents.dib[k]);
+            let second = |k: usize| -rb * currents.dib[k] + rc * currents.dic[k];
+            let (a, b, c, d) = (first(0) - 1.0, first(1), second(0), second(1) - 1.0);
+            let det = a * d - b * c;
+            if !det.is_finite() || det == 0.0 {
+                break;
+            }
+            let want = [
+                -(residual[0] * d - residual[1] * b) / det,
+                -(a * residual[1] - c * residual[0]) / det,
+            ];
+            let mut factor = 1.0_f64;
+            for step in want {
+                if step > forward {
+                    factor = factor.min(forward / step);
+                } else if step < -0.2 {
+                    factor = factor.min(-0.2 / step);
+                }
+            }
+            let step = want.map(|d| d * factor);
+            x[0] += step[0];
+            x[1] += step[1];
+            if step.iter().all(|d| d.abs() < 1e-12) {
+                let (ic, ib) = m.currents(x[0], x[1], q.vaf);
+                return (x, ic, ib);
+            }
+        }
+        solve_junctions_limited(m, q, false, start, self, iterations)
+    }
+}
+
 /// [`solve_junctions`] with at most `iterations` Newton steps: for tracking a slowly
 /// moving operating point from the last one.
 pub fn solve_junctions_limited(
