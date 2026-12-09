@@ -1,0 +1,2 @@
+utc	base_sha	tier	label	guard	verify	worst_rms_abs_db	worst_rms_rel_db	worst_peak_db	worst_peak_rel_db	f32_identical	nonfinite	new_subnormal	allocs	frees	bytes	us512_44100	us512_48000	us512_96000	mean_us512	gain_pct	fmt	clippy	tests	decision
+2026-12-09T05:13:19Z	a7d5f350d60e62dcc83a215bdf66beba7ede52f6	screen	Untouched main DSP under the frozen judge	GUARD_OK	VERIFY_OK	-inf	-inf	-inf	-inf	21/21	0	0	0	0	0	15646.281	15663.958	16144.081	15818.106		ok	SKIP	SKIP	BASELINE
