@@ -3,6 +3,7 @@
 /// Allocations, frees and bytes asked for while a real-time section is armed.
 #[allow(unsafe_code)]
 mod audit {
+    #[cfg(not(feature = "assert_process_allocs"))]
     use std::alloc::{GlobalAlloc, Layout, System};
     use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
@@ -12,9 +13,11 @@ mod audit {
     static BYTES: AtomicU64 = AtomicU64::new(0);
 
     #[derive(Debug)]
+    #[cfg(not(feature = "assert_process_allocs"))]
     pub struct Allocator;
 
     // SAFETY: Every operation forwards the caller's arguments to System.
+    #[cfg(not(feature = "assert_process_allocs"))]
     unsafe impl GlobalAlloc for Allocator {
         unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
             if ARMED.load(Ordering::Relaxed) {
@@ -68,6 +71,8 @@ mod audit {
     }
 }
 
+// With this feature enabled, nih_plug supplies the global allocator.
+#[cfg(not(feature = "assert_process_allocs"))]
 #[global_allocator]
 static ALLOCATOR: audit::Allocator = audit::Allocator;
 
@@ -633,6 +638,12 @@ fn bench() -> Result<(), String> {
 }
 
 fn main() -> Result<(), String> {
+    if cfg!(feature = "assert_process_allocs") {
+        return Err(
+            "ultra_bench requires a build without assert_process_allocs to count allocations"
+                .into(),
+        );
+    }
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mask = pin::core0()?;
     println!("PIN affinity_mask={mask:#x} core=0");
