@@ -667,7 +667,7 @@ pub fn solve_tail_pair(
     let vts = [mt.vt, mt.vt, mp.vt];
     let mut cur = eval(x);
     for _ in 0..iterations {
-        let Some(dx) = solve3(cur.1, cur.0) else {
+        let Some(dx) = solve_tail_step(cur.1, cur.0) else {
             break;
         };
         let want = [-dx[0], -dx[1], -dx[2]];
@@ -698,6 +698,34 @@ pub fn solve_tail_pair(
     }
     crate::unconverged::note(crate::unconverged::Solver::Junctions);
     (x, cur.2, cur.3, cur.4)
+}
+
+/// The tail Jacobian's first row has no pair-junction term. Reuse its
+/// three minors and one reciprocal, retaining pivoting near cancellation.
+#[inline]
+fn solve_tail_step(matrix: [[f64; 3]; 3], r: [f64; 3]) -> Option<[f64; 3]> {
+    if crate::ulp::fast_enabled() {
+        let [[a, b, _], [d, e, f], [g, h, i]] = matrix;
+        let m0 = e * i - f * h;
+        let m1 = d * i - f * g;
+        let m2 = d * h - e * g;
+        let p0 = a * m0;
+        let p1 = b * m1;
+        let det = p0 - p1;
+        if det.is_normal() && det.abs() > 1e-8 * p0.abs().max(p1.abs()) {
+            let ri = r[1] * i - f * r[2];
+            let inv = 1.0 / det;
+            let x = [
+                (r[0] * m0 - b * ri) * inv,
+                (a * ri - r[0] * m1) * inv,
+                (a * (e * r[2] - r[1] * h) - b * (d * r[2] - r[1] * g) + r[0] * m2) * inv,
+            ];
+            if x.iter().all(|v| v.is_finite()) {
+                return Some(x);
+            }
+        }
+    }
+    solve3(matrix, r)
 }
 
 /// `a x = b` for a 3 by 3 system (Gaussian elimination with partial pivoting); None if it
