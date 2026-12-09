@@ -690,16 +690,26 @@ impl VcfCircuit {
         let c_f = -r_g * bias.b_in / r_tot;
         let i_in = i_in0 + c_i * ud;
         let i_f = i_f0 + c_f * ud;
-        let mut u = [0.0; 4];
-        let mut du = [0.0; 4];
-        for s in 0..4 {
-            (u[s], du[s]) = pair(
-                y[s],
-                bias.v_stage[s],
-                2.0 * bias.vt_stage[s],
-                &mut zs[s + 1],
-            );
-        }
+        let (u, du) = if !d.plain && crate::ulp::fast_enabled() {
+            crate::devices::degenerated_ladder(
+                [y[0], y[1], y[2], y[3]],
+                bias.v_stage,
+                bias.vt_stage.map(|v| 2.0 * v),
+                zs,
+            )
+        } else {
+            let mut u = [0.0; 4];
+            let mut du = [0.0; 4];
+            for s in 0..4 {
+                (u[s], du[s]) = pair(
+                    y[s],
+                    bias.v_stage[s],
+                    2.0 * bias.vt_stage[s],
+                    &mut zs[s + 1],
+                );
+            }
+            (u, du)
+        };
         let k = [
             d.p / (2.0 * bias.c_stage[0]),
             d.p / (2.0 * bias.c_stage[1]),

@@ -190,6 +190,64 @@ pub fn degenerated_warm_to(a: f64, b: f64, two_vt: f64, w: &mut PairWarm, tol: f
     (t, s / (1.0 + b * s))
 }
 
+/// Advance the ladder's four independent transistor-pair Newton solves together.
+/// A lane that converges retains its final values while the others finish.
+pub(crate) fn degenerated_ladder(
+    a: [f64; 4],
+    b: [f64; 4],
+    two_vt: [f64; 4],
+    w: &mut [PairWarm; 5],
+) -> ([f64; 4], [f64; 4]) {
+    let mut x: [f64; 4] = std::array::from_fn(|i| {
+        if w[i + 1].z.is_finite() {
+            w[i + 1].z
+        } else {
+            a[i] / (1.0 + b[i] / two_vt[i])
+        }
+    });
+    let tolerance: [f64; 4] = a.map(|v| 1e-15 * (1.0 + v.abs()));
+    let (mut t, mut last, mut active) = ([0.0; 4], [0.0; 4], [true; 4]);
+    for _ in 0..8 {
+        let u: [f64; 4] = std::array::from_fn(|i| x[i] / two_vt[i]);
+        for i in 0..4 {
+            if active[i] {
+                t[i] = w[i + 1].tanh(u[i]);
+            }
+        }
+        let residual: [f64; 4] = std::array::from_fn(|i| x[i] + b[i] * t[i] - a[i]);
+        let derivative: [f64; 4] =
+            std::array::from_fn(|i| 1.0 + b[i] * (1.0 - t[i] * t[i]) / two_vt[i]);
+        let dx: [f64; 4] = std::array::from_fn(|i| residual[i] / derivative[i]);
+        for i in 0..4 {
+            if active[i] {
+                last[i] = dx[i];
+                x[i] -= dx[i];
+                if dx[i].abs() <= tolerance[i] {
+                    active[i] = false;
+                }
+            }
+        }
+        if active == [false; 4] {
+            break;
+        }
+    }
+    let mut slope = [0.0; 4];
+    for i in 0..4 {
+        if last[i].abs() > tolerance[i] {
+            crate::unconverged::note(crate::unconverged::Solver::DegeneratedPair);
+        }
+        w[i + 1].z = x[i];
+        t[i] = if last[i].abs() <= 1e-12 * (1.0 + a[i].abs()) {
+            t[i] - (1.0 - t[i] * t[i]) * last[i] / two_vt[i]
+        } else {
+            w[i + 1].tanh(x[i] / two_vt[i])
+        };
+        let s = (1.0 - t[i] * t[i]) / two_vt[i];
+        slope[i] = s / (1.0 + b[i] * s);
+    }
+    (t, slope)
+}
+
 /// The diode parameters the real-time models use (DC).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Diode {
