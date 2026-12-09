@@ -248,6 +248,37 @@ pub(crate) fn degenerated_ladder(
     (t, slope)
 }
 
+#[cfg(test)]
+mod ladder_tests {
+    use super::{PairWarm, degenerated_ladder, degenerated_warm};
+
+    #[test]
+    fn the_ladder_lanes_match_scalar_solutions_and_warm_starts() {
+        let _fast = crate::ulp::FastScope::new(true);
+        let mut paired = [PairWarm::COLD; 5];
+        let mut scalar = [PairWarm::COLD; 4];
+        for i in 0..512 {
+            let phase = f64::from(i) * 0.037;
+            let a = [
+                0.0,
+                0.011 * libm::sin(phase),
+                if i % 13 < 4 { -0.175 } else { 0.085 },
+                0.036 * libm::cos(phase * 2.6),
+            ];
+            let b = [0.0, 0.005, 0.017, 0.04];
+            let two_vt = [0.052, 0.052, 0.053, if i < 180 { 0.051 } else { 0.057 }];
+            let (values, slopes) = degenerated_ladder(a, b, two_vt, &mut paired);
+            for lane in 0..4 {
+                let (value, slope) =
+                    degenerated_warm(a[lane], b[lane], two_vt[lane], &mut scalar[lane]);
+                assert_eq!(values[lane].to_bits(), value.to_bits(), "value {i}:{lane}");
+                assert_eq!(slopes[lane].to_bits(), slope.to_bits(), "slope {i}:{lane}");
+                assert_eq!(paired[lane + 1], scalar[lane], "warm start {i}:{lane}");
+            }
+        }
+    }
+}
+
 /// The diode parameters the real-time models use (DC).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Diode {
