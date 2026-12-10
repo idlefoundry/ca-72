@@ -48,9 +48,9 @@ const RULES: [f64; 2] = [700.0, 1920.0];
 // The four-cell window, its % print and the next dial's outer numbers need 450 units
 // between middles in LARGE (the measured ink extents are checked below).
 const UNIT_PITCH: f64 = 450.0;
-// Each pair's full printed extent, including OCT, is centred 269 units after its first
+// Each pair's full printed extent, including OCT, is centred 268.6 units after its first
 // middle in both lettering sizes (within half a unit; checked below).
-const PAIR_CENTRE: f64 = 269.0;
+const PAIR_CENTRE: f64 = 268.6;
 const PRESSURE: f64 = (RULES[0] + RULES[1]) / 2.0 - PAIR_CENTRE;
 const TIMBRE: f64 = (RULES[1] + RIGHT) / 2.0 - PAIR_CENTRE;
 /// The units' middles: PRESSURE's MODULATION and CUTOFF, TIMBRE's MODULATION and CUTOFF; then,
