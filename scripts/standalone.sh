@@ -42,7 +42,14 @@ Darwin)
         -output "$host/Contents/MacOS/ca72-fx-helper"
     cp scripts/standalone/CA-72.icns "$app/Contents/Resources/"
     cp scripts/standalone/CA-72.icns "$host/Contents/Resources/"
-    cp LICENSE THIRD-PARTY-NOTICES.txt "$app/Contents/Resources/"
+    {
+        cat LICENSE-MIT
+        printf '\n========================================================================\n\n'
+        cat LICENSE-APACHE
+        printf '\n========================================================================\n\n'
+        cat TRADEMARKS.md
+    } > "$app/Contents/Resources/LICENSE.txt"
+    cp THIRD-PARTY-NOTICES.txt "$app/Contents/Resources/"
     python3 - "$app/Contents/Info.plist" "$host/Contents/Info.plist" "$version" "$name" "$id" <<'PY'
 import plistlib
 import sys
@@ -52,7 +59,7 @@ common = {
     "CFBundleShortVersionString": version, "CFBundleVersion": version,
     "CFBundleIconFile": "CA-72.icns", "LSMinimumSystemVersion": "11.0",
     "NSHighResolutionCapable": True,
-    "NSHumanReadableCopyright": "Copyright © 2026 Idle Foundry Ltd. GNU GPL version 3 or later.",
+    "NSHumanReadableCopyright": "Copyright © 2026 Idle Foundry Ltd. MIT OR Apache-2.0.",
 }
 with open(app, "wb") as stream:
     plistlib.dump(common | {

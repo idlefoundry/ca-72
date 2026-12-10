@@ -39,7 +39,11 @@ class WindowIdentity(unittest.TestCase):
                            "scripts/standalone/com.idlefoundry.ca72.png",
                            "THIRD-PARTY-NOTICES.txt"]:
                 shutil.copy(ROOT / source, payload)
-            shutil.copy(ROOT / "LICENSE", payload / "LICENSE.txt")
+            (payload / "LICENSE.txt").write_text(
+                "\n========================================================================\n\n".join(
+                    (ROOT / f).read_text() for f in ("LICENSE-MIT", "LICENSE-APACHE", "TRADEMARKS.md")
+                )
+            )
             for binary in ["ca72-standalone", "ca72-mcp", "ca72-fx-helper"]:
                 (payload / binary).write_text("#!/bin/sh\nexit 0\n")
             prefix = root / "prefix with spaces %"
