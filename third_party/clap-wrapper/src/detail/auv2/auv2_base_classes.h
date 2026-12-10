@@ -766,6 +766,7 @@ class WrapAsAUV2 : public ausdk::AUBase,
 
   std::unique_ptr<Clap::AUv2::ProcessAdapter> _processAdapter;
   std::atomic<bool> _initialized = false;
+  std::atomic<bool> _offlineRender = false;
 
   // The parameter changes SetParameter() receives. A host calls it from any thread: its
   // main thread while the audio thread renders, the audio thread itself, or while another
