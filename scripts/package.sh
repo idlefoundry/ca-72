@@ -12,7 +12,7 @@
 #                                                 when there are any: decisions.md
 #                                                 R55)
 #
-# Each carries LICENSE.txt (MIT, Apache-2.0, TRADEMARKS) and THIRD-PARTY-NOTICES.txt, inside the bundles as well. On macOS the
+# Each carries LICENSE.txt (Apache-2.0, TRADEMARKS) and THIRD-PARTY-NOTICES.txt, inside the bundles as well. On macOS the
 # bundles are signed with $CA72_MACOS_SIGN_APP (a "Developer ID Application" identity), the
 # package with $CA72_MACOS_SIGN_INSTALLER ("Developer ID Installer"), and the package
 # notarised with the notarytool keychain profile $CA72_NOTARY_PROFILE, when they are set;
@@ -56,16 +56,14 @@ if [ -n "$standalone" ] && [ ! -e "$standalone" ]; then
     echo "package.sh: $standalone is missing: run scripts/standalone.sh first" >&2
     exit 1
 fi
-for f in LICENSE-MIT LICENSE-APACHE TRADEMARKS.md THIRD-PARTY-NOTICES.txt; do
+for f in LICENSE TRADEMARKS.md THIRD-PARTY-NOTICES.txt; do
     [ -f "$root/$f" ] || { echo "package.sh: $root/$f is missing" >&2; exit 1; }
 done
 
 # The licence and the notices beside the plug-ins, and inside each bundle that has room.
 docs() {
     {
-        cat "$root/LICENSE-MIT"
-        printf '\n========================================================================\n\n'
-        cat "$root/LICENSE-APACHE"
+        cat "$root/LICENSE"
         printf '\n========================================================================\n\n'
         cat "$root/TRADEMARKS.md"
     } > "$1/LICENSE.txt"
@@ -106,7 +104,7 @@ macos() {
         plutil -replace CFBundleShortVersionString -string "$version" "$plist"
         plutil -replace CFBundleVersion -string "$version" "$plist"
         plutil -replace LSMinimumSystemVersion -string "11.0" "$plist"
-        plutil -replace NSHumanReadableCopyright -string "© 2026 Idle Foundry Ltd. MIT OR Apache-2.0." "$plist"
+        plutil -replace NSHumanReadableCopyright -string "© 2026 Idle Foundry Ltd. Apache-2.0." "$plist"
         mkdir -p "$b/Contents/Resources"
         docs "$b/Contents/Resources"
         if [ -n "${CA72_MACOS_SIGN_APP:-}" ]; then

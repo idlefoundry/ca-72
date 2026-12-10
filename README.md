@@ -17,7 +17,7 @@ New to the instrument? Start with the [illustrated quick-start guide](docs/quick
 a first sound, vibrato and modulation routing step by step, voices, QUALITY, headroom, presets,
 MIDI Learn, installing and troubleshooting.
 
-It is free software under the GNU General Public License, version 3 or later. Copyright ©
+It is open-source software licensed under Apache-2.0 (`LICENSE`; see `TRADEMARKS.md`). Copyright ©
 2026 Idle Foundry Ltd.
 
 **Next 0.3.x (draft):** ULTRA uses High Fidelity numerics for lower CPU cost, with the same
@@ -936,7 +936,7 @@ the circuit lab.
 | `docs/circuit/` | How the model was derived, board by board, with its sources and assumptions |
 | `docs/decisions.md` | The release's decisions |
 | `docs/history.md` | The model's decisions, from its development as an instrument of a DAW |
-| `third_party/` | nih-plug, baseview and softbuffer (all patched), the Jost and Noto Music fonts (OFL-1.1), DAW-v3 plug-in hosting (MIT OR Apache-2.0), and for the Audio Unit/VST3 wrappers clap-wrapper (patched), the CLAP headers and Apple's AudioUnitSDK |
+| `third_party/` | nih-plug, baseview and softbuffer (all patched), the Jost and Noto Music fonts (OFL-1.1), DAW-v3 plug-in hosting (Apache-2.0), and for the Audio Unit/VST3 wrappers clap-wrapper (patched), the CLAP headers and Apple's AudioUnitSDK |
 | `scripts/` | Building the Audio Unit (`auv2.sh`, `auv2/`), validating the bundles, making the installers (`package.sh`, `installer/`), the third-party notices, fetching the sources |
 | `xtask/` | Builds the bundles |
 
@@ -1085,8 +1085,8 @@ The service documents and datasheets the model was derived from are not included
 
 ## Licence and Trademarks
 
-The CA-72's source code is dual-licensed under `MIT OR Apache-2.0` (`LICENSE-MIT`,
-`LICENSE-APACHE`), Copyright © 2026 Idle Foundry Ltd. Brand, product marks, and proprietary paid
+The CA-72's source code is licensed under `Apache-2.0` (`LICENSE`),
+Copyright © 2026 Idle Foundry Ltd. Brand, product marks, and proprietary paid
 4K `.ifskin` skin packs are governed by `TRADEMARKS.md`.
 
 Moog, Minimoog and Model D are trademarks of Moog Music Inc. The CA-72 is not affiliated

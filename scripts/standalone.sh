@@ -43,9 +43,7 @@ Darwin)
     cp scripts/standalone/CA-72.icns "$app/Contents/Resources/"
     cp scripts/standalone/CA-72.icns "$host/Contents/Resources/"
     {
-        cat LICENSE-MIT
-        printf '\n========================================================================\n\n'
-        cat LICENSE-APACHE
+        cat LICENSE
         printf '\n========================================================================\n\n'
         cat TRADEMARKS.md
     } > "$app/Contents/Resources/LICENSE.txt"
@@ -59,7 +57,7 @@ common = {
     "CFBundleShortVersionString": version, "CFBundleVersion": version,
     "CFBundleIconFile": "CA-72.icns", "LSMinimumSystemVersion": "11.0",
     "NSHighResolutionCapable": True,
-    "NSHumanReadableCopyright": "Copyright © 2026 Idle Foundry Ltd. MIT OR Apache-2.0.",
+    "NSHumanReadableCopyright": "Copyright © 2026 Idle Foundry Ltd. Apache-2.0.",
 }
 with open(app, "wb") as stream:
     plistlib.dump(common | {

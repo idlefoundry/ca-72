@@ -16,7 +16,7 @@ class WindowsZip(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             project = Path(folder) / 'packaging'
             (project / 'scripts').mkdir(parents=True)
-            for name in ['Cargo.toml', 'LICENSE-MIT', 'LICENSE-APACHE', 'TRADEMARKS.md', 'THIRD-PARTY-NOTICES.txt']:
+            for name in ['Cargo.toml', 'LICENSE', 'TRADEMARKS.md', 'THIRD-PARTY-NOTICES.txt']:
                 shutil.copy2(ROOT / name, project / name)
             shutil.copy2(ROOT / 'scripts/windows-zip.sh', project / 'scripts/windows-zip.sh')
             source = Path(folder) / 'binaries'

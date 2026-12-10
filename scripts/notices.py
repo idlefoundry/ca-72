@@ -228,15 +228,15 @@ def render():
     out = []
     out.append("THIRD-PARTY NOTICES FOR THE CA-72\n")
     out.append(
-        "The CA-72, copyright © 2026 Idle Foundry Ltd., is open-source software dual-licensed\n"
-        "under MIT OR Apache-2.0 (LICENSE-MIT, LICENSE-APACHE; see TRADEMARKS.md); its source is\n"
+        "The CA-72, copyright © 2026 Idle Foundry Ltd., is open-source software licensed\n"
+        "under Apache-2.0 (LICENSE; see TRADEMARKS.md); its source is\n"
         "at https://github.com/idlefoundry/ca-72, and the code it shares with Idle Foundry's other\n"
         "plug-ins at https://github.com/idlefoundry/plugin-kit. Its plug-ins are built with the\n"
         "works below, each under its own licence, whose notices follow. The crates are those\n"
         "Cargo.lock names. The macOS Audio Unit and VST3 wrappers wrap the CLAP plug-in in\n"
         "clap-wrapper (MIT), built with the CLAP headers (MIT), Apple's AudioUnitSDK (Apache-2.0),\n"
         "and Steinberg's VST3 SDK 3.8+ (MIT). The standalone application's effects run in its\n"
-        "helper, ca72-fx-helper, built with Idle Foundry's DAW-v3 plug-in host (MIT OR Apache-2.0,\n"
+        "helper, ca72-fx-helper, built with Idle Foundry's DAW-v3 plug-in host (Apache-2.0,\n"
         "third_party/daw-v3) and the VST3 bindings of the vst3 crate, generated from Steinberg's\n"
         "VST 3 SDK interfaces, whose notice follows the crates'.\n"
         "Written by scripts/notices.py from Cargo.lock: do not edit by hand.\n"

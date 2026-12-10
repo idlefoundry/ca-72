@@ -17,7 +17,7 @@ pub fn files(key: &str) -> Option<Vec<(String, Vec<u8>)>> {
         ),
         (
             "LICENSE.txt".to_owned(),
-            include_bytes!("../../../../LICENSE-MIT").to_vec(),
+            include_bytes!("../../../../LICENSE").to_vec(),
         ),
     ];
     if key == "realistic" {

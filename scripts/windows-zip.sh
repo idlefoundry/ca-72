@@ -39,9 +39,7 @@ mkdir -p CA-72.vst3/Contents/Resources
 # The CLAP and the VST3 are one library (nih-plug exports both entry points).
 cmp -s CA-72.clap "$binary" || { echo "windows-zip: the CLAP and the VST3 differ" >&2; exit 1; }
 {
-    cat "$root/LICENSE-MIT"
-    printf '\n========================================================================\n\n'
-    cat "$root/LICENSE-APACHE"
+    cat "$root/LICENSE"
     printf '\n========================================================================\n\n'
     cat "$root/TRADEMARKS.md"
 } > LICENSE.txt
@@ -121,7 +119,7 @@ version, and its uninstaller can remove plug-ins later replaced manually.
 Licence and source
 ------------------
 Copyright (C) 2026 Idle Foundry Ltd.
-MIT OR Apache-2.0. See LICENSE.txt.
+Apache-2.0. See LICENSE.txt.
 Third-party licences are in THIRD-PARTY-NOTICES.txt.
 Source and build instructions:
 https://github.com/$repo/tree/$tag

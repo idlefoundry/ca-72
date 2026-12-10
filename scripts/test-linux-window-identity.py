@@ -41,7 +41,7 @@ class WindowIdentity(unittest.TestCase):
                 shutil.copy(ROOT / source, payload)
             (payload / "LICENSE.txt").write_text(
                 "\n========================================================================\n\n".join(
-                    (ROOT / f).read_text() for f in ("LICENSE-MIT", "LICENSE-APACHE", "TRADEMARKS.md")
+                    (ROOT / f).read_text() for f in ("LICENSE", "TRADEMARKS.md")
                 )
             )
             for binary in ["ca72-standalone", "ca72-mcp", "ca72-fx-helper"]:

@@ -19,7 +19,7 @@ exclude = [
 version = "0.3.2"
 edition = "2024"
 rust-version = "1.97"
-license = "MIT OR Apache-2.0"
+license = "Apache-2.0"
 publish = false
 repository = "https://github.com/idlefoundry/ca-72"
 

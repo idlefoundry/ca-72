@@ -8,7 +8,7 @@ name = "CLASSIC"
 version = "1.0.0"
 plugin = "ca-72"
 summary = "The panel as drawn: every surface a vector drawing."
-license = "MIT OR Apache-2.0"
+license = "Apache-2.0"
 license_files = ["LICENSE.txt"]
 
 [[creators]]

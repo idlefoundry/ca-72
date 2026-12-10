@@ -15,7 +15,7 @@ fn official_context<'a>(pictures: &'a [(&'static str, &'static [u8])]) -> Contex
     Context {
         plugin: "ca-72",
         official: pictures,
-        official_licence: "MIT OR Apache-2.0",
+        official_licence: "Apache-2.0",
         built_in: true,
         test_drawings: true,
         keys: &[],
@@ -60,7 +60,7 @@ fn the_official_looks_are_packs_in_the_one_format() {
             .filter(|f| f.code == "asset.official")
             .count();
         assert_eq!(notes, if key == "realistic" { 27 } else { 0 }, "{key}");
-        assert_eq!(pack.manifest.license, "MIT OR Apache-2.0");
+        assert_eq!(pack.manifest.license, "Apache-2.0");
     }
 }
 
