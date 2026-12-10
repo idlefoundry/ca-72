@@ -87,15 +87,15 @@ macos() {
     cp -R "$bundles/CA-72.component" "$stage/Components/"
     cp -R "$bundles/CA-72.app" "$stage/Applications/"
     local kind dir b plist
-    # The CLAP before the component, which then carries that same CLAP, signed (R30).
-    for kind in vst3 clap component; do
+    # The CLAP before VST3 and AUv2, which each carry that same CLAP, signed (R30).
+    for kind in clap vst3 component; do
         case "$kind" in
         component) dir=Components ;;
         *) dir="$(echo "$kind" | tr '[:lower:]' '[:upper:]')" ;;
         esac
         b="$stage/$dir/CA-72.$kind"
         plist="$b/Contents/Info.plist"
-        if [ "$kind" = component ]; then
+        if [ "$kind" = vst3 ] || [ "$kind" = component ]; then
             rm -rf "$b/Contents/PlugIns/CA-72.clap"
             cp -R "$stage/CLAP/CA-72.clap" "$b/Contents/PlugIns/"
         fi
@@ -293,6 +293,9 @@ linux() {
     cp -R "$bundles/CA-72.vst3" "$bundles/CA-72.clap" "$stage/"
     cp "$bundles/ca72-standalone" "$bundles/ca72-mcp" "$bundles/ca72-fx-helper" "$bundles/CA-72.desktop" "$bundles/com.idlefoundry.ca72.png" "$stage/"
     mkdir -p "$stage/CA-72.vst3/Contents/Resources"
+    if [ -f "$stage/CA-72.vst3/Contents/Resources/CA-72.clap" ]; then
+        chmod 755 "$stage/CA-72.vst3/Contents/Resources/CA-72.clap"
+    fi
     docs "$stage/CA-72.vst3/Contents/Resources"
     docs "$stage"
     cp "$root/scripts/installer/install.sh" "$stage/install.sh"

@@ -98,6 +98,9 @@ if [ "$plugins" = 1 ]; then
     $use_sudo mkdir -p "$vst3" "$clap"
     $use_sudo rm -rf "$vst3/CA-72.vst3"
     $use_sudo cp -R "$here/CA-72.vst3" "$vst3/"
+    if [ -f "$vst3/CA-72.vst3/Contents/Resources/CA-72.clap" ]; then
+        $use_sudo chmod 755 "$vst3/CA-72.vst3/Contents/Resources/CA-72.clap"
+    fi
     $use_sudo install -m 644 "$here/CA-72.clap" "$clap/CA-72.clap"
     echo "Installed plug-ins in $vst3 and $clap. Rescan your host to find CA-72."
 fi

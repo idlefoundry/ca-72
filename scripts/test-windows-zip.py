@@ -23,7 +23,8 @@ class WindowsZip(unittest.TestCase):
             source.mkdir()
             files = {
                 'CA-72.clap': b'plugin',
-                'CA-72.vst3/Contents/x86_64-win/CA-72.vst3': b'plugin',
+                'CA-72.vst3/Contents/x86_64-win/CA-72.vst3': b'wrapper',
+                'CA-72.vst3/Contents/Resources/CA-72.clap': b'plugin',
                 'CA-72.exe': b'app', 'CA-72.ico': b'icon',
                 'ca72-fx-helper.exe': b'helper', 'ca72-mcp.exe': b'bridge',
             }

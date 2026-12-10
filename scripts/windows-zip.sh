@@ -27,6 +27,7 @@ mkdir -p "$work/$name" "$root/target/packages"
 cd "$work/$name"
 
 binary=CA-72.vst3/Contents/x86_64-win/CA-72.vst3
+embedded_clap=CA-72.vst3/Contents/Resources/CA-72.clap
 cp "$bundles/CA-72.clap" CA-72.clap
 cp -R "$bundles/CA-72.vst3" CA-72.vst3
 cp "$bundles/CA-72.exe" CA-72.exe
@@ -35,9 +36,10 @@ cp "$bundles/CA-72.ico" CA-72.ico
 cp "$bundles/ca72-fx-helper.exe" ca72-fx-helper.exe
 cp "$bundles/ca72-mcp.exe" ca72-mcp.exe
 [ -f "$binary" ] || { echo "windows-zip: no $binary in $bundles" >&2; exit 1; }
+[ -f "$embedded_clap" ] || { echo "windows-zip: no $embedded_clap in $bundles" >&2; exit 1; }
 mkdir -p CA-72.vst3/Contents/Resources
-# The CLAP and the VST3 are one library (nih-plug exports both entry points).
-cmp -s CA-72.clap "$binary" || { echo "windows-zip: the CLAP and the VST3 differ" >&2; exit 1; }
+# The VST3 wrapper embeds the exact same CLAP binary in Contents/Resources.
+cmp -s CA-72.clap "$embedded_clap" || { echo "windows-zip: the CLAP and the VST3 differ" >&2; exit 1; }
 {
     cat "$root/LICENSE"
     printf '\n========================================================================\n\n'
