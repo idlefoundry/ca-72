@@ -15,7 +15,7 @@ fn official_context<'a>(pictures: &'a [(&'static str, &'static [u8])]) -> Contex
     Context {
         plugin: "ca-72",
         official: pictures,
-        official_licence: "GPL-3.0-or-later",
+        official_licence: "MIT OR Apache-2.0",
         built_in: true,
         test_drawings: true,
         keys: &[],
@@ -60,7 +60,7 @@ fn the_official_looks_are_packs_in_the_one_format() {
             .filter(|f| f.code == "asset.official")
             .count();
         assert_eq!(notes, if key == "realistic" { 27 } else { 0 }, "{key}");
-        assert_eq!(pack.manifest.license, "GPL-3.0-or-later");
+        assert_eq!(pack.manifest.license, "MIT OR Apache-2.0");
     }
 }
 
@@ -244,21 +244,21 @@ fn a_packs_pictures_replace_the_built_in_ones_by_slot() {
 fn a_packs_typeface_is_used_only_if_it_prints_every_legend() {
     let font = std::fs::read(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../third_party/urw-gothic/URWGothic-Demi.otf"
+        "/../../third_party/jost/Jost-600-Semi.ttf"
     ))
     .expect("the built-in font");
     let with_font = |legend: &'static str| {
         let font = font.clone();
         edited(move |d| {
             std::fs::create_dir_all(d.join("fonts")).expect("a folder");
-            std::fs::write(d.join("fonts/Gothic-Demi.otf"), &font).expect("written");
+            std::fs::write(d.join("fonts/Jost-Semi.ttf"), &font).expect("written");
             let text = std::fs::read_to_string(d.join("skin.toml")).expect("read");
             std::fs::write(
                 d.join("skin.toml"),
                 text.replace(
                     "[look]",
-                    "[[assets]]\npath = \"fonts/Gothic-Demi.otf\"\norigin = \"third-party\"\nsource = \"URW base 35\"\nlicense = \"AGPL-3.0-only WITH Font-exception-2.0\"\n\n[look]",
-                ) + "fonts = { regular = \"fonts/Gothic-Demi.otf\" }\n",
+                    "[[assets]]\npath = \"fonts/Jost-Semi.ttf\"\norigin = \"third-party\"\nsource = \"Jost\"\nlicense = \"OFL-1.1\"\n\n[look]",
+                ) + "fonts = { regular = \"fonts/Jost-Semi.ttf\" }\n",
             )
             .expect("written");
             replace(&d.join("layout.toml"), "text = \"TUNE\"", legend);

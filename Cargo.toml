@@ -9,17 +9,17 @@ exclude = [
     "third_party/baseview",
     "third_party/clap",
     "third_party/clap-wrapper",
-    "third_party/gnu-freefont",
+    "third_party/jost",
     "third_party/nih-plug",
+    "third_party/noto-music",
     "third_party/softbuffer",
-    "third_party/urw-gothic",
 ]
 
 [workspace.package]
 version = "0.3.2"
 edition = "2024"
 rust-version = "1.97"
-license = "GPL-3.0-or-later"
+license = "MIT OR Apache-2.0"
 publish = false
 repository = "https://github.com/idlefoundry/ca-72"
 
@@ -38,7 +38,7 @@ daw-helper = { path = "third_party/daw-v3/daw-helper" }
 # to state loading, buses, resizing, the processing mode, the host's null channels and the
 # editor's edits while the host processes audio, and two additions for MIDI Learn, a parameter
 # set from the audio thread and a context for tests (third_party/nih-plug/PATCHES.md).
-nih_plug = { path = "third_party/nih-plug" }
+nih_plug = { path = "third_party/nih-plug", default-features = false }
 nih_plug_xtask = { git = "https://github.com/robbert-vdh/nih-plug.git", rev = "de421011f41a6d10fc8c7a6084e4f4dee0143683" }
 
 # The CLAP and VST3 bindings and the plug-ins' loading, in the effects' helper process

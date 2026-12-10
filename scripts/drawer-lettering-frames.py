@@ -24,7 +24,7 @@ def comparisons(output, skin, lettering, scale, baseline):
     full = output / "full"
     cutoff = 1602 if baseline else 1490
     rows = []
-    font = Path(__file__).resolve().parents[1] / "third_party/urw-gothic/URWGothic-Demi.otf"
+    font = Path(__file__).resolve().parents[1] / "third_party/jost/Jost-600-Semi.ttf"
     for kind, boxes in (
         ("bank", (("global", "GLOBAL: MODE", (413, 1023, 933, 1203)),
                   ("arp", "ARP: ARP", (385, 1053, 725, 1233)))),
@@ -62,7 +62,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     full = args.output / "full"
     full.mkdir(exist_ok=True)
-    font = Path(__file__).resolve().parents[1] / "third_party/urw-gothic/URWGothic-Demi.otf"
+    font = Path(__file__).resolve().parents[1] / "third_party/jost/Jost-600-Semi.ttf"
     pages = (("global", None), ("mpe", "CA72_MPE"), ("arp", "CA72_ARP"),
              ("lfo", "CA72_LFO"), ("fx", "CA72_FX"), ("fx-safety", "CA72_FX"))
     if args.mpe_only:

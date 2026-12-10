@@ -8,7 +8,7 @@ name = "REALISTIC"
 version = "1.0.0"
 plugin = "ca-72"
 summary = "The panel in pictures of the original's materials, gently used."
-license = "GPL-3.0-or-later"
+license = "MIT OR Apache-2.0"
 license_files = ["LICENSE.txt"]
 
 [[creators]]

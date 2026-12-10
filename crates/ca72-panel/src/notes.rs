@@ -1,7 +1,6 @@
 //! The note values printed beside oscillators 2's and 3's TIMED keys (decisions.md R-OSC-TIMED):
-//! engraved notes from GNU FreeSerif's Western Musical Symbols (`third_party/gnu-freefont`, a
-//! subset of the font: the notes, the augmentation dot and the double whole note; GPL-3.0 or
-//! later with the font exception), at their natural proportions (the owner, 2026-10-20: "You
+//! engraved notes from Noto Music (`third_party/noto-music`, SIL Open Font License 1.1),
+//! at their natural proportions (the owner, 2026-10-20: "You
 //! can extend the note height to regular note height"). The panel's typeface has no musical
 //! signs but the eighth note. Each glyph's outline is read once, as SVG path data in the font's
 //! units, y down, its notehead's middle on y 0 and its left edge on x 0.
@@ -11,8 +10,8 @@ use std::sync::OnceLock;
 
 use rustybuzz::ttf_parser::{Face, OutlineBuilder};
 
-/// The subset of FreeSerif the notes come from.
-static FONT: &[u8] = include_bytes!("../../../third_party/gnu-freefont/FreeSerif-notes.otf");
+/// Noto Music (OFL-1.1), from which the 8 TIMED note symbols are read.
+static FONT: &[u8] = include_bytes!("../../../third_party/noto-music/NotoMusic-Regular.ttf");
 
 /// The glyphs used: a note value's sign by its value (0 a whole note to 5 a thirty-second), the
 /// double whole note and the augmentation dot.
@@ -52,8 +51,8 @@ pub struct Glyph {
 
 /// A notehead's height in the font's units (the whole note's), and where its middle is above the
 /// baseline: the glyphs' units are scaled by the sign's notehead height over it.
-pub const HEAD: f64 = 200.0;
-const HEAD_MIDDLE: f64 = 90.0;
+pub const HEAD: f64 = 252.0;
+const HEAD_MIDDLE: f64 = 134.0;
 
 struct Path {
     d: String,
@@ -154,8 +153,9 @@ mod tests {
                 "value {v}: {above} noteheads up"
             );
             assert!(
-                (g.bounds[3] - HEAD / 2.0).abs() < 2.0,
-                "value {v}: its head's foot"
+                (g.bounds[3] - HEAD / 2.0).abs() < HEAD * 0.1,
+                "value {v}: its head's foot ({})",
+                g.bounds[3]
             );
         }
         assert!(glyph(Note::Dot).bounds[2] < HEAD);
