@@ -567,8 +567,11 @@ The editor works like the panel:
 - **RANGE and WAVEFORM:** drag or scroll, click either side to step, or click a printed
   position to go straight to it.
 - **Switches:** click.
-- **Wheels:** drag. The PITCH wheel settles into its centre detent when let go near it. In
-  the standalone its right-click menu also sets MIDI BEND RANGE (see **Wheels** under
+- **Wheels:** drag. By default the PITCH wheel stays where you let go, settling into its
+  centre detent when released near it. Turn on **PITCH WHEEL SNAP BACK** in Settings to
+  return the on-screen wheel to centre at the end of every drag or scroll gesture.
+  This preference is saved on this computer and affects only the on-screen wheel.
+  In the standalone its right-click menu also sets MIDI BEND RANGE (see **Wheels** under
   Instrument controls).
 - **Size:** until you choose a size, the editor opens at 80 % of the screen's usable width.
   Drag the grip at the

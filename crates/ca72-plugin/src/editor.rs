@@ -2119,14 +2119,7 @@ impl Editing {
             self.renderer.fonts(),
             settings_menu_corner(),
             size,
-            (
-                self.settings.skin,
-                (self.settings.lettering, self.settings.ticks_titles),
-                self.settings.frequency,
-                self.params.midi_map.wheel_source(),
-                agents,
-                self.settings.hover_cables,
-            ),
+            (&self.settings, self.params.midi_map.wheel_source(), agents),
             (&packs, pack),
             self.realtime.warning.as_ref().map(|w| w.row),
         );
@@ -3766,6 +3759,10 @@ impl Editing {
                 self.keep_settings(Change::HoverCables(on));
                 return;
             }
+            Pressed::PitchWheelSnapBack(on) => {
+                self.keep_settings(Change::PitchWheelSnapBack(on));
+                return;
+            }
             Pressed::Agents(on) => {
                 self.set_agents(on);
                 return;
@@ -4477,7 +4474,7 @@ impl Editing {
                 v = p;
             }
         }
-        v = interact::release(&kind, v);
+        v = self.settled_control_value(&kind, v);
         let Some(p) = self.operated(d.control) else {
             return;
         };
@@ -4696,10 +4693,19 @@ impl Editing {
         }
     }
 
+    /// Settle the panel control before ending its host parameter gesture.
+    fn settled_control_value(&self, kind: &Kind, value: f64) -> f64 {
+        if self.settings.pitch_wheel_snap_back && matches!(kind, Kind::Wheel { detent: true, .. }) {
+            0.5
+        } else {
+            interact::release(kind, value)
+        }
+    }
+
     fn end_scroll(&mut self) {
         let Some(s) = self.scroll.take() else { return };
         let kind = self.kind_of(s.control);
-        let v = interact::release(&kind, s.value);
+        let v = self.settled_control_value(&kind, s.value);
         if let Some(p) = self.operated(s.control) {
             let setter = self.setter();
             if v != s.value {
@@ -10576,20 +10582,20 @@ mod tests {
     #[test]
     fn the_settings_menu_opens_below_its_key_at_every_size() {
         // The window, its scale, and each lettering's columns' rows (the test's menu: LOOK,
-        // LETTERING, TICKS & TITLES, FREQUENCY DIALS three rows each, WINDOW four, MOD WHEEL
+        // LETTERING, TICKS & TITLES, FREQUENCY DIALS three rows each, WINDOW five, MOD WHEEL
         // SOURCE and MPE two).
-        let ten_eleven: &[usize] = &[9, 11];
-        let three: &[usize] = &[6, 6, 8];
-        let four: &[usize] = &[6, 6, 4, 4];
+        let two: &[usize] = &[12, 9];
+        let three: &[usize] = &[6, 6, 9];
+        let four: &[usize] = &[6, 6, 5, 4];
         let fhd = fitted_width_in(Some((1920.0, 1080.0)), art::Panel::OFFICIAL);
         assert_eq!(fhd, 1513, "a 1080p screen's FIT TO SCREEN");
         for (dpr, width, std, large) in [
-            (1.0, 3026, ten_eleven, ten_eleven),
-            (1.5, 2017, ten_eleven, ten_eleven),
-            (1.0, 1380, three, three),
-            (1.5, 1380, three, three),
-            (1.0, fhd, ten_eleven, three),
-            (1.0, 1076, three, four),
+            (1.0, 3026, two, two),
+            (1.5, 2017, two, two),
+            (1.0, 1380, three, four),
+            (1.5, 1380, three, four),
+            (1.0, fhd, two, three),
+            (1.0, 1076, four, four),
             (1.0, 1035, four, four),
             (1.0, MIN_WIDTH, four, four),
         ] {
@@ -10618,9 +10624,9 @@ mod tests {
     /// The standalone's settings menu (decisions.md R-READABILITY-MINIMUM, rounds 4 and 5): with
     /// STANDALONE and AGENTS after MPE, at the sizes the plug-in's is tried at, below its key and
     /// not over it, in balanced columns that never split a group, up to five. As it opens
-    /// (AGENTS off, its setups to copy: 27 rows) and at its fullest (the audio not real-time,
-    /// AGENTS allowed and saying how they stand, a setup copied: 29). Its lettering as it is at
-    /// 4K FIT TO SCREEN, wherever its columns fit and, as it opens in STANDARD, at every size;
+    /// (AGENTS off, its setups to copy: 28 rows) and at its fullest (the audio not real-time,
+    /// AGENTS allowed and saying how they stand, a setup copied: 30). Its lettering as it is at
+    /// 4K FIT TO SCREEN, wherever its columns fit and, as it opens in STANDARD, above minimum width;
     /// in the smaller windows, where five columns of its groups are wider or taller than the
     /// room left of and under the key, made smaller only as far as fits, to the em recorded.
     #[cfg(feature = "standalone-production")]
@@ -10630,38 +10636,33 @@ mod tests {
         // em (physical pixels, `sizes.csv`) where it is made smaller.
         type Case<'a> = (&'a [usize], Option<f64>);
         let (two, three, four, five): (Case, Case, Case, Case) = (
-            ([12, 15].as_slice(), None),
-            (&[9, 9, 9], None),
-            (&[6, 6, 8, 7], None),
-            (&[6, 6, 6, 4, 5], None),
+            ([12, 16].as_slice(), None),
+            (&[9, 10, 9], None),
+            (&[6, 6, 9, 7], None),
+            (&[6, 6, 5, 6, 5], None),
         );
-        let five_at = |em| (five.0, Some(em));
-        let (two_full, three_full, four_full, five_full): (Case, Case, Case, Case) = (
-            (&[16, 13], None),
-            (&[9, 11, 9], None),
-            (&[9, 7, 7, 6], None),
-            (&[6, 6, 6, 5, 6], None),
+        let five_at = |em| ([6, 6, 7, 4, 5].as_slice(), Some(em));
+        let (three_full, four_full, five_full, five_full_standard): (Case, Case, Case, Case) = (
+            (&[9, 10, 11], None),
+            (&[9, 8, 7, 6], None),
+            (&[6, 6, 7, 5, 6], None),
+            (&[6, 3, 8, 7, 6], None),
         );
-        // At its fullest, smaller: LOOK alone in its first column, the narrowest way and so the
-        // one that needs it least (the more even 6, 6, 6, 5, 6 is wider).
-        let small_full = |em| ([3, 6, 7, 7, 6].as_slice(), Some(em));
+        // At its fullest, smaller: LOOK alone in its first column.
+        let small_full = |em| ([3, 6, 8, 7, 6].as_slice(), Some(em));
         let fhd = fitted_width_in(Some((1920.0, 1080.0)), art::Panel::OFFICIAL);
         #[rustfmt::skip]
         let cases: [(f64, u32, [Case; 2], [Case; 2]); 8] = [
-            (1.0, 3026, [two, three], [two_full, three_full]),
-            (1.5, 2017, [two, three], [two_full, three_full]),
-            (1.0, 1380, [three, four], [four_full, five_full]),
-            (1.5, 1380, [three, four], [four_full, five_full]),
-            (1.0, fhd, [three, three], [three_full, four_full]),
-            (1.0, 1076, [four, five], [five_full, small_full(14.996)]),
-            (1.0, 1035, [five, five_at(16.719)], [five_full, small_full(14.425)]),
-            (1.0, MIN_WIDTH, [five, five_at(13.892)], [small_full(11.986), small_full(11.986)]),
+            (1.0, 3026, [two, three], [three_full, three_full]),
+            (1.5, 2017, [two, three], [three_full, three_full]),
+            (1.0, 1380, [three, five], [four_full, five_full]),
+            (1.5, 1380, [three, five], [four_full, five_full]),
+            (1.0, fhd, [three, four], [three_full, four_full]),
+            (1.0, 1076, [five, five_at(16.001)], [five_full_standard, small_full(14.011)]),
+            (1.0, 1035, [five, five_at(15.392)], [small_full(13.477), small_full(13.477)]),
+            (1.0, MIN_WIDTH, [five_at(12.789), five_at(12.789)], [small_full(11.198), small_full(11.198)]),
         ];
         for (dpr, width, opens, fullest) in cases {
-            assert_eq!(
-                opens[0].1, None,
-                "{width}: STANDARD as it opens, at its size"
-            );
             for (full, by_lettering) in [(false, opens), (true, fullest)] {
                 for skin in [Skin::Worn, Skin::Drawn] {
                     for (lettering, (rows, shrunk)) in [Lettering::Standard, Lettering::Large]
@@ -10675,7 +10676,7 @@ mod tests {
                         let heads: Vec<&str> =
                             m.heads.iter().map(|&i| m.items[i].0.as_str()).collect();
                         assert_eq!(heads[7..], ["STANDALONE", "AGENTS"], "{at}");
-                        assert_eq!(m.items.len(), if full { 29 } else { 27 }, "{at}");
+                        assert_eq!(m.items.len(), if full { 30 } else { 28 }, "{at}");
                         let said = |text: &str| m.items.iter().any(|(t, _)| t.starts_with(text));
                         assert_eq!(
                             (
@@ -10839,9 +10840,9 @@ mod tests {
             e.learning
                 .menu()
                 .map(|m| (m.heads.clone(), m.marked.clone())),
-            // (WINDOW's HOVER CABLES row before MOD WHEEL SOURCE: R-VELOCITY; TICKS & TITLES
+            // (WINDOW's HOVER CABLES and PITCH WHEEL SNAP BACK rows before MOD WHEEL SOURCE; TICKS & TITLES
             // after LETTERING: R-QUIET-PRINT.)
-            Some((vec![0, 3, 6, 9, 12, 16, 18], vec![1, 4, 7, 10]))
+            Some((vec![0, 3, 6, 9, 12, 17, 19], vec![1, 4, 7, 10]))
         );
         // Oscillator 2 at +5 semitones, oscillator 3's pot at its clockwise end (+8.22).
         let ps: Arc<dyn Params> = params.clone();
@@ -13551,6 +13552,97 @@ mod tests {
             &calls[calls.len() - 2..],
             &[Call::Set(w, 0.5), Call::End(w)]
         );
+    }
+
+    #[test]
+    fn pitch_wheel_snap_back_is_optional_and_remembered() {
+        let (mut e, host, params) = editing();
+        let dir = tempfile::tempdir().expect("a folder");
+        let path = dir.path().join("settings.toml");
+        std::fs::write(&path, "hover_cables = false\n").expect("existing settings");
+        e.settings = Settings::read(&path);
+        e.settings_file = Some(path.clone());
+        let key = on_strip(&e, strip_at(StripTarget::Bar(BarTarget::Settings)));
+        let wheel = at(&e, centre("pitch_wheel"));
+        let w = params.pitch_wheel.as_ptr();
+
+        for (label, centre_on_release) in [
+            ("PITCH WHEEL SNAP BACK: OFF", false),
+            ("PITCH WHEEL SNAP BACK: ON", true),
+        ] {
+            // These are separate drags, regardless of how quickly the test runs.
+            e.last_press = None;
+            go(&mut e, wheel);
+            e.mouse(MouseEvent::ButtonPressed {
+                button: MouseButton::Left,
+                modifiers: Modifiers::empty(),
+            });
+            go(
+                &mut e,
+                Point {
+                    x: wheel.x,
+                    y: wheel.y - 40.0,
+                },
+            );
+            let drag = host.take();
+            assert_eq!(drag.first(), Some(&Call::Begin(w)));
+            assert!(
+                matches!(drag.last(), Some(Call::Set(p, v)) if *p == w && *v > 0.54),
+                "{label}: {drag:?}"
+            );
+
+            release(&mut e);
+            let expected = if centre_on_release {
+                vec![Call::Set(w, 0.5), Call::End(w)]
+            } else {
+                vec![Call::End(w)]
+            };
+            assert_eq!(host.take(), expected);
+
+            click(&mut e, key);
+            menu_item(&mut e, label);
+            assert_eq!(e.settings.pitch_wheel_snap_back, !centre_on_release);
+            let saved = Settings::read(&path);
+            assert_eq!(saved.pitch_wheel_snap_back, !centre_on_release);
+            assert!(!saved.hover_cables);
+            assert!(
+                host.take().is_empty(),
+                "changing the preference leaves the wheel alone"
+            );
+        }
+    }
+
+    #[test]
+    fn pitch_wheel_snap_back_settles_scroll_and_interrupted_drags() {
+        let (mut e, host, params) = editing();
+        e.keep_settings(Change::PitchWheelSnapBack(true));
+        let wheel = at(&e, centre("pitch_wheel"));
+        let w = params.pitch_wheel.as_ptr();
+        go(&mut e, wheel);
+        e.mouse(MouseEvent::WheelScrolled {
+            delta: ScrollDelta::Lines { x: 0.0, y: -2.0 },
+            modifiers: Modifiers::empty(),
+        });
+        assert!(matches!(host.take().last(), Some(Call::Set(p, v)) if *p == w && *v < 0.46));
+        let scroll = e.scroll.as_mut().expect("an open scroll gesture");
+        scroll.last -= SCROLL_REST * 2;
+        e.draw();
+        assert_eq!(host.take(), vec![Call::Set(w, 0.5), Call::End(w)]);
+
+        e.mouse(MouseEvent::ButtonPressed {
+            button: MouseButton::Left,
+            modifiers: Modifiers::empty(),
+        });
+        go(
+            &mut e,
+            Point {
+                x: wheel.x,
+                y: wheel.y + 40.0,
+            },
+        );
+        assert!(matches!(host.take().last(), Some(Call::Set(p, v)) if *p == w && *v < 0.46));
+        e.end_gestures();
+        assert_eq!(host.take(), vec![Call::Set(w, 0.5), Call::End(w)]);
     }
 
     #[test]
