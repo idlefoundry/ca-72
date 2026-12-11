@@ -838,7 +838,7 @@ impl Dialog {
     /// Kept public for static visual proof without opening any device/window.
     pub fn svg(&self) -> String {
         let mut svg = format!(
-            r##"<svg xmlns="http://www.w3.org/2000/svg" width="{}" height="{}" viewBox="0 0 {} {}"><rect width="100%" height="100%" fill="#08090b" opacity=".72"/><rect x="{X}" y="{Y}" width="{WIDTH}" height="{HEIGHT}" rx="20" fill="#1f2228" stroke="#4a4640" stroke-width="4"/><g font-family="URW Gothic" fill="#ebe6d8">"##,
+            r##"<svg xmlns="http://www.w3.org/2000/svg" width="{}" height="{}" viewBox="0 0 {} {}"><rect width="100%" height="100%" fill="#08090b" opacity=".72"/><rect x="{X}" y="{Y}" width="{WIDTH}" height="{HEIGHT}" rx="20" fill="#1f2228" stroke="#4a4640" stroke-width="4"/><g font-family="Jost" fill="#ebe6d8">"##,
             art::W,
             art::H,
             art::W,

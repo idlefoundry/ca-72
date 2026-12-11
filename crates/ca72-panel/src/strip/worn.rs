@@ -2034,7 +2034,7 @@ mod tests {
                 width("PANEL"),
                 width("GLOBAL")
             );
-            assert!((global - panel).abs() < 1.0, "{rail:?}: {panel}, {global}");
+            assert!((global - panel).abs() < 1.5, "{rail:?}: {panel}, {global}");
         }
     }
 

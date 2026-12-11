@@ -1,4 +1,4 @@
-//! The lettering's typeface, URW Gothic (AGPL-3.0 with a font exception; decisions.md R22),
+//! The lettering's typeface, Jost (SIL Open Font License 1.1, `third_party/jost`),
 //! built in, or a skin pack's own (decisions.md R-SKIN-PACKS), and its measures: what a
 //! browser's `getComputedTextLength` and `getBBox` give for a text.
 
@@ -8,11 +8,11 @@ use std::sync::Arc;
 use resvg::usvg::fontdb;
 
 /// The typeface's family name.
-pub const FAMILY: &str = "URW Gothic";
+pub const FAMILY: &str = "Jost";
 
-static REGULAR: &[u8] = include_bytes!("../../../third_party/urw-gothic/URWGothic-Book.otf");
-/// Its bold: URW Gothic's Demi.
-static BOLD: &[u8] = include_bytes!("../../../third_party/urw-gothic/URWGothic-Demi.otf");
+static REGULAR: &[u8] = include_bytes!("../../../third_party/jost/Jost-400-Book.ttf");
+/// Its bold: Jost Semi (600), aliased to weight 700 in fontdb for SVG bold spans.
+static BOLD: &[u8] = include_bytes!("../../../third_party/jost/Jost-600-Semi.ttf");
 
 /// A weight of the typeface.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -44,18 +44,7 @@ impl Default for Fonts {
 
 impl Fonts {
     pub fn new() -> Self {
-        let mut db = fontdb::Database::new();
-        db.load_font_data(REGULAR.to_vec());
-        db.load_font_data(BOLD.to_vec());
-        db.set_sans_serif_family(FAMILY);
-        let face = |data: &'static [u8]| {
-            rustybuzz::Face::from_slice(data, 0).expect("the built-in typeface parses")
-        };
-        Self {
-            db: Arc::new(db),
-            regular: face(REGULAR),
-            bold: face(BOLD),
-        }
+        Self::with(REGULAR, BOLD).expect("the built-in typeface parses")
     }
 
     /// A skin pack's typeface (its regular and its bold, checked as the pack was), set under

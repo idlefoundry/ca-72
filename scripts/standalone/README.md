@@ -1,6 +1,6 @@
 # Standalone packaging resources
 
-`icon.svg` is original vector artwork by Idle Foundry, GPL-3.0-or-later. The PNG,
+`icon.svg` is original vector artwork by Idle Foundry, Apache-2.0. The PNG,
 ICO and ICNS are rendered from it and carry the same licence. No external image
 or additional embedded font is used. Nimbus Sans is used only during rendering.
 

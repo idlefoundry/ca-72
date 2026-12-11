@@ -54,8 +54,8 @@ fn the_panel_in_the_large_lettering_is_drawn_as_approved() {
 
 /// The panel drawn in `lettering` against the approved drawing in `file`.
 fn drawn_as_approved(lettering: Lettering, file: &str) {
-    let approved = Pixmap::load_png(format!("{}/tests/{file}", env!("CARGO_MANIFEST_DIR")))
-        .expect("the approved panel");
+    let path = format!("{}/tests/{file}", env!("CARGO_MANIFEST_DIR"));
+    let approved = Pixmap::load_png(&path).expect("the approved panel");
     let mut r = Renderer::with_look(Skin::Drawn, lettering, 1.0, 1.0);
     // (Every RANGE at half its travel is at 8': the TIMED keys are off the panel there.)
     r.render(&Scene {
@@ -67,6 +67,18 @@ fn drawn_as_approved(lettering: Lettering, file: &str) {
         ..Scene::default()
     });
     let drawn = r.frame();
+    if std::env::var_os("CA72_WRITE_APPROVED").is_some() {
+        let mut updated = approved.clone();
+        for y in 0..PANEL_H as u32 {
+            for x in 0..drawn.width() {
+                let src = ((y * drawn.width() + x) * 4) as usize;
+                let dst = ((y * updated.width() + x + COLUMN) * 4) as usize;
+                updated.data_mut()[dst..dst + 4].copy_from_slice(&drawn.data()[src..src + 4]);
+            }
+        }
+        updated.save_png(&path).expect("approved panel written");
+        return;
+    }
     assert_eq!(PANEL_H, TOP + PH);
     assert_eq!(drawn.width(), approved.width() - COLUMN);
     assert_eq!(drawn.width(), W as u32);

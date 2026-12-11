@@ -17,7 +17,7 @@ New to the instrument? Start with the [illustrated quick-start guide](docs/quick
 a first sound, vibrato and modulation routing step by step, voices, QUALITY, headroom, presets,
 MIDI Learn, installing and troubleshooting.
 
-It is free software under the GNU General Public License, version 3 or later. Copyright ©
+It is open-source software licensed under Apache-2.0 (`LICENSE`; see `TRADEMARKS.md`). Copyright ©
 2026 Idle Foundry Ltd.
 
 **Next 0.3.x (draft):** ULTRA uses High Fidelity numerics for lower CPU cost, with the same
@@ -936,7 +936,7 @@ the circuit lab.
 | `docs/circuit/` | How the model was derived, board by board, with its sources and assumptions |
 | `docs/decisions.md` | The release's decisions |
 | `docs/history.md` | The model's decisions, from its development as an instrument of a DAW |
-| `third_party/` | nih-plug, baseview and softbuffer (all patched), the URW Gothic font, and for the Audio Unit clap-wrapper (patched), the CLAP headers and Apple's AudioUnitSDK |
+| `third_party/` | nih-plug, baseview and softbuffer (all patched), the Jost and Noto Music fonts (OFL-1.1), DAW-v3 plug-in hosting (Apache-2.0), and for the Audio Unit/VST3 wrappers clap-wrapper (patched), the CLAP headers and Apple's AudioUnitSDK |
 | `scripts/` | Building the Audio Unit (`auv2.sh`, `auv2/`), validating the bundles, making the installers (`package.sh`, `installer/`), the third-party notices, fetching the sources |
 | `xtask/` | Builds the bundles |
 
@@ -1061,13 +1061,13 @@ The service documents and datasheets the model was derived from are not included
   Wikimedia Commons: a photograph by Alex Harden, cropped by Clusternote,
   under [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). The panel is drawn
   anew; the photograph is not included.
-- The panel's lettering is URW Gothic, by (URW)++, one of the URW base 35 fonts, under the
-  GNU Affero General Public License 3.0 with a font exception (`third_party/urw-gothic/`).
-- The note values beside the TIMED keys are GNU FreeFont's FreeSerif (its musical symbols, a
-  subset), by the GNU FreeFont contributors, under the GNU General Public License 3.0 or later
-  with a font exception (`third_party/gnu-freefont/`).
+- The panel's lettering is Jost, by indestructible type*, under the SIL Open Font License,
+  version 1.1 (`third_party/jost/`).
+- The note values beside the TIMED keys are Noto Music, by the Noto Project Authors, under the
+  SIL Open Font License, version 1.1 (`third_party/noto-music/`).
 - The plug-in is built with [nih-plug](https://github.com/robbert-vdh/nih-plug), by Robbert
-  van der Helm (ISC; its VST3 bindings GPL-3.0), patched as
+  van der Helm (ISC; default-features disabled so its optional GPL-3.0 VST3 bindings are not
+  built), patched as
   `third_party/nih-plug/PATCHES.md` describes. The editor uses
   [baseview](https://github.com/RustAudio/baseview) (patched as
   `third_party/baseview/PATCHES.md` describes),
@@ -1083,7 +1083,11 @@ The service documents and datasheets the model was derived from are not included
   crates come from crates.io, at the versions `Cargo.lock` names; each release also carries
   the sources of the few it takes from git repositories, `CA-72-<version>-git-sources.tar.gz`.
 
-## Trademarks
+## Licence and Trademarks
+
+The CA-72's source code is licensed under `Apache-2.0` (`LICENSE`),
+Copyright © 2026 Idle Foundry Ltd. Brand, product marks, and proprietary paid
+4K `.ifskin` skin packs are governed by `TRADEMARKS.md`.
 
 Moog, Minimoog and Model D are trademarks of Moog Music Inc. The CA-72 is not affiliated
 with, sponsored or endorsed by Moog Music. Those names are used here only to say which

@@ -10653,9 +10653,9 @@ mod tests {
             (1.0, 1380, [three, four], [four_full, five_full]),
             (1.5, 1380, [three, four], [four_full, five_full]),
             (1.0, fhd, [three, three], [three_full, four_full]),
-            (1.0, 1076, [four, five], [five_full, small_full(14.996)]),
-            (1.0, 1035, [five, five_at(16.719)], [five_full, small_full(14.425)]),
-            (1.0, MIN_WIDTH, [five, five_at(13.892)], [small_full(11.986), small_full(11.986)]),
+            (1.0, 1076, [four, five], [five_full, small_full(15.188)]),
+            (1.0, 1035, [five, five_at(16.983)], [five_full, small_full(14.610)]),
+            (1.0, MIN_WIDTH, [five, five_at(14.111)], [small_full(12.139), small_full(12.139)]),
         ];
         for (dpr, width, opens, fullest) in cases {
             assert_eq!(

@@ -12,7 +12,7 @@
 #                                                 when there are any: decisions.md
 #                                                 R55)
 #
-# Each carries LICENSE and THIRD-PARTY-NOTICES.txt, inside the bundles as well. On macOS the
+# Each carries LICENSE.txt (Apache-2.0, TRADEMARKS) and THIRD-PARTY-NOTICES.txt, inside the bundles as well. On macOS the
 # bundles are signed with $CA72_MACOS_SIGN_APP (a "Developer ID Application" identity), the
 # package with $CA72_MACOS_SIGN_INSTALLER ("Developer ID Installer"), and the package
 # notarised with the notarytool keychain profile $CA72_NOTARY_PROFILE, when they are set;
@@ -56,13 +56,17 @@ if [ -n "$standalone" ] && [ ! -e "$standalone" ]; then
     echo "package.sh: $standalone is missing: run scripts/standalone.sh first" >&2
     exit 1
 fi
-for f in LICENSE THIRD-PARTY-NOTICES.txt; do
+for f in LICENSE TRADEMARKS.md THIRD-PARTY-NOTICES.txt; do
     [ -f "$root/$f" ] || { echo "package.sh: $root/$f is missing" >&2; exit 1; }
 done
 
 # The licence and the notices beside the plug-ins, and inside each bundle that has room.
 docs() {
-    cp "$root/LICENSE" "$1/LICENSE.txt"
+    {
+        cat "$root/LICENSE"
+        printf '\n========================================================================\n\n'
+        cat "$root/TRADEMARKS.md"
+    } > "$1/LICENSE.txt"
     cp "$root/THIRD-PARTY-NOTICES.txt" "$1/THIRD-PARTY-NOTICES.txt"
 }
 
@@ -83,15 +87,15 @@ macos() {
     cp -R "$bundles/CA-72.component" "$stage/Components/"
     cp -R "$bundles/CA-72.app" "$stage/Applications/"
     local kind dir b plist
-    # The CLAP before the component, which then carries that same CLAP, signed (R30).
-    for kind in vst3 clap component; do
+    # The CLAP before VST3 and AUv2, which each carry that same CLAP, signed (R30).
+    for kind in clap vst3 component; do
         case "$kind" in
         component) dir=Components ;;
         *) dir="$(echo "$kind" | tr '[:lower:]' '[:upper:]')" ;;
         esac
         b="$stage/$dir/CA-72.$kind"
         plist="$b/Contents/Info.plist"
-        if [ "$kind" = component ]; then
+        if [ "$kind" = vst3 ] || [ "$kind" = component ]; then
             rm -rf "$b/Contents/PlugIns/CA-72.clap"
             cp -R "$stage/CLAP/CA-72.clap" "$b/Contents/PlugIns/"
         fi
@@ -100,7 +104,7 @@ macos() {
         plutil -replace CFBundleShortVersionString -string "$version" "$plist"
         plutil -replace CFBundleVersion -string "$version" "$plist"
         plutil -replace LSMinimumSystemVersion -string "11.0" "$plist"
-        plutil -replace NSHumanReadableCopyright -string "© 2026 Idle Foundry Ltd. GNU GPL version 3 or later." "$plist"
+        plutil -replace NSHumanReadableCopyright -string "© 2026 Idle Foundry Ltd. Apache-2.0." "$plist"
         mkdir -p "$b/Contents/Resources"
         docs "$b/Contents/Resources"
         if [ -n "${CA72_MACOS_SIGN_APP:-}" ]; then
@@ -289,6 +293,9 @@ linux() {
     cp -R "$bundles/CA-72.vst3" "$bundles/CA-72.clap" "$stage/"
     cp "$bundles/ca72-standalone" "$bundles/ca72-mcp" "$bundles/ca72-fx-helper" "$bundles/CA-72.desktop" "$bundles/com.idlefoundry.ca72.png" "$stage/"
     mkdir -p "$stage/CA-72.vst3/Contents/Resources"
+    if [ -f "$stage/CA-72.vst3/Contents/Resources/CA-72.clap" ]; then
+        chmod 755 "$stage/CA-72.vst3/Contents/Resources/CA-72.clap"
+    fi
     docs "$stage/CA-72.vst3/Contents/Resources"
     docs "$stage"
     cp "$root/scripts/installer/install.sh" "$stage/install.sh"

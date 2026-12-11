@@ -34,7 +34,7 @@ pub const ART_SIDE: u32 = 3000;
 pub const PLUGIN: &str = "ca-72";
 
 /// The plug-in's own artwork's licence.
-pub const OFFICIAL_LICENCE: &str = "GPL-3.0-or-later";
+pub const OFFICIAL_LICENCE: &str = "Apache-2.0";
 
 /// Idle Foundry's public key, with room for rotation and a future marketplace's keys.
 /// The owner fills `skin_pack::keys::IDLE_FOUNDRY_KEY` before the release; unsigned packs

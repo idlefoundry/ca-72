@@ -16,14 +16,15 @@ class WindowsZip(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             project = Path(folder) / 'packaging'
             (project / 'scripts').mkdir(parents=True)
-            for name in ['Cargo.toml', 'LICENSE', 'THIRD-PARTY-NOTICES.txt']:
+            for name in ['Cargo.toml', 'LICENSE', 'TRADEMARKS.md', 'THIRD-PARTY-NOTICES.txt']:
                 shutil.copy2(ROOT / name, project / name)
             shutil.copy2(ROOT / 'scripts/windows-zip.sh', project / 'scripts/windows-zip.sh')
             source = Path(folder) / 'binaries'
             source.mkdir()
             files = {
                 'CA-72.clap': b'plugin',
-                'CA-72.vst3/Contents/x86_64-win/CA-72.vst3': b'plugin',
+                'CA-72.vst3/Contents/x86_64-win/CA-72.vst3': b'wrapper',
+                'CA-72.vst3/Contents/Resources/CA-72.clap': b'plugin',
                 'CA-72.exe': b'app', 'CA-72.ico': b'icon',
                 'ca72-fx-helper.exe': b'helper', 'ca72-mcp.exe': b'bridge',
             }

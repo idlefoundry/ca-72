@@ -437,7 +437,7 @@ impl View {
         let mut svg = Svg::default();
         put!(
             svg,
-            "<svg xmlns='http://www.w3.org/2000/svg' width='{}' height='{}'><g font-family='URW Gothic' fill='{TEXT}'>",
+            "<svg xmlns='http://www.w3.org/2000/svg' width='{}' height='{}'><g font-family='Jost' fill='{TEXT}'>",
             STRIP_RIGHT,
             N(self.strip_height())
         );
@@ -488,7 +488,7 @@ impl View {
         let mut svg = Svg::default();
         put!(
             svg,
-            "<svg xmlns='http://www.w3.org/2000/svg' width='{W}' height='{h}'><rect x='{X}' y='{top}' width='{WIDTH}' height='{}' rx='20' fill='{BOX}' stroke='{EDGE}' stroke-width='4'/><g font-family='URW Gothic' fill='{TEXT}'>",
+            "<svg xmlns='http://www.w3.org/2000/svg' width='{W}' height='{h}'><rect x='{X}' y='{top}' width='{WIDTH}' height='{}' rx='20' fill='{BOX}' stroke='{EDGE}' stroke-width='4'/><g font-family='Jost' fill='{TEXT}'>",
             bottom - top
         );
         let title = title_y(top, k);
