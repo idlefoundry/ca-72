@@ -1833,7 +1833,7 @@ impl Voice {
         // R-FEEDBACK-LOOP.)
         let y = if self.feedback > 0.0 && !loops(&self.panel, self.feedback) {
             self.tick_at(&Jacks {
-                ext: j.ext + self.feedback * self.fed_back,
+                ext: external_sample(j.ext) + self.feedback * self.fed_back,
                 ..*j
             })
         } else {
@@ -1860,7 +1860,7 @@ impl Voice {
         self.audio.pre.in_loop = self.in_loop;
         let j = if self.feedback > 0.0 && !loops(&self.panel, self.feedback) {
             Jacks {
-                ext: j.ext + self.feedback * self.fed_back,
+                ext: external_sample(j.ext) + self.feedback * self.fed_back,
                 ..*j
             }
         } else {
@@ -2454,6 +2454,12 @@ pub(crate) fn loops(p: &Panel, feedback: f64) -> bool {
 
 const _: () = assert!(crate::preamp::SUBSTEPS == ULTRA_VCA_OVERSAMPLING);
 
+/// Treat a non-finite external audio sample as silence before it enters the circuit.
+#[inline]
+fn external_sample(sample: f64) -> f64 {
+    if sample.is_finite() { sample } else { 0.0 }
+}
+
 /// One sample with FEEDBACK's loop closed at the filter's rate (decisions.md
 /// R-FEEDBACK-LOOP): the front without the preamplifier's current; then at each of the
 /// filter's steps the VCA on the filter's output, and the preamplifier a substep on the jack's
@@ -2480,7 +2486,9 @@ pub(crate) fn tick_looped(
     pre.preamp.set_delayed(false);
     let (t, r) = pre.volume.get(p.ext_volume, ext_volume);
     pre.preamp.set_source_resistance(r);
-    let ext = pre.preamp.upsample(j.ext * INPUT_VOLTS * t);
+    let ext = pre
+        .preamp
+        .upsample(external_sample(j.ext) * INPUT_VOLTS * t);
     back.set_filter(p);
     let a440 = back.a440.tick(p.a440);
     if !back.ultra {
@@ -2547,7 +2555,7 @@ impl PreampPart {
         let i = if p.ext_on {
             let (t, r) = self.volume.get(p.ext_volume, ext_volume);
             self.preamp.set_source_resistance(r);
-            let o = self.preamp.tick(ext * INPUT_VOLTS * t);
+            let o = self.preamp.tick(external_sample(ext) * INPUT_VOLTS * t);
             self.overload = o.lamp;
             self.overload_peak = self.overload_peak.max(o.lamp);
             self.ext_amp = o.amp;
@@ -3108,6 +3116,42 @@ mod waveform_source_tests {
                 let reverse_current = (back - at_load) / (source_ohms + SHARK_SAW_OHMS);
                 // Kirchhoff's current law at the loaded physical mix node.
                 assert!((triangle_current + reverse_current - at_load / load).abs() < 1e-12);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod external_input_tests {
+    use super::*;
+
+    #[test]
+    fn potato_non_finite_external_audio_is_silence() {
+        for feedback in [0.0, 0.4] {
+            let mut voice = Voice::prototype(48_000.0);
+            voice.set_seed(42);
+            voice.panel.quality = Quality::Potato;
+            voice.panel.ext_on = true;
+            voice.panel.ext_volume = 0.8;
+            voice.feedback = feedback;
+            voice.note(45, true);
+            let mut reference = voice.clone();
+            for n in 0..1024 {
+                let clean = match n {
+                    256 | 384 | 512 => 0.0,
+                    _ => 0.2 * (n as f64 * 0.03).sin(),
+                };
+                let input = match n {
+                    256 => f64::NAN,
+                    384 => f64::INFINITY,
+                    512 => f64::NEG_INFINITY,
+                    _ => clean,
+                };
+                assert_eq!(
+                    voice.tick_in(input),
+                    reference.tick_in(clean),
+                    "sample {n}, feedback {feedback}"
+                );
             }
         }
     }
