@@ -14,8 +14,9 @@ pub const HZ: f64 = 440.0;
 /// Points in the steady state's period table.
 const N: usize = 2048;
 
+crate::reusable_clone::reusable_clone! {
 /// The oscillator.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct A440 {
     /// One period of the steady state less its mean, `N + 1` points (the last repeats the
     /// first).
@@ -25,6 +26,7 @@ pub struct A440 {
     since_on: f64,
     dt: f64,
     on: bool,
+}
 }
 
 impl A440 {

@@ -1233,6 +1233,7 @@ impl Vca {
     }
 }
 
+crate::reusable_clone::reusable_clone! {
 /// ULTRA's VCA (decisions.md R-BLEP, ULTRA's VCA at 4x): the signal path ([`Vca::signal`]) at
 /// the filter's rate, fed the filter's own samples before its decimator, and its output
 /// decimated by a [`Decimator::new`] of the same design: so it takes in the filter's whole
@@ -1241,12 +1242,13 @@ impl Vca {
 /// sample's steps, reaching the sample's own on the last.
 ///
 /// [`Decimator::new`]: crate::resample::Decimator::new
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct OversampledVca {
     vca: Vca,
     factor: usize,
     down: crate::resample::Decimator,
     last: Option<[f64; VcaDrive::LEN]>,
+}
 }
 
 impl OversampledVca {
