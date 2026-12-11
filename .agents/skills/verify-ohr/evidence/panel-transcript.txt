@@ -1,0 +1,39 @@
+Ohr — standalone panel and session
+Host: omarchy
+UTC: 2026-12-01T19:31:19Z
+Worktree base SHA: bd7f5ad8082c73f67ca5702effa574dd42316102
+Executable SHA-256 and path: bc7ccee0f32cc5fc33428b53d13d129b7a13ebb962814832fd563da30900403f  /home/idlewile/.local/bin/ca72-standalone
+Provenance: existing local installation. Exact source revision of this binary is unknown.
+Command: xvfb-run -a -s "-screen 0 1600x1000x24 -nolisten tcp" bash -se
+Source session.bash; launch from an empty device-free profile
+Launched Ohr PID 3784977 on display :149
+  Width: 1333
+  Height: 761
+  Map State: IsViewable
+Press Escape to dismiss the first-run notes
+Expanded frame: 1333x761
+Click PANEL at window-relative (945, 404)
+  Width: 1333
+  Height: 447
+  Map State: IsViewable
+Press Ctrl+Q
+Ohr exit status 0
+Saved session.json: 16904 bytes
+Reopen using the same disposable profile
+Launched Ohr PID 3785250 on display :149
+  Width: 1333
+  Height: 447
+  Map State: IsViewable
+Click PANEL at window-relative (945, 404)
+  Width: 1333
+  Height: 761
+  Map State: IsViewable
+Press Ctrl+Q
+Ohr exit status 0
+Disposable profile removed
+All four screenshots remained after profile removal and Xvfb exit.
+Standalone stdout/stderr was empty.
+collapsed.webp 960x322 89954B
+expanded.webp 960x548 101586B
+reopened.webp 960x322 86260B
+restored.webp 960x548 101586B
