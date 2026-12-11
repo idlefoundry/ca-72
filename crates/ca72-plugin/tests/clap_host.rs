@@ -20,11 +20,11 @@ use clap_sys::audio_buffer::clap_audio_buffer;
 use clap_sys::entry::clap_plugin_entry;
 use clap_sys::events::{
     CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_DONT_RECORD, CLAP_EVENT_IS_LIVE, CLAP_EVENT_MIDI,
-    CLAP_EVENT_NOTE_EXPRESSION, CLAP_EVENT_NOTE_OFF, CLAP_EVENT_NOTE_ON, CLAP_EVENT_PARAM_VALUE,
-    CLAP_EVENT_TRANSPORT, CLAP_NOTE_EXPRESSION_BRIGHTNESS, CLAP_NOTE_EXPRESSION_PRESSURE,
-    CLAP_NOTE_EXPRESSION_TUNING, CLAP_TRANSPORT_IS_PLAYING, clap_event_header, clap_event_midi,
-    clap_event_note, clap_event_note_expression, clap_event_param_value, clap_event_transport,
-    clap_input_events, clap_output_events,
+    CLAP_EVENT_NOTE_CHOKE, CLAP_EVENT_NOTE_EXPRESSION, CLAP_EVENT_NOTE_OFF, CLAP_EVENT_NOTE_ON,
+    CLAP_EVENT_PARAM_VALUE, CLAP_EVENT_TRANSPORT, CLAP_NOTE_EXPRESSION_BRIGHTNESS,
+    CLAP_NOTE_EXPRESSION_PRESSURE, CLAP_NOTE_EXPRESSION_TUNING, CLAP_TRANSPORT_IS_PLAYING,
+    clap_event_header, clap_event_midi, clap_event_note, clap_event_note_expression,
+    clap_event_param_value, clap_event_transport, clap_input_events, clap_output_events,
 };
 use clap_sys::ext::params::{
     CLAP_EXT_PARAMS, clap_host_params, clap_param_clear_flags, clap_param_info,
@@ -232,6 +232,17 @@ impl Instance {
         }
     }
 
+    fn restart(&self, reset: bool) {
+        // SAFETY: an active instance performing the CLAP audio-thread lifecycle calls.
+        unsafe {
+            ((*self.plugin).stop_processing.unwrap())(self.plugin);
+            if reset {
+                ((*self.plugin).reset.unwrap())(self.plugin);
+            }
+            assert!(((*self.plugin).start_processing.unwrap())(self.plugin));
+        }
+    }
+
     fn extension<T>(&self, name: &CStr) -> &T {
         // SAFETY: the plug-in's extension of that name is a `T`.
         unsafe {
@@ -408,7 +419,10 @@ impl Instance {
         };
         // SAFETY: a process call as CLAP has it, everything it points to alive through it.
         unsafe {
-            ((*self.plugin).process.unwrap())(self.plugin, &process);
+            assert_ne!(
+                ((*self.plugin).process.unwrap())(self.plugin, &process),
+                clap_sys::process::CLAP_PROCESS_ERROR
+            );
         }
         assert!(out_l.iter().chain(&out_r).all(|x| x.is_finite()));
         (told, out_l, out_r)
@@ -525,11 +539,21 @@ fn at(e: In, timing: u32) -> In {
 }
 
 fn render(p: &Instance, events: &[(u32, In)], length: u32) -> Vec<f32> {
+    render_with_blocks(p, events, length, [p.block])
+}
+
+fn render_with_blocks(
+    p: &Instance,
+    events: &[(u32, In)],
+    length: u32,
+    sizes: impl IntoIterator<Item = u32, IntoIter: Clone>,
+) -> Vec<f32> {
+    let mut sizes = sizes.into_iter().cycle();
     let mut audio = Vec::new();
     let mut event = 0;
     let mut start = 0;
     while start < length {
-        let frames = p.block.min(length - start);
+        let frames = sizes.next().unwrap().min(length - start);
         let mut block = Vec::new();
         while event < events.len() && events[event].0 < start + frames {
             let (time, e) = events[event];
@@ -639,8 +663,8 @@ fn envelope_sequences_match_in_both_clap_dialects_at_every_buffer_size() {
             )
         })
         .collect();
-    // CC64 is currently unassigned, rather than a sustain-pedal implementation. Its events
-    // must not swallow later notes. Transport alone does not release a live keyboard.
+    // With ARP off, CC64 leaves the physical keys alone. Transport changes alone
+    // leave an already-held key sounding.
     midi.extend([
         (66_000, In::Cc(0, 0, 64, 127)),
         (73_000, In::Cc(0, 0, 64, 0)),
@@ -733,6 +757,316 @@ fn envelope_sequences_match_in_both_clap_dialects_at_every_buffer_size() {
             }
         }
     }
+}
+
+// The same deterministic patch and lifecycle for each short CLAP comparison.
+fn contour_patch(rate: f64, params: &[(&'static str, f64)]) -> Instance {
+    let p = bouncing(rate, 2048);
+    let mut knobs = vec![
+        ("lock", 1.0),
+        ("entropy", 0.0),
+        ("decay_on", 1.0),
+        ("filter_attack", 0.0),
+        ("loudness_attack", 0.0),
+        ("filter_decay", 0.0),
+        ("loudness_decay", 0.0),
+        ("filter_sustain", 0.7),
+        ("loudness_sustain", 0.7),
+    ];
+    knobs.extend_from_slice(params);
+    assert!(p.load(&session(&knobs)));
+    p.restart(true);
+    p
+}
+
+fn native(kind: u16, id: i32, channel: i16, key: i16) -> In {
+    In::Note(0, kind, id, channel, key, 0.8)
+}
+
+#[test]
+fn native_note_off_matches_wildcard_addresses_at_its_sample() {
+    let first = native(CLAP_EVENT_NOTE_ON, 101, 1, 60);
+    let second = native(CLAP_EVENT_NOTE_ON, -1, 2, 67);
+    let play = |releases: &[In]| {
+        let p = contour_patch(RATE, &[("poly", 1.0), ("quality", 0.0)]);
+        let mut events = vec![(0, first), (0, second)];
+        events.extend(releases.iter().map(|&off| (6111, off)));
+        render(&p, &events, 12_000)
+    };
+
+    // Each partial wildcard releases the first key at the same sample as an
+    // explicit release, and leaves the second key held.
+    let expected = play(&[native(CLAP_EVENT_NOTE_OFF, -1, 1, 60)]);
+    for (id, channel, key) in [(101, -1, -1), (-1, 1, -1), (-1, -1, 60), (-1, 1, 60)] {
+        let actual = play(&[native(CLAP_EVENT_NOTE_OFF, id, channel, key)]);
+        assert!(
+            actual == expected,
+            "note-off ({id}, {channel}, {key}) differs from the explicit release (max delta {})",
+            actual
+                .iter()
+                .zip(&expected)
+                .map(|(a, b)| (a - b).abs())
+                .fold(0.0, f32::max)
+        );
+    }
+    // The full wildcard releases both the tagged and untagged key.
+    assert!(
+        play(&[native(CLAP_EVENT_NOTE_OFF, -1, -1, -1)])
+            == play(&[
+                native(CLAP_EVENT_NOTE_OFF, 101, 1, 60),
+                native(CLAP_EVENT_NOTE_OFF, -1, 2, 67),
+            ]),
+        "full wildcard differs from two explicit releases"
+    );
+}
+
+#[test]
+fn a_stale_native_note_id_cannot_release_a_held_overlap() {
+    for poly in [0.0, 1.0] {
+        let play = |release_id, final_id| {
+            let p = contour_patch(RATE, &[("poly", poly), ("quality", 0.0)]);
+            render(
+                &p,
+                &[
+                    (0, native(CLAP_EVENT_NOTE_ON, 101, 1, 60)),
+                    (4096, native(CLAP_EVENT_NOTE_ON, 102, 1, 60)),
+                    (4096, native(CLAP_EVENT_NOTE_OFF, release_id, 1, 60)),
+                    (12_000, native(CLAP_EVENT_NOTE_OFF, final_id, 1, 60)),
+                ],
+                20_000,
+            )
+        };
+        // The host may send either press's off just after the new on at the same
+        // sample. The other press is still down. An unrelated ID is a no-op, and
+        // the final wildcard releases both presses in that case.
+        for (release_id, final_id) in [(101, 102), (102, 101), (999, -1)] {
+            let audio = play(release_id, final_id);
+            let held = rms(&audio[8500..12_000]);
+            let released = rms(&audio[17_000..20_000]);
+            assert!(
+                held > 0.03,
+                "poly {poly}: note-off {release_id} cut the held note ({held})"
+            );
+            assert!(
+                released < held * 0.25,
+                "poly {poly}: final note-off {final_id} left {released}"
+            );
+        }
+    }
+}
+
+#[test]
+fn native_choke_with_wildcards_reaches_matching_notes() {
+    let play = |channel, key| {
+        let p = contour_patch(RATE, &[("poly", 1.0), ("quality", 0.0)]);
+        render(
+            &p,
+            &[
+                (0, native(CLAP_EVENT_NOTE_ON, 101, 1, 60)),
+                (0, native(CLAP_EVENT_NOTE_ON, 102, 2, 67)),
+                (6111, native(CLAP_EVENT_NOTE_CHOKE, 101, channel, key)),
+            ],
+            12_000,
+        )
+    };
+    // A choke for the first ID only must act like the fully addressed choke, and
+    // leave the other voice playing. The comparison includes the event's sample.
+    let a = play(-1, -1);
+    let b = play(1, 60);
+    assert!(
+        a == b,
+        "wildcard choke did not reach the same voice as a concrete choke"
+    );
+    assert!(
+        rms(&a[10_000..]) > 0.03,
+        "the unrelated voice did not survive"
+    );
+}
+
+#[test]
+fn an_all_notes_choke_quiets_release_tails_and_allows_a_fresh_attack() {
+    let play = |kill| {
+        let p = contour_patch(RATE, &[("quality", 0.0), ("loudness_decay", 0.8)]);
+        render(
+            &p,
+            &[
+                (0, native(CLAP_EVENT_NOTE_ON, 101, 0, 60)),
+                (4096, native(CLAP_EVENT_NOTE_OFF, 101, 0, 60)),
+                (6111, kill),
+                (14_000, native(CLAP_EVENT_NOTE_ON, 102, 0, 62)),
+            ],
+            21_000,
+        )
+    };
+    // As on the host's second press of Stop, even a tail whose key is already up is
+    // silenced. The subsequent note plays normally.
+    let choke = play(native(CLAP_EVENT_NOTE_CHOKE, -1, -1, -1));
+    let panic = play(In::Cc(0, 0, 120, 0));
+    assert!(
+        choke == panic,
+        "full wildcard choke did not stop the release tail"
+    );
+    assert!(
+        rms(&choke[19_000..]) > 0.03,
+        "note after choke failed to sound"
+    );
+}
+
+#[test]
+fn a_host_can_stop_start_and_reset_between_notes() {
+    let p = contour_patch(RATE, &[("quality", 0.0)]);
+    let on = native(CLAP_EVENT_NOTE_ON, 101, 1, 60);
+    let a = render(&p, &[(0, on)], 6000);
+    assert!(rms(&a[4000..]) > 0.03, "initial key should sustain");
+    // The wrapper currently resets on start. A stopped and restarted processor forgets
+    // the earlier key. An explicit reset also forgets the earlier key, and a new key
+    // must be able to sound after either lifecycle.
+    for reset in [false, true] {
+        p.restart(reset);
+        let a = render(&p, &[], 8000);
+        assert!(
+            rms(&a[6000..]) < 0.02,
+            "held note survived restart (reset={reset})"
+        );
+        let a = render(&p, &[(0, on)], 6000);
+        assert!(
+            rms(&a[4000..]) > 0.03,
+            "fresh note silent after restart (reset={reset})"
+        );
+    }
+}
+
+#[test]
+fn cc64_holds_arpeggiated_keys_until_pedal_up() {
+    let play = |pedal| {
+        let p = contour_patch(
+            RATE,
+            &[("quality", 0.0), ("arp_on", 1.0), ("arp_gate", 1.0)],
+        );
+        render(
+            &p,
+            &[
+                (0, In::Cc(0, 0, 64, pedal)),
+                (0, In::Midi(0, [0x90, 60, 100])),
+                (5000, In::Midi(0, [0x80, 60, 0])),
+                (14_000, In::Cc(0, 0, 64, 0)),
+            ],
+            24_000,
+        )
+    };
+    // Only the pedal-down run is still sounding after key-off. Once the pedal comes up,
+    // both have released. ARP is off in the existing physical-key test above.
+    let held = play(127);
+    let dry = play(0);
+    let level = rms(&held[11_000..14_000]);
+    assert!(level > 0.03, "pedal did not hold the arp ({level})");
+    assert!(rms(&dry[11_000..14_000]) < level * 0.25);
+    assert!(rms(&held[21_000..]) < level * 0.25);
+}
+
+#[test]
+fn separated_and_legato_contours_sustain_across_rates_and_block_sizes() {
+    for rate in [44_100.0, 48_000.0, 96_000.0] {
+        let sample = |ms| (rate * ms / 1000.0) as usize;
+        let key = |ms, note, on| {
+            (
+                sample(ms) as u32,
+                In::Midi(
+                    0,
+                    [if on { 0x90 } else { 0x80 }, note, if on { 100 } else { 0 }],
+                ),
+            )
+        };
+        // First note reaches a plateau and releases. A new note with the trigger
+        // re-armed sounds, then an overlapping note remains held after it lets go.
+        // MONO can continue its contour when legato (retrigger off); POLY attacks
+        // on the new voice. Neither mode should lose the remaining held note.
+        let notes = [
+            key(0.0, 48, true),
+            key(120.0, 48, false),
+            key(200.0, 60, true),
+            key(295.0, 67, true),
+            key(390.0, 60, false),
+            key(485.0, 67, false),
+        ];
+        for quality in 0..3 {
+            for poly in 0..2 {
+                for priority in 0..3 {
+                    for retrigger in 0..2 {
+                        let p = contour_patch(
+                            rate,
+                            &[
+                                ("quality", f64::from(quality)),
+                                ("poly", f64::from(poly)),
+                                ("voices", 2.0),
+                                ("note_priority", f64::from(priority)),
+                                ("retrigger", f64::from(retrigger)),
+                            ],
+                        );
+                        let audio = render_with_blocks(
+                            &p,
+                            &notes,
+                            sample(580.0) as u32,
+                            [31, 2048, 127, 512, 1, 251],
+                        );
+                        let level = |start, end| rms(&audio[sample(start)..sample(end)]);
+                        let case = (rate, quality, poly, priority, retrigger);
+                        let sustain = level(80.0, 120.0);
+                        assert!(
+                            sustain > 0.03,
+                            "{case:?}: first attack or sustain missing ({sustain})"
+                        );
+                        let ratio = level(45.0, 80.0) / sustain;
+                        assert!(
+                            (0.75..1.25).contains(&ratio),
+                            "{case:?}: first sustain drifts ({ratio})"
+                        );
+                        for (start, end) in [(255.0, 295.0), (350.0, 390.0), (445.0, 485.0)] {
+                            let held = level(start, end);
+                            assert!(held > 0.03, "{case:?}: missing note at {start} ms ({held})");
+                        }
+                        for (start, end) in [(175.0, 200.0), (555.0, 580.0)] {
+                            let quiet = level(start, end);
+                            assert!(
+                                quiet < sustain * 0.25,
+                                "{case:?}: no release at {start} ms ({quiet})"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn a_note_off_is_applied_at_its_sample_inside_or_between_blocks() {
+    let on = native(CLAP_EVENT_NOTE_ON, -1, 0, 60);
+    let off = native(CLAP_EVENT_NOTE_OFF, -1, 0, 60);
+    let play = |off_at, blocks: [u32; 2]| {
+        let p = contour_patch(RATE, &[("quality", 0.0)]);
+        render_with_blocks(&p, &[(0, on), (off_at, off)], 12_000, blocks)
+    };
+    // 6111 is inside a block in the first render and the first sample of a block
+    // in the second. Moving it to 4096 instead must change the audio after that sample.
+    let inside = play(6111, [2048, 2048]);
+    let boundary = play(6111, [2048, 2015]);
+    let early = play(4096, [2048, 2048]);
+    assert!(
+        inside == boundary,
+        "moving the block boundary moved the note-off"
+    );
+    assert!(
+        inside[..4096] == early[..4096],
+        "release affected earlier samples"
+    );
+    let first = inside.iter().zip(&early).position(|(a, b)| a != b).unwrap();
+    // The modeled contact and output latency delay the audible change. The two
+    // buffers must still be identical up to the earlier event, then diverge.
+    assert!(
+        (4096..5056).contains(&first),
+        "first changing sample: {first}"
+    );
 }
 
 /// `instance`'s state with its MIDI assignments' field set to `table` (removed: None).

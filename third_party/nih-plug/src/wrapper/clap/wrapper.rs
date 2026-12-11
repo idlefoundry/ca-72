@@ -1610,55 +1610,51 @@ impl<P: ClapPlugin> Wrapper<P> {
                     *transport_info = event;
                 }
             }
-            (CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_NOTE_ON) => {
-                if P::MIDI_INPUT >= MidiConfig::Basic {
-                    let event = &*(event as *const clap_event_note);
-                    input_events.push_back(NoteEvent::NoteOn {
-                        // When splitting up the buffer for sample accurate automation all events
-                        // should be relative to the block
-                        timing,
-                        voice_id: if event.note_id != -1 {
-                            Some(event.note_id)
-                        } else {
-                            None
-                        },
-                        channel: event.channel as u8,
-                        note: event.key as u8,
-                        velocity: event.velocity as f32,
-                    });
+            (
+                CLAP_CORE_EVENT_SPACE_ID,
+                CLAP_EVENT_NOTE_ON | CLAP_EVENT_NOTE_OFF | CLAP_EVENT_NOTE_CHOKE,
+            ) if P::MIDI_INPUT >= MidiConfig::Basic => {
+                let event = &*(event as *const clap_event_note);
+                // One input note port. A release may address it with -1, and -1
+                // for a wildcard channel/key is preserved as u8::MAX.
+                let min = if raw_event.type_ == CLAP_EVENT_NOTE_ON {
+                    0
+                } else {
+                    -1
+                };
+                if !(min..=0).contains(&event.port_index)
+                    || !(min..16).contains(&event.channel)
+                    || !(min..128).contains(&event.key)
+                    || event.note_id < -1
+                {
+                    return;
                 }
-            }
-            (CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_NOTE_OFF) => {
-                if P::MIDI_INPUT >= MidiConfig::Basic {
-                    let event = &*(event as *const clap_event_note);
-                    input_events.push_back(NoteEvent::NoteOff {
+                let voice_id = (event.note_id >= 0).then_some(event.note_id);
+                let channel = event.channel as u8;
+                let note = event.key as u8;
+                let velocity = event.velocity as f32;
+                input_events.push_back(match raw_event.type_ {
+                    CLAP_EVENT_NOTE_ON => NoteEvent::NoteOn {
                         timing,
-                        voice_id: if event.note_id != -1 {
-                            Some(event.note_id)
-                        } else {
-                            None
-                        },
-                        channel: event.channel as u8,
-                        note: event.key as u8,
-                        velocity: event.velocity as f32,
-                    });
-                }
-            }
-            (CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_NOTE_CHOKE) => {
-                if P::MIDI_INPUT >= MidiConfig::Basic {
-                    let event = &*(event as *const clap_event_note);
-                    input_events.push_back(NoteEvent::Choke {
+                        voice_id,
+                        channel,
+                        note,
+                        velocity,
+                    },
+                    CLAP_EVENT_NOTE_OFF => NoteEvent::NoteOff {
                         timing,
-                        voice_id: if event.note_id != -1 {
-                            Some(event.note_id)
-                        } else {
-                            None
-                        },
-                        // FIXME: These values are also allowed to be -1, we need to support that
-                        channel: event.channel as u8,
-                        note: event.key as u8,
-                    });
-                }
+                        voice_id,
+                        channel,
+                        note,
+                        velocity,
+                    },
+                    _ => NoteEvent::Choke {
+                        timing,
+                        voice_id,
+                        channel,
+                        note,
+                    },
+                });
             }
             (CLAP_CORE_EVENT_SPACE_ID, CLAP_EVENT_NOTE_EXPRESSION) => {
                 if P::MIDI_INPUT >= MidiConfig::Basic {

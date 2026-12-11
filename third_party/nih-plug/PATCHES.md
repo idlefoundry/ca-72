@@ -247,8 +247,13 @@ been as the mouse was let go, the CLAP's and the standalone's did not (CA-72 iss
     R-SHORT-BLOCKS; its test `a_parameter_change_first_in_a_block_is_set_at_its_sample`). VST3's
     wrapper looks at every change's time, the first's too, and was right.
 
+19. **CLAP note addresses preserve release wildcards.** The one input note port accepts
+    port 0 and, for note-off and choke, -1. The wrapper validates the signed fields
+    before narrowing them and preserves wildcard keys and channels as `u8::MAX`.
+    The plugin resolves those fields and the note ID against its held keys (CA-72 #57).
+
 To move to a newer upstream commit, copy its `Cargo.toml`, `LICENSE`, `README.md`, `src`
-and `nih_plug_derive` here and apply the seventeen changes again, unless upstream has fixed them.
+and `nih_plug_derive` here and apply the nineteen changes again, unless upstream has fixed them.
 Then update the commit above and `nih_plug_xtask`'s `rev` in the workspace's `Cargo.toml`.
 
 The standalone app adds a separate `standalone-production` feature. Its adapter

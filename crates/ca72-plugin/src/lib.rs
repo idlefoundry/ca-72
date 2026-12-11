@@ -73,6 +73,7 @@ pub struct Ca72 {
     meters: Arc<Meters>,
     local_notes: Arc<local_notes::LocalNotes>,
     note_sources: local_notes::Sources,
+    clap_notes: local_notes::ClapNotes,
     local_generation: u64,
     panic_generation: u64,
     deferred_local: Option<local_notes::LocalEvent>,
@@ -157,6 +158,7 @@ impl Ca72 {
             meters: Arc::new(Meters::default()),
             local_notes: Arc::new(local_notes::LocalNotes::default()),
             note_sources: local_notes::Sources::default(),
+            clap_notes: local_notes::ClapNotes::default(),
             local_generation: 0,
             panic_generation: 0,
             deferred_local: None,
@@ -249,10 +251,85 @@ fn event_of(e: NoteEvent<()>) -> Option<Event> {
 }
 
 impl Ca72 {
+    /// Resolve CLAP releases before MIDI Learn, per-key expression and the arpeggiator
+    /// see them. An unrelated release must leave all three's held-key state alone.
+    fn midi(&mut self, e: NoteEvent<()>, context: &mut impl ProcessContext<Self>) -> bool {
+        if context.plugin_api() != PluginApi::Clap {
+            return self.midi_event(e, context);
+        }
+        match e {
+            NoteEvent::NoteOn {
+                channel,
+                note,
+                voice_id,
+                ..
+            } if channel < 16 && note < 128 => {
+                if !self.clap_notes.press(channel, note, voice_id) {
+                    return false;
+                }
+            }
+            NoteEvent::Choke {
+                voice_id: None,
+                channel: u8::MAX,
+                note: u8::MAX,
+                ..
+            } => {
+                self.end_notes(Event::AllSoundOff);
+                return false;
+            }
+            NoteEvent::NoteOff {
+                timing,
+                channel,
+                note,
+                voice_id,
+                ..
+            }
+            | NoteEvent::Choke {
+                timing,
+                channel,
+                note,
+                voice_id,
+            } => {
+                let released = self.clap_notes.release(channel, note, voice_id);
+                // Keep the ordinary key-up path for MIDI and explicitly addressed
+                // ID-less releases. Each may release both tagged and untagged presses.
+                if channel != u8::MAX && note != u8::MAX && voice_id.is_none() {
+                    return self.midi_event(e, context);
+                }
+                for (ch, mut keys) in released.into_iter().enumerate() {
+                    while keys != 0 {
+                        let note = keys.trailing_zeros() as u8;
+                        keys &= keys - 1;
+                        let channel = ch as u8;
+                        let release = match e {
+                            NoteEvent::NoteOff { velocity, .. } => NoteEvent::NoteOff {
+                                timing,
+                                channel,
+                                note,
+                                voice_id,
+                                velocity,
+                            },
+                            _ => NoteEvent::Choke {
+                                timing,
+                                channel,
+                                note,
+                                voice_id,
+                            },
+                        };
+                        self.midi_event(release, context);
+                    }
+                }
+                return false;
+            }
+            _ => {}
+        }
+        self.midi_event(e, context)
+    }
+
     /// A MIDI event: the chosen wheel source (R-MODWHEEL-SOURCE), a learnable control change
     /// to MIDI Learn (R34), else the existing notes, bend and channel mode actions. Whether it
     /// set a sound parameter.
-    fn midi(&mut self, e: NoteEvent<()>, context: &mut impl ProcessContext<Self>) -> bool {
+    fn midi_event(&mut self, e: NoteEvent<()>, context: &mut impl ProcessContext<Self>) -> bool {
         self.follow_wheel_source();
         if let NoteEvent::NoteOn { channel, note, .. }
         | NoteEvent::NoteOff { channel, note, .. }
@@ -370,8 +447,8 @@ impl Ca72 {
                     self.wheel.reset_pressure();
                 }
                 if matches!(event, Event::AllSoundOff | Event::AllNotesOff) {
-                    self.clear_note_sources();
-                    self.arp.clear();
+                    self.end_notes(event);
+                    return false;
                 }
                 if event == Event::ResetControllers {
                     self.pedal(false);
@@ -440,6 +517,12 @@ impl Ca72 {
             .advance(at, &mut |key, on| played.to_engine(engine, key, on));
     }
 
+    fn end_notes(&mut self, event: Event) {
+        self.clear_note_sources();
+        self.arp.clear();
+        self.engine.event(event);
+    }
+
     fn clear_note_sources(&mut self) {
         self.wheel.release();
         self.expressions.release();
@@ -450,6 +533,7 @@ impl Ca72 {
         self.deferred_local = None;
         self.local_generation = self.local_notes.generation();
         self.note_sources.clear();
+        self.clap_notes.clear();
         self.preset_held[2048..].fill(false);
         self.preset_notes.fill(false);
         self.local_notes.publish([0, 0]);
@@ -478,6 +562,7 @@ impl Ca72 {
                 }
             }
             self.note_sources.clear();
+            self.clap_notes.clear();
             self.wheel.release();
             self.expressions.release();
             self.local_generation = self.local_notes.generation();

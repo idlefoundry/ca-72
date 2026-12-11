@@ -36,10 +36,6 @@ pub enum MidiConfig {
     MidiCCs,
 }
 
-// FIXME: Like the voice ID, channel and note number can also be omitted in CLAP. And instead of an
-//        Option, maybe this should use a dedicated type to more clearly indicate that missing
-//        values should be treated as wildcards.
-
 /// Event for (incoming) notes. The set of supported note events depends on the value of
 /// [`Plugin::MIDI_INPUT`][crate::prelude::Plugin::MIDI_INPUT]. Also check out the
 /// [`util`][crate::util] module for convenient conversion functions.
@@ -74,9 +70,9 @@ pub enum NoteEvent<S> {
         /// A unique identifier for this note, if available. Using this to refer to a note is
         /// required when allowing overlapping voices for CLAP plugins.
         voice_id: Option<i32>,
-        /// The note's channel, in `0..16`.
+        /// The note's channel, in `0..16`. CLAP uses `u8::MAX` for a wildcard.
         channel: u8,
-        /// The note's MIDI key number, in `0..128`.
+        /// The note's MIDI key number, in `0..128`. CLAP uses `u8::MAX` for a wildcard.
         note: u8,
         /// The note's velocity, in `[0, 1]`. Some plugin APIs may allow higher precision than the
         /// 128 levels available in MIDI.
@@ -90,9 +86,9 @@ pub enum NoteEvent<S> {
         /// A unique identifier for this note, if available. Using this to refer to a note is
         /// required when allowing overlapping voices for CLAP plugins.
         voice_id: Option<i32>,
-        /// The note's channel, in `0..16`.
+        /// The note's channel, in `0..16`. CLAP uses `u8::MAX` for a wildcard.
         channel: u8,
-        /// The note's MIDI key number, in `0..128`.
+        /// The note's MIDI key number, in `0..128`. CLAP uses `u8::MAX` for a wildcard.
         note: u8,
     },
 
