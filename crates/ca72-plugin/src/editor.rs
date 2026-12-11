@@ -1522,12 +1522,9 @@ struct Editing {
     /// as the settings' menu opens).
     installed: Vec<Installed>,
     scene: Scene,
-    /// The strip's own parts (over the drawing's strip): their renderer and scene, and
-    /// ENTROPY's, WIDTH's, DETUNE's and INNER's last amount but 0 (their switches, and SCATTER |
-    /// DOUBLE, turn them back on there; `amount` gives each its place).
+    /// The strip's own parts (over the drawing's strip): their renderer and scene.
     strip: StripRenderer,
     strip_scene: StripScene,
-    last: [f32; 4],
     /// The presets: the drawer's renderer, what the rail and the drawer show and do, and the
     /// window's frame: the panel's, the strip's parts under its foot, the drawer over them.
     drawer: DrawerRenderer,
@@ -1965,7 +1962,6 @@ impl Editing {
             scene: Scene::default(),
             strip: StripRenderer::new(f64::from(physical_width) / art::W),
             strip_scene: StripScene::default(),
-            last: [0.5; 4],
             drawer: DrawerRenderer::new(f64::from(physical_width) / art::W),
             browser: Browser::new(library),
             arp: ArpRenderer::new(
@@ -3372,7 +3368,7 @@ impl Editing {
     }
 
     /// An amount the strip turns off and back on (ENTROPY's, WIDTH's and INNER's readouts,
-    /// SCATTER | DOUBLE): its parameter and its place in `last`.
+    /// SCATTER | DOUBLE): its parameter and its place in the saved amounts.
     fn amount(&self, a: Readout) -> (&FloatParam, usize) {
         match a {
             Readout::Width => (&self.params.spread, 1),
@@ -3390,13 +3386,13 @@ impl Editing {
         if (now > 0.0) == on {
             return;
         }
+        let last = &self.params.last_switch_amounts[k];
         let to = if on {
-            self.last[k]
+            f32::from_bits(last.load(Ordering::Relaxed))
         } else {
-            self.last[k] = now;
+            last.store(now.to_bits(), Ordering::Relaxed);
             0.0
         };
-        let (p, _) = self.amount(a);
         let s = self.setter();
         s.begin_set_parameter(p);
         s.set_parameter_normalized(p, to);
@@ -14450,9 +14446,20 @@ mod tests {
                 vec![Call::Begin(p), Call::Set(p, 0.0), Call::End(p)]
             );
         }
-        // (The test host applies nothing: the parameters as the host would hold them now.)
-        e.params = Arc::new(Ca72Params::default());
-        // Back on, each at its own.
+        // The test host only records edits. Move the instance's amount memory to
+        // parameters with the values the host would now hold, then reopen.
+        let last_switch_amounts = std::mem::take(
+            &mut Arc::get_mut(&mut e.params)
+                .expect("unique instance")
+                .last_switch_amounts,
+        );
+        drop(e);
+        let (mut e, host, _) = editing();
+        e.params = Arc::new(Ca72Params {
+            last_switch_amounts,
+            ..Ca72Params::default()
+        });
+        // Back on after reopening, each at its own.
         for (r, p, was) in [
             (Readout::Inner, e.params.inner.as_ptr(), 0.4),
             (Readout::Width, e.params.spread.as_ptr(), 0.7),
