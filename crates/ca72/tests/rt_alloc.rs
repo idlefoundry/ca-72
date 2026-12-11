@@ -49,6 +49,46 @@ unsafe impl GlobalAlloc for Counting {
 static A: Counting = Counting;
 
 #[test]
+fn a_cloned_voice_can_play_and_release_the_full_midi_range_without_allocating() {
+    let _serial = SERIAL.lock();
+    HERE.with(|h| h.set(true));
+    for rate in [44_100.0, 48_000.0, 96_000.0, 192_000.0] {
+        let mut v = Voice::prototype(rate).boxed_clone();
+        COUNT.store(0, Ordering::SeqCst);
+        ONLY_HERE.store(true, Ordering::SeqCst);
+        ARMED.store(true, Ordering::SeqCst);
+        let mut gates = [false; 2];
+        for (retrigger, gate) in [false, true].into_iter().zip(&mut gates) {
+            v.panel.retrigger = retrigger;
+            for note in 0..=127 {
+                v.note(note, true);
+            }
+            std::hint::black_box(v.tick());
+            *gate = v.trigger_closed();
+            for note in 0..=127 {
+                v.note(note, false);
+            }
+            for _ in 0..(0.02 * rate) as usize {
+                std::hint::black_box(v.tick());
+            }
+        }
+        ARMED.store(false, Ordering::SeqCst);
+        ONLY_HERE.store(false, Ordering::SeqCst);
+        let n = COUNT.load(Ordering::SeqCst);
+        let first = FIRST.lock().ok().and_then(|mut f| f.take());
+        assert_eq!(gates, [true, true], "{rate} Hz");
+        assert!(
+            v.slow_state().is_some(),
+            "{rate} Hz: released voice stays active"
+        );
+        assert_eq!(
+            n, 0,
+            "{rate} Hz: cloned voice allocated {n} times; the first:\n{first:?}"
+        );
+    }
+}
+
+#[test]
 fn the_voice_does_not_allocate_while_it_plays() {
     let _serial = SERIAL.lock();
     COUNT.store(0, Ordering::SeqCst);
