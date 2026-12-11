@@ -826,6 +826,17 @@ impl Contours {
     /// ground and the peak divider to -10 V; from the last output.
     fn follow(&self, s: &Section, g: f64, v: f64, guess: f64, (n, p): (BjtAt, BjtAt)) -> f64 {
         let c = &self.circuit;
+        if !v.is_finite() {
+            return if guess.is_nan() {
+                c.vn
+            } else {
+                guess.clamp(c.vn, c.vp)
+            };
+        }
+        // With the follower cut off, the load returns it to the lower rail of this model.
+        if v <= c.vn {
+            return c.vn;
+        }
         let load = |out: f64| out * g + (out - c.vn) / (s.r_top + s.r_bot);
         let f = |out: f64| match s.follower {
             Follower::Complementary => {
@@ -847,14 +858,8 @@ impl Contours {
         };
         // Falling in the output.
         debug_assert!(f(c.vn) >= 0.0);
-        root_dir(
-            f,
-            c.vn,
-            v + 1.0,
-            guess.clamp(c.vn, v + 1.0),
-            false,
-            self.tol,
-        )
+        let hi = (v + 1.0).min(c.vp);
+        root_dir(f, c.vn, hi, guess, false, self.tol).clamp(c.vn, hi)
     }
 
     /// One sample: the key (held or not) and the settings in; the contours out.
@@ -1204,7 +1209,7 @@ impl Contours {
                         + 0.5 * (ga * (v5 - v_old) - i_da_old + ga * v5 + b_da))
                         / (s.c / h + 0.5 * (ga + g_da));
                     st.attacked = true;
-                    terminal = terminal_attacking(st.v);
+                    terminal = Some(terminal_attacking(st.v));
                 } else {
                     // Decay: the capacitor and the sustain node together (Newton on both): the
                     // capacitor discharges through DECAY and saturated Q7 into the node, which
@@ -1223,12 +1228,11 @@ impl Contours {
                     // end (5 ohm) their difference made an ampere of current that never flowed,
                     // the capacitor stepped volts below the node.
                     let (w_old, w_new) = if st.attacked { (0.0, 1.0) } else { (0.5, 0.5) };
-                    st.attacked = false;
                     let i_old = -(v_old - st.e7) / r_dec - i_dump(v_old);
                     // The residuals and their Jacobian, analytic: each junction in series with
                     // its resistance changes its current by g / (1 + R g) a volt, g its slope at
                     // the solution (performance: finite differences took three residuals).
-                    let res = |v: f64, e7: f64| {
+                    let res = |v: f64, e7: f64, (w_old, w_new): (f64, f64)| {
                         let (x7, ib7) = series_junction_from(su.v_e6 - e7, r7, &base, j7.get());
                         let g7 = base(x7).1;
                         let (i_b7, d_b7) = if ib7 > 0.0 {
@@ -1265,11 +1269,12 @@ impl Contours {
                     };
                     let (mut v, mut e7) = guess[k]
                         .unwrap_or((v_old + (2.0 * w_old * i_old - i_da_old) * h / s.c, st.e7));
+                    let mut weights = (w_old, w_new);
                     let mut converged = false;
                     // (Up to 100 iterations: its node's steps held to 0.2 V, a jump of volts takes
                     // tens; 30 stopped short twice in perf-ext, which `unconverged` counts.)
                     for _ in 0..100 {
-                        let (r0, j) = res(v, e7);
+                        let (r0, j) = res(v, e7, weights);
                         let det = j[0][0] * j[1][1] - j[0][1] * j[1][0];
                         let sv = (r0[0] * j[1][1] - r0[1] * j[0][1]) / det;
                         let se = (j[0][0] * r0[1] - j[1][0] * r0[0]) / det;
@@ -1282,39 +1287,44 @@ impl Contours {
                             break;
                         }
                     }
-                    if !converged {
-                        crate::unconverged::note(crate::unconverged::Solver::ContourDecay);
-                    }
-                    // Off where the circuit goes (a POLY voice resumed after resting, its
-                    // capacitor where it stopped, the knobs moved meanwhile to DECAY's end) the
-                    // steps can run off below the -10 V rail. Then the step again from where the
-                    // capacitor was, both nodes' steps held to 0.2 V, and failing that the
-                    // capacitor held where it was for this sample.
-                    if !(v.is_finite() && e7.is_finite()) || v < c.vn {
-                        let (mut v2, mut e72) = (v_old, st.e7);
-                        let mut settled = false;
+                    // The dump node is evaluated at the previous capacitor voltages.
+                    // A large step up the dump diode's exponential can leave even a finite
+                    // iterate drawing an unphysical current through the capacitor's ESR.
+                    let terminal_at = |v: f64, e7: f64| v - s.esr * ((v - e7) / r_dec + i_dump(v));
+                    let on_rails = |v: f64, e7: f64| {
+                        (c.vn..=c.vp).contains(&v)
+                            && (c.vn..=c.vp).contains(&e7)
+                            && (c.vn..=c.vp).contains(&terminal_at(v, e7))
+                    };
+                    if !converged || !on_rails(v, e7) {
+                        // Retry from the last charge with a backward-Euler step through
+                        // DECAY and the dump path, so a switched path contributes only its
+                        // implicit current. Limit both Newton steps near the steep junctions.
+                        (v, e7) = (v_old, st.e7);
+                        j7.set(st.j7);
+                        j8.set(st.j8);
+                        weights = (0.0, 1.0);
+                        converged = false;
                         for _ in 0..400 {
-                            let (r0, j) = res(v2, e72);
+                            let (r0, j) = res(v, e7, weights);
                             let det = j[0][0] * j[1][1] - j[0][1] * j[1][0];
                             let sv = ((r0[0] * j[1][1] - r0[1] * j[0][1]) / det).clamp(-0.2, 0.2);
                             let se = ((j[0][0] * r0[1] - j[1][0] * r0[0]) / det).clamp(-0.2, 0.2);
-                            v2 -= sv;
-                            e72 -= se;
+                            v -= sv;
+                            e7 -= se;
                             if sv.abs() < tol_decay && se.abs() < tol_decay {
-                                settled = true;
+                                converged = on_rails(v, e7);
                                 break;
                             }
                         }
-                        (v, e7) = if settled && v2.is_finite() && e72.is_finite() && v2 >= c.vn {
-                            (v2, e72)
-                        } else {
-                            (v_old, st.e7)
-                        };
                     }
-                    if couple {
+                    if !converged {
+                        crate::unconverged::note(crate::unconverged::Solver::ContourDecay);
+                    }
+                    if converged && couple {
                         // How they move with V-trig (through CR2 [CR9]; the dump node is held
                         // for the sample): J (dv, de7) = -d(residuals)/d(V-trig).
-                        let (_, jj) = res(v, e7);
+                        let (_, jj) = res(v, e7, weights);
                         let cv = [0.0, si(e7 - vtrig).1];
                         let det = jj[0][0] * jj[1][1] - jj[0][1] * jj[1][0];
                         sens[k] = [
@@ -1323,14 +1333,22 @@ impl Contours {
                         ];
                         stepped[k] = Some((v, e7));
                     }
-                    st.v = v;
-                    st.e7 = e7;
-                    st.j7 = series_junction_from(su.v_e6 - e7, s.r9 + c.npn.rb, &base, j7.get()).0;
-                    st.j8 = series_junction_from(e7 - su.v_th8, su.r_e8, emitter, j8.get()).0;
-                    terminal = v - s.esr * ((v - e7) / r_dec + i_dump(v));
+                    terminal = if converged {
+                        st.v = v;
+                        st.e7 = e7;
+                        st.attacked = false;
+                        st.j7 = series_junction_from(su.v_e6 - e7, r7, &base, j7.get()).0;
+                        st.j8 = series_junction_from(e7 - su.v_th8, su.r_e8, emitter, j8.get()).0;
+                        Some(terminal_at(v, e7))
+                    } else {
+                        // Keep the last valid section state and try again on the next tick.
+                        None
+                    };
                 }
                 laps.lap(Part::Decay);
-                st.out = self.follow(&s, g, terminal, st.out, (npn, pnp));
+                if let Some(terminal) = terminal {
+                    st.out = self.follow(&s, g, terminal, st.out, (npn, pnp));
+                }
                 laps.lap(Part::Follow);
                 if st.set && st.out >= su.peak {
                     // The flip-flop resets as the output reaches the peak, within the sample:
@@ -1375,10 +1393,11 @@ impl Contours {
                     if !absorbed {
                         st.absorb(&s, h, v_old);
                     }
-                } else {
+                } else if terminal.is_some() {
                     st.absorb(&s, h, v_old);
                 }
-                self.sec_settled[k] = same
+                self.sec_settled[k] = terminal.is_some()
+                    && same
                     && !st.set
                     && st.absorbed(&s)
                     && (st.v - before.0).abs() < SETTLED
@@ -1455,5 +1474,60 @@ impl Contours {
     /// The trigger section's nodes: C7, the reset line, V-trig.
     pub fn trigger_nodes(&self) -> [f64; 3] {
         [self.v7, self.rst, self.vtrig]
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::voice::Quality;
+
+    #[test]
+    fn accelerated_rest_tracks_short_decay_with_dump_enabled() {
+        let circuit = ContourCircuit::default();
+        let mut rest = Contours::new(circuit, 44_100.0 / 8.0);
+        rest.set_quality(Quality::Potato);
+        let mut panel = Panel {
+            filter: Controls {
+                attack: 0.0,
+                decay: 15940.0,
+                sustain: 0.0,
+            },
+            loudness: Controls {
+                attack: 159.83251163735108,
+                decay: 15940.0,
+                sustain: 0.0,
+            },
+            decay_on: false,
+            s_trig: false,
+        };
+        rest.settle(&panel);
+
+        // Olifant's rest-seeking copy retains the charge but uses 1% of the capacitance.
+        for section in [&mut rest.circuit.filter, &mut rest.circuit.loudness] {
+            section.c *= 0.01;
+            for (capacitance, _) in &mut section.absorption {
+                *capacitance *= 0.01;
+            }
+        }
+        let _fast = crate::ulp::FastScope::new(true);
+        // A previous automation step left the sustain node above the capacitor.
+        let previous = &mut rest.sections[1];
+        previous.v = 0.3711100730664684;
+        previous.e7 = 0.64;
+        previous.da = [previous.v; 3];
+        panel.loudness.decay = 78.06059005913599;
+        panel.loudness.sustain = 0.8716482901075743;
+        for _ in 0..512 {
+            let out = rest.tick(false, &panel);
+            for voltage in [out.filter, out.loudness]
+                .into_iter()
+                .chain(rest.capacitors())
+            {
+                assert!((circuit.vn..=circuit.vp).contains(&voltage));
+            }
+        }
+        assert!(rest.sections[1].v > 0.4);
+        assert!(rest.sec_settled[1]);
     }
 }
