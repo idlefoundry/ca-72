@@ -282,6 +282,8 @@ pub struct Panel {
     pub glide_on: bool,
     /// LONG: the hold capacitor C6 five times larger (decisions.md R-GLIDE-LONG).
     pub glide_long: bool,
+    /// Optional nominal contour minimum in milliseconds (0.1 to 1).
+    pub snap_min_ms: Option<f64>,
     pub decay: bool,
     /// The noise's mixer switch and VOLUME, and the NOISE switch (SW14): WHITE (false) sends
     /// white noise to the mixer and pink to the modulation, PINK (true) pink to the mixer
@@ -372,6 +374,7 @@ impl Default for Panel {
             glide: 0.0,
             glide_on: false,
             glide_long: false,
+            snap_min_ms: None,
             decay: true,
             noise_on: false,
             noise_volume: 0.8,
@@ -1447,7 +1450,7 @@ impl Voice {
         };
         let cp = contour_panel(&panel, false, &mut ctl.pots);
         ctl.contours.settle(&cp);
-        let o = ctl.contours.tick(false, &cp);
+        let o = ctl.contours.tick_snap(false, &cp, panel.snap_min_ms);
         ctl.env_from = (o.filter, o.loudness);
         ctl.env_to = ctl.env_from;
         ctl.env_past = [ctl.env_from; ENV_PAST];
@@ -2312,7 +2315,7 @@ impl ControlPart {
             self.env_from = self.env_to;
             let cp = contour_panel(p, c.s_trig, &mut self.pots);
             self.contours.set_quality(p.quality);
-            let o = self.contours.tick(c.gate, &cp);
+            let o = self.contours.tick_snap(c.gate, &cp, p.snap_min_ms);
             self.env_to = (o.filter, o.loudness);
         }
         laps.lap(crate::prof::Part::Contours);

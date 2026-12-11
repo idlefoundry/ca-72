@@ -177,6 +177,8 @@ pub fn sound_params(p: &Ca72Params) -> Vec<(&'static str, &dyn SoundParam)> {
         ("a440", &p.a440),
         ("glide_on", &p.glide_on),
         ("decay_on", &p.decay_on),
+        ("env_snap", &p.env_snap),
+        ("env_snap_ms", &p.env_snap_ms),
         ("note_priority", &p.note_priority),
         ("retrigger", &p.retrigger),
         ("mod_wheel", &p.mod_wheel),
