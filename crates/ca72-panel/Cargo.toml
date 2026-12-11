@@ -11,13 +11,13 @@ publish.workspace = true
 resvg = { version = "0.45", default-features = false, features = ["text"] }
 # The worn skins' materials (plugin-kit's K5), from github.com/idlefoundry/plugin-kit at the
 # one commit the plug-in takes every kit crate at (its K-X11-REPEAT, decisions.md R-X11-REPEAT).
-plugin-kit-materials = { git = "https://github.com/idlefoundry/plugin-kit", rev = "91faf69ae98045b9c1d3b4846c7831262353be98" }
+plugin-kit-materials = { git = "https://github.com/idlefoundry/plugin-kit", rev = "fef93228e1cc7b9daf6c1f51e7b01c0035473f52" }
 rustybuzz = "0.20"
 serde = { workspace = true }
 serde_json = { workspace = true }
 # Skin packs, every plug-in's (plugin-kit's K-SKIN-PACK, decisions.md R-KIT-SKIN-PACK): taken at
 # the kit's own commit for it, ahead of the others', which it shares no code with.
-skin-pack = { package = "plugin-kit-skin-pack", git = "https://github.com/idlefoundry/plugin-kit", rev = "b29434f4355c6ca798442805ad0f6bea00270574" }
+skin-pack = { package = "plugin-kit-skin-pack", git = "https://github.com/idlefoundry/plugin-kit", rev = "fef93228e1cc7b9daf6c1f51e7b01c0035473f52" }
 toml = "0.7"
 
 [dev-dependencies]
