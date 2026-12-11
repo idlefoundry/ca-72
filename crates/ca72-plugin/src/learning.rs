@@ -190,6 +190,7 @@ pub enum ModItem {
     Assign(crate::lfo::Source, crate::lfo::Target),
     /// LFO `n`'s phosphor.
     Color(usize, crate::lfo::Phosphor),
+    Draw(usize),
     Edges(usize, crate::lfo::Edges),
     /// LFO `n`'s waveform STEPPED (false) or CONTINUOUS.
     Wave(usize, bool),

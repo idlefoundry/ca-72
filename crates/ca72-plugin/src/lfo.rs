@@ -1000,6 +1000,7 @@ pub enum Refused {
 #[derive(Debug)]
 pub struct Patch {
     slots: [[AtomicU64; MOST]; SOURCES],
+    curves: [AtomicU64; LFOS],
     sharp: [AtomicBool; LFOS],
     /// Each macro's typed name, its characters in one word (decisions.md R-MACROS).
     names: [AtomicU64; MACROS],
@@ -1011,6 +1012,7 @@ impl Default for Patch {
     fn default() -> Self {
         Patch {
             slots: std::array::from_fn(|_| std::array::from_fn(|_| AtomicU64::new(0))),
+            curves: Default::default(),
             sharp: std::array::from_fn(|_| AtomicBool::new(false)),
             names: std::array::from_fn(|_| AtomicU64::new(0)),
             changes: AtomicU32::new(0),
@@ -1044,7 +1046,61 @@ fn depth_within(d: f32) -> f32 {
     }
 }
 
+/// Twelve linearly interpolated samples and a selection bit fit in an atomic
+/// snapshot and round-trip exactly through numeric preset values.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Curve(u64);
+impl Curve {
+    const ACTIVE: u64 = 1 << 48;
+    const MASK: u64 = (Self::ACTIVE << 1) - 1;
+    pub fn active(self) -> bool {
+        self.0 & Self::ACTIVE != 0
+    }
+    fn sample(self, i: usize) -> f64 {
+        let nibble = (self.0 >> (4 * i)) & 15;
+        (if nibble < 8 {
+            nibble as f64
+        } else {
+            nibble as f64 - 16.0
+        })
+        .max(-7.0)
+            / 7.0
+    }
+    fn at(self, phase: f64) -> f64 {
+        let x = phase * 11.0;
+        let i = x as usize;
+        let a = self.sample(i);
+        a + (self.sample((i + 1).min(11)) - a) * x.fract()
+    }
+}
 impl Patch {
+    pub fn curve(&self, n: usize) -> Curve {
+        Curve(self.curves[n].load(Ordering::Acquire))
+    }
+    pub fn toggle_curve(&self, n: usize) {
+        self.curves[n].fetch_xor(Curve::ACTIVE, Ordering::AcqRel);
+        self.changed();
+    }
+    pub fn stroke(&self, n: usize, from: (usize, f64), to: (usize, f64)) {
+        let (a, b) = if from.0 < to.0 {
+            (from, to)
+        } else {
+            (to, from)
+        };
+        let _ = self.curves[n].fetch_update(Ordering::AcqRel, Ordering::Acquire, |mut word| {
+            if !Curve(word).active() {
+                return None;
+            }
+            for i in a.0..=b.0 {
+                let t = (i - a.0) as f64 / (b.0 - a.0).max(1) as f64;
+                let value = ((a.1 + (b.1 - a.1) * t).clamp(-1.0, 1.0) * 7.0).round() as i64;
+                word = (word & !(15 << (4 * i))) | (((value as u64) & 15) << (4 * i));
+            }
+            Some(word)
+        });
+        self.changed();
+    }
+
     /// `source`'s assignments, in the order they were made.
     pub fn assignments(&self, source: Source) -> [Option<Assignment>; MOST] {
         let mut out = [None; MOST];
@@ -1162,6 +1218,9 @@ impl Patch {
                 s.store(w, Ordering::Release);
             }
         }
+        for curve in &self.curves {
+            curve.store(0, Ordering::Release);
+        }
         for e in &self.sharp {
             e.store(false, Ordering::Release);
         }
@@ -1255,9 +1314,10 @@ impl Patch {
                         .filter(|a| !a.target.is_fx())
                         .map(|a| (a.target.id().to_owned(), a.depth))
                         .collect(),
+                    curve: s.lfo().map_or(0, |n| self.curve(n).0),
                     sharp: s.lfo().is_some_and(|l| self.edges(l) == Edges::Sharp),
                 })
-                .filter(|s| !s.to.is_empty() || s.sharp)
+                .filter(|s| !s.to.is_empty() || s.sharp || s.curve != 0)
                 .collect(),
             names: {
                 let names = self.names();
@@ -1275,6 +1335,7 @@ impl Patch {
     pub fn load(&self, saved: &Saved) {
         let mut words = [[0u64; MOST]; SOURCES];
         let mut counts = [0usize; SOURCES];
+        let mut curves = [0; LFOS];
         let mut sharp = [false; LFOS];
         for s in &saved.sources {
             let Some(source) = Source::of_id(&s.source) else {
@@ -1282,6 +1343,7 @@ impl Patch {
             };
             let i = source.index();
             if let Some(l) = source.lfo() {
+                curves[l] = s.curve & Curve::MASK;
                 sharp[l] |= s.sharp;
             }
             for (id, depth) in &s.to {
@@ -1310,6 +1372,9 @@ impl Patch {
                 slot.store(w, Ordering::Release);
             }
         }
+        for (slot, curve) in self.curves.iter().zip(curves) {
+            slot.store(curve, Ordering::Release);
+        }
         for (s, v) in self.sharp.iter().zip(sharp) {
             s.store(v, Ordering::Release);
         }
@@ -1334,6 +1399,9 @@ impl Patch {
                 let pct = (f64::from(a.depth) * 100.0 * 1e4).round() / 1e4;
                 out.push((format!("{}_to_{}", s.id(), a.target.id()), pct));
             }
+            if let Some(curve) = s.lfo().map(|n| self.curve(n)).filter(|c| c.0 != 0) {
+                out.push((format!("{}_curve", s.id()), curve.0 as f64));
+            }
             if s.lfo().is_some_and(|l| self.edges(l) == Edges::Sharp) {
                 out.push((format!("{}_edges", s.id()), 1.0));
             }
@@ -1349,6 +1417,7 @@ impl Patch {
         for s in Source::all() {
             let prefix = format!("{}_to_", s.id());
             let edges = format!("{}_edges", s.id());
+            let curve = format!("{}_curve", s.id());
             let mut to: Vec<(Target, f32)> = values
                 .iter()
                 .filter_map(|(k, v)| {
@@ -1363,6 +1432,10 @@ impl Patch {
                     .into_iter()
                     .map(|(t, d)| (t.id().to_owned(), d))
                     .collect(),
+                curve: values
+                    .iter()
+                    .find(|(k, _)| k == &curve)
+                    .map_or(0, |(_, v)| *v as u64),
                 sharp: values.iter().any(|(k, v)| *k == edges && *v >= 0.5),
             });
         }
@@ -1391,7 +1464,8 @@ impl Patch {
                 && a.iter()
                     .zip(&b)
                     .all(|(x, y)| x.target == y.target && (x.depth - y.depth).abs() < 1e-4)
-        }) && (0..LFOS).all(|l| self.edges(l) == theirs.edges(l))
+        }) && (0..LFOS)
+            .all(|l| self.edges(l) == theirs.edges(l) && self.curve(l) == theirs.curve(l))
     }
 
     /// `other`'s assignments and EDGES in place of these, without allocating (a preset a MIDI
@@ -1413,6 +1487,9 @@ impl Patch {
                 a.store(w, Ordering::Release);
             }
         }
+        for (a, b) in self.curves.iter().zip(&other.curves) {
+            a.store(b.load(Ordering::Acquire), Ordering::Release);
+        }
         for (a, b) in self.sharp.iter().zip(&other.sharp) {
             a.store(b.load(Ordering::Acquire), Ordering::Release);
         }
@@ -1428,7 +1505,8 @@ impl Patch {
             id.strip_prefix(&s.id())
                 .and_then(|rest| rest.strip_prefix('_'))
                 .is_some_and(|rest| {
-                    (rest == "edges" && s.lfo().is_some()) || rest.starts_with("to_")
+                    (matches!(rest, "edges" | "curve") && s.lfo().is_some())
+                        || rest.starts_with("to_")
                 })
         })
     }
@@ -1451,6 +1529,12 @@ pub struct SavedSource {
     pub to: Vec<(String, f32)>,
     #[serde(default)]
     pub sharp: bool,
+    #[serde(default, skip_serializing_if = "zero_curve")]
+    pub curve: u64,
+}
+
+fn zero_curve(word: &u64) -> bool {
+    *word == 0
 }
 
 /// The state's key the assignments are kept under.
@@ -1865,6 +1949,7 @@ pub struct Settings {
     pub level: f64,
     /// WAVEFORM CONTINUOUS (its shape can be moved: [`Target::LfoShape`]).
     pub continuous: bool,
+    pub curve: Curve,
 }
 
 impl Default for Settings {
@@ -1883,6 +1968,7 @@ impl Default for Settings {
             on: true,
             level: 1.0,
             continuous: false,
+            curve: Curve::default(),
         }
     }
 }
@@ -1908,7 +1994,12 @@ impl Settings {
     /// Its waveform at `phase` (cycles, PHASE included), REVERSE and POLARITY as set: -1..1,
     /// or 0..1 UNI.
     pub fn shaped(&self, phase: f64) -> f64 {
-        let x = read(self.at, phase, self.reverse);
+        let x = if self.curve.active() {
+            let p = phase.rem_euclid(1.0);
+            self.curve.at(if self.reverse { 1.0 - p } else { p })
+        } else {
+            read(self.at, phase, self.reverse)
+        };
         if self.uni { 0.5 * (x + 1.0) } else { x }
     }
 
@@ -2967,6 +3058,7 @@ pub fn settings(p: &Ca72Params, n: usize, edges: Edges) -> Settings {
     };
     Settings {
         at,
+        curve: p.lfo_patch.curve(n),
         hz: f64::from(q.rate.value()).clamp(f64::from(RATE_HZ.0), f64::from(RATE_HZ.1)),
         timed: q
             .timed
@@ -3567,6 +3659,35 @@ mod tests {
     /// Each place is its legend's picture: TRIANGLE from its foot to its top at half way;
     /// the shark tooth up to its top at 14/22, down to the middle and on to its foot; the
     /// sawtooth rising; the rectangles high first. Bipolar about zero, -1 to 1.
+    #[test]
+    fn drawable_slots_round_trip_and_restore_waveforms() {
+        let p = Patch::default();
+        for n in 0..LFOS {
+            p.toggle_curve(n);
+            p.stroke(n, (0, -1.0), (11, n as f64 / 7.0));
+        }
+        let q = Patch::default();
+        q.load_values(&p.values());
+        let session = p.saved();
+        let r = Patch::default();
+        r.load(&session);
+        for n in 0..LFOS {
+            assert_eq!(p.curve(n), q.curve(n));
+            assert_eq!(p.curve(n), r.curve(n));
+            let mut set = Settings {
+                curve: q.curve(n),
+                reverse: true,
+                ..Settings::default()
+            };
+            assert_eq!(set.shaped(0.0), n as f64 / 7.0);
+            q.toggle_curve(n);
+            set.curve = q.curve(n);
+            assert_eq!(set.shaped(0.25), read(set.at, 0.25, true));
+        }
+        q.load_values(&[]);
+        assert!(q.values().is_empty());
+    }
+
     #[test]
     fn the_shapes_are_the_legends() {
         let close = |a: f64, b: f64| (a - b).abs() < 1e-12;
