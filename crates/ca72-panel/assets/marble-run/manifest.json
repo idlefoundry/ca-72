@@ -1,0 +1,1282 @@
+{
+  "format": "ca72-3d-sprite-pack-v1",
+  "projection": "flat-orthographic-0deg",
+  "use_quality_sprite": true,
+  "studio_light_x": [
+    1.0,
+    0.99
+  ],
+  "face": {
+    "file": "face-3d.png",
+    "w": 3840,
+    "h": 1359,
+    "px_per_m": 4576.0046,
+    "px_per_unit": 1.235521,
+    "faceplate_rect_px": [
+      37.07,
+      111.2,
+      3802.93,
+      1359.07
+    ]
+  },
+  "sprites": {
+    "knob_std": {
+      "file": "knob-std-atlas.png",
+      "kind": "knob",
+      "cell_w": 208,
+      "cell_h": 208,
+      "anchor": [
+        96,
+        96
+      ],
+      "body_r": 61.28,
+      "cols": 7,
+      "rows": 7,
+      "frames": 49,
+      "angles_deg": [
+        -102.0,
+        -97.75,
+        -93.5,
+        -89.25,
+        -85.0,
+        -80.75,
+        -76.5,
+        -72.25,
+        -68.0,
+        -63.75,
+        -59.5,
+        -55.25,
+        -51.0,
+        -46.75,
+        -42.5,
+        -38.25,
+        -34.0,
+        -29.75,
+        -25.5,
+        -21.25,
+        -17.0,
+        -12.75,
+        -8.5,
+        -4.25,
+        0.0,
+        4.25,
+        8.5,
+        12.75,
+        17.0,
+        21.25,
+        25.5,
+        29.75,
+        34.0,
+        38.25,
+        42.5,
+        46.75,
+        51.0,
+        55.25,
+        59.5,
+        63.75,
+        68.0,
+        72.25,
+        76.5,
+        80.75,
+        85.0,
+        89.25,
+        93.5,
+        97.75,
+        102.0
+      ]
+    },
+    "knob_big": {
+      "file": "knob-big-atlas.png",
+      "kind": "knob",
+      "cell_w": 224,
+      "cell_h": 224,
+      "anchor": [
+        104,
+        104
+      ],
+      "body_r": 66.74,
+      "cols": 7,
+      "rows": 7,
+      "frames": 49,
+      "angles_deg": [
+        -102.0,
+        -97.75,
+        -93.5,
+        -89.25,
+        -85.0,
+        -80.75,
+        -76.5,
+        -72.25,
+        -68.0,
+        -63.75,
+        -59.5,
+        -55.25,
+        -51.0,
+        -46.75,
+        -42.5,
+        -38.25,
+        -34.0,
+        -29.75,
+        -25.5,
+        -21.25,
+        -17.0,
+        -12.75,
+        -8.5,
+        -4.25,
+        0.0,
+        4.25,
+        8.5,
+        12.75,
+        17.0,
+        21.25,
+        25.5,
+        29.75,
+        34.0,
+        38.25,
+        42.5,
+        46.75,
+        51.0,
+        55.25,
+        59.5,
+        63.75,
+        68.0,
+        72.25,
+        76.5,
+        80.75,
+        85.0,
+        89.25,
+        93.5,
+        97.75,
+        102.0
+      ]
+    },
+    "knob_selector_6": {
+      "file": "knob-selector6-atlas.png",
+      "kind": "knob",
+      "cell_w": 208,
+      "cell_h": 208,
+      "anchor": [
+        96,
+        96
+      ],
+      "body_r": 59.31,
+      "cols": 6,
+      "rows": 1,
+      "frames": 6,
+      "angles_deg": [
+        -102.0,
+        -61.2,
+        -20.4,
+        20.4,
+        61.2,
+        102.0
+      ]
+    },
+    "knob_selector_4": {
+      "file": "knob-selector4-atlas.png",
+      "kind": "knob",
+      "cell_w": 208,
+      "cell_h": 208,
+      "anchor": [
+        96,
+        96
+      ],
+      "body_r": 59.31,
+      "cols": 4,
+      "rows": 1,
+      "frames": 4,
+      "angles_deg": [
+        -102.0,
+        -34.0,
+        34.0,
+        102.0
+      ]
+    },
+    "knob_lower": {
+      "file": "knob-lower-atlas.png",
+      "kind": "knob",
+      "cell_w": 160,
+      "cell_h": 160,
+      "anchor": [
+        74,
+        74
+      ],
+      "body_r": 42.01,
+      "cols": 7,
+      "rows": 7,
+      "frames": 49,
+      "angles_deg": [
+        -102.0,
+        -97.75,
+        -93.5,
+        -89.25,
+        -85.0,
+        -80.75,
+        -76.5,
+        -72.25,
+        -68.0,
+        -63.75,
+        -59.5,
+        -55.25,
+        -51.0,
+        -46.75,
+        -42.5,
+        -38.25,
+        -34.0,
+        -29.75,
+        -25.5,
+        -21.25,
+        -17.0,
+        -12.75,
+        -8.5,
+        -4.25,
+        0.0,
+        4.25,
+        8.5,
+        12.75,
+        17.0,
+        21.25,
+        25.5,
+        29.75,
+        34.0,
+        38.25,
+        42.5,
+        46.75,
+        51.0,
+        55.25,
+        59.5,
+        63.75,
+        68.0,
+        72.25,
+        76.5,
+        80.75,
+        85.0,
+        89.25,
+        93.5,
+        97.75,
+        102.0
+      ]
+    },
+    "rocker_horiz": {
+      "file": "rocker-horiz-atlas.png",
+      "kind": "rocker",
+      "orient": "right",
+      "cell_w": 208,
+      "cell_h": 128,
+      "anchor": [
+        98,
+        58
+      ],
+      "body_w": 130.42,
+      "body_h": 61.63,
+      "cols": 2,
+      "rows": 1,
+      "frames": 2
+    },
+    "rocker_vert": {
+      "file": "rocker-vert-atlas.png",
+      "kind": "rocker",
+      "orient": "top",
+      "cell_w": 128,
+      "cell_h": 208,
+      "anchor": [
+        58,
+        98
+      ],
+      "body_w": 65.21,
+      "body_h": 128.57,
+      "cols": 2,
+      "rows": 1,
+      "frames": 2
+    },
+    "toggle_power": {
+      "file": "toggle-power-atlas.png",
+      "kind": "rocker",
+      "across": false,
+      "cell_w": 120,
+      "cell_h": 216,
+      "anchor": [
+        54,
+        102
+      ],
+      "body_w": 50.11,
+      "body_h": 139.17,
+      "cols": 2,
+      "rows": 1,
+      "frames": 2
+    },
+    "toggle_quality": {
+      "file": "toggle-quality-atlas.png",
+      "kind": "toggle",
+      "across": false,
+      "cell_w": 120,
+      "cell_h": 168,
+      "anchor": [
+        54,
+        78
+      ],
+      "body_w": 55.89,
+      "body_h": 96.55,
+      "cols": 3,
+      "rows": 1,
+      "frames": 3
+    },
+    "toggle_priority": {
+      "file": "toggle-priority-atlas.png",
+      "kind": "toggle",
+      "across": false,
+      "cell_w": 136,
+      "cell_h": 128,
+      "anchor": [
+        62,
+        58
+      ],
+      "body_w": 69.39,
+      "body_h": 65.24,
+      "cols": 3,
+      "rows": 1,
+      "frames": 3
+    },
+    "button_upper": {
+      "file": "button-upper-atlas.png",
+      "kind": "rocker",
+      "cell_w": 136,
+      "cell_h": 96,
+      "anchor": [
+        64,
+        44
+      ],
+      "body_w": 79.91,
+      "body_h": 40.75,
+      "cols": 3,
+      "rows": 1,
+      "frames": 3
+    },
+    "button_rail": {
+      "file": "button-rail-atlas.png",
+      "kind": "rocker",
+      "cell_w": 192,
+      "cell_h": 104,
+      "anchor": [
+        90,
+        48
+      ],
+      "body_w": 123.5,
+      "body_h": 46.26,
+      "cols": 4,
+      "rows": 1,
+      "frames": 4
+    },
+    "button_octave": {
+      "file": "button-octave-atlas.png",
+      "kind": "rocker",
+      "cell_w": 104,
+      "cell_h": 88,
+      "anchor": [
+        48,
+        40
+      ],
+      "body_w": 50.85,
+      "body_h": 36.19,
+      "cols": 2,
+      "rows": 1,
+      "frames": 2
+    },
+    "wheel_perf": {
+      "file": "wheel-perf-atlas.png",
+      "kind": "rocker",
+      "cell_w": 192,
+      "cell_h": 416,
+      "anchor": [
+        90,
+        202
+      ],
+      "body_w": 128.49,
+      "body_h": 348.42,
+      "cols": 11,
+      "rows": 1,
+      "frames": 11
+    },
+    "key_white": {
+      "file": "key-white-atlas.png",
+      "kind": "rocker",
+      "cell_w": 176,
+      "cell_h": 784,
+      "anchor": [
+        84,
+        388
+      ],
+      "body_w": 123.55,
+      "body_h": 726.49,
+      "cols": 2,
+      "rows": 1,
+      "frames": 2
+    },
+    "key_black": {
+      "file": "key-black-atlas.png",
+      "kind": "rocker",
+      "cell_w": 128,
+      "cell_h": 512,
+      "anchor": [
+        60,
+        250
+      ],
+      "body_w": 71.66,
+      "body_h": 454.67,
+      "cols": 2,
+      "rows": 1,
+      "frames": 2
+    },
+    "lamp_jewel": {
+      "file": "lamp-jewel-atlas.png",
+      "kind": "knob",
+      "cell_w": 112,
+      "cell_h": 112,
+      "anchor": [
+        52,
+        52
+      ],
+      "body_r": 34.59,
+      "cols": 4,
+      "rows": 1,
+      "frames": 4
+    },
+    "marble_catch": {
+      "file": "marble-catch-atlas.png",
+      "kind": "knob",
+      "cell_w": 192,
+      "cell_h": 192,
+      "anchor": [
+        90,
+        90
+      ],
+      "body_r": 59.31,
+      "cols": 2,
+      "rows": 1,
+      "frames": 2
+    }
+  },
+  "controls": [
+    {
+      "param": "tune",
+      "label": "TUNE",
+      "pos": [
+        203.86,
+        349.65
+      ],
+      "default": 0.5,
+      "kind": "knob",
+      "sprite": "knob_std",
+      "hit_r": 76.6
+    },
+    {
+      "param": "osc_mod",
+      "label": "OSCILLATOR MODULATION",
+      "pos": [
+        203.86,
+        1044.02
+      ],
+      "default": 1.0,
+      "kind": "rocker",
+      "sprite": "rocker_horiz",
+      "hit_w": 143.32,
+      "hit_h": 71.66,
+      "orient": "right",
+      "colour": "vermilion"
+    },
+    {
+      "param": "glide",
+      "label": "GLIDE",
+      "pos": [
+        203.86,
+        609.11
+      ],
+      "default": 0.25,
+      "kind": "knob",
+      "sprite": "knob_std",
+      "hit_r": 76.6
+    },
+    {
+      "param": "mod_mix",
+      "label": "MODULATION MIX",
+      "pos": [
+        203.86,
+        868.57
+      ],
+      "default": 0.625,
+      "kind": "knob",
+      "sprite": "knob_std",
+      "hit_r": 76.6
+    },
+    {
+      "param": "osc1_range",
+      "label": "OSCILLATOR-1 RANGE",
+      "pos": [
+        543.63,
+        376.83
+      ],
+      "default": 0.4,
+      "kind": "selector",
+      "sprite": "knob_selector_6",
+      "hit_r": 74.13,
+      "steps": 6,
+      "places": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "angles_deg": [
+        -102.0,
+        -61.2,
+        -20.4,
+        20.4,
+        61.2,
+        102.0
+      ]
+    },
+    {
+      "param": "osc2_range",
+      "label": "OSCILLATOR-2 RANGE",
+      "pos": [
+        543.63,
+        667.18
+      ],
+      "default": 0.6,
+      "kind": "selector",
+      "sprite": "knob_selector_6",
+      "hit_r": 74.13,
+      "steps": 6,
+      "places": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "angles_deg": [
+        -102.0,
+        -61.2,
+        -20.4,
+        20.4,
+        61.2,
+        102.0
+      ]
+    },
+    {
+      "param": "osc3_range",
+      "label": "OSCILLATOR-3 RANGE",
+      "pos": [
+        543.63,
+        957.53
+      ],
+      "default": 0.2,
+      "kind": "selector",
+      "sprite": "knob_selector_6",
+      "hit_r": 74.13,
+      "steps": 6,
+      "places": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "angles_deg": [
+        -102.0,
+        -61.2,
+        -20.4,
+        20.4,
+        61.2,
+        102.0
+      ]
+    },
+    {
+      "param": "osc2_frequency",
+      "label": "OSCILLATOR-2 FREQUENCY",
+      "pos": [
+        790.73,
+        667.18
+      ],
+      "default": 0.5,
+      "kind": "knob",
+      "sprite": "knob_big",
+      "hit_r": 90.19
+    },
+    {
+      "param": "osc3_frequency",
+      "label": "OSCILLATOR-3 FREQUENCY",
+      "pos": [
+        790.73,
+        957.53
+      ],
+      "default": 0.375,
+      "kind": "knob",
+      "sprite": "knob_big",
+      "hit_r": 90.19
+    },
+    {
+      "param": "osc1_waveform",
+      "label": "OSCILLATOR-1 WAVEFORM",
+      "pos": [
+        1037.84,
+        376.83
+      ],
+      "default": 0.4,
+      "kind": "selector",
+      "sprite": "knob_selector_6",
+      "hit_r": 74.13,
+      "steps": 6,
+      "places": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "angles_deg": [
+        -102.0,
+        -61.2,
+        -20.4,
+        20.4,
+        61.2,
+        102.0
+      ]
+    },
+    {
+      "param": "osc2_waveform",
+      "label": "OSCILLATOR-2 WAVEFORM",
+      "pos": [
+        1037.84,
+        667.18
+      ],
+      "default": 0.6,
+      "kind": "selector",
+      "sprite": "knob_selector_6",
+      "hit_r": 74.13,
+      "steps": 6,
+      "places": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "angles_deg": [
+        -102.0,
+        -61.2,
+        -20.4,
+        20.4,
+        61.2,
+        102.0
+      ]
+    },
+    {
+      "param": "osc3_waveform",
+      "label": "OSCILLATOR-3 WAVEFORM",
+      "pos": [
+        1037.84,
+        957.53
+      ],
+      "default": 0.8,
+      "kind": "selector",
+      "sprite": "knob_selector_6",
+      "hit_r": 74.13,
+      "steps": 6,
+      "places": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "angles_deg": [
+        -102.0,
+        -61.2,
+        -20.4,
+        20.4,
+        61.2,
+        102.0
+      ]
+    },
+    {
+      "param": "osc3_control",
+      "label": "OSC. 3 CONTROL",
+      "pos": [
+        1069.96,
+        1202.16
+      ],
+      "default": 1.0,
+      "kind": "rocker",
+      "sprite": "rocker_vert",
+      "hit_w": 77.84,
+      "hit_h": 147.03,
+      "orient": "top",
+      "colour": "vermilion"
+    },
+    {
+      "param": "osc2_timed",
+      "label": "OSCILLATOR-2 TIMED",
+      "pos": [
+        469.5,
+        789.5
+      ],
+      "default": 1.0,
+      "kind": "button",
+      "sprite": "button_upper",
+      "hit_w": 129.73,
+      "hit_h": 44.48,
+      "steps": 3
+    },
+    {
+      "param": "osc3_timed",
+      "label": "OSCILLATOR-3 TIMED",
+      "pos": [
+        469.5,
+        1084.79
+      ],
+      "default": 0.0,
+      "kind": "button",
+      "sprite": "button_upper",
+      "hit_w": 129.73,
+      "hit_h": 44.48,
+      "steps": 3
+    },
+    {
+      "param": "osc1_shape_mod",
+      "label": "OSCILLATOR-1 MOD",
+      "pos": [
+        956.29,
+        497.92
+      ],
+      "default": 1.0,
+      "kind": "button",
+      "sprite": "button_upper",
+      "hit_w": 129.73,
+      "hit_h": 44.48,
+      "steps": 3
+    },
+    {
+      "param": "osc2_shape_mod",
+      "label": "OSCILLATOR-2 MOD",
+      "pos": [
+        956.29,
+        789.5
+      ],
+      "default": 0.0,
+      "kind": "button",
+      "sprite": "button_upper",
+      "hit_w": 129.73,
+      "hit_h": 44.48,
+      "steps": 3
+    },
+    {
+      "param": "osc3_shape_mod",
+      "label": "OSCILLATOR-3 MOD",
+      "pos": [
+        956.29,
+        1086.02
+      ],
+      "default": 0.0,
+      "kind": "button",
+      "sprite": "button_upper",
+      "hit_w": 129.73,
+      "hit_h": 44.48,
+      "steps": 3
+    },
+    {
+      "param": "osc1_volume",
+      "label": "OSCILLATOR-1 VOLUME",
+      "pos": [
+        1341.78,
+        376.83
+      ],
+      "default": 0.75,
+      "kind": "knob",
+      "sprite": "knob_std",
+      "hit_r": 76.6
+    },
+    {
+      "param": "osc1_on",
+      "label": "OSCILLATOR-1 ON",
+      "pos": [
+        1519.69,
+        376.83
+      ],
+      "default": 1.0,
+      "kind": "rocker",
+      "sprite": "rocker_horiz",
+      "hit_w": 143.32,
+      "hit_h": 71.66,
+      "orient": "right",
+      "colour": "vermilion"
+    },
+    {
+      "param": "osc2_volume",
+      "label": "OSCILLATOR-2 VOLUME",
+      "pos": [
+        1341.78,
+        667.18
+      ],
+      "default": 0.625,
+      "kind": "knob",
+      "sprite": "knob_std",
+      "hit_r": 76.6
+    },
+    {
+      "param": "osc2_on",
+      "label": "OSCILLATOR-2 ON",
+      "pos": [
+        1519.69,
+        667.18
+      ],
+      "default": 1.0,
+      "kind": "rocker",
+      "sprite": "rocker_horiz",
+      "hit_w": 143.32,
+      "hit_h": 71.66,
+      "orient": "right",
+      "colour": "vermilion"
+    },
+    {
+      "param": "osc3_volume",
+      "label": "OSCILLATOR-3 VOLUME",
+      "pos": [
+        1341.78,
+        957.53
+      ],
+      "default": 0.5,
+      "kind": "knob",
+      "sprite": "knob_std",
+      "hit_r": 76.6
+    },
+    {
+      "param": "osc3_on",
+      "label": "OSCILLATOR-3 ON",
+      "pos": [
+        1519.69,
+        957.53
+      ],
+      "default": 0.0,
+      "kind": "rocker",
+      "sprite": "rocker_horiz",
+      "hit_w": 143.32,
+      "hit_h": 71.66,
+      "orient": "right",
+      "colour": "vermilion"
+    },
+    {
+      "param": "noise_volume",
+      "label": "NOISE VOLUME",
+      "pos": [
+        1455.44,
+        1119.38
+      ],
+      "default": 0.25,
+      "kind": "knob",
+      "sprite": "knob_std",
+      "hit_r": 76.6
+    },
+    {
+      "param": "noise_on",
+      "label": "NOISE ON",
+      "pos": [
+        1611.12,
+        1119.38
+      ],
+      "default": 0.0,
+      "kind": "rocker",
+      "sprite": "rocker_horiz",
+      "hit_w": 143.32,
+      "hit_h": 71.66,
+      "orient": "right",
+      "colour": "vermilion"
+    },
+    {
+      "param": "noise_type",
+      "label": "NOISE (WHITE or PINK)",
+      "pos": [
+        1230.58,
+        1050.19
+      ],
+      "default": 1.0,
+      "kind": "rocker",
+      "sprite": "rocker_vert",
+      "hit_w": 64.25,
+      "hit_h": 150.73,
+      "orient": "top",
+      "colour": "vermilion"
+    },
+    {
+      "param": "ext_volume",
+      "label": "EXTERNAL INPUT VOLUME",
+      "pos": [
+        1268.88,
+        1240.46
+      ],
+      "default": 0.375,
+      "kind": "knob",
+      "sprite": "knob_std",
+      "hit_r": 76.6
+    },
+    {
+      "param": "ext_on",
+      "label": "EXTERNAL INPUT ON",
+      "pos": [
+        1611.12,
+        1240.46
+      ],
+      "default": 1.0,
+      "kind": "rocker",
+      "sprite": "rocker_horiz",
+      "hit_w": 143.32,
+      "hit_h": 71.66,
+      "orient": "right",
+      "colour": "vermilion"
+    },
+    {
+      "param": "cutoff",
+      "label": "CUTOFF FREQUENCY",
+      "pos": [
+        1964.48,
+        375.6
+      ],
+      "default": 0.625,
+      "kind": "knob",
+      "sprite": "knob_std",
+      "hit_r": 76.6
+    },
+    {
+      "param": "emphasis",
+      "label": "EMPHASIS",
+      "pos": [
+        2223.94,
+        375.6
+      ],
+      "default": 0.375,
+      "kind": "knob",
+      "sprite": "knob_std",
+      "hit_r": 76.6
+    },
+    {
+      "param": "contour_amount",
+      "label": "AMOUNT OF CONTOUR",
+      "pos": [
+        2483.4,
+        375.6
+      ],
+      "default": 0.5,
+      "kind": "knob",
+      "sprite": "knob_std",
+      "hit_r": 76.6
+    },
+    {
+      "param": "filter_mode",
+      "label": "FILTER MODE (LO, BAND, STEEP HIGH or NOTCH)",
+      "pos": [
+        1964.48,
+        669.65
+      ],
+      "default": 0.0,
+      "kind": "selector",
+      "sprite": "knob_selector_4",
+      "hit_r": 74.13,
+      "steps": 4,
+      "places": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "angles_deg": [
+        -102.0,
+        -34.0,
+        34.0,
+        102.0
+      ]
+    },
+    {
+      "param": "filter_poles",
+      "label": "FILTER POLES (1 to 4)",
+      "pos": [
+        2223.94,
+        669.65
+      ],
+      "default": 1.0,
+      "kind": "selector",
+      "sprite": "knob_selector_4",
+      "hit_r": 74.13,
+      "steps": 4,
+      "places": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "angles_deg": [
+        -102.0,
+        -34.0,
+        34.0,
+        102.0
+      ]
+    },
+    {
+      "param": "filter_mod",
+      "label": "FILTER MODULATION",
+      "pos": [
+        2483.4,
+        669.65
+      ],
+      "default": 1.0,
+      "kind": "rocker",
+      "sprite": "rocker_horiz",
+      "hit_w": 143.32,
+      "hit_h": 71.66,
+      "orient": "right",
+      "colour": "vermilion"
+    },
+    {
+      "param": "keyboard_control_1",
+      "label": "KEYBOARD CONTROL 1",
+      "pos": [
+        2223.94,
+        822.86
+      ],
+      "default": 1.0,
+      "kind": "rocker",
+      "sprite": "rocker_horiz",
+      "hit_w": 143.32,
+      "hit_h": 69.19,
+      "orient": "right",
+      "colour": "vermilion"
+    },
+    {
+      "param": "keyboard_control_2",
+      "label": "KEYBOARD CONTROL 2",
+      "pos": [
+        2483.4,
+        822.86
+      ],
+      "default": 0.0,
+      "kind": "rocker",
+      "sprite": "rocker_horiz",
+      "hit_w": 143.32,
+      "hit_h": 69.19,
+      "orient": "right",
+      "colour": "vermilion"
+    },
+    {
+      "param": "filter_attack",
+      "label": "FILTER CONTOUR ATTACK TIME",
+      "pos": [
+        1964.48,
+        1071.2
+      ],
+      "default": 0.125,
+      "kind": "knob",
+      "sprite": "knob_std",
+      "hit_r": 76.6
+    },
+    {
+      "param": "filter_decay",
+      "label": "FILTER CONTOUR DECAY TIME",
+      "pos": [
+        2223.94,
+        1071.2
+      ],
+      "default": 0.5,
+      "kind": "knob",
+      "sprite": "knob_std",
+      "hit_r": 76.6
+    },
+    {
+      "param": "filter_sustain",
+      "label": "FILTER CONTOUR SUSTAIN LEVEL",
+      "pos": [
+        2483.4,
+        1071.2
+      ],
+      "default": 0.375,
+      "kind": "knob",
+      "sprite": "knob_std",
+      "hit_r": 76.6
+    },
+    {
+      "param": "loudness_attack",
+      "label": "LOUDNESS CONTOUR ATTACK TIME",
+      "pos": [
+        2742.86,
+        913.05
+      ],
+      "default": 0.125,
+      "kind": "knob",
+      "sprite": "knob_std",
+      "hit_r": 76.6
+    },
+    {
+      "param": "loudness_decay",
+      "label": "LOUDNESS CONTOUR DECAY TIME",
+      "pos": [
+        2925.71,
+        913.05
+      ],
+      "default": 0.5,
+      "kind": "knob",
+      "sprite": "knob_std",
+      "hit_r": 76.6
+    },
+    {
+      "param": "loudness_sustain",
+      "label": "LOUDNESS CONTOUR SUSTAIN LEVEL",
+      "pos": [
+        3108.57,
+        913.05
+      ],
+      "default": 0.75,
+      "kind": "knob",
+      "sprite": "knob_std",
+      "hit_r": 76.6
+    },
+    {
+      "param": "volume",
+      "label": "MAIN OUTPUT VOLUME",
+      "pos": [
+        3372.97,
+        376.83
+      ],
+      "default": 0.75,
+      "kind": "knob",
+      "sprite": "knob_std",
+      "hit_r": 76.6
+    },
+    {
+      "param": "main_output",
+      "label": "MAIN OUTPUT",
+      "pos": [
+        3657.14,
+        376.83
+      ],
+      "default": 1.0,
+      "kind": "rocker",
+      "sprite": "rocker_horiz",
+      "hit_w": 145.79,
+      "hit_h": 69.19,
+      "orient": "right",
+      "colour": "vermilion"
+    },
+    {
+      "param": "feedback",
+      "label": "FEEDBACK (the phones' VOLUME: the output into EXTERNAL INPUT)",
+      "pos": [
+        3372.97,
+        846.33
+      ],
+      "default": 0.25,
+      "kind": "knob",
+      "sprite": "knob_std",
+      "hit_r": 76.6
+    },
+    {
+      "param": "a440",
+      "label": "A-440",
+      "pos": [
+        3657.14,
+        1027.95
+      ],
+      "default": 0.0,
+      "kind": "rocker",
+      "sprite": "rocker_horiz",
+      "hit_w": 148.26,
+      "hit_h": 71.66,
+      "orient": "right",
+      "colour": "vermilion"
+    },
+    {
+      "param": "quality",
+      "label": "QUALITY (ULTRA, HI or LO)",
+      "pos": [
+        3230.89,
+        1233.05
+      ],
+      "default": 0.5,
+      "kind": "toggle",
+      "sprite": "toggle_quality",
+      "hit_w": 71.66,
+      "hit_h": 109.76,
+      "across": false,
+      "steps": 3
+    },
+    {
+      "param": "power",
+      "label": "Power",
+      "pos": [
+        3644.79,
+        1230.58
+      ],
+      "default": 1.0,
+      "kind": "rocker",
+      "sprite": "toggle_power",
+      "hit_w": 64.25,
+      "hit_h": 158.15,
+      "orient": "top",
+      "colour": "nickel"
+    }
+  ],
+  "lamps": [
+    {
+      "id": "power",
+      "name": "POWER",
+      "pos": [
+        3743.63,
+        1230.58
+      ],
+      "dome_r": 27.06,
+      "bezel_outer_r": 36.57,
+      "color_srgb": [
+        255,
+        134,
+        42
+      ],
+      "core_srgb": [
+        255,
+        232,
+        186
+      ],
+      "faceted": false,
+      "default_drive": 0.78
+    },
+    {
+      "id": "overload",
+      "name": "OVERLOAD",
+      "pos": [
+        1771.74,
+        315.06
+      ],
+      "dome_r": 20.3,
+      "bezel_outer_r": 27.43,
+      "color_srgb": [
+        255,
+        62,
+        32
+      ],
+      "core_srgb": [
+        255,
+        224,
+        172
+      ],
+      "faceted": false,
+      "default_drive": 0.0
+    }
+  ],
+  "quality_opening": [
+    3422.39,
+    1230.58
+  ]
+}

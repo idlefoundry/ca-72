@@ -1,0 +1,1808 @@
+{
+ "format": "ca72-3d-sprite-pack-v1",
+ "projection": "flat-orthographic-0deg",
+ "use_quality_sprite": true,
+ "studio_light_x": [
+  1.0,
+  1.0
+ ],
+ "face": {
+  "file": "face-3d.png",
+  "w": 3840,
+  "h": 1340,
+  "px_per_m": 4136.772,
+  "px_per_unit": 1.116928,
+  "faceplate_rect_px": [
+   0.0,
+   0.0,
+   3840.0,
+   1340.0
+  ]
+ },
+ "sprites": {
+  "button_rail_arp": {
+   "file": "button-rail-arp-atlas.png",
+   "kind": "button",
+   "cell_w": 160,
+   "cell_h": 136,
+   "anchor": [
+    80.037,
+    67.569
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 96.06,
+   "body_h": 69.25
+  },
+  "button_rail_exp": {
+   "file": "button-rail-exp-atlas.png",
+   "kind": "button",
+   "cell_w": 160,
+   "cell_h": 136,
+   "anchor": [
+    80.487,
+    67.569
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 96.06,
+   "body_h": 69.25
+  },
+  "button_rail_fx": {
+   "file": "button-rail-fx-atlas.png",
+   "kind": "button",
+   "cell_w": 160,
+   "cell_h": 136,
+   "anchor": [
+    80.262,
+    67.569
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 96.06,
+   "body_h": 69.25
+  },
+  "button_rail_global": {
+   "file": "button-rail-global-atlas.png",
+   "kind": "button",
+   "cell_w": 224,
+   "cell_h": 136,
+   "anchor": [
+    111.529,
+    67.569
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 159.72,
+   "body_h": 69.25
+  },
+  "button_rail_keys": {
+   "file": "button-rail-keys-atlas.png",
+   "kind": "button",
+   "cell_w": 160,
+   "cell_h": 136,
+   "anchor": [
+    79.586,
+    67.569
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 96.06,
+   "body_h": 69.25
+  },
+  "button_rail_lfo": {
+   "file": "button-rail-lfo-atlas.png",
+   "kind": "button",
+   "cell_w": 160,
+   "cell_h": 136,
+   "anchor": [
+    79.812,
+    67.569
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 96.06,
+   "body_h": 69.25
+  },
+  "button_rail_macro": {
+   "file": "button-rail-macro-atlas.png",
+   "kind": "button",
+   "cell_w": 224,
+   "cell_h": 136,
+   "anchor": [
+    112.216,
+    67.569
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 156.37,
+   "body_h": 69.25
+  },
+  "button_rail_next": {
+   "file": "button-rail-next-atlas.png",
+   "kind": "button",
+   "cell_w": 160,
+   "cell_h": 136,
+   "anchor": [
+    80.199,
+    67.569
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 96.06,
+   "body_h": 69.25
+  },
+  "button_rail_panel": {
+   "file": "button-rail-panel-atlas.png",
+   "kind": "button",
+   "cell_w": 160,
+   "cell_h": 136,
+   "anchor": [
+    80.471,
+    67.569
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 96.06,
+   "body_h": 69.25
+  },
+  "button_rail_prev": {
+   "file": "button-rail-prev-atlas.png",
+   "kind": "button",
+   "cell_w": 160,
+   "cell_h": 136,
+   "anchor": [
+    79.974,
+    67.569
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 96.06,
+   "body_h": 69.25
+  },
+  "button_rail_save": {
+   "file": "button-rail-save-atlas.png",
+   "kind": "button",
+   "cell_w": 256,
+   "cell_h": 136,
+   "anchor": [
+    128.335,
+    67.569
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 189.88,
+   "body_h": 69.25
+  },
+  "button_rail_settings": {
+   "file": "button-rail-settings-atlas.png",
+   "kind": "button",
+   "cell_w": 248,
+   "cell_h": 136,
+   "anchor": [
+    124.389,
+    67.569
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 185.41,
+   "body_h": 69.25
+  },
+  "button_rail_star": {
+   "file": "button-rail-star-atlas.png",
+   "kind": "button",
+   "cell_w": 160,
+   "cell_h": 136,
+   "anchor": [
+    79.599,
+    67.569
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 96.06,
+   "body_h": 69.25
+  },
+  "button_standalone_midi": {
+   "file": "button-standalone-midi-atlas.png",
+   "kind": "button",
+   "cell_w": 168,
+   "cell_h": 152,
+   "anchor": [
+    83.522,
+    76.379
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 104.99,
+   "body_h": 82.65
+  },
+  "button_standalone_panic": {
+   "file": "button-standalone-panic-atlas.png",
+   "kind": "button",
+   "cell_w": 168,
+   "cell_h": 152,
+   "anchor": [
+    84.017,
+    76.379
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 104.99,
+   "body_h": 82.65
+  },
+  "button_standalone_typing": {
+   "file": "button-standalone-typing-atlas.png",
+   "kind": "button",
+   "cell_w": 168,
+   "cell_h": 152,
+   "anchor": [
+    83.647,
+    76.379
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 104.99,
+   "body_h": 82.65
+  },
+  "button_upper_mod": {
+   "file": "button-upper-mod-atlas.png",
+   "kind": "button",
+   "cell_w": 184,
+   "cell_h": 104,
+   "anchor": [
+    91.839,
+    52.351
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 117.28,
+   "body_h": 40.21
+  },
+  "button_upper_timed": {
+   "file": "button-upper-timed-atlas.png",
+   "kind": "button",
+   "cell_w": 184,
+   "cell_h": 104,
+   "anchor": [
+    91.771,
+    51.665
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 117.28,
+   "body_h": 40.21
+  },
+  "gauge_overload": {
+   "file": "gauge-overload-atlas.png",
+   "kind": "meter",
+   "cell_w": 144,
+   "cell_h": 144,
+   "anchor": [
+    72.372,
+    72.469
+   ],
+   "cols": 13,
+   "rows": 5,
+   "frames": 65,
+   "body_r": 45.79,
+   "angles_deg": [
+    -128.0,
+    -124.0,
+    -120.0,
+    -116.0,
+    -112.0,
+    -108.0,
+    -104.0,
+    -100.0,
+    -96.0,
+    -92.0,
+    -88.0,
+    -84.0,
+    -80.0,
+    -76.0,
+    -72.0,
+    -68.0,
+    -64.0,
+    -60.0,
+    -56.0,
+    -52.0,
+    -48.0,
+    -44.0,
+    -40.0,
+    -36.0,
+    -32.0,
+    -28.0,
+    -24.0,
+    -20.0,
+    -16.0,
+    -12.0,
+    -8.0,
+    -4.0,
+    0.0,
+    4.0,
+    8.0,
+    12.0,
+    16.0,
+    20.0,
+    24.0,
+    28.0,
+    32.0,
+    36.0,
+    40.0,
+    44.0,
+    48.0,
+    52.0,
+    56.0,
+    60.0,
+    64.0,
+    68.0,
+    72.0,
+    76.0,
+    80.0,
+    84.0,
+    88.0,
+    92.0,
+    96.0,
+    100.0,
+    104.0,
+    108.0,
+    112.0,
+    116.0,
+    120.0,
+    124.0,
+    128.0
+   ]
+  },
+  "knob_east": {
+   "file": "knob-east-atlas.png",
+   "kind": "knob",
+   "cell_w": 240,
+   "cell_h": 240,
+   "anchor": [
+    119.984,
+    120.037
+   ],
+   "cols": 7,
+   "rows": 7,
+   "frames": 49,
+   "body_r": 56.4,
+   "angles_deg": [
+    -132.0,
+    -126.5,
+    -121.0,
+    -115.5,
+    -110.0,
+    -104.5,
+    -99.0,
+    -93.5,
+    -88.0,
+    -82.5,
+    -77.0,
+    -71.5,
+    -66.0,
+    -60.5,
+    -55.0,
+    -49.5,
+    -44.0,
+    -38.5,
+    -33.0,
+    -27.5,
+    -22.0,
+    -16.5,
+    -11.0,
+    -5.5,
+    0.0,
+    5.5,
+    11.0,
+    16.5,
+    22.0,
+    27.5,
+    33.0,
+    38.5,
+    44.0,
+    49.5,
+    55.0,
+    60.5,
+    66.0,
+    71.5,
+    77.0,
+    82.5,
+    88.0,
+    93.5,
+    99.0,
+    104.5,
+    110.0,
+    115.5,
+    121.0,
+    126.5,
+    132.0
+   ]
+  },
+  "knob_filter": {
+   "file": "knob-filter-atlas.png",
+   "kind": "knob",
+   "cell_w": 240,
+   "cell_h": 240,
+   "anchor": [
+    120.365,
+    119.885
+   ],
+   "cols": 7,
+   "rows": 7,
+   "frames": 49,
+   "body_r": 56.4,
+   "angles_deg": [
+    -132.0,
+    -126.5,
+    -121.0,
+    -115.5,
+    -110.0,
+    -104.5,
+    -99.0,
+    -93.5,
+    -88.0,
+    -82.5,
+    -77.0,
+    -71.5,
+    -66.0,
+    -60.5,
+    -55.0,
+    -49.5,
+    -44.0,
+    -38.5,
+    -33.0,
+    -27.5,
+    -22.0,
+    -16.5,
+    -11.0,
+    -5.5,
+    0.0,
+    5.5,
+    11.0,
+    16.5,
+    22.0,
+    27.5,
+    33.0,
+    38.5,
+    44.0,
+    49.5,
+    55.0,
+    60.5,
+    66.0,
+    71.5,
+    77.0,
+    82.5,
+    88.0,
+    93.5,
+    99.0,
+    104.5,
+    110.0,
+    115.5,
+    121.0,
+    126.5,
+    132.0
+   ]
+  },
+  "knob_mixer": {
+   "file": "knob-mixer-atlas.png",
+   "kind": "knob",
+   "cell_w": 240,
+   "cell_h": 240,
+   "anchor": [
+    119.644,
+    119.988
+   ],
+   "cols": 7,
+   "rows": 7,
+   "frames": 49,
+   "body_r": 56.4,
+   "angles_deg": [
+    -132.0,
+    -126.5,
+    -121.0,
+    -115.5,
+    -110.0,
+    -104.5,
+    -99.0,
+    -93.5,
+    -88.0,
+    -82.5,
+    -77.0,
+    -71.5,
+    -66.0,
+    -60.5,
+    -55.0,
+    -49.5,
+    -44.0,
+    -38.5,
+    -33.0,
+    -27.5,
+    -22.0,
+    -16.5,
+    -11.0,
+    -5.5,
+    0.0,
+    5.5,
+    11.0,
+    16.5,
+    22.0,
+    27.5,
+    33.0,
+    38.5,
+    44.0,
+    49.5,
+    55.0,
+    60.5,
+    66.0,
+    71.5,
+    77.0,
+    82.5,
+    88.0,
+    93.5,
+    99.0,
+    104.5,
+    110.0,
+    115.5,
+    121.0,
+    126.5,
+    132.0
+   ]
+  },
+  "knob_west": {
+   "file": "knob-west-atlas.png",
+   "kind": "knob",
+   "cell_w": 240,
+   "cell_h": 240,
+   "anchor": [
+    120.382,
+    120.159
+   ],
+   "cols": 7,
+   "rows": 7,
+   "frames": 49,
+   "body_r": 56.4,
+   "angles_deg": [
+    -132.0,
+    -126.5,
+    -121.0,
+    -115.5,
+    -110.0,
+    -104.5,
+    -99.0,
+    -93.5,
+    -88.0,
+    -82.5,
+    -77.0,
+    -71.5,
+    -66.0,
+    -60.5,
+    -55.0,
+    -49.5,
+    -44.0,
+    -38.5,
+    -33.0,
+    -27.5,
+    -22.0,
+    -16.5,
+    -11.0,
+    -5.5,
+    0.0,
+    5.5,
+    11.0,
+    16.5,
+    22.0,
+    27.5,
+    33.0,
+    38.5,
+    44.0,
+    49.5,
+    55.0,
+    60.5,
+    66.0,
+    71.5,
+    77.0,
+    82.5,
+    88.0,
+    93.5,
+    99.0,
+    104.5,
+    110.0,
+    115.5,
+    121.0,
+    126.5,
+    132.0
+   ]
+  },
+  "large_knob": {
+   "file": "large-knob-atlas.png",
+   "kind": "knob",
+   "cell_w": 264,
+   "cell_h": 264,
+   "anchor": [
+    132.422,
+    132.311
+   ],
+   "cols": 7,
+   "rows": 7,
+   "frames": 49,
+   "body_r": 70.92,
+   "angles_deg": [
+    -132.0,
+    -126.5,
+    -121.0,
+    -115.5,
+    -110.0,
+    -104.5,
+    -99.0,
+    -93.5,
+    -88.0,
+    -82.5,
+    -77.0,
+    -71.5,
+    -66.0,
+    -60.5,
+    -55.0,
+    -49.5,
+    -44.0,
+    -38.5,
+    -33.0,
+    -27.5,
+    -22.0,
+    -16.5,
+    -11.0,
+    -5.5,
+    0.0,
+    5.5,
+    11.0,
+    16.5,
+    22.0,
+    27.5,
+    33.0,
+    38.5,
+    44.0,
+    49.5,
+    55.0,
+    60.5,
+    66.0,
+    71.5,
+    77.0,
+    82.5,
+    88.0,
+    93.5,
+    99.0,
+    104.5,
+    110.0,
+    115.5,
+    121.0,
+    126.5,
+    132.0
+   ]
+  },
+  "selector4": {
+   "file": "selector4-atlas.png",
+   "kind": "selector",
+   "cell_w": 232,
+   "cell_h": 232,
+   "anchor": [
+    116.41,
+    115.621
+   ],
+   "cols": 4,
+   "rows": 1,
+   "frames": 4,
+   "body_r": 54.17,
+   "angles_deg": [
+    -50.249,
+    -16.752,
+    16.752,
+    50.249
+   ]
+  },
+  "selector6": {
+   "file": "selector6-atlas.png",
+   "kind": "selector",
+   "cell_w": 232,
+   "cell_h": 232,
+   "anchor": [
+    116.218,
+    116.311
+   ],
+   "cols": 6,
+   "rows": 1,
+   "frames": 6,
+   "body_r": 54.17,
+   "angles_deg": [
+    -83.752,
+    -50.25,
+    -16.751,
+    16.751,
+    50.249,
+    83.749
+   ]
+  },
+  "switch_116x56": {
+   "file": "switch-116x56-atlas.png",
+   "kind": "rocker",
+   "cell_w": 240,
+   "cell_h": 176,
+   "anchor": [
+    120.365,
+    87.728
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 129.56,
+   "body_h": 62.55
+  },
+  "switch_116x58": {
+   "file": "switch-116x58-atlas.png",
+   "kind": "rocker",
+   "cell_w": 240,
+   "cell_h": 176,
+   "anchor": [
+    119.82,
+    88.305
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 129.56,
+   "body_h": 64.78
+  },
+  "switch_118x56": {
+   "file": "switch-118x56-atlas.png",
+   "kind": "rocker",
+   "cell_w": 240,
+   "cell_h": 176,
+   "anchor": [
+    119.953,
+    88.211
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 131.8,
+   "body_h": 62.55
+  },
+  "switch_120x58": {
+   "file": "switch-120x58-atlas.png",
+   "kind": "rocker",
+   "cell_w": 248,
+   "cell_h": 176,
+   "anchor": [
+    124.106,
+    87.62
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 134.03,
+   "body_h": 64.78
+  },
+  "switch_noise_type": {
+   "file": "switch-noise-type-atlas.png",
+   "kind": "rocker",
+   "cell_w": 168,
+   "cell_h": 248,
+   "anchor": [
+    84.372,
+    123.644
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 58.08,
+   "body_h": 136.27
+  },
+  "toggle_quality": {
+   "file": "toggle-quality-atlas.png",
+   "kind": "toggle",
+   "cell_w": 256,
+   "cell_h": 256,
+   "anchor": [
+    127.955,
+    128.309
+   ],
+   "cols": 3,
+   "rows": 1,
+   "frames": 3,
+   "body_r": 64.22,
+   "angles_deg": [
+    -60.0,
+    0.0,
+    60.0
+   ]
+  },
+  "vswitch_52x128": {
+   "file": "vswitch-52x128-atlas.png",
+   "kind": "rocker",
+   "cell_w": 168,
+   "cell_h": 256,
+   "anchor": [
+    83.953,
+    127.586
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 58.08,
+   "body_h": 142.97
+  },
+  "vswitch_63x119": {
+   "file": "vswitch-63x119-atlas.png",
+   "kind": "rocker",
+   "cell_w": 184,
+   "cell_h": 248,
+   "anchor": [
+    91.515,
+    123.949
+   ],
+   "cols": 2,
+   "rows": 1,
+   "frames": 2,
+   "body_w": 70.37,
+   "body_h": 132.91
+  }
+ },
+ "controls": [
+  {
+   "param": "a440",
+   "label": "A-440",
+   "pos": [
+    2943.11,
+    895.62
+   ],
+   "default": 0.0,
+   "kind": "rocker",
+   "sprite": "switch_120x58",
+   "light_gain": 1.0,
+   "hit_w": 134.03,
+   "hit_h": 64.78
+  },
+  {
+   "param": "contour_amount",
+   "label": "AMOUNT OF CONTOUR",
+   "pos": [
+    2468.41,
+    391.88
+   ],
+   "default": 0.59,
+   "kind": "knob",
+   "sprite": "knob_filter",
+   "light_gain": 0.9879,
+   "hit_r": 63.66
+  },
+  {
+   "param": "cutoff",
+   "label": "CUTOFF FREQUENCY",
+   "pos": [
+    2046.21,
+    391.88
+   ],
+   "default": 0.57,
+   "kind": "knob",
+   "sprite": "knob_filter",
+   "light_gain": 1.0186,
+   "hit_r": 63.66
+  },
+  {
+   "param": "emphasis",
+   "label": "EMPHASIS",
+   "pos": [
+    2267.36,
+    391.88
+   ],
+   "default": 0.34,
+   "kind": "knob",
+   "sprite": "knob_filter",
+   "light_gain": 1.0,
+   "hit_r": 63.66
+  },
+  {
+   "param": "ext_on",
+   "label": "EXTERNAL INPUT ON",
+   "pos": [
+    1650.82,
+    981.62
+   ],
+   "default": 1.0,
+   "kind": "rocker",
+   "sprite": "switch_116x58",
+   "light_gain": 1.0045,
+   "hit_w": 129.56,
+   "hit_h": 64.78
+  },
+  {
+   "param": "ext_volume",
+   "label": "EXTERNAL INPUT VOLUME",
+   "pos": [
+    1467.64,
+    981.62
+   ],
+   "default": 0.39,
+   "kind": "knob",
+   "sprite": "knob_mixer",
+   "light_gain": 0.9975,
+   "hit_r": 63.66
+  },
+  {
+   "param": "feedback",
+   "label": "FEEDBACK (the phones' VOLUME: the output into EXTERNAL INPUT)",
+   "pos": [
+    3404.4,
+    665.53
+   ],
+   "default": 0.24,
+   "kind": "knob",
+   "sprite": "knob_east",
+   "light_gain": 0.9589,
+   "hit_r": 63.66
+  },
+  {
+   "param": "filter_attack",
+   "label": "FILTER CONTOUR ATTACK TIME",
+   "pos": [
+    2046.21,
+    842.01
+   ],
+   "default": 0.19,
+   "kind": "knob",
+   "sprite": "knob_filter",
+   "light_gain": 1.0028,
+   "hit_r": 63.66
+  },
+  {
+   "param": "filter_decay",
+   "label": "FILTER CONTOUR DECAY TIME",
+   "pos": [
+    2267.36,
+    842.01
+   ],
+   "default": 0.43,
+   "kind": "knob",
+   "sprite": "knob_filter",
+   "light_gain": 0.9852,
+   "hit_r": 63.66
+  },
+  {
+   "param": "filter_mod",
+   "label": "FILTER MODULATION",
+   "pos": [
+    2046.21,
+    1001.73
+   ],
+   "default": 1.0,
+   "kind": "rocker",
+   "sprite": "switch_116x58",
+   "light_gain": 1.0184,
+   "hit_w": 129.56,
+   "hit_h": 64.78
+  },
+  {
+   "param": "filter_shape",
+   "label": "FILTER MODE (LO, BAND, STEEP HIGH or NOTCH)",
+   "pos": [
+    2105.41,
+    618.62
+   ],
+   "default": 0.48,
+   "kind": "selector",
+   "sprite": "selector4",
+   "light_gain": 1.0,
+   "hit_r": 61.43,
+   "steps": 4
+  },
+  {
+   "param": "filter_poles",
+   "label": "FILTER POLES (1 to 4)",
+   "pos": [
+    2390.23,
+    618.62
+   ],
+   "default": 0.48,
+   "kind": "selector",
+   "sprite": "selector4",
+   "light_gain": 0.9696,
+   "hit_r": 61.43,
+   "steps": 4
+  },
+  {
+   "param": "filter_sustain",
+   "label": "FILTER CONTOUR SUSTAIN LEVEL",
+   "pos": [
+    2468.41,
+    842.01
+   ],
+   "default": 0.62,
+   "kind": "knob",
+   "sprite": "knob_filter",
+   "light_gain": 0.9643,
+   "hit_r": 63.66
+  },
+  {
+   "param": "glide",
+   "label": "GLIDE",
+   "pos": [
+    291.52,
+    423.16
+   ],
+   "default": 0.28,
+   "kind": "knob",
+   "sprite": "knob_west",
+   "light_gain": 1.0311,
+   "hit_r": 63.66
+  },
+  {
+   "param": "keyboard_control_1",
+   "label": "KEYBOARD CONTROL 1",
+   "pos": [
+    2267.36,
+    1001.73
+   ],
+   "default": 1.0,
+   "kind": "rocker",
+   "sprite": "switch_116x56",
+   "light_gain": 1.0,
+   "hit_w": 129.56,
+   "hit_h": 62.55
+  },
+  {
+   "param": "keyboard_control_2",
+   "label": "KEYBOARD CONTROL 2",
+   "pos": [
+    2468.41,
+    1001.73
+   ],
+   "default": 0.0,
+   "kind": "rocker",
+   "sprite": "switch_116x56",
+   "light_gain": 0.9772,
+   "hit_w": 129.56,
+   "hit_h": 62.55
+  },
+  {
+   "param": "loudness_attack",
+   "label": "LOUDNESS CONTOUR ATTACK TIME",
+   "pos": [
+    2747.64,
+    613.04
+   ],
+   "default": 0.1,
+   "kind": "knob",
+   "sprite": "knob_east",
+   "light_gain": 1.0411,
+   "hit_r": 63.66
+  },
+  {
+   "param": "loudness_decay",
+   "label": "LOUDNESS CONTOUR DECAY TIME",
+   "pos": [
+    2943.11,
+    613.04
+   ],
+   "default": 0.44,
+   "kind": "knob",
+   "sprite": "knob_east",
+   "light_gain": 1.0226,
+   "hit_r": 63.66
+  },
+  {
+   "param": "loudness_sustain",
+   "label": "LOUDNESS CONTOUR SUSTAIN LEVEL",
+   "pos": [
+    3132.98,
+    613.04
+   ],
+   "default": 0.71,
+   "kind": "knob",
+   "sprite": "knob_east",
+   "light_gain": 1.0,
+   "hit_r": 63.66
+  },
+  {
+   "param": "main_output",
+   "label": "MAIN OUTPUT",
+   "pos": [
+    3638.95,
+    433.21
+   ],
+   "default": 1.0,
+   "kind": "rocker",
+   "sprite": "switch_118x56",
+   "light_gain": 1.0,
+   "hit_w": 131.8,
+   "hit_h": 62.55
+  },
+  {
+   "param": "mod_mix",
+   "label": "MODULATION MIX",
+   "pos": [
+    212.22,
+    697.92
+   ],
+   "default": 0.42,
+   "kind": "knob",
+   "sprite": "knob_west",
+   "light_gain": 1.007,
+   "hit_r": 63.66
+  },
+  {
+   "param": "noise_on",
+   "label": "NOISE ON",
+   "pos": [
+    1650.82,
+    835.31
+   ],
+   "default": 0.0,
+   "kind": "rocker",
+   "sprite": "switch_116x58",
+   "light_gain": 1.0,
+   "hit_w": 129.56,
+   "hit_h": 64.78
+  },
+  {
+   "param": "noise_type",
+   "label": "NOISE (WHITE or PINK)",
+   "pos": [
+    1799.37,
+    857.64
+   ],
+   "default": 0.0,
+   "kind": "rocker",
+   "sprite": "switch_noise_type",
+   "light_gain": 1.0,
+   "hit_w": 58.08,
+   "hit_h": 136.27
+  },
+  {
+   "param": "noise_volume",
+   "label": "NOISE VOLUME",
+   "pos": [
+    1467.64,
+    835.31
+   ],
+   "default": 0.14,
+   "kind": "knob",
+   "sprite": "knob_mixer",
+   "light_gain": 1.002,
+   "hit_r": 63.66
+  },
+  {
+   "param": "osc1_on",
+   "label": "OSCILLATOR-1 ON",
+   "pos": [
+    1650.82,
+    396.35
+   ],
+   "default": 1.0,
+   "kind": "rocker",
+   "sprite": "switch_116x58",
+   "light_gain": 1.0187,
+   "hit_w": 129.56,
+   "hit_h": 64.78
+  },
+  {
+   "param": "osc1_range",
+   "label": "OSCILLATOR-1 RANGE",
+   "pos": [
+    575.22,
+    430.98
+   ],
+   "default": 0.6,
+   "kind": "selector",
+   "sprite": "selector6",
+   "light_gain": 1.0027,
+   "hit_r": 61.43,
+   "steps": 6
+  },
+  {
+   "param": "osc1_shape_mod",
+   "label": "OSCILLATOR-1 MOD",
+   "pos": [
+    1163.84,
+    460.02
+   ],
+   "default": 0.0,
+   "kind": "button",
+   "sprite": "button_upper_mod",
+   "light_gain": 1.0083,
+   "hit_w": 117.28,
+   "hit_h": 40.21
+  },
+  {
+   "param": "osc1_volume",
+   "label": "OSCILLATOR-1 VOLUME",
+   "pos": [
+    1467.64,
+    396.35
+   ],
+   "default": 0.76,
+   "kind": "knob",
+   "sprite": "knob_mixer",
+   "light_gain": 1.0121,
+   "hit_r": 63.66
+  },
+  {
+   "param": "osc1_waveform",
+   "label": "OSCILLATOR-1 WAVEFORM",
+   "pos": [
+    1037.63,
+    430.98
+   ],
+   "default": 0.4,
+   "kind": "selector",
+   "sprite": "selector6",
+   "light_gain": 1.0049,
+   "hit_r": 61.43,
+   "steps": 6
+  },
+  {
+   "param": "osc2_frequency",
+   "label": "OSCILLATOR-2 FREQUENCY",
+   "pos": [
+    806.42,
+    644.31
+   ],
+   "default": 0.54,
+   "kind": "knob",
+   "sprite": "large_knob",
+   "light_gain": 1.0,
+   "hit_r": 78.18
+  },
+  {
+   "param": "osc2_on",
+   "label": "OSCILLATOR-2 ON",
+   "pos": [
+    1650.82,
+    542.67
+   ],
+   "default": 1.0,
+   "kind": "rocker",
+   "sprite": "switch_116x58",
+   "light_gain": 1.0095,
+   "hit_w": 129.56,
+   "hit_h": 64.78
+  },
+  {
+   "param": "osc2_range",
+   "label": "OSCILLATOR-2 RANGE",
+   "pos": [
+    575.22,
+    644.31
+   ],
+   "default": 0.8,
+   "kind": "selector",
+   "sprite": "selector6",
+   "light_gain": 1.0,
+   "hit_r": 61.43,
+   "steps": 6
+  },
+  {
+   "param": "osc2_shape_mod",
+   "label": "OSCILLATOR-2 MOD",
+   "pos": [
+    1163.84,
+    673.35
+   ],
+   "default": 0.0,
+   "kind": "button",
+   "sprite": "button_upper_mod",
+   "light_gain": 1.0,
+   "hit_w": 117.28,
+   "hit_h": 40.21
+  },
+  {
+   "param": "osc2_timed",
+   "label": "OSCILLATOR-2 TIMED",
+   "pos": [
+    446.77,
+    733.66
+   ],
+   "default": 0.0,
+   "kind": "button",
+   "sprite": "button_upper_timed",
+   "light_gain": 1.0,
+   "hit_w": 117.28,
+   "hit_h": 40.21
+  },
+  {
+   "param": "osc2_volume",
+   "label": "OSCILLATOR-2 VOLUME",
+   "pos": [
+    1467.64,
+    542.67
+   ],
+   "default": 0.66,
+   "kind": "knob",
+   "sprite": "knob_mixer",
+   "light_gain": 1.0081,
+   "hit_r": 63.66
+  },
+  {
+   "param": "osc2_waveform",
+   "label": "OSCILLATOR-2 WAVEFORM",
+   "pos": [
+    1037.63,
+    644.31
+   ],
+   "default": 0.0,
+   "kind": "selector",
+   "sprite": "selector6",
+   "light_gain": 1.0013,
+   "hit_r": 61.43,
+   "steps": 6
+  },
+  {
+   "param": "osc3_control",
+   "label": "OSC. 3 CONTROL",
+   "pos": [
+    845.51,
+    1022.95
+   ],
+   "default": 0.48,
+   "kind": "rocker",
+   "sprite": "vswitch_63x119",
+   "light_gain": 1.0,
+   "hit_w": 70.37,
+   "hit_h": 132.91
+  },
+  {
+   "param": "osc3_frequency",
+   "label": "OSCILLATOR-3 FREQUENCY",
+   "pos": [
+    806.42,
+    857.64
+   ],
+   "default": 0.48,
+   "kind": "knob",
+   "sprite": "large_knob",
+   "light_gain": 0.9993,
+   "hit_r": 78.18
+  },
+  {
+   "param": "osc3_on",
+   "label": "OSCILLATOR-3 ON",
+   "pos": [
+    1650.82,
+    688.99
+   ],
+   "default": 0.0,
+   "kind": "rocker",
+   "sprite": "switch_116x58",
+   "light_gain": 1.0065,
+   "hit_w": 129.56,
+   "hit_h": 64.78
+  },
+  {
+   "param": "osc3_range",
+   "label": "OSCILLATOR-3 RANGE",
+   "pos": [
+    575.22,
+    857.64
+   ],
+   "default": 0.6,
+   "kind": "selector",
+   "sprite": "selector6",
+   "light_gain": 0.9936,
+   "hit_r": 61.43,
+   "steps": 6
+  },
+  {
+   "param": "osc3_shape_mod",
+   "label": "OSCILLATOR-3 MOD",
+   "pos": [
+    1163.84,
+    886.68
+   ],
+   "default": 0.0,
+   "kind": "button",
+   "sprite": "button_upper_mod",
+   "light_gain": 0.9985,
+   "hit_w": 117.28,
+   "hit_h": 40.21
+  },
+  {
+   "param": "osc3_timed",
+   "label": "OSCILLATOR-3 TIMED",
+   "pos": [
+    470.23,
+    947.0
+   ],
+   "default": 0.0,
+   "kind": "button",
+   "sprite": "button_upper_timed",
+   "light_gain": 0.9953,
+   "hit_w": 117.28,
+   "hit_h": 40.21
+  },
+  {
+   "param": "osc3_volume",
+   "label": "OSCILLATOR-3 VOLUME",
+   "pos": [
+    1467.64,
+    688.99
+   ],
+   "default": 0.31,
+   "kind": "knob",
+   "sprite": "knob_mixer",
+   "light_gain": 1.0,
+   "hit_r": 63.66
+  },
+  {
+   "param": "osc3_waveform",
+   "label": "OSCILLATOR-3 WAVEFORM",
+   "pos": [
+    1037.63,
+    857.64
+   ],
+   "default": 0.2,
+   "kind": "selector",
+   "sprite": "selector6",
+   "light_gain": 0.9999,
+   "hit_r": 61.43,
+   "steps": 6
+  },
+  {
+   "param": "osc_mod",
+   "label": "OSCILLATOR MODULATION",
+   "pos": [
+    212.22,
+    960.4
+   ],
+   "default": 0.0,
+   "kind": "rocker",
+   "sprite": "switch_116x58",
+   "light_gain": 1.0349,
+   "hit_w": 129.56,
+   "hit_h": 64.78
+  },
+  {
+   "param": "overload",
+   "label": "OVERLOAD",
+   "pos": [
+    1799.37,
+    1037.47
+   ],
+   "default": 0.7344,
+   "kind": "meter",
+   "sprite": "gauge_overload",
+   "light_gain": 1.0,
+   "hit_r": 0.0,
+   "steps": 65
+  },
+  {
+   "param": "power",
+   "label": "Power",
+   "pos": [
+    3638.95,
+    1038.59
+   ],
+   "default": 1.0,
+   "kind": "rocker",
+   "sprite": "vswitch_52x128",
+   "light_gain": 1.0,
+   "hit_w": 58.08,
+   "hit_h": 142.97
+  },
+  {
+   "param": "quality",
+   "label": "QUALITY (ULTRA, HI or LO)",
+   "pos": [
+    3361.95,
+    921.31
+   ],
+   "default": 0.5,
+   "kind": "toggle",
+   "sprite": "toggle_quality",
+   "light_gain": 1.0,
+   "hit_r": 71.48
+  },
+  {
+   "param": "standalone.midi",
+   "label": "MIDI",
+   "pos": [
+    2937.52,
+    81.38
+   ],
+   "default": 0.0,
+   "kind": "button",
+   "sprite": "button_standalone_midi",
+   "light_gain": 1.0,
+   "hit_w": 104.99,
+   "hit_h": 82.65
+  },
+  {
+   "param": "standalone.panic",
+   "label": "PANIC",
+   "pos": [
+    3630.02,
+    81.38
+   ],
+   "default": 0.0,
+   "kind": "button",
+   "sprite": "button_standalone_panic",
+   "light_gain": 1.0,
+   "hit_w": 104.99,
+   "hit_h": 82.65
+  },
+  {
+   "param": "standalone.typing",
+   "label": "TYPING",
+   "pos": [
+    3473.65,
+    81.38
+   ],
+   "default": 0.0,
+   "kind": "button",
+   "sprite": "button_standalone_typing",
+   "light_gain": 1.0,
+   "hit_w": 104.99,
+   "hit_h": 82.65
+  },
+  {
+   "param": "tune",
+   "label": "TUNE",
+   "pos": [
+    137.38,
+    423.16
+   ],
+   "default": 0.5,
+   "kind": "knob",
+   "sprite": "knob_west",
+   "light_gain": 1.0,
+   "hit_r": 63.66
+  },
+  {
+   "param": "volume",
+   "label": "MAIN OUTPUT VOLUME",
+   "pos": [
+    3404.4,
+    433.21
+   ],
+   "default": 0.73,
+   "kind": "knob",
+   "sprite": "knob_east",
+   "light_gain": 0.9965,
+   "hit_r": 63.66
+  },
+  {
+   "param": "rail.macro",
+   "label": "MACRO",
+   "pos": [
+    212.22,
+    1248.57
+   ],
+   "default": 0.0,
+   "kind": "button",
+   "sprite": "button_rail_macro",
+   "light_gain": 1.0,
+   "hit_w": 156.37,
+   "hit_h": 69.25
+  },
+  {
+   "param": "rail.star",
+   "label": "STAR",
+   "pos": [
+    349.6,
+    1248.57
+   ],
+   "default": 0.0,
+   "kind": "button",
+   "sprite": "button_rail_star",
+   "light_gain": 1.0,
+   "hit_w": 96.06,
+   "hit_h": 69.25
+  },
+  {
+   "param": "rail.prev",
+   "label": "PREV",
+   "pos": [
+    2234.97,
+    1248.57
+   ],
+   "default": 0.0,
+   "kind": "button",
+   "sprite": "button_rail_prev",
+   "light_gain": 1.0,
+   "hit_w": 96.06,
+   "hit_h": 69.25
+  },
+  {
+   "param": "rail.next",
+   "label": "NEXT",
+   "pos": [
+    2342.2,
+    1248.57
+   ],
+   "default": 0.0,
+   "kind": "button",
+   "sprite": "button_rail_next",
+   "light_gain": 1.0,
+   "hit_w": 96.06,
+   "hit_h": 69.25
+  },
+  {
+   "param": "rail.save",
+   "label": "SAVE",
+   "pos": [
+    2496.34,
+    1248.57
+   ],
+   "default": 0.0,
+   "kind": "button",
+   "sprite": "button_rail_save",
+   "light_gain": 1.0,
+   "hit_w": 189.88,
+   "hit_h": 69.25
+  },
+  {
+   "param": "rail.panel",
+   "label": "PANEL",
+   "pos": [
+    2650.47,
+    1248.57
+   ],
+   "default": 0.0,
+   "kind": "button",
+   "sprite": "button_rail_panel",
+   "light_gain": 1.0,
+   "hit_w": 96.06,
+   "hit_h": 69.25
+  },
+  {
+   "param": "rail.global",
+   "label": "GLOBAL",
+   "pos": [
+    2789.53,
+    1248.57
+   ],
+   "default": 0.0,
+   "kind": "button",
+   "sprite": "button_rail_global",
+   "light_gain": 1.0,
+   "hit_w": 159.72,
+   "hit_h": 69.25
+  },
+  {
+   "param": "rail.keys",
+   "label": "KEYS",
+   "pos": [
+    2928.59,
+    1248.57
+   ],
+   "default": 0.0,
+   "kind": "button",
+   "sprite": "button_rail_keys",
+   "light_gain": 1.0,
+   "hit_w": 96.06,
+   "hit_h": 69.25
+  },
+  {
+   "param": "rail.lfo",
+   "label": "LFO",
+   "pos": [
+    3035.81,
+    1248.57
+   ],
+   "default": 0.0,
+   "kind": "button",
+   "sprite": "button_rail_lfo",
+   "light_gain": 1.0,
+   "hit_w": 96.06,
+   "hit_h": 69.25
+  },
+  {
+   "param": "rail.arp",
+   "label": "ARP",
+   "pos": [
+    3143.04,
+    1248.57
+   ],
+   "default": 0.0,
+   "kind": "button",
+   "sprite": "button_rail_arp",
+   "light_gain": 1.0,
+   "hit_w": 96.06,
+   "hit_h": 69.25
+  },
+  {
+   "param": "rail.fx",
+   "label": "FX",
+   "pos": [
+    3250.26,
+    1248.57
+   ],
+   "default": 0.0,
+   "kind": "button",
+   "sprite": "button_rail_fx",
+   "light_gain": 1.0,
+   "hit_w": 96.06,
+   "hit_h": 69.25
+  },
+  {
+   "param": "rail.exp",
+   "label": "EXP",
+   "pos": [
+    3357.49,
+    1248.57
+   ],
+   "default": 0.0,
+   "kind": "button",
+   "sprite": "button_rail_exp",
+   "light_gain": 1.0,
+   "hit_w": 96.06,
+   "hit_h": 69.25
+  },
+  {
+   "param": "rail.settings",
+   "label": "SETTINGS",
+   "pos": [
+    3509.39,
+    1248.57
+   ],
+   "default": 0.0,
+   "kind": "button",
+   "sprite": "button_rail_settings",
+   "light_gain": 1.0,
+   "hit_w": 185.41,
+   "hit_h": 69.25
+  }
+ ],
+ "lamps": [
+  {
+   "id": "power",
+   "name": "POWER",
+   "pos": [
+    3473.65,
+    1051.99
+   ],
+   "dome_r": 20.66,
+   "bezel_outer_r": 27.92,
+   "color_srgb": [
+    243,
+    140,
+    52
+   ],
+   "core_srgb": [
+    255,
+    226,
+    170
+   ],
+   "faceted": false,
+   "default_drive": 0.8
+  }
+ ],
+ "quality_opening": [
+  3638.95,
+  854.29
+ ],
+ "cables": [
+  {
+   "id": "modulation_leads",
+   "file": "modulation-leads.png",
+   "origin": [
+    297,
+    264
+   ]
+  }
+ ]
+}

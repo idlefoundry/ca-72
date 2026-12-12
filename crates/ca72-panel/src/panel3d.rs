@@ -71,6 +71,28 @@ pub struct Manifest {
     /// The center of the QUALITY opening, in face pixels. Older packs bake the lamp into the face.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub quality_opening: Option<[f32; 2]>,
+    /// Face pixels per stock unit for the stock QUALITY insert (and the stock toggle, without
+    /// `use_quality_sprite`), when a themed face's opening is not the stock size at the face's
+    /// own `px_per_unit`. (From Ligne Claire Explorer's compositor, 5a6b133f.)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quality_opening_px_per_unit: Option<f32>,
+    /// When `true`, render the `quality` control from its 3D atlas instead of the stock worn toggle.
+    #[serde(default)]
+    pub use_quality_sprite: bool,
+    /// Optional horizontal studio lighting gain `[left, right]` overriding the default left-to-right falloff.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub studio_light_x: Option<[f32; 2]>,
+    /// Live cable layers drawn over the bare face and under every control sprite.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub cables: Vec<CableSpec>,
+}
+
+/// A premultiplied RGBA cable layer and where its top-left pixel sits on the face.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct CableSpec {
+    pub id: String,
+    pub file: String,
+    pub origin: [i32; 2],
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -130,6 +152,9 @@ pub struct ControlSpec {
     pub across: Option<bool>,
     #[serde(default)]
     pub default: f32,
+    /// Calibrated light match for a shared sprite placed away from the control it was rendered at.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub light_gain: Option<f32>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -156,6 +181,8 @@ pub struct Panel3DAssets {
     pub manifest: Manifest,
     pub face: Pixmap,
     pub atlases: HashMap<String, Pixmap>,
+    /// One decoded layer per `manifest.cables` entry, in the same order.
+    pub cables: Vec<Pixmap>,
 }
 
 impl std::fmt::Debug for Panel3DAssets {
@@ -185,10 +212,20 @@ impl Panel3DAssets {
             let px = Pixmap::decode_png(&bytes).map_err(|e| format!("decode {}: {e}", sp.file))?;
             atlases.insert(key.clone(), px);
         }
+        let cables = manifest
+            .cables
+            .iter()
+            .map(|cable| {
+                let bytes = std::fs::read(dir.join(&cable.file))
+                    .map_err(|e| format!("read {}: {e}", cable.file))?;
+                Pixmap::decode_png(&bytes).map_err(|e| format!("decode {}: {e}", cable.file))
+            })
+            .collect::<Result<Vec<_>, String>>()?;
         Ok(Self {
             manifest,
             face,
             atlases,
+            cables,
         })
     }
 }
@@ -728,7 +765,11 @@ impl QualityOpening {
             .controls
             .iter()
             .find(|c| c.param == "quality")?;
-        let scale = f64::from(manifest.face.px_per_unit);
+        let scale = f64::from(
+            manifest
+                .quality_opening_px_per_unit
+                .unwrap_or(manifest.face.px_per_unit),
+        );
         Some(Self {
             painter: Renderer::for_parts(Skin::Worn, scale),
             control,
@@ -879,7 +920,8 @@ impl Panel3DRenderer {
             return;
         }
         let c = &self.assets.manifest.controls[idx];
-        if let Some(quality) = &mut self.quality
+        if !self.assets.manifest.use_quality_sprite
+            && let Some(quality) = &mut self.quality
             && quality.control == idx
             && let Some((x, y, px)) = quality.paint_switch(c.pos, val)
         {
@@ -901,11 +943,17 @@ impl Panel3DRenderer {
         let Some(atlas) = self.assets.atlases.get(&c.sprite) else {
             return;
         };
+        let face_w = self.assets.manifest.face.w as f32;
         let face_h = self.assets.manifest.face.h as f32;
-        let v = (c.pos[1] / face_h).clamp(0.0, 1.0);
+        let u = (c.pos[0] / face_w.max(1.0)).clamp(0.0, 1.0);
+        let v = (c.pos[1] / face_h.max(1.0)).clamp(0.0, 1.0);
         let [top, bottom] = self.sprite_falloff;
-        let gain = studio_light_gain(c.pos, self.assets.manifest.face.w as f32, face_h)
-            * (top + (bottom - top) * v);
+        let base_gain = if let Some([gl, gr]) = self.assets.manifest.studio_light_x {
+            gl + (gr - gl) * u
+        } else {
+            studio_light_gain(c.pos, face_w, face_h)
+        };
+        let gain = base_gain * (top + (bottom - top) * v) * c.light_gain.unwrap_or(1.0);
         let px = match c.kind.as_str() {
             "knob" => render_knob_smooth(atlas, sp, val, gain),
             "selector" => {
@@ -913,12 +961,18 @@ impl Panel3DRenderer {
                 let frame_idx = (val.clamp(0.0, 1.0) * (steps - 1) as f32).round() as u32;
                 extract_cell_lit(atlas, sp, frame_idx, gain)
             }
-            "rocker" => {
+            "rocker" | "button" => {
                 let frame_idx = u32::from(val >= 0.5);
                 extract_cell_lit(atlas, sp, frame_idx, gain)
             }
             "toggle" => {
                 let frame_idx = (val.clamp(0.0, 1.0) * 2.0).round() as u32;
+                extract_cell_lit(atlas, sp, frame_idx, gain)
+            }
+            // A wheel shows its nearest pre-rendered roll position and drags like a knob.
+            "meter" | "wheel" => {
+                let frames = sp.frames.max(1);
+                let frame_idx = (val.clamp(0.0, 1.0) * (frames - 1) as f32).round() as u32;
                 extract_cell_lit(atlas, sp, frame_idx, gain)
             }
             _ => extract_cell_lit(atlas, sp, 0, gain),
@@ -993,6 +1047,9 @@ impl Panel3DRenderer {
         let merged = merge_rects(dirty, 8);
         for &clip in &merged {
             restore_face_rect(&mut self.frame, &self.assets.face, clip);
+            for (spec, layer) in self.assets.manifest.cables.iter().zip(&self.assets.cables) {
+                composite_clipped(&mut self.frame, layer, spec.origin[0], spec.origin[1], clip);
+            }
             for cache in &self.caches {
                 if cache.rect.intersects(clip)
                     && let Some(px) = &cache.pixmap
@@ -1166,6 +1223,10 @@ pub struct DragController {
 impl DragController {
     pub fn hit_test(manifest: &Manifest, fx: f32, fy: f32) -> Option<usize> {
         for (i, c) in manifest.controls.iter().enumerate() {
+            if c.kind == "meter" {
+                // Indicators such as the OVERLOAD gauge are shown, never operated.
+                continue;
+            }
             let dx = fx - c.pos[0];
             let dy = fy - c.pos[1];
             let hit = if let Some(r) = c.hit_r {
@@ -1192,7 +1253,7 @@ impl DragController {
         let idx = Self::hit_test(manifest, fx, fy)?;
         let c = &manifest.controls[idx];
         match c.kind.as_str() {
-            "rocker" => {
+            "rocker" | "button" => {
                 state.values[idx] = if state.values[idx] >= 0.5 { 0.0 } else { 1.0 };
                 Some(idx)
             }
@@ -1292,7 +1353,7 @@ impl DragController {
             let step = if delta_steps > 0.0 { 1.0 } else { -1.0 };
             let cur = (state.values[idx] * n).round();
             state.values[idx] = (cur + step).clamp(0.0, n) / n;
-        } else if c.kind == "rocker" {
+        } else if matches!(c.kind.as_str(), "rocker" | "button") {
             state.values[idx] = if delta_steps > 0.0 { 1.0 } else { 0.0 };
         } else {
             let step = if shift { 0.004 } else { 0.025 };
@@ -1335,6 +1396,7 @@ mod tests {
                 colour: None,
                 across: None,
                 default: 0.4,
+                light_gain: None,
             }],
             lamps: vec![LampSpec {
                 id: "power".into(),
@@ -1348,6 +1410,10 @@ mod tests {
                 default_drive: 0.9,
             }],
             quality_opening: None,
+            use_quality_sprite: false,
+            quality_opening_px_per_unit: None,
+            studio_light_x: None,
+            cables: Vec::new(),
         }
     }
 

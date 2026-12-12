@@ -1,0 +1,270 @@
+{
+  "theme": "ca72-marble-run",
+  "atlas_count": 18,
+  "total_atlas_frames": 199,
+  "global_border_max_alpha": 0,
+  "face_luma_profile": {
+    "u_0.08": 222.41,
+    "u_0.25": 225.49,
+    "u_0.50": 226.56,
+    "u_0.75": 223.49,
+    "u_0.92": 218.7
+  },
+  "face_luma_span_pct": 3.47,
+  "single_light_seam_metrics": {
+    "full_frame": {
+      "pixels": 5218560,
+      "mae_srgb": 2.352,
+      "p95_srgb": 10.584,
+      "p99_srgb": 31.34
+    },
+    "control_silhouettes": {
+      "pixels": 435474,
+      "mae_srgb": 10.086,
+      "p95_srgb": 30.033,
+      "p99_srgb": 46.754
+    },
+    "shadow_penumbra_halos": {
+      "pixels": 247653,
+      "mae_srgb": 16.845,
+      "p95_srgb": 87.577,
+      "p99_srgb": 110.449
+    },
+    "open_faceplate": {
+      "pixels": 4535433,
+      "mae_srgb": 0.818,
+      "p95_srgb": 4.575,
+      "p99_srgb": 8.86
+    },
+    "adjacent_overlap_zones": {
+      "pixels": 61802,
+      "mae_srgb": 5.037,
+      "p95_srgb": 9.864,
+      "p99_srgb": 43.066
+    }
+  },
+  "static_backdrop_purity": {
+    "unlit_lamp_power_median_r": 159.0,
+    "unlit_lamp_overload_median_r": 177.0,
+    "empty_quality_glass_median_luma": 55.8,
+    "static_vs_ref_control_delta_srgb": 107.29
+  },
+  "atlases": {
+    "knob_std": {
+      "file": "knob-std-atlas.png",
+      "frames": 49,
+      "cell": [
+        208,
+        208
+      ],
+      "raw_border_max": 63,
+      "calibrated_border_max": 0,
+      "max_penumbra_alpha": 199,
+      "size_bytes": 896408
+    },
+    "knob_big": {
+      "file": "knob-big-atlas.png",
+      "frames": 49,
+      "cell": [
+        224,
+        224
+      ],
+      "raw_border_max": 27,
+      "calibrated_border_max": 0,
+      "max_penumbra_alpha": 199,
+      "size_bytes": 1015605
+    },
+    "knob_selector_6": {
+      "file": "knob-selector6-atlas.png",
+      "frames": 6,
+      "cell": [
+        208,
+        208
+      ],
+      "raw_border_max": 61,
+      "calibrated_border_max": 0,
+      "max_penumbra_alpha": 199,
+      "size_bytes": 109633
+    },
+    "knob_selector_4": {
+      "file": "knob-selector4-atlas.png",
+      "frames": 4,
+      "cell": [
+        208,
+        208
+      ],
+      "raw_border_max": 60,
+      "calibrated_border_max": 0,
+      "max_penumbra_alpha": 199,
+      "size_bytes": 76459
+    },
+    "knob_lower": {
+      "file": "knob-lower-atlas.png",
+      "frames": 49,
+      "cell": [
+        160,
+        160
+      ],
+      "raw_border_max": 34,
+      "calibrated_border_max": 0,
+      "max_penumbra_alpha": 199,
+      "size_bytes": 524050
+    },
+    "rocker_horiz": {
+      "file": "rocker-horiz-atlas.png",
+      "frames": 2,
+      "cell": [
+        208,
+        128
+      ],
+      "raw_border_max": 40,
+      "calibrated_border_max": 0,
+      "max_penumbra_alpha": 185,
+      "size_bytes": 26640
+    },
+    "rocker_vert": {
+      "file": "rocker-vert-atlas.png",
+      "frames": 2,
+      "cell": [
+        128,
+        208
+      ],
+      "raw_border_max": 35,
+      "calibrated_border_max": 0,
+      "max_penumbra_alpha": 199,
+      "size_bytes": 28028
+    },
+    "toggle_power": {
+      "file": "toggle-power-atlas.png",
+      "frames": 2,
+      "cell": [
+        120,
+        216
+      ],
+      "raw_border_max": 56,
+      "calibrated_border_max": 0,
+      "max_penumbra_alpha": 198,
+      "size_bytes": 23143
+    },
+    "toggle_quality": {
+      "file": "toggle-quality-atlas.png",
+      "frames": 3,
+      "cell": [
+        120,
+        168
+      ],
+      "raw_border_max": 42,
+      "calibrated_border_max": 0,
+      "max_penumbra_alpha": 198,
+      "size_bytes": 25678
+    },
+    "toggle_priority": {
+      "file": "toggle-priority-atlas.png",
+      "frames": 3,
+      "cell": [
+        136,
+        128
+      ],
+      "raw_border_max": 22,
+      "calibrated_border_max": 0,
+      "max_penumbra_alpha": 199,
+      "size_bytes": 22498
+    },
+    "button_upper": {
+      "file": "button-upper-atlas.png",
+      "frames": 3,
+      "cell": [
+        136,
+        96
+      ],
+      "raw_border_max": 40,
+      "calibrated_border_max": 0,
+      "max_penumbra_alpha": 199,
+      "size_bytes": 17518
+    },
+    "button_rail": {
+      "file": "button-rail-atlas.png",
+      "frames": 4,
+      "cell": [
+        192,
+        104
+      ],
+      "raw_border_max": 53,
+      "calibrated_border_max": 0,
+      "max_penumbra_alpha": 199,
+      "size_bytes": 33877
+    },
+    "button_octave": {
+      "file": "button-octave-atlas.png",
+      "frames": 2,
+      "cell": [
+        104,
+        88
+      ],
+      "raw_border_max": 58,
+      "calibrated_border_max": 0,
+      "max_penumbra_alpha": 194,
+      "size_bytes": 8725
+    },
+    "wheel_perf": {
+      "file": "wheel-perf-atlas.png",
+      "frames": 11,
+      "cell": [
+        192,
+        416
+      ],
+      "raw_border_max": 26,
+      "calibrated_border_max": 0,
+      "max_penumbra_alpha": 198,
+      "size_bytes": 416968
+    },
+    "key_white": {
+      "file": "key-white-atlas.png",
+      "frames": 2,
+      "cell": [
+        176,
+        784
+      ],
+      "raw_border_max": 100,
+      "calibrated_border_max": 0,
+      "max_penumbra_alpha": 199,
+      "size_bytes": 152438
+    },
+    "key_black": {
+      "file": "key-black-atlas.png",
+      "frames": 2,
+      "cell": [
+        128,
+        512
+      ],
+      "raw_border_max": 99,
+      "calibrated_border_max": 0,
+      "max_penumbra_alpha": 199,
+      "size_bytes": 69323
+    },
+    "lamp_jewel": {
+      "file": "lamp-jewel-atlas.png",
+      "frames": 4,
+      "cell": [
+        112,
+        112
+      ],
+      "raw_border_max": 64,
+      "calibrated_border_max": 0,
+      "max_penumbra_alpha": 199,
+      "size_bytes": 31472
+    },
+    "marble_catch": {
+      "file": "marble-catch-atlas.png",
+      "frames": 2,
+      "cell": [
+        192,
+        192
+      ],
+      "raw_border_max": 19,
+      "calibrated_border_max": 0,
+      "max_penumbra_alpha": 199,
+      "size_bytes": 44417
+    }
+  }
+}
