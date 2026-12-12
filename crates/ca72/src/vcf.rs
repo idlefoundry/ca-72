@@ -1048,7 +1048,7 @@ mod pair {
 
         /// Each lane `a`'s where `m` says, else `b`'s.
         #[inline(always)]
-        #[cfg_attr(target_arch = "x86_64", allow(dead_code))]
+        #[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), allow(dead_code))]
         pub(super) fn sel(m: [bool; 2], a: L, b: L) -> L {
             L([
                 if m[0] { a.0[0] } else { b.0[0] },
@@ -1082,23 +1082,29 @@ mod pair {
     }
 
     /// [`super::solve`] at 5 with reciprocals, a lane a voice: on x86-64 its SSE2 form
-    /// ([`sse2::solve5`]), elsewhere [`solve5_lanes`].
+    /// ([`sse2::solve5`]), on aarch64 its NEON form ([`neon::solve5`]), elsewhere
+    /// [`solve5_lanes`].
     #[inline(always)]
     pub(super) fn solve5(m: [[L; 5]; 5], r: [L; 5]) -> [L; 5] {
-        if let Some(x) = super::diagonal(m, r) {
-            return x;
+        #[cfg(target_arch = "aarch64")]
+        return neon::solve5_fast(m, r);
+        #[cfg(not(target_arch = "aarch64"))]
+        {
+            if let Some(x) = super::diagonal(m, r) {
+                return x;
+            }
+            #[cfg(target_arch = "x86_64")]
+            return sse2::solve5(m, r);
+            #[cfg(not(target_arch = "x86_64"))]
+            return solve5_lanes(m, r);
         }
-        #[cfg(target_arch = "x86_64")]
-        return sse2::solve5(m, r);
-        #[cfg(not(target_arch = "x86_64"))]
-        return solve5_lanes(m, r);
     }
 
     /// [`super::solve`] at 5 with reciprocals, a lane a voice, each lane's pivot searched
     /// and swapped by itself.
     #[cold]
     #[inline(never)]
-    #[cfg_attr(target_arch = "x86_64", allow(dead_code))]
+    #[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), allow(dead_code))]
     pub(super) fn solve5_lanes(mut m: [[L; 5]; 5], mut r: [L; 5]) -> [L; 5] {
         let mut inv = [L::s(0.0); 5];
         for col in 0..5 {
@@ -1297,6 +1303,270 @@ mod pair {
             back::<1>(&m, &r, &inv, &mut x);
             back::<0>(&m, &r, &inv, &mut x);
             x.map(l)
+        }
+    }
+
+    /// [`solve5_lanes`] in ARMv8 NEON's registers (aarch64's baseline, no more assumed):
+    /// each lane's pivot found by comparing both lanes at once and the rows swapped under
+    /// a bitwise mask, with separate IEEE-754 `vmulq_f64` + `vsubq_f64` (no FMA contraction)
+    /// so every operation matches [`solve5_lanes`] to the bit.
+    #[cfg(target_arch = "aarch64")]
+    #[allow(unsafe_code, clippy::needless_range_loop)]
+    pub(super) mod neon {
+        use super::L;
+        use core::arch::aarch64::*;
+
+        #[inline(always)]
+        fn v(x: L) -> float64x2_t {
+            // SAFETY: ARMv8 NEON is baseline on aarch64; `x.0` is an aligned `[f64; 2]`.
+            unsafe { vld1q_f64(x.0.as_ptr()) }
+        }
+
+        #[inline(always)]
+        fn l(x: float64x2_t) -> L {
+            let mut out = [0.0f64; 2];
+            // SAFETY: ARMv8 NEON is baseline on aarch64; `out` is a valid `[f64; 2]`.
+            unsafe { vst1q_f64(out.as_mut_ptr(), x) };
+            L(out)
+        }
+
+        /// Collapse a two-lane `uint64x2_t` mask (each lane `0` or `!0`) into one `u64`:
+        /// `0` when neither lane is set, `u64::MAX` when both are set, else one lane is set.
+        #[inline(always)]
+        fn mask(m: uint64x2_t) -> u64 {
+            // SAFETY: ARMv8 NEON is baseline on aarch64; no memory is touched.
+            unsafe { vget_lane_u64::<0>(vreinterpret_u64_u32(vmovn_u64(m))) }
+        }
+
+        /// `x` and `y` swapped in the lanes `m` sets.
+        #[inline(always)]
+        fn swap(x: &mut float64x2_t, y: &mut float64x2_t, m: uint64x2_t) {
+            // SAFETY: ARMv8 NEON is baseline on aarch64; no memory is touched.
+            unsafe {
+                let (a, b) = (*x, *y);
+                *x = vbslq_f64(m, b, a);
+                *y = vbslq_f64(m, a, b);
+            }
+        }
+
+        /// Fast diagonal elimination in NEON registers (matching [`super::super::diagonal`]):
+        /// checks live pivots, pivot dominance, and nonzero factors across both lanes in
+        /// NEON without scalar lane branches; returns `None` if either lane needs pivoting,
+        /// hits a tiny pivot, or skips a zero factor.
+        #[inline(always)]
+        fn diagonal(
+            mut m: [[float64x2_t; 5]; 5],
+            mut r: [float64x2_t; 5],
+        ) -> Option<[float64x2_t; 5]> {
+            #[inline(always)]
+            fn column<const C: usize>(
+                m: &mut [[float64x2_t; 5]; 5],
+                r: &mut [float64x2_t; 5],
+                ok: &mut uint64x2_t,
+            ) -> float64x2_t {
+                // SAFETY: ARMv8 NEON is baseline on aarch64; no memory is touched.
+                unsafe {
+                    let one = vdupq_n_f64(1.0);
+                    let zero = vdupq_n_f64(0.0);
+                    let floor = vdupq_n_f64(1e-300);
+                    let d = m[C][C];
+                    let ad = vabsq_f64(d);
+                    *ok = vandq_u64(*ok, vcgeq_f64(ad, floor));
+                    let inv = vdivq_f64(one, d);
+                    let pivot = m[C];
+                    let rc = r[C];
+                    for i in C + 1..5 {
+                        let e = m[i][C];
+                        let f = vmulq_f64(e, inv);
+                        let dom = vcleq_f64(vabsq_f64(e), ad);
+                        let nz = vbicq_u64(dom, vceqq_f64(f, zero));
+                        *ok = vandq_u64(*ok, nz);
+                        for c in C + 1..5 {
+                            m[i][c] = vsubq_f64(m[i][c], vmulq_f64(f, pivot[c]));
+                        }
+                        r[i] = vsubq_f64(r[i], vmulq_f64(f, rc));
+                    }
+                    inv
+                }
+            }
+
+            #[inline(always)]
+            fn back<const I: usize>(
+                m: &[[float64x2_t; 5]; 5],
+                r: &mut [float64x2_t; 5],
+                inv: float64x2_t,
+            ) {
+                // SAFETY: ARMv8 NEON is baseline on aarch64; no memory is touched.
+                unsafe {
+                    let mut s = r[I];
+                    for k in I + 1..5 {
+                        s = vsubq_f64(s, vmulq_f64(m[I][k], r[k]));
+                    }
+                    r[I] = vmulq_f64(s, inv);
+                }
+            }
+
+            // SAFETY: ARMv8 NEON is baseline on aarch64; no memory is touched.
+            let mut ok = unsafe { vdupq_n_u64(u64::MAX) };
+            let i0 = column::<0>(&mut m, &mut r, &mut ok);
+            let i1 = column::<1>(&mut m, &mut r, &mut ok);
+            let i2 = column::<2>(&mut m, &mut r, &mut ok);
+            let i3 = column::<3>(&mut m, &mut r, &mut ok);
+            let i4 = column::<4>(&mut m, &mut r, &mut ok);
+            if mask(ok) != u64::MAX {
+                return None;
+            }
+            back::<4>(&m, &mut r, i4);
+            back::<3>(&m, &mut r, i3);
+            back::<2>(&m, &mut r, i2);
+            back::<1>(&m, &mut r, i1);
+            back::<0>(&m, &mut r, i0);
+            Some(r)
+        }
+
+        /// One column's step of the pivoted elimination: its pivots, rows swapped, the rows
+        /// below it updated. Constant `COL` lets the compiler unroll every loop and keep the
+        /// matrix in NEON registers.
+        #[inline(always)]
+        fn column<const COL: usize>(
+            m: &mut [[float64x2_t; 5]; 5],
+            r: &mut [float64x2_t; 5],
+            inv: &mut [float64x2_t; 5],
+        ) {
+            // SAFETY: ARMv8 NEON is baseline on aarch64; no memory is touched.
+            unsafe {
+                let col_u = vdupq_n_u64(COL as u64);
+                // Each lane's pivot row (the first of the largest, as the scalar's `>` keeps):
+                // `vcgtq_f64` is false on ties and NaNs, so `vbslq_f64` keeps `best` verbatim.
+                let mut best = vabsq_f64(m[COL][COL]);
+                let mut at = col_u;
+                for i in COL + 1..5 {
+                    let a = vabsq_f64(m[i][COL]);
+                    let gt = vcgtq_f64(a, best);
+                    best = vbslq_f64(gt, a, best);
+                    at = vbslq_u64(gt, vdupq_n_u64(i as u64), at);
+                }
+                if mask(vceqq_u64(at, col_u)) != u64::MAX {
+                    for i in COL + 1..5 {
+                        let e = vceqq_u64(at, vdupq_n_u64(i as u64));
+                        if mask(e) != 0 {
+                            // (Columns before `COL` are read no more.)
+                            for c in COL..5 {
+                                let (mut x, mut y) = (m[COL][c], m[i][c]);
+                                swap(&mut x, &mut y, e);
+                                (m[COL][c], m[i][c]) = (x, y);
+                            }
+                            let (mut x, mut y) = (r[COL], r[i]);
+                            swap(&mut x, &mut y, e);
+                            (r[COL], r[i]) = (x, y);
+                        }
+                    }
+                }
+                let d = m[COL][COL];
+                let live = vcgeq_f64(vabsq_f64(d), vdupq_n_f64(1e-300));
+                inv[COL] = vreinterpretq_f64_u64(vandq_u64(
+                    live,
+                    vreinterpretq_u64_f64(vdivq_f64(vdupq_n_f64(1.0), d)),
+                ));
+                let zero = vdupq_n_f64(0.0);
+                let pivot = m[COL];
+                let rc = r[COL];
+                for i in COL + 1..5 {
+                    let f = vmulq_f64(m[i][COL], inv[COL]);
+                    let go = vbicq_u64(live, vceqq_f64(f, zero));
+                    // (Column `COL` itself is read no more below the pivot.)
+                    match mask(go) {
+                        u64::MAX => {
+                            for c in COL + 1..5 {
+                                m[i][c] = vsubq_f64(m[i][c], vmulq_f64(f, pivot[c]));
+                            }
+                            r[i] = vsubq_f64(r[i], vmulq_f64(f, rc));
+                        }
+                        0 => {}
+                        _ => {
+                            for c in COL + 1..5 {
+                                let n = vsubq_f64(m[i][c], vmulq_f64(f, pivot[c]));
+                                m[i][c] = vbslq_f64(go, n, m[i][c]);
+                            }
+                            r[i] = vbslq_f64(go, vsubq_f64(r[i], vmulq_f64(f, rc)), r[i]);
+                        }
+                    }
+                }
+            }
+        }
+
+        /// Back substitution's row `I`.
+        #[inline(always)]
+        fn back<const I: usize>(
+            m: &[[float64x2_t; 5]; 5],
+            r: &[float64x2_t; 5],
+            inv: &[float64x2_t; 5],
+            x: &mut [float64x2_t; 5],
+        ) {
+            // SAFETY: ARMv8 NEON is baseline on aarch64; no memory is touched.
+            unsafe {
+                let mut s = r[I];
+                for k in I + 1..5 {
+                    s = vsubq_f64(s, vmulq_f64(m[I][k], x[k]));
+                }
+                let z = vcltq_f64(vabsq_f64(m[I][I]), vdupq_n_f64(1e-300));
+                x[I] = vreinterpretq_f64_u64(vbicq_u64(
+                    vreinterpretq_u64_f64(vmulq_f64(s, inv[I])),
+                    z,
+                ));
+            }
+        }
+
+        /// Full pivoted NEON 5 by 5 elimination on already-loaded NEON vectors.
+        #[inline(always)]
+        fn solve5_pivoted(
+            mut m: [[float64x2_t; 5]; 5],
+            mut r: [float64x2_t; 5],
+        ) -> [float64x2_t; 5] {
+            // SAFETY: ARMv8 NEON is baseline on aarch64; no memory is touched.
+            let zero = unsafe { vdupq_n_f64(0.0) };
+            let mut inv = [zero; 5];
+            column::<0>(&mut m, &mut r, &mut inv);
+            column::<1>(&mut m, &mut r, &mut inv);
+            column::<2>(&mut m, &mut r, &mut inv);
+            column::<3>(&mut m, &mut r, &mut inv);
+            column::<4>(&mut m, &mut r, &mut inv);
+            let mut x = [zero; 5];
+            back::<4>(&m, &r, &inv, &mut x);
+            back::<3>(&m, &r, &inv, &mut x);
+            back::<2>(&m, &r, &inv, &mut x);
+            back::<1>(&m, &r, &inv, &mut x);
+            back::<0>(&m, &r, &inv, &mut x);
+            x
+        }
+
+        #[cold]
+        #[inline(never)]
+        fn solve5_pivoted_fallback(
+            m: &[[float64x2_t; 5]; 5],
+            r: &[float64x2_t; 5],
+        ) -> [float64x2_t; 5] {
+            solve5_pivoted(*m, *r)
+        }
+
+        /// Full pivoted NEON 5 by 5 elimination, matching [`super::solve5_lanes`] to the bit.
+        #[inline(always)]
+        #[cfg_attr(not(test), allow(dead_code))]
+        pub(in super::super) fn solve5(m: [[L; 5]; 5], r: [L; 5]) -> [L; 5] {
+            let m = m.map(|row| row.map(v));
+            let r = r.map(v);
+            solve5_pivoted(m, r).map(l)
+        }
+
+        /// NEON diagonal fast path with NEON pivoted fallback.
+        #[inline(always)]
+        pub(in super::super) fn solve5_fast(m: [[L; 5]; 5], r: [L; 5]) -> [L; 5] {
+            let m = m.map(|row| row.map(v));
+            let r = r.map(v);
+            if let Some(x) = diagonal(m, r) {
+                return x.map(l);
+            }
+            solve5_pivoted_fallback(&m, &r).map(l)
         }
     }
 }
@@ -2530,10 +2800,15 @@ mod pair_tests {
             let m: [[L; 5]; 5] =
                 std::array::from_fn(|i| std::array::from_fn(|k| L([ms[0][i][k], ms[1][i][k]])));
             let r: [L; 5] = std::array::from_fn(|i| L([rs[0][i], rs[1][i]]));
-            let forms = [pair::solve5_lanes(m, r), pair::solve5(m, r)];
+            let forms: &[[L; 5]] = &[
+                pair::solve5_lanes(m, r),
+                pair::solve5(m, r),
+                #[cfg(target_arch = "aarch64")]
+                pair::neon::solve5(m, r),
+            ];
             for (lane, (ml, rl)) in ms.iter().zip(&rs).enumerate() {
                 let one = solve::<5, true>(*ml, *rl);
-                for x in &forms {
+                for x in forms {
                     for i in 0..5 {
                         // (A NaN's bits are its own; what matters is that both are NaN.)
                         let (a, b) = (one[i], x[i].0[lane]);
@@ -2545,6 +2820,272 @@ mod pair_tests {
                 }
             }
         }
+    }
+
+    #[cfg(target_arch = "aarch64")]
+    fn check_solve5_bit_exact(a: [L; 5], b: [L; 5]) -> Result<f64, String> {
+        let mut max_abs_diff = 0.0f64;
+        for i in 0..5 {
+            for lane in 0..2 {
+                let (va, vb) = (a[i].0[lane], b[i].0[lane]);
+                if va.is_nan() && vb.is_nan() {
+                    continue;
+                }
+                if va.to_bits() != vb.to_bits() {
+                    return Err(format!(
+                        "row {i} lane {lane}: {va:e} (0x{:016x}) != {vb:e} (0x{:016x})",
+                        va.to_bits(),
+                        vb.to_bits()
+                    ));
+                }
+                let diff = (va - vb).abs();
+                if diff > max_abs_diff {
+                    max_abs_diff = diff;
+                }
+            }
+        }
+        Ok(max_abs_diff)
+    }
+
+    /// Differential bit-exact verification of `pair::neon::solve5` and `pair::solve5`
+    /// against `pair::solve5_lanes` across asymmetric pivot permutations, ill-conditioned
+    /// and pivot-floor boundary matrices, signed zeros, NaNs/infinities, extreme filter
+    /// Jacobians, plus a 1-LSB negative control.
+    #[cfg(target_arch = "aarch64")]
+    #[test]
+    fn neon_solve5_bit_exact_differential_and_negative_control() {
+        let mut g = Rng(0x5EED_CAFE_u64);
+        let mut max_diff = 0.0f64;
+
+        // 1. Asymmetric row-swap permutations: lane 0 and lane 1 pick different pivot rows.
+        for p0 in 0..5 {
+            for p1 in 0..5 {
+                let mut m = [[L::s(0.0); 5]; 5];
+                let mut r = [L::s(0.0); 5];
+                for row in &mut m {
+                    for cell in row {
+                        *cell = L([g.unit() * 0.25, g.unit() * 0.25]);
+                    }
+                }
+                for val in &mut r {
+                    *val = L([g.unit(), g.unit()]);
+                }
+                for col in 0..5 {
+                    m[(col + p0) % 5][col].0[0] = 8.0 + col as f64;
+                    m[(col + p1) % 5][col].0[1] = -9.0 - col as f64;
+                }
+                let reference = pair::solve5_lanes(m, r);
+                for cand in [pair::neon::solve5(m, r), pair::solve5(m, r)] {
+                    let d = check_solve5_bit_exact(reference, cand)
+                        .expect("asymmetric pivot parity failed");
+                    max_diff = max_diff.max(d);
+                }
+            }
+        }
+
+        // 2. Pivot-floor boundary, ill-conditioned, signed-zero, and non-finite edge cases.
+        let special = [
+            0.0,
+            -0.0,
+            0.999e-300,
+            1.0e-300,
+            1.001e-300,
+            -1.0e-300,
+            1e-150,
+            1e150,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            f64::NAN,
+            1.0,
+            -1.0,
+            0.5,
+        ];
+        for n in 0..10_000 {
+            let m: [[L; 5]; 5] = std::array::from_fn(|_| {
+                std::array::from_fn(|_| {
+                    let a = special[(g.next() as usize) % special.len()];
+                    let b = if g.next().is_multiple_of(3) {
+                        special[(g.next() as usize) % special.len()]
+                    } else {
+                        g.entry()
+                    };
+                    L([a, b])
+                })
+            });
+            let r: [L; 5] = std::array::from_fn(|_| {
+                L([special[(g.next() as usize) % special.len()], g.entry()])
+            });
+            let reference = pair::solve5_lanes(m, r);
+            for cand in [pair::neon::solve5(m, r), pair::solve5(m, r)] {
+                let d = check_solve5_bit_exact(reference, cand)
+                    .unwrap_or_else(|e| panic!("special case {n}: {e}"));
+                max_diff = max_diff.max(d);
+            }
+        }
+
+        // 3. Extreme filter Jacobians (swept cutoff, emphasis 0..1, heavily driven input).
+        let mut va = Vcf::new(48_000.0, 4);
+        va.circuit = crate::filter_cal::CALIBRATED.circuit();
+        va.prepare(4);
+        va.set_quality(crate::voice::Quality::Potato);
+        let mut vb = Vcf::new(48_000.0, 4);
+        vb.circuit = crate::filter_cal::CALIBRATED.circuit();
+        vb.prepare(4);
+        vb.set_quality(crate::voice::Quality::HighFidelity);
+        let saw_diagonal_miss = std::cell::Cell::new(0usize);
+        for k in 0..2_000 {
+            let t = k as f64 / 48_000.0;
+            let tau = std::f64::consts::TAU;
+            let drive_a = if k % 4 == 0 { 5e-3 } else { 40e-6 } * (t * 220.0 * tau).sin();
+            let drive_b = if k % 3 == 0 { 8e-3 } else { 60e-6 } * (t * 330.0 * tau).cos();
+            va.circuit.r73_pos = (k % 101) as f64 / 100.0;
+            vb.circuit.r73_pos = 1.0 - (k % 97) as f64 / 96.0;
+            va.tick(drive_a, 3e-5, 1e-6 * 2f64.powf(8.0 * (t * 5.0).sin().abs()));
+            vb.tick(drive_b, 3e-5, 5e-6 * 2f64.powf(6.0 * (t * 7.0).cos().abs()));
+            let r_a = std::array::from_fn::<f64, STATES, _>(|_| g.unit() * 1e-3);
+            let r_b = std::array::from_fn::<f64, STATES, _>(|_| g.unit() * 1e-3);
+            let reference = solve_loop_pair_by(
+                [&va.jac, &vb.jac],
+                [0.5 * va.h, 0.5 * vb.h],
+                [&r_a, &r_b],
+                |m, b| {
+                    if diagonal(m, b).is_none() {
+                        saw_diagonal_miss.set(saw_diagonal_miss.get() + 1);
+                    }
+                    pair::solve5_lanes(m, b)
+                },
+            );
+            let cand_fast =
+                solve_loop_pair([&va.jac, &vb.jac], [0.5 * va.h, 0.5 * vb.h], [&r_a, &r_b]);
+            let cand_pivoted = solve_loop_pair_by(
+                [&va.jac, &vb.jac],
+                [0.5 * va.h, 0.5 * vb.h],
+                [&r_a, &r_b],
+                pair::neon::solve5,
+            );
+            for lane in 0..2 {
+                for i in 0..STATES {
+                    assert_eq!(reference[lane][i].to_bits(), cand_fast[lane][i].to_bits());
+                    assert_eq!(
+                        reference[lane][i].to_bits(),
+                        cand_pivoted[lane][i].to_bits()
+                    );
+                }
+            }
+        }
+        assert!(
+            saw_diagonal_miss.get() > 0,
+            "extreme filter sweep should exercise pivoted fallback"
+        );
+        assert_eq!(max_diff, 0.0);
+
+        // 4. 1-LSB negative control: flipping a single LSB must fail the comparator.
+        let mut m = [[L::s(0.125); 5]; 5];
+        for (i, row) in m.iter_mut().enumerate() {
+            row[i] = L([2.0, 2.5]);
+        }
+        let r = [
+            L([1.0, -0.5]),
+            L([-2.0, 1.5]),
+            L([0.75, -1.25]),
+            L([3.0, 0.25]),
+            L([-1.5, 2.0]),
+        ];
+        let reference = pair::solve5_lanes(m, r);
+        let mut perturbed = pair::neon::solve5(m, r);
+        assert_eq!(check_solve5_bit_exact(reference, perturbed), Ok(0.0));
+        perturbed[2].0[1] = f64::from_bits(perturbed[2].0[1].to_bits() ^ 1);
+        assert!(
+            check_solve5_bit_exact(reference, perturbed).is_err(),
+            "1-LSB negative control must detect a single flipped LSB"
+        );
+    }
+
+    /// Direct 5x5 solver microbenchmark comparing `solve5_lanes`, `neon::solve5`, and
+    /// `pair::solve5` on both diagonally dominant and pivoted/sparse matrices.
+    /// `cargo test --release -p ca72 --lib neon_solve5_timing -- --ignored --nocapture`.
+    #[cfg(target_arch = "aarch64")]
+    #[test]
+    #[ignore = "prints timings"]
+    fn neon_solve5_timing() {
+        let mut g = Rng(98765);
+        let n = 4096;
+        let mut diag_m = Vec::with_capacity(n);
+        let mut diag_r = Vec::with_capacity(n);
+        let mut piv_m = Vec::with_capacity(n);
+        let mut piv_r = Vec::with_capacity(n);
+        for k in 0..n {
+            let mut dm = [[L::s(0.0); 5]; 5];
+            let mut pm = [[L::s(0.0); 5]; 5];
+            for i in 0..5 {
+                for c in 0..5 {
+                    let a = g.unit() * 0.2;
+                    let b = g.unit() * 0.2;
+                    dm[i][c] = L([a, b]);
+                    pm[i][c] = L([a, b]);
+                }
+                dm[i][i] = L([4.0 + g.unit(), 4.0 + g.unit()]);
+                pm[(i + (k % 4) + 1) % 5][i].0[0] = 6.0 + g.unit();
+                pm[(i + ((k + 2) % 4) + 1) % 5][i].0[1] = -6.0 + g.unit();
+            }
+            let r: [L; 5] = std::array::from_fn(|_| L([g.unit(), g.unit()]));
+            assert!(diagonal(dm, r).is_some());
+            assert!(diagonal(pm, r).is_none());
+            diag_m.push(dm);
+            diag_r.push(r);
+            piv_m.push(pm);
+            piv_r.push(r);
+        }
+        #[inline(never)]
+        fn run_lanes(m: [[L; 5]; 5], r: [L; 5]) -> [L; 5] {
+            pair::solve5_lanes(m, r)
+        }
+        #[inline(never)]
+        fn run_neon_pivoted(m: [[L; 5]; 5], r: [L; 5]) -> [L; 5] {
+            pair::neon::solve5(m, r)
+        }
+        #[inline(never)]
+        fn run_shipped(m: [[L; 5]; 5], r: [L; 5]) -> [L; 5] {
+            pair::solve5(m, r)
+        }
+        let passes = 200;
+        let total = (passes * n) as f64;
+        let mut sink = 0.0;
+        let mut bench = |label: &str,
+                         ms: &[[[L; 5]; 5]],
+                         rs: &[[L; 5]],
+                         f: fn([[L; 5]; 5], [L; 5]) -> [L; 5]| {
+            let mut samples = [0.0f64; 9];
+            for s in &mut samples {
+                let t = std::time::Instant::now();
+                for _ in 0..passes {
+                    for (m, r) in ms.iter().zip(rs) {
+                        let x = f(std::hint::black_box(*m), std::hint::black_box(*r));
+                        sink += x[0].0[0] + x[0].0[1];
+                    }
+                }
+                *s = t.elapsed().as_secs_f64() * 1e9 / total;
+            }
+            samples.sort_by(f64::total_cmp);
+            println!(
+                "{label}: median {:.2} ns/pair (min {:.2}, p95 {:.2})",
+                samples[4], samples[0], samples[8]
+            );
+            samples[4]
+        };
+        let dl = bench("diag   solve5_lanes", &diag_m, &diag_r, run_lanes);
+        let dn = bench("diag   neon::solve5", &diag_m, &diag_r, run_neon_pivoted);
+        let ds = bench("diag   pair::solve5", &diag_m, &diag_r, run_shipped);
+        let pl = bench("pivot  solve5_lanes", &piv_m, &piv_r, run_lanes);
+        let pn = bench("pivot  neon::solve5", &piv_m, &piv_r, run_neon_pivoted);
+        let ps = bench("pivot  pair::solve5", &piv_m, &piv_r, run_shipped);
+        println!(
+            "speedups: diag(lanes/shipped)={:.2}x diag(lanes/neon)={:.2}x pivot(lanes/shipped)={:.2}x pivot(lanes/neon)={:.2}x (sink={sink:.1e})",
+            dl / ds,
+            dl / dn,
+            pl / ps,
+            pl / pn
+        );
     }
 
     /// The loop's elimination alone: the scalar's twice against each paired form once, on
@@ -2584,6 +3125,15 @@ mod pair_tests {
             r: [&[f64; STATES]; 2],
         ) -> [[f64; STATES]; 2] {
             solve_loop_pair_by(j, hh, r, pair::solve5)
+        }
+        #[cfg(target_arch = "aarch64")]
+        #[inline(never)]
+        fn neon_pivoted(
+            j: [&[[f64; STATES]; STATES]; 2],
+            hh: [f64; 2],
+            r: [&[f64; STATES]; 2],
+        ) -> [[f64; STATES]; 2] {
+            solve_loop_pair_by(j, hh, r, pair::neon::solve5)
         }
         #[inline(never)]
         fn scalar(j: &[[f64; STATES]; STATES], hh: f64, r: &[f64; STATES]) -> [f64; STATES] {
@@ -2634,6 +3184,12 @@ mod pair_tests {
         let b = time("paired, as shipped on this target (solve5)", &|k| {
             let (j, r) = pick(k);
             let x = shipped(j, [hh; 2], r);
+            x[0][0] + x[1][0]
+        });
+        #[cfg(target_arch = "aarch64")]
+        let _c = time("paired, NEON pivoted directly (neon::solve5)", &|k| {
+            let (j, r) = pick(k);
+            let x = neon_pivoted(j, [hh; 2], r);
             x[0][0] + x[1][0]
         });
         println!(
