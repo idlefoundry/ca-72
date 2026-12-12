@@ -49,15 +49,11 @@ impl GlowScratch {
 
     fn put_cov(&mut self, mut buf: Vec<f32>, w: usize, dirty: Option<[usize; 4]>) {
         if buf.capacity() <= MAX_POOLED_FLOATS && self.cov_pool.len() < MAX_POOLED_COV_BUFS {
-            match dirty {
-                Some([x0, y0, x1, y1]) if x0 < x1 && y0 < y1 && w > 0 => {
-                    for y in y0..y1 {
-                        let off = y * w;
-                        buf[off + x0..off + x1].fill(0.0);
-                    }
+            if let Some([x0, y0, x1, y1]) = dirty {
+                for y in y0..y1 {
+                    let off = y * w;
+                    buf[off + x0..off + x1].fill(0.0);
                 }
-                Some(_) => {}
-                None => buf.fill(0.0),
             }
             self.cov_pool.push(buf);
         }
@@ -104,11 +100,11 @@ fn round_clamped_u8(v: f32) -> u8 {
 
 /// A coverage mask `w` by `h` pixels.
 pub(crate) struct Coverage {
-    pub(crate) w: usize,
-    pub(crate) h: usize,
-    pub(crate) a: Vec<f32>,
-    /// Conservative non-zero bounding box `[x0, y0, x1, y1]` when written via `stroke`/`disc`;
-    /// `None` if `a` may have been mutated directly.
+    w: usize,
+    h: usize,
+    a: Vec<f32>,
+    /// None means every sample is zero. Otherwise all writes, including blur
+    /// residue, lie inside this half-open rectangle, which is cleared on drop.
     dirty: Option<[usize; 4]>,
 }
 
@@ -155,6 +151,15 @@ impl Coverage {
         });
     }
 
+    /// Register the write before exposing only the affected samples.
+    fn rows_mut(&mut self, rect: [usize; 4]) -> impl Iterator<Item = &mut [f32]> {
+        self.record_dirty(rect);
+        let [x0, y0, x1, y1] = rect;
+        self.a[y0 * self.w..y1 * self.w]
+            .chunks_exact_mut(self.w)
+            .map(move |row| &mut row[x0..x1])
+    }
+
     fn padded_rect(&self, left: f32, top: f32, right: f32, bottom: f32, pad: f32) -> [usize; 4] {
         let x0 = ((left - pad).floor() as i32).clamp(0, self.w as i32) as usize;
         let y0 = ((top - pad).floor() as i32).clamp(0, self.h as i32) as usize;
@@ -172,7 +177,6 @@ impl Coverage {
         let b = path.bounds();
         let rect = self.padded_rect(b.left(), b.top(), b.right(), b.bottom(), width * 0.5 + 3.0);
         if rect[0] >= rect[2] || rect[1] >= rect[3] {
-            self.record_dirty(rect);
             return;
         }
         let stroke = Stroke {
@@ -196,7 +200,6 @@ impl Coverage {
                 scratch.raster_dirty = [0; 4];
             }
         });
-        self.record_dirty(rect);
     }
 
     /// A disc of radius `r` about (`x`, `y`) filled into it, at `alpha`.
@@ -208,7 +211,6 @@ impl Coverage {
         let rad = r.max(0.1);
         let rect = self.padded_rect(x - rad, y - rad, x + rad, y + rad, 3.0);
         if rect[0] >= rect[2] || rect[1] >= rect[3] {
-            self.record_dirty(rect);
             return;
         }
         let Some(path) = PathBuilder::from_circle(x, y, rad) else {
@@ -235,7 +237,6 @@ impl Coverage {
                 scratch.raster_dirty = [0; 4];
             }
         });
-        self.record_dirty(rect);
     }
 
     fn add_pixmap_alpha_rect(&mut self, rgba: &[u8], alpha: f32, [x0, y0, x1, y1]: [usize; 4]) {
@@ -245,9 +246,8 @@ impl Coverage {
         for (i, slot) in lut.iter_mut().enumerate() {
             *slot = f32::from(i as u8) / 255.0 * alpha;
         }
-        for y in y0..y1 {
+        for (y, dst_row) in (y0..y1).zip(self.rows_mut([x0, y0, x1, y1])) {
             let off = y * w;
-            let dst_row = &mut self.a[off + x0..off + x1];
             let src_row = &pixels[off + x0..off + x1];
             let (d_chunks, d_rem) = dst_row.as_chunks_mut::<4>();
             let (s_chunks, s_rem) = src_row.as_chunks::<4>();
@@ -280,24 +280,21 @@ impl Coverage {
         let r = (((12.0 * sigma * sigma / 3.0 + 1.0).sqrt() - 1.0) / 2.0)
             .round()
             .max(1.0) as usize;
-        let (w, h) = (self.w, self.h);
-        let rect = match self.dirty {
-            Some([x0, y0, x1, y1]) => {
-                if x0 >= x1 || y0 >= y1 {
-                    return;
-                }
-                let spread = 3 * r;
-                let expanded = [
-                    x0.saturating_sub(spread),
-                    y0.saturating_sub(spread),
-                    (x1 + spread).min(w),
-                    (y1 + spread).min(h),
-                ];
-                self.dirty = Some(expanded);
-                expanded
-            }
-            None => [0, 0, w, h],
+        let Some([x0, y0, _, _]) = self.dirty else {
+            return;
         };
+        // Leading zeros can be skipped beyond the three kernels' reach.
+        // Sliding sums may retain rounding residue all the way to the right
+        // and bottom edges. Later passes read that residue back into the glow.
+        let spread = 3 * r;
+        let w = self.w;
+        let rect = [
+            x0.saturating_sub(spread),
+            y0.saturating_sub(spread),
+            w,
+            self.h,
+        ];
+        self.dirty = Some(rect);
         let rw = rect[2] - rect[0];
         let rh = rect[3] - rect[1];
         let tmp_len = rw * rh;
@@ -333,10 +330,9 @@ impl Coverage {
         if opacity <= 0.0 {
             return;
         }
-        let [rx0, ry0, rx1, ry1] = self.dirty.unwrap_or([0, 0, self.w, self.h]);
-        if rx0 >= rx1 || ry0 >= ry1 {
+        let Some([rx0, ry0, rx1, ry1]) = self.dirty else {
             return;
-        }
+        };
         let (dw, dh) = (dst.width() as i32, dst.height() as i32);
         let x0 = (-at.0).max(rx0 as i32);
         let x1 = (dw - at.0).min(rx1 as i32);
@@ -689,7 +685,7 @@ mod tests {
     #[test]
     fn the_blur_keeps_the_light_and_amber_is_the_mock_ups() {
         let mut c = Coverage::new(41, 41);
-        c.a[20 * 41 + 20] = 1.0;
+        c.rows_mut([20, 20, 21, 21]).next().unwrap()[0] = 1.0;
         c.blur(3.0);
         let sum: f32 = c.a.iter().sum();
         assert!((sum - 1.0).abs() < 0.03, "{sum}");
@@ -697,6 +693,36 @@ mod tests {
         let p = Phosphor::of([0xff, 0xb0, 0x20]);
         assert_eq!(p.bloom, [0xff, 0xb0, 0x20]);
         assert!(p.core[1] > 0xe0 && p.halo[1] < 0x80);
+    }
+
+    #[test]
+    fn pooled_coverage_clears_disjoint_writes_and_blur_residue() {
+        let mut mask = Coverage::new(64, 48);
+        mask.rows_mut([2, 3, 3, 4]).next().unwrap()[0] = 1.0;
+        mask.disc((44.0, 29.0), 5.0, 0.7);
+        mask.blur(2.2);
+        assert!(mask.a[3 * 64 + 2] > 0.0);
+        drop(mask);
+        let reused = Coverage::new(64, 48);
+        assert!(reused.dirty.is_none());
+        assert!(reused.a.iter().all(|&v| v == 0.0));
+    }
+
+    #[test]
+    fn cropped_blur_matches_full_mask_at_a_tint_rounding_boundary() {
+        let mut cropped = Coverage::new(81, 55);
+        let mut full = Coverage::new(81, 55);
+        full.record_dirty([0, 0, 81, 55]);
+        for mask in [&mut cropped, &mut full] {
+            mask.disc((6.1160917, 9.659966), 9.293255, 0.45107985);
+            mask.blur(8.378049);
+        }
+        let mut a = Pixmap::new(81, 55).unwrap();
+        let mut b = a.clone();
+        cropped.tint(&mut a, [55, 15, 205], 0.92863697, (0, 0));
+        full.tint(&mut b, [55, 15, 205], 0.92863697, (0, 0));
+        assert!(a.data() == b.data());
+        assert!(cropped.a == full.a);
     }
 
     #[test]

@@ -969,7 +969,8 @@ pub(crate) fn render_lamp_with_radius(
             if r2 >= max_r2 {
                 continue;
             }
-            let r = r2.sqrt();
+            // The distance and fractional power affect rounding at sRGB thresholds.
+            let r = dx.hypot(dy);
             if r >= max_r {
                 continue;
             }
@@ -984,8 +985,7 @@ pub(crate) fn render_lamp_with_radius(
             if r > bez_r + 1.0 {
                 // Fast path (~85% of lamp area): outer grazing spill only (bez_out == 1.0).
                 let d = r - bez_r;
-                let q = d / sigma;
-                let inv_sq = 1.0 / (1.0 + q * q * q.sqrt().sqrt());
+                let inv_sq = 1.0 / (1.0 + (d / sigma).powf(2.25));
                 let outer_fade = 1.0 - smoothstep_f32(max_r * 0.72, max_r, r);
                 let steel_mod = (0.35 + 1.15 * base_luma.min(0.18))
                     * (1.0 - 0.55 * smoothstep_f32(0.25, 0.70, base_luma));
@@ -1035,8 +1035,7 @@ pub(crate) fn render_lamp_with_radius(
                     // 3. Panel grazing spill: tight inverse-square (1 / (1 + (d/sigma)^2.25)) * b^1.65
                     //    modulated by underlying steel luminance so white silkscreen stays crisp!
                     let d = (r - bez_r).max(0.0);
-                    let q = d / sigma;
-                    let inv_sq = 1.0 / (1.0 + q * q * q.sqrt().sqrt());
+                    let inv_sq = 1.0 / (1.0 + (d / sigma).powf(2.25));
                     let outer_fade = 1.0 - smoothstep_f32(max_r * 0.72, max_r, r);
                     let bez_out = smoothstep_f32(bez_r - 0.8, bez_r + 1.0, r);
                     // Modulate gently by steel luminance, clamping bright silkscreen spill
@@ -1976,6 +1975,52 @@ mod tests {
         ctl.begin_drag(&m, &mut s, 800.0, 350.0);
         ctl.end_drag(&m, &mut s);
         assert_ne!(s.values[0], before, "single click must cycle selector");
+    }
+
+    #[test]
+    fn lamp_spill_matches_the_linear_light_formula_across_1001_drives() {
+        // A patch starting at the bezel samples both spill paths. A fractional
+        // center exposes distance rounding that can change the final byte.
+        let mut lamp = test_manifest().lamps.remove(0);
+        lamp.pos = [3654.61 - 3584.0, 656.65 - 680.0];
+        lamp.bezel_outer_r = 23.62;
+        lamp.dome_r = 15.94;
+        let mut frame = Pixmap::new(96, 40).unwrap();
+        let clip = FaceRect {
+            x0: 0,
+            y0: 0,
+            x1: 96,
+            y1: 40,
+        };
+        let base = [37, 40, 42].map(srgb_to_lin_exact);
+        let luma = 0.2126 * base[0] + 0.7152 * base[1] + 0.0722 * base[2];
+        let steel =
+            (0.35 + 1.15 * luma.min(0.18)) * (1.0 - 0.55 * smoothstep_f32(0.25, 0.70, luma));
+        let bezel = lamp.bezel_outer_r;
+        let reach = bezel * 3.8;
+        let sigma = lamp.dome_r * 1.15;
+        for step in 0..=1000 {
+            let drive = step as f32 / 1000.0;
+            frame.fill(resvg::tiny_skia::Color::from_rgba8(37, 40, 42, 255));
+            render_lamp_linear(&mut frame, &lamp, drive, clip);
+            for (i, pixel) in frame.pixels().iter().enumerate() {
+                let dx = (i % 96) as f32 + 0.5 - lamp.pos[0];
+                let dy = (i / 96) as f32 + 0.5 - lamp.pos[1];
+                let r = dx.hypot(dy);
+                let d = (r - bezel).max(0.0);
+                let falloff = 1.0 / (1.0 + (d / sigma).powf(2.25));
+                let fade = 1.0 - smoothstep_f32(reach * 0.72, reach, r);
+                let outside = smoothstep_f32(bezel - 0.8, bezel + 1.0, r);
+                let spill = falloff * fade * outside * 0.28 * drive.powf(1.65) * steel;
+                // The red channel of the test lamp is at full intensity.
+                let expected = if drive <= 0.004 {
+                    37
+                } else {
+                    lin_to_srgb_exact(filmic_rolloff(base[0] + spill))
+                };
+                assert_eq!(pixel.red(), expected, "drive={drive}, pixel={i}");
+            }
+        }
     }
 
     #[test]
