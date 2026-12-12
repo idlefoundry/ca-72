@@ -1176,6 +1176,25 @@ pub fn strip_printed(layout: &Layout, arrangement: &Arrangement) -> String {
     s.0
 }
 
+/// The native lower strip and the extra filter selectors beneath the orrery.
+pub(crate) fn orrery_background(layout: &Layout, arrangement: &Arrangement) -> String {
+    let mut s = Svg(crate::orrery::rail(), layout.lettering);
+    strip_face(&mut s);
+    column(&mut s, Ink::Print);
+    strip_print(&mut s, layout, arrangement);
+    grip(&mut s);
+    put!(s, "<g transform='translate(0 {})'>", N(TOP));
+    for c in &arrangement.controls {
+        if let Kind::Selector(set) = c.kind
+            && matches!(c.param, "filter_mode" | "filter_poles")
+        {
+            selector_marks(&mut s, c, set, layout);
+        }
+    }
+    s.0.push_str("</g>");
+    s.0
+}
+
 /// The print alone, as the background has it: the face's and the column's lettering, rules,
 /// dials' marks and selectors' legends, and the grip's lines in the corner.
 pub fn printed(layout: &Layout, arrangement: &Arrangement) -> String {

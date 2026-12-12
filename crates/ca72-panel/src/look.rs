@@ -149,6 +149,13 @@ impl Look {
         Self::built_in(REALISTIC, "REALISTIC", Skin::Worn)
     }
 
+    /// Embedded mechanical face with the existing CLASSIC strip and drawers.
+    pub fn brass_orrery() -> Look {
+        let mut look = Self::built_in(crate::orrery::ID, "BRASS ORRERY", Skin::Drawn);
+        look.arrangement = crate::orrery::arrangement();
+        look
+    }
+
     /// The built-in look drawn in `skin`.
     pub fn of(skin: Skin) -> Look {
         match skin {
@@ -159,7 +166,7 @@ impl Look {
 
     /// Whether it is one of the plug-in's own.
     pub fn is_built_in(&self) -> bool {
-        self.id == CLASSIC || self.id == REALISTIC
+        matches!(self.id.as_str(), CLASSIC | REALISTIC | crate::orrery::ID)
     }
 
     /// The pack at `path` (a folder, or a pack file, `<name>.ifskin`), read and checked: its
@@ -183,7 +190,10 @@ impl Look {
         let pack = Pack::open(path, limits, &context)?;
         // The built-in looks' own ids are theirs alone: an installed pack, signed or not, never
         // takes one.
-        if pack.manifest.id == CLASSIC || pack.manifest.id == REALISTIC {
+        if matches!(
+            pack.manifest.id.as_str(),
+            CLASSIC | REALISTIC | crate::orrery::ID
+        ) {
             let mut report = pack.report;
             report.reject(
                 "manifest.id",

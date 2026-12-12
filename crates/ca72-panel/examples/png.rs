@@ -416,6 +416,7 @@ fn settings_menu(frame: &mut ca72_panel::Pixmap, r: &Renderer) {
         ],
         hover: None,
         columns: Vec::new(),
+        compact: false,
     };
     let (w, _) = menu.extent(r.fonts());
     menu = menu.placed(r.fonts(), 3055.0 - w, 1017.0, [0.0, 0.0, W, H]);

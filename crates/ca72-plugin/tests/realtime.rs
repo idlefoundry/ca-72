@@ -182,6 +182,8 @@ fn the_engine_neither_allocates_nor_frees_while_it_plays() {
             sink += e.tick(x);
         }
         sink += e.end_block(BLOCK);
+        // Read the same voice snapshot as the orrery while counting allocations.
+        std::hint::black_box(e.shapes());
         at += BLOCK;
     }
     e.release_all();
@@ -325,6 +327,8 @@ fn quality_lo_neither_allocates_nor_frees_while_it_plays() {
         e.render(&ext, &mut l, &mut r);
         sink += l.iter().chain(&r).sum::<f32>();
         sink += e.end_block(BLOCK);
+        // Read the same voice snapshot as the orrery while counting allocations.
+        std::hint::black_box(e.shapes());
     }
     e.release_all();
     ARMED.store(false, Ordering::SeqCst);
@@ -419,6 +423,8 @@ fn poly_with_workers_neither_allocates_nor_frees_while_it_plays() {
         e.render(&ext[BLOCK / 2..], &mut l[BLOCK / 2..], &mut r[BLOCK / 2..]);
         sink += l.iter().chain(&r).sum::<f32>();
         sink += e.end_block(BLOCK);
+        // Read the same voice snapshot as the orrery while counting allocations.
+        std::hint::black_box(e.shapes());
         serve(&mut e, b, &mut due);
         at += BLOCK;
     }

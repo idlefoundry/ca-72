@@ -3715,8 +3715,15 @@ impl Engine {
     /// voice sounds, for a STEPPED oscillator, or while a worker holds the voice (the last
     /// block's kept by the editor then).
     pub fn shapes(&self) -> Option<[Option<f64>; 3]> {
+        self.visuals().map(|(shapes, _)| shapes)
+    }
+
+    // Sample under the existing newest-voice borrow once per watched block.
+    // Convert contour and line voltages to current at the summing node. A
+    // 10 microamp change is roughly one octave. Limit motion on the UI side.
+    pub(crate) fn visuals(&self) -> Option<([Option<f64>; 3], f64)> {
         if self.sounding_mask() == 0 {
-            return Some([None; 3]);
+            return Some(([None; 3], 0.0));
         }
         let k = if self.many() {
             (0..self.slots.len())
@@ -3726,11 +3733,23 @@ impl Engine {
             0
         };
         let play = self.slots.get(k)?.play.try_lock().ok()?;
-        Some(if play.potato {
-            play.light.probe_shapes()
+        let (shapes, contour, line) = if play.potato {
+            (
+                play.light.probe_shapes(),
+                play.light.contours().0,
+                play.light.filter_octaves(),
+            )
         } else {
-            play.voice.probe_shapes()
-        })
+            let v = &play.voice;
+            let line = if v.panel.filter_mod {
+                v.filter_probe().2 / 33e3 * 1e5
+            } else {
+                0.
+            };
+            (v.probe_shapes(), v.probe_contours().0, line)
+        };
+        let env = ca72::light::contour_current(self.controls.panel.contour_amount) * contour * 1e5;
+        Some((shapes, (line + env) * 0.2))
     }
 
     /// Which voices sound now, a bit a voice (the editor's display of where they sound, A6):
@@ -5728,6 +5747,30 @@ mod tests {
             run_for(&mut e, 0.25);
         }
         out
+    }
+
+    #[test]
+    fn brass_orrery_meter_follows_the_sounding_filter_contour() {
+        for (potato, ultra) in [(true, false), (false, false), (false, true)] {
+            let mut c = Controls {
+                potato,
+                ultra,
+                ..Controls::default()
+            };
+            c.panel.filter_mod = false;
+            c.panel.contour_amount = 1.;
+            let mut e = Engine::new();
+            e.set(&c);
+            e.prepare(48_000., 9);
+            assert_eq!(e.visuals().unwrap().1, 0.);
+            e.event(Event::Note { key: 57, on: true });
+            run_for(&mut e, 0.04);
+            let value = e.visuals().unwrap().1;
+            assert!(
+                value.is_finite() && value.abs() > 0.001,
+                "LO {potato}, ULTRA {ultra}: {value}"
+            );
+        }
     }
 
     /// `e` rendered for `seconds`, left and right.

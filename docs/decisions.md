@@ -18590,3 +18590,27 @@ US mapping. On Windows the active layout supplies the fallback translation.
 Headless tests exercise the VST3 view callback, X11 key events, the Windows translation
 fallback, and the editor's save and rename workflows. The preset list is read back from disk
 and checked for the typed case. The reports' host behavior still needs a real session.
+
+## R-BRASS-ORRERY. A mechanical look driven by the instrument
+
+2026-12-11. Owner request, draft implementation. The Wave 1 cabinet becomes a
+built-in look selected in Settings. Its reserved id uses the existing local
+pack preference and host size negotiation. The cabinet and its extension
+keep the present parameter ids, preset bar and drawers. The design's extra
+wheels and performance controls share the original gestures and parameters.
+
+The renderer derives every shaft from the same sun displacement. The phase
+of a pinion is fixed at export to satisfy both the internal and external
+mesh. Moving parts are transparent Cycles renders. The CPU compositor
+redraws only the mechanism and changed controls, and the window presents
+through the same softbuffer path as the other looks. Filter displacement
+travels with the existing watched voice snapshot. Neither the artwork nor
+the clock enters the sound calculation.
+
+The extra LOOK row uses the fifth settings column in the smallest windows.
+The standalone's longer menu tries 1.8 em rows with 0.5 em margins if the
+original spacing would shrink the type. This keeps STANDARD at full size
+as it opens, including at 860 px. Hit testing and drawing share the spacing.
+
+See the [rendering guide](../tools/brass-orrery/README.md) for the pitch
+geometry, shadow processing, asset generation, benchmark and capture.
