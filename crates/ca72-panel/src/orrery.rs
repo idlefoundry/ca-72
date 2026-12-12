@@ -1,8 +1,10 @@
 //! Brass Orrery. The fixed shafts live in the orthographic camera's coordinates.
 //! A positive turn is clockwise from twelve. The zero-frame angles are already
 //! cut into each wheel. Only the displacement is applied at run time.
+mod cache;
 mod crew;
 pub(crate) mod raster;
+pub mod studio;
 
 use crate::controls::Place;
 use crate::panel3d::{self, FaceRect, LampSpec};
@@ -301,6 +303,7 @@ impl Clock {
 
 /// The face and its sheets at one scale: read-only, shared with the crew.
 struct Sheets {
+    _originals: Arc<Originals>,
     clean: Pixmap,
     sprites: BTreeMap<&'static str, raster::Atlas>,
 }
@@ -314,6 +317,7 @@ struct Stage {
     width: usize,
     height: usize,
     rows: usize,
+    interleaved: bool,
     stripes: Vec<Vec<[u8; 4]>>,
 }
 
@@ -340,12 +344,42 @@ impl Stage {
             width,
             height,
             rows,
+            interleaved: false,
             stripes,
         }
     }
 
+    // Different moving pieces may all lie on the same horizontal line. Give
+    // each lane every nth row so even a short dirty box uses the entire crew.
+    fn interleaved(bg: &Pixmap, height: usize, lanes: usize) -> Self {
+        let width = bg.width() as usize;
+        let data = bg.data().as_chunks::<4>().0;
+        let stripes = (0..lanes)
+            .map(|i| {
+                (i..height)
+                    .step_by(lanes)
+                    .flat_map(|y| &data[y * width..(y + 1) * width])
+                    .copied()
+                    .collect()
+            })
+            .collect();
+        Self {
+            left: 0,
+            top: 0,
+            width,
+            height,
+            rows: height.div_ceil(lanes),
+            interleaved: true,
+            stripes,
+        }
+    }
     fn row(&self, y: usize) -> Option<&[[u8; 4]]> {
         let i = y.checked_sub(self.top).filter(|&i| i < self.height)?;
+        if self.interleaved {
+            let n = self.stripes.len();
+            let at = i / n * self.width;
+            return Some(&self.stripes[i % n][at..at + self.width]);
+        }
         let at = i % self.rows * self.width;
         Some(&self.stripes[i / self.rows][at..at + self.width])
     }
@@ -408,11 +442,11 @@ static SHEETS: [(&str, &[u8]); 28] = sheets!(
     "toggle",
 );
 
-/// The renders decoded once a process, on first use. A resize or a look switch
-/// only resamples these pixels; it never inflates the 17 MB of PNG again.
-fn decoded() -> &'static BTreeMap<&'static str, Pixmap> {
-    static PIXELS: OnceLock<BTreeMap<&'static str, Pixmap>> = OnceLock::new();
-    PIXELS.get_or_init(|| {
+type Originals = BTreeMap<&'static str, Pixmap>;
+
+fn decoded() -> Arc<Originals> {
+    static PIXELS: cache::Cache<Originals> = cache::Cache::new();
+    PIXELS.get(|| {
         let decode = |&(name, bytes): &(&'static str, &[u8])| {
             (
                 name,
@@ -431,13 +465,11 @@ fn decoded() -> &'static BTreeMap<&'static str, Pixmap> {
     })
 }
 
-fn sheet(name: &str) -> &'static Pixmap {
-    &decoded()[name]
-}
-
 /// Fits the plate and every sheet to a new scale. A resize or a look switch
 /// waits on this, so idle cores share the sheets; the plate goes first.
 fn resample_all(w: u32, h: u32, scale: f64) -> Sheets {
+    let raw = decoded();
+    let sheet = |name: &str| &raw[name];
     let plate = || {
         let raw = sheet("face-4k");
         if raw.width() == w && raw.height() == h {
@@ -466,6 +498,7 @@ fn resample_all(w: u32, h: u32, scale: f64) -> Sheets {
             sprites.extend(h.join().expect("sheet resample"));
         }
         Sheets {
+            _originals: Arc::clone(&raw),
             clean: face.join().expect("plate resample"),
             sprites,
         }
@@ -528,27 +561,8 @@ impl Movement {
         }
     }
 
-    /// Restores the frame inside `clip` from the background, with the moving
-    /// box from the stage.
-    pub(crate) fn restore(&self, frame: &mut Pixmap, bg: &Pixmap, [x0, y0, x1, y1]: [i32; 4]) {
-        let st = &self.stage;
-        let stride = frame.width() as usize;
-        let out = frame.data_mut().as_chunks_mut::<4>().0;
-        let back = bg.data().as_chunks::<4>().0;
-        let (x0, x1) = (x0 as usize, x1 as usize);
-        let (lo, hi) = (x0.max(st.left), x1.min(st.left + st.width));
-        for y in y0 as usize..y1 as usize {
-            let line = &mut out[y * stride..(y + 1) * stride];
-            let from = &back[y * stride..(y + 1) * stride];
-            match st.row(y).filter(|_| lo < hi) {
-                Some(staged) => {
-                    line[x0..lo].copy_from_slice(&from[x0..lo]);
-                    line[lo..hi].copy_from_slice(&staged[lo - st.left..hi - st.left]);
-                    line[hi..x1].copy_from_slice(&from[hi..x1]);
-                }
-                None => line[x0..x1].copy_from_slice(&from[x0..x1]),
-            }
-        }
+    pub(crate) fn restore(&self, frame: &mut Pixmap, bg: &Pixmap, clip: [i32; 4]) {
+        self.stage.restore(frame, bg, clip);
     }
 
     pub(crate) fn draw(&mut self, scene: &Scene, input: Input, now: Instant) -> Vec<[i32; 4]> {
@@ -893,6 +907,31 @@ pub(crate) fn displays(scene: &Scene, input: Input) -> [art::Layer; 4] {
         text("analog_value", percent("entropy"), 25.),
         text("spread_value", percent("spread"), 25.),
     ]
+}
+
+impl Stage {
+    /// Restores the frame inside `clip` from the background, with the moving
+    /// box from the stage.
+    fn restore(&self, frame: &mut Pixmap, bg: &Pixmap, [x0, y0, x1, y1]: [i32; 4]) {
+        let st = self;
+        let stride = frame.width() as usize;
+        let out = frame.data_mut().as_chunks_mut::<4>().0;
+        let back = bg.data().as_chunks::<4>().0;
+        let (x0, x1) = (x0 as usize, x1 as usize);
+        let (lo, hi) = (x0.max(st.left), x1.min(st.left + st.width));
+        for y in y0 as usize..y1 as usize {
+            let line = &mut out[y * stride..(y + 1) * stride];
+            let from = &back[y * stride..(y + 1) * stride];
+            match st.row(y).filter(|_| lo < hi) {
+                Some(staged) => {
+                    line[x0..lo].copy_from_slice(&from[x0..lo]);
+                    line[lo..hi].copy_from_slice(&staged[lo - st.left..hi - st.left]);
+                    line[hi..x1].copy_from_slice(&from[hi..x1]);
+                }
+                None => line[x0..x1].copy_from_slice(&from[x0..x1]),
+            }
+        }
+    }
 }
 
 #[cfg(test)]

@@ -1,0 +1,1568 @@
+{
+ "height": 2400,
+ "controls": [
+  {
+   "id": "vacuum_bearing",
+   "kind": "fixed",
+   "pos": [
+    1008,
+    852
+   ],
+   "size": [
+    21,
+    21
+   ]
+  },
+  {
+   "id": "overload_bearing",
+   "kind": "fixed",
+   "pos": [
+    1858,
+    716
+   ],
+   "size": [
+    41,
+    41
+   ]
+  },
+  {
+   "id": "standalone.midi",
+   "pos": [
+    2554,
+    194
+   ],
+   "size": [
+    192,
+    110
+   ],
+   "kind": "button"
+  },
+  {
+   "id": "standalone.tempo",
+   "pos": [
+    2912,
+    194
+   ],
+   "size": [
+    462,
+    144
+   ],
+   "kind": "screen"
+  },
+  {
+   "id": "standalone.typing",
+   "pos": [
+    3306,
+    194
+   ],
+   "size": [
+    252,
+    110
+   ],
+   "kind": "button"
+  },
+  {
+   "id": "standalone.panic",
+   "pos": [
+    3580,
+    194
+   ],
+   "size": [
+    234,
+    110
+   ],
+   "kind": "button"
+  },
+  {
+   "id": "tune",
+   "pos": [
+    298,
+    682
+   ],
+   "size": [
+    204,
+    204
+   ],
+   "kind": "dial",
+   "span": 280,
+   "zero": 3
+  },
+  {
+   "id": "glide",
+   "pos": [
+    298,
+    1060
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "kind": "dial",
+   "span": 280,
+   "zero": -98
+  },
+  {
+   "id": "mod_mix",
+   "pos": [
+    298,
+    1480
+   ],
+   "size": [
+    236,
+    236
+   ],
+   "kind": "dial",
+   "span": 280,
+   "zero": -37
+  },
+  {
+   "id": "osc_mod",
+   "pos": [
+    284,
+    1820
+   ],
+   "size": [
+    176,
+    94
+   ],
+   "kind": "switch"
+  },
+  {
+   "id": "osc1_range",
+   "pos": [
+    715,
+    852
+   ],
+   "size": [
+    168,
+    168
+   ],
+   "kind": "dial",
+   "span": 240,
+   "zero": 24
+  },
+  {
+   "id": "osc1_waveform",
+   "pos": [
+    1302,
+    852
+   ],
+   "size": [
+    168,
+    168
+   ],
+   "kind": "dial",
+   "span": 240,
+   "zero": -24
+  },
+  {
+   "id": "osc1_shape_mod",
+   "pos": [
+    1302,
+    653
+   ],
+   "size": [
+    158,
+    66
+   ],
+   "kind": "switch"
+  },
+  {
+   "id": "osc2_range",
+   "pos": [
+    715,
+    1290
+   ],
+   "size": [
+    168,
+    168
+   ],
+   "kind": "dial",
+   "span": 240,
+   "zero": -24
+  },
+  {
+   "id": "osc2_waveform",
+   "pos": [
+    1302,
+    1290
+   ],
+   "size": [
+    168,
+    168
+   ],
+   "kind": "dial",
+   "span": 240,
+   "zero": 24
+  },
+  {
+   "id": "osc2_shape_mod",
+   "pos": [
+    1302,
+    1091
+   ],
+   "size": [
+    158,
+    66
+   ],
+   "kind": "switch"
+  },
+  {
+   "id": "osc2_frequency",
+   "pos": [
+    1008,
+    1290
+   ],
+   "size": [
+    182,
+    182
+   ],
+   "kind": "dial",
+   "span": 280,
+   "zero": -17
+  },
+  {
+   "id": "osc2_timed",
+   "pos": [
+    1008,
+    1091
+   ],
+   "size": [
+    180,
+    66
+   ],
+   "kind": "switch"
+  },
+  {
+   "id": "osc3_range",
+   "pos": [
+    715,
+    1728
+   ],
+   "size": [
+    168,
+    168
+   ],
+   "kind": "dial",
+   "span": 240,
+   "zero": -72
+  },
+  {
+   "id": "osc3_waveform",
+   "pos": [
+    1302,
+    1728
+   ],
+   "size": [
+    168,
+    168
+   ],
+   "kind": "dial",
+   "span": 240,
+   "zero": 72
+  },
+  {
+   "id": "osc3_shape_mod",
+   "pos": [
+    1302,
+    1529
+   ],
+   "size": [
+    158,
+    66
+   ],
+   "kind": "switch"
+  },
+  {
+   "id": "osc3_frequency",
+   "pos": [
+    1008,
+    1728
+   ],
+   "size": [
+    182,
+    182
+   ],
+   "kind": "dial",
+   "span": 280,
+   "zero": 42
+  },
+  {
+   "id": "osc3_timed",
+   "pos": [
+    1008,
+    1529
+   ],
+   "size": [
+    180,
+    66
+   ],
+   "kind": "switch"
+  },
+  {
+   "id": "osc3_control",
+   "pos": [
+    1154,
+    1932
+   ],
+   "size": [
+    160,
+    74
+   ],
+   "kind": "switch"
+  },
+  {
+   "id": "osc1_volume",
+   "pos": [
+    1640,
+    1080
+   ],
+   "size": [
+    126,
+    126
+   ],
+   "kind": "dial",
+   "span": 280,
+   "zero": 68
+  },
+  {
+   "id": "osc1_on",
+   "pos": [
+    1920,
+    1080
+   ],
+   "size": [
+    130,
+    68
+   ],
+   "kind": "switch"
+  },
+  {
+   "id": "osc2_volume",
+   "pos": [
+    1640,
+    1274
+   ],
+   "size": [
+    126,
+    126
+   ],
+   "kind": "dial",
+   "span": 280,
+   "zero": 32
+  },
+  {
+   "id": "osc2_on",
+   "pos": [
+    1920,
+    1274
+   ],
+   "size": [
+    130,
+    68
+   ],
+   "kind": "switch"
+  },
+  {
+   "id": "osc3_volume",
+   "pos": [
+    1640,
+    1468
+   ],
+   "size": [
+    126,
+    126
+   ],
+   "kind": "dial",
+   "span": 280,
+   "zero": -18
+  },
+  {
+   "id": "osc3_on",
+   "pos": [
+    1920,
+    1468
+   ],
+   "size": [
+    130,
+    68
+   ],
+   "kind": "switch"
+  },
+  {
+   "id": "noise_volume",
+   "pos": [
+    1640,
+    1662
+   ],
+   "size": [
+    126,
+    126
+   ],
+   "kind": "dial",
+   "span": 280,
+   "zero": -90
+  },
+  {
+   "id": "noise_on",
+   "pos": [
+    1920,
+    1662
+   ],
+   "size": [
+    130,
+    68
+   ],
+   "kind": "switch"
+  },
+  {
+   "id": "ext_volume",
+   "pos": [
+    1640,
+    1856
+   ],
+   "size": [
+    126,
+    126
+   ],
+   "kind": "dial",
+   "span": 280,
+   "zero": -54
+  },
+  {
+   "id": "ext_on",
+   "pos": [
+    1920,
+    1856
+   ],
+   "size": [
+    130,
+    68
+   ],
+   "kind": "switch"
+  },
+  {
+   "id": "noise_type",
+   "pos": [
+    2064,
+    1662
+   ],
+   "size": [
+    65,
+    120
+   ],
+   "kind": "switch"
+  },
+  {
+   "id": "cutoff",
+   "pos": [
+    2644,
+    840
+   ],
+   "size": [
+    302,
+    302
+   ],
+   "kind": "dial",
+   "span": 280,
+   "zero": 43
+  },
+  {
+   "id": "emphasis",
+   "pos": [
+    2358,
+    890
+   ],
+   "size": [
+    152,
+    152
+   ],
+   "kind": "dial",
+   "span": 280,
+   "zero": -43
+  },
+  {
+   "id": "contour_amount",
+   "pos": [
+    2930,
+    890
+   ],
+   "size": [
+    152,
+    152
+   ],
+   "kind": "dial",
+   "span": 280,
+   "zero": 81
+  },
+  {
+   "id": "filter_mode",
+   "pos": [
+    2438,
+    1238
+   ],
+   "size": [
+    168,
+    168
+   ],
+   "kind": "dial",
+   "span": 198,
+   "zero": -99
+  },
+  {
+   "id": "filter_poles",
+   "pos": [
+    2850,
+    1238
+   ],
+   "size": [
+    168,
+    168
+   ],
+   "kind": "dial",
+   "span": 198,
+   "zero": 99
+  },
+  {
+   "id": "filter_attack",
+   "pos": [
+    2374,
+    1600
+   ],
+   "size": [
+    160,
+    160
+   ],
+   "kind": "dial",
+   "span": 280,
+   "zero": -86
+  },
+  {
+   "id": "loudness_attack",
+   "pos": [
+    3185,
+    798
+   ],
+   "size": [
+    124,
+    124
+   ],
+   "kind": "dial",
+   "span": 280,
+   "zero": -112
+  },
+  {
+   "id": "filter_mod",
+   "pos": [
+    2374,
+    1824
+   ],
+   "size": [
+    146,
+    78
+   ],
+   "kind": "switch"
+  },
+  {
+   "id": "filter_decay",
+   "pos": [
+    2644,
+    1600
+   ],
+   "size": [
+    160,
+    160
+   ],
+   "kind": "dial",
+   "span": 280,
+   "zero": 13
+  },
+  {
+   "id": "loudness_decay",
+   "pos": [
+    3367,
+    798
+   ],
+   "size": [
+    124,
+    124
+   ],
+   "kind": "dial",
+   "span": 280,
+   "zero": 46
+  },
+  {
+   "id": "keyboard_control_1",
+   "pos": [
+    2644,
+    1824
+   ],
+   "size": [
+    146,
+    78
+   ],
+   "kind": "switch"
+  },
+  {
+   "id": "filter_sustain",
+   "pos": [
+    2914,
+    1600
+   ],
+   "size": [
+    160,
+    160
+   ],
+   "kind": "dial",
+   "span": 280,
+   "zero": 64
+  },
+  {
+   "id": "loudness_sustain",
+   "pos": [
+    3549,
+    798
+   ],
+   "size": [
+    124,
+    124
+   ],
+   "kind": "dial",
+   "span": 280,
+   "zero": 92
+  },
+  {
+   "id": "keyboard_control_2",
+   "pos": [
+    2914,
+    1824
+   ],
+   "size": [
+    146,
+    78
+   ],
+   "kind": "switch"
+  },
+  {
+   "id": "a440",
+   "pos": [
+    3480,
+    970
+   ],
+   "size": [
+    154,
+    74
+   ],
+   "kind": "switch"
+  },
+  {
+   "id": "volume",
+   "pos": [
+    3266,
+    1386
+   ],
+   "size": [
+    210,
+    210
+   ],
+   "kind": "dial",
+   "span": 280,
+   "zero": 20
+  },
+  {
+   "id": "main_output",
+   "pos": [
+    3584,
+    1310
+   ],
+   "size": [
+    166,
+    86
+   ],
+   "kind": "switch"
+  },
+  {
+   "id": "feedback",
+   "pos": [
+    3277,
+    1719
+   ],
+   "size": [
+    158,
+    158
+   ],
+   "kind": "dial",
+   "span": 280,
+   "zero": -74
+  },
+  {
+   "id": "quality",
+   "pos": [
+    3554,
+    1791
+   ],
+   "size": [
+    160,
+    160
+   ],
+   "kind": "dial",
+   "span": 108,
+   "zero": 0
+  },
+  {
+   "id": "power_lamp",
+   "pos": [
+    3390,
+    2012
+   ],
+   "size": [
+    112,
+    112
+   ],
+   "kind": "lamp"
+  },
+  {
+   "id": "power",
+   "pos": [
+    3670,
+    2000
+   ],
+   "size": [
+    78,
+    152
+   ],
+   "kind": "switch"
+  },
+  {
+   "id": "rail.macro",
+   "pos": [
+    273,
+    2220
+   ],
+   "size": [
+    258,
+    108
+   ],
+   "kind": "button"
+  },
+  {
+   "id": "rail.star",
+   "pos": [
+    514,
+    2220
+   ],
+   "size": [
+    178,
+    108
+   ],
+   "kind": "button"
+  },
+  {
+   "id": "rail.prev",
+   "pos": [
+    1340,
+    2220
+   ],
+   "size": [
+    122,
+    108
+   ],
+   "kind": "button"
+  },
+  {
+   "id": "rail.next",
+   "pos": [
+    1486,
+    2220
+   ],
+   "size": [
+    122,
+    108
+   ],
+   "kind": "button"
+  },
+  {
+   "id": "rail.save",
+   "pos": [
+    1686,
+    2220
+   ],
+   "size": [
+    218,
+    108
+   ],
+   "kind": "button"
+  },
+  {
+   "id": "rail.panel",
+   "pos": [
+    1985,
+    2220
+   ],
+   "size": [
+    232,
+    108
+   ],
+   "kind": "button"
+  },
+  {
+   "id": "rail.global",
+   "pos": [
+    2262,
+    2220
+   ],
+   "size": [
+    272,
+    108
+   ],
+   "kind": "button"
+  },
+  {
+   "id": "rail.keys",
+   "pos": [
+    2525,
+    2220
+   ],
+   "size": [
+    198,
+    108
+   ],
+   "kind": "button"
+  },
+  {
+   "id": "rail.lfo",
+   "pos": [
+    2745,
+    2220
+   ],
+   "size": [
+    196,
+    108
+   ],
+   "kind": "button"
+  },
+  {
+   "id": "rail.arp",
+   "pos": [
+    2966,
+    2220
+   ],
+   "size": [
+    198,
+    108
+   ],
+   "kind": "button"
+  },
+  {
+   "id": "rail.fx",
+   "pos": [
+    3160,
+    2220
+   ],
+   "size": [
+    142,
+    108
+   ],
+   "kind": "button"
+  },
+  {
+   "id": "rail.exp",
+   "pos": [
+    3340,
+    2220
+   ],
+   "size": [
+    170,
+    108
+   ],
+   "kind": "button"
+  },
+  {
+   "id": "rail.settings",
+   "pos": [
+    3588,
+    2220
+   ],
+   "size": [
+    278,
+    108
+   ],
+   "kind": "button"
+  },
+  {
+   "id": "rail.name",
+   "pos": [
+    940,
+    2220
+   ],
+   "size": [
+    614,
+    146
+   ],
+   "kind": "screen"
+  }
+ ],
+ "sprites": {
+  "overload": {
+   "at": [
+    0,
+    0
+   ],
+   "cell": [
+    360,
+    360
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "cutoff": {
+   "at": [
+    360,
+    0
+   ],
+   "cell": [
+    338,
+    338
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "mod_mix": {
+   "at": [
+    698,
+    0
+   ],
+   "cell": [
+    272,
+    272
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "volume": {
+   "at": [
+    970,
+    0
+   ],
+   "cell": [
+    246,
+    246
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "digit": {
+   "at": [
+    1216,
+    0
+   ],
+   "cell": [
+    80,
+    112
+   ],
+   "cols": 5,
+   "count": 10
+  },
+  "osc1_range": {
+   "at": [
+    1616,
+    0
+   ],
+   "cell": [
+    204,
+    204
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "osc1_waveform": {
+   "at": [
+    1820,
+    0
+   ],
+   "cell": [
+    204,
+    204
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "osc2_range": {
+   "at": [
+    2024,
+    0
+   ],
+   "cell": [
+    204,
+    204
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "osc2_waveform": {
+   "at": [
+    2228,
+    0
+   ],
+   "cell": [
+    204,
+    204
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "osc3_range": {
+   "at": [
+    2432,
+    0
+   ],
+   "cell": [
+    204,
+    204
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "osc3_waveform": {
+   "at": [
+    2636,
+    0
+   ],
+   "cell": [
+    204,
+    204
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "filter_mode": {
+   "at": [
+    2840,
+    0
+   ],
+   "cell": [
+    204,
+    204
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "filter_poles": {
+   "at": [
+    0,
+    360
+   ],
+   "cell": [
+    204,
+    204
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "quality": {
+   "at": [
+    204,
+    360
+   ],
+   "cell": [
+    196,
+    196
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "vacuum": {
+   "at": [
+    400,
+    360
+   ],
+   "cell": [
+    192,
+    192
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "tune": {
+   "at": [
+    592,
+    360
+   ],
+   "cell": [
+    190,
+    190
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "glide": {
+   "at": [
+    782,
+    360
+   ],
+   "cell": [
+    186,
+    186
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "osc2_frequency": {
+   "at": [
+    968,
+    360
+   ],
+   "cell": [
+    170,
+    170
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "osc3_frequency": {
+   "at": [
+    1138,
+    360
+   ],
+   "cell": [
+    170,
+    170
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "power": {
+   "at": [
+    1308,
+    360
+   ],
+   "cell": [
+    80,
+    154
+   ],
+   "cols": 2,
+   "count": 2
+  },
+  "filter_attack": {
+   "at": [
+    1468,
+    360
+   ],
+   "cell": [
+    150,
+    150
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "filter_decay": {
+   "at": [
+    1618,
+    360
+   ],
+   "cell": [
+    150,
+    150
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "filter_sustain": {
+   "at": [
+    1768,
+    360
+   ],
+   "cell": [
+    150,
+    150
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "feedback": {
+   "at": [
+    1918,
+    360
+   ],
+   "cell": [
+    148,
+    148
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "emphasis": {
+   "at": [
+    2066,
+    360
+   ],
+   "cell": [
+    143,
+    143
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "contour_amount": {
+   "at": [
+    2209,
+    360
+   ],
+   "cell": [
+    143,
+    143
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "noise_type": {
+   "at": [
+    2352,
+    360
+   ],
+   "cell": [
+    67,
+    122
+   ],
+   "cols": 2,
+   "count": 2
+  },
+  "osc1_volume": {
+   "at": [
+    2486,
+    360
+   ],
+   "cell": [
+    119,
+    119
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "osc2_volume": {
+   "at": [
+    2605,
+    360
+   ],
+   "cell": [
+    119,
+    119
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "osc3_volume": {
+   "at": [
+    2724,
+    360
+   ],
+   "cell": [
+    119,
+    119
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "noise_volume": {
+   "at": [
+    2843,
+    360
+   ],
+   "cell": [
+    119,
+    119
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "ext_volume": {
+   "at": [
+    0,
+    564
+   ],
+   "cell": [
+    119,
+    119
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "loudness_attack": {
+   "at": [
+    119,
+    564
+   ],
+   "cell": [
+    117,
+    117
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "loudness_decay": {
+   "at": [
+    236,
+    564
+   ],
+   "cell": [
+    117,
+    117
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "loudness_sustain": {
+   "at": [
+    353,
+    564
+   ],
+   "cell": [
+    117,
+    117
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "osc_mod": {
+   "at": [
+    470,
+    564
+   ],
+   "cell": [
+    178,
+    96
+   ],
+   "cols": 2,
+   "count": 2
+  },
+  "main_output": {
+   "at": [
+    826,
+    564
+   ],
+   "cell": [
+    168,
+    88
+   ],
+   "cols": 2,
+   "count": 2
+  },
+  "filter_mod": {
+   "at": [
+    1162,
+    564
+   ],
+   "cell": [
+    148,
+    80
+   ],
+   "cols": 2,
+   "count": 2
+  },
+  "keyboard_control_1": {
+   "at": [
+    1458,
+    564
+   ],
+   "cell": [
+    148,
+    80
+   ],
+   "cols": 2,
+   "count": 2
+  },
+  "keyboard_control_2": {
+   "at": [
+    1754,
+    564
+   ],
+   "cell": [
+    148,
+    80
+   ],
+   "cols": 2,
+   "count": 2
+  },
+  "osc3_control": {
+   "at": [
+    2050,
+    564
+   ],
+   "cell": [
+    162,
+    76
+   ],
+   "cols": 2,
+   "count": 2
+  },
+  "a440": {
+   "at": [
+    2374,
+    564
+   ],
+   "cell": [
+    156,
+    76
+   ],
+   "cols": 2,
+   "count": 2
+  },
+  "osc1_on": {
+   "at": [
+    2686,
+    564
+   ],
+   "cell": [
+    132,
+    70
+   ],
+   "cols": 2,
+   "count": 2
+  },
+  "osc2_on": {
+   "at": [
+    0,
+    683
+   ],
+   "cell": [
+    132,
+    70
+   ],
+   "cols": 2,
+   "count": 2
+  },
+  "osc3_on": {
+   "at": [
+    264,
+    683
+   ],
+   "cell": [
+    132,
+    70
+   ],
+   "cols": 2,
+   "count": 2
+  },
+  "noise_on": {
+   "at": [
+    528,
+    683
+   ],
+   "cell": [
+    132,
+    70
+   ],
+   "cols": 2,
+   "count": 2
+  },
+  "ext_on": {
+   "at": [
+    792,
+    683
+   ],
+   "cell": [
+    132,
+    70
+   ],
+   "cols": 2,
+   "count": 2
+  },
+  "power_lamp": {
+   "at": [
+    1056,
+    683
+   ],
+   "cell": [
+    70,
+    70
+   ],
+   "cols": 2,
+   "count": 2
+  },
+  "osc1_shape_mod": {
+   "at": [
+    1196,
+    683
+   ],
+   "cell": [
+    158,
+    66
+   ],
+   "cols": 2,
+   "count": 2
+  },
+  "osc2_shape_mod": {
+   "at": [
+    1512,
+    683
+   ],
+   "cell": [
+    158,
+    66
+   ],
+   "cols": 2,
+   "count": 2
+  },
+  "osc2_timed": {
+   "at": [
+    1828,
+    683
+   ],
+   "cell": [
+    180,
+    66
+   ],
+   "cols": 2,
+   "count": 2
+  },
+  "osc3_shape_mod": {
+   "at": [
+    2188,
+    683
+   ],
+   "cell": [
+    158,
+    66
+   ],
+   "cols": 2,
+   "count": 2
+  },
+  "osc3_timed": {
+   "at": [
+    2504,
+    683
+   ],
+   "cell": [
+    180,
+    66
+   ],
+   "cols": 2,
+   "count": 2
+  },
+  "overload_bearing": {
+   "at": [
+    2864,
+    683
+   ],
+   "cell": [
+    41,
+    41
+   ],
+   "cols": 1,
+   "count": 1
+  },
+  "vacuum_bearing": {
+   "at": [
+    2905,
+    683
+   ],
+   "cell": [
+    21,
+    21
+   ],
+   "cols": 1,
+   "count": 1
+  }
+ },
+ "tracks": {}
+}

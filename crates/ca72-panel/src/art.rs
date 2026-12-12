@@ -1177,12 +1177,26 @@ pub fn strip_printed(layout: &Layout, arrangement: &Arrangement) -> String {
 }
 
 /// The native lower strip and the extra filter selectors beneath the orrery.
-pub(crate) fn orrery_background(layout: &Layout, arrangement: &Arrangement) -> String {
-    let mut s = Svg(crate::orrery::rail(), layout.lettering);
+pub(crate) fn mechanical_background(
+    layout: &Layout,
+    arrangement: &Arrangement,
+    orrery: bool,
+) -> String {
+    let mut s = Svg(
+        if orrery {
+            crate::orrery::rail()
+        } else {
+            String::new()
+        },
+        layout.lettering,
+    );
     strip_face(&mut s);
     column(&mut s, Ink::Print);
     strip_print(&mut s, layout, arrangement);
     grip(&mut s);
+    if !orrery {
+        return s.0;
+    }
     put!(s, "<g transform='translate(0 {})'>", N(TOP));
     for c in &arrangement.controls {
         if let Kind::Selector(set) = c.kind
