@@ -332,38 +332,13 @@ pub fn demote() {
         watchdog::unregister();
     }
     #[cfg(windows)]
-    sys::demote();
+    plugin_kit_rt::demote();
 }
 
-/// The calling thread's floating-point flush bits: on x86 MXCSR's flush-to-zero and
-/// denormals-are-zero (FTZ, DAZ), on AArch64 FPCR's flush-to-zero (FZ); 0 elsewhere.
-/// nih-plug sets FTZ on the host's thread for each block (a host may set DAZ too); a thread
-/// that plays for it takes the same bits ([`set_flush_mode`]), so that denormals cost it
-/// nothing either and its samples are the same to the bit.
-pub fn flush_mode() -> u32 {
-    flush::get() & FLUSH
-}
+pub use plugin_kit_rt::{FLUSH, JoinToken, WorkInterval, flush_mode, pin, set_flush_mode, tid};
 
-/// Sets the calling thread's flush bits to those of `mode` (from [`flush_mode`]), its other
-/// floating-point controls as they are. Allocates nothing.
-pub fn set_flush_mode(mode: u32) {
-    let now = flush::get();
-    let want = (now & !FLUSH) | (mode & FLUSH);
-    if want != now {
-        flush::set(want);
-    }
-}
-
-/// Every flush bit [`flush_mode`] reports here (none elsewhere).
-#[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
-pub const FLUSH: u32 = 1 << 15 | 1 << 6;
-#[cfg(target_arch = "aarch64")]
-pub const FLUSH: u32 = 1 << 24;
-#[cfg(not(any(target_arch = "x86", target_arch = "x86_64", target_arch = "aarch64")))]
-pub const FLUSH: u32 = 0;
-
-/// The floating-point control register, read and written as nih-plug's `ScopedFtz` does
-/// (`third_party/nih-plug/src/wrapper/util.rs`): MXCSR on x86, FPCR on AArch64.
+// Read the entire control register independently to test that other bits survive.
+#[cfg(test)]
 mod flush {
     #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
     pub fn get() -> u32 {
@@ -371,13 +346,6 @@ mod flush {
         // SAFETY: stores MXCSR (SSE, which the x86 targets have) into a writable u32.
         unsafe { std::arch::asm!("stmxcsr [{}]", in(reg) &mut csr, options(nostack)) };
         csr
-    }
-
-    #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
-    pub fn set(csr: u32) {
-        // SAFETY: loads MXCSR from a u32: what `get` read, with flush bits as another thread
-        // of this machine has them (so bits this processor supports).
-        unsafe { std::arch::asm!("ldmxcsr [{}]", in(reg) &csr, options(nostack, readonly)) };
     }
 
     #[cfg(target_arch = "aarch64")]
@@ -389,19 +357,10 @@ mod flush {
         fpcr as u32
     }
 
-    #[cfg(target_arch = "aarch64")]
-    pub fn set(fpcr: u32) {
-        // SAFETY: writes FPCR: what `get` read, with FZ as another thread has it.
-        unsafe { std::arch::asm!("msr fpcr, {}", in(reg) u64::from(fpcr), options(nostack)) };
-    }
-
     #[cfg(not(any(target_arch = "x86", target_arch = "x86_64", target_arch = "aarch64")))]
     pub fn get() -> u32 {
         0
     }
-
-    #[cfg(not(any(target_arch = "x86", target_arch = "x86_64", target_arch = "aarch64")))]
-    pub fn set(_: u32) {}
 }
 
 /// Starts the real-time watchdog now (Linux; once per process). [`promote`] starts it
@@ -623,7 +582,7 @@ pub fn demotions() -> u64 {
 /// past its computation reports false; None elsewhere). For measurements.
 pub fn scheduled_realtime() -> Option<bool> {
     #[cfg(target_os = "macos")]
-    return sys::scheduled_realtime();
+    return mac::scheduled_realtime();
     #[cfg(not(target_os = "macos"))]
     None
 }
@@ -671,68 +630,13 @@ fn make_ordinary(tid: i32) {
     }
 }
 
-/// The calling thread's id (Linux; 0 elsewhere), for [`pin`].
-#[cfg(target_os = "linux")]
-pub fn tid() -> i32 {
-    // SAFETY: no arguments, always succeeds.
-    unsafe { libc::gettid() }
-}
-
 #[cfg(not(target_os = "linux"))]
-pub fn tid() -> i32 {
-    0
-}
-
-/// Pins thread `tid` (0: the calling thread) to one logical CPU (Linux; elsewhere it does
-/// nothing). For measurements (`ca72-lab worst`): a host does not pin its threads.
-#[cfg(target_os = "linux")]
-pub fn pin(tid: i32, cpu: usize) -> Result<(), String> {
-    // SAFETY: a zeroed cpu_set_t is a valid empty set.
-    unsafe {
-        let mut set: libc::cpu_set_t = std::mem::zeroed();
-        libc::CPU_SET(cpu, &mut set);
-        if libc::sched_setaffinity(tid, std::mem::size_of::<libc::cpu_set_t>(), &set) == 0 {
-            Ok(())
-        } else {
-            Err(std::io::Error::last_os_error().to_string())
-        }
-    }
-}
-
-#[cfg(not(target_os = "linux"))]
-pub fn pin(_tid: i32, _cpu: usize) -> Result<(), String> {
-    Ok(())
-}
+use plugin_kit_rt as sys;
 
 #[cfg(target_os = "macos")]
-mod sys {
-    use std::time::Duration;
-
-    // From <mach/mach_time.h> and <mach/thread_policy.h> (declared here: libc's copies are
-    // deprecated in favour of another crate).
-    #[repr(C)]
-    struct MachTimebaseInfo {
-        numer: u32,
-        denom: u32,
-    }
-
-    #[repr(C)]
-    struct TimeConstraintPolicy {
-        period: u32,
-        computation: u32,
-        constraint: u32,
-        preemptible: i32,
-    }
-
-    const THREAD_TIME_CONSTRAINT_POLICY: u32 = 2;
-    const THREAD_TIME_CONSTRAINT_POLICY_COUNT: u32 = 4;
-
+mod mac {
     unsafe extern "C" {
-        fn mach_timebase_info(info: *mut MachTimebaseInfo) -> i32;
-        // (Not `mach_thread_self`, whose every call takes a reference to the thread's port
-        // that must be given back: this one takes none.)
         fn pthread_mach_thread_np(thread: libc::pthread_t) -> u32;
-        fn thread_policy_set(thread: u32, flavor: u32, info: *mut i32, count: u32) -> i32;
         fn thread_info(thread: u32, flavor: u32, info: *mut i32, count: *mut u32) -> i32;
     }
 
@@ -758,40 +662,6 @@ mod sys {
         };
         // (user_time and system_time, two words each, then cpu_usage, then the policy.)
         (kr == 0 && count >= 6).then(|| info[5] != POLICY_TIMESHARE)
-    }
-
-    pub fn promote(period: Duration, computation: Duration) -> Result<(), String> {
-        let mut tb = MachTimebaseInfo { numer: 0, denom: 0 };
-        // SAFETY: `tb` is a valid, writable timebase structure.
-        if unsafe { mach_timebase_info(&mut tb) } != 0 || tb.numer == 0 {
-            return Err("no Mach timebase".into());
-        }
-        // Nanoseconds to Mach absolute time units.
-        let abs = |d: Duration| -> u32 {
-            (d.as_nanos() * u128::from(tb.denom) / u128::from(tb.numer)).min(u128::from(u32::MAX))
-                as u32
-        };
-        let mut policy = TimeConstraintPolicy {
-            period: abs(period),
-            computation: abs(computation.min(period)),
-            constraint: abs(period),
-            preemptible: 1,
-        };
-        // SAFETY: setting our own thread's policy with a correctly sized structure (four
-        // 32-bit fields, the policy's count); the port is the calling thread's own.
-        let kr = unsafe {
-            thread_policy_set(
-                pthread_mach_thread_np(libc::pthread_self()),
-                THREAD_TIME_CONSTRAINT_POLICY,
-                (&mut policy as *mut TimeConstraintPolicy).cast(),
-                THREAD_TIME_CONSTRAINT_POLICY_COUNT,
-            )
-        };
-        if kr == 0 {
-            Ok(())
-        } else {
-            Err(format!("thread_policy_set failed ({kr})"))
-        }
     }
 }
 
@@ -1157,105 +1027,6 @@ mod sys {
     }
 }
 
-#[cfg(windows)]
-mod sys {
-    use std::cell::Cell;
-    use std::time::Duration;
-    use windows_sys::Win32::Foundation::HANDLE;
-    use windows_sys::Win32::System::Threading::{
-        AVRT_PRIORITY_CRITICAL, AvRevertMmThreadCharacteristics, AvSetMmThreadCharacteristicsW,
-        AvSetMmThreadPriority, GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_NORMAL,
-        THREAD_PRIORITY_TIME_CRITICAL,
-    };
-
-    /// MMCSS's task for audio threads, "Pro Audio", as a C wide string.
-    const PRO_AUDIO: [u16; 10] = {
-        let s = b"Pro Audio\0";
-        let mut w = [0u16; 10];
-        let mut i = 0;
-        while i < s.len() {
-            w[i] = s[i] as u16;
-            i += 1;
-        }
-        w
-    };
-
-    thread_local! {
-        /// The calling thread's MMCSS task (null: none), left when the thread ends: MMCSS
-        /// holds a limited number of them.
-        static TASK: Task = const { Task(Cell::new(std::ptr::null_mut())) };
-    }
-
-    struct Task(Cell<HANDLE>);
-
-    impl Task {
-        fn leave(&self) {
-            let h = self.0.replace(std::ptr::null_mut());
-            if !h.is_null() {
-                // SAFETY: the task this thread joined, left once.
-                unsafe { AvRevertMmThreadCharacteristics(h) };
-            }
-        }
-    }
-
-    impl Drop for Task {
-        fn drop(&mut self) {
-            self.leave();
-        }
-    }
-
-    /// The calling thread joins MMCSS's "Pro Audio" task at critical priority, as hosts'
-    /// audio threads do (priorities 16 to 31, above time-critical's 15): otherwise the
-    /// host's audio threads would run before the workers its own thread waits for. Where
-    /// MMCSS refuses (its service off), time-critical priority.
-    pub fn promote(_period: Duration, _computation: Duration) -> Result<(), String> {
-        let joined = TASK
-            .try_with(|t| {
-                if t.0.get().is_null() {
-                    let mut index = 0u32;
-                    // SAFETY: a C wide string and a writable task index.
-                    let h =
-                        unsafe { AvSetMmThreadCharacteristicsW(PRO_AUDIO.as_ptr(), &mut index) };
-                    if h.is_null() {
-                        return false;
-                    }
-                    // SAFETY: the task just joined.
-                    unsafe { AvSetMmThreadPriority(h, AVRT_PRIORITY_CRITICAL) };
-                    t.0.set(h);
-                }
-                true
-            })
-            .unwrap_or(false);
-        if joined {
-            return Ok(());
-        }
-        // SAFETY: the pseudo-handle of the calling thread.
-        if unsafe { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL) } != 0 {
-            Ok(())
-        } else {
-            Err(format!(
-                "SetThreadPriority failed ({})",
-                std::io::Error::last_os_error()
-            ))
-        }
-    }
-
-    pub fn demote() {
-        let _ = TASK.try_with(Task::leave);
-        // SAFETY: the pseudo-handle of the calling thread.
-        unsafe { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_NORMAL) };
-    }
-}
-
-#[cfg(not(any(target_os = "macos", target_os = "linux", windows)))]
-mod sys {
-    use std::time::Duration;
-
-    pub fn promote(_period: Duration, _computation: Duration) -> Result<(), String> {
-        Err("real-time scheduling is not implemented on this platform".into())
-    }
-}
-
 /// On macOS any thread may take the time-constraint policy.
 #[cfg(all(test, target_os = "macos"))]
 #[test]
@@ -1264,190 +1035,6 @@ fn a_thread_is_promoted() {
         .join()
         .map_err(|_| "panicked".to_owned());
     assert_eq!(r, Ok(Ok(())));
-}
-
-/// A work interval of the process's own (macOS: an `os_workgroup_interval` from
-/// `AudioWorkIntervalCreate`, macOS 11 on): threads that join it and declare each period's
-/// start and deadline tell the system they work to that deadline together, so it runs them
-/// fast enough to meet it (as it does an audio device's own threads). A plug-in cannot join
-/// its host's (VST3 has no way to hand it over), so its own workers join one of their own.
-/// Elsewhere it does nothing.
-#[derive(Debug)]
-pub struct WorkInterval {
-    #[cfg(target_os = "macos")]
-    wg: workgroup::Handle,
-}
-
-impl WorkInterval {
-    /// A new interval named `name`; None where there is none to have.
-    pub fn new(name: &str) -> Option<WorkInterval> {
-        #[cfg(target_os = "macos")]
-        return workgroup::Handle::new(name).map(|wg| WorkInterval { wg });
-        #[cfg(not(target_os = "macos"))]
-        {
-            let _ = name;
-            None
-        }
-    }
-
-    /// The calling thread joins it (until it leaves: [`WorkInterval::leave`]); false if the
-    /// system refuses.
-    pub fn join(&self) -> Option<JoinToken> {
-        #[cfg(target_os = "macos")]
-        return self.wg.join().map(|t| JoinToken { t });
-        #[cfg(not(target_os = "macos"))]
-        None
-    }
-
-    pub fn leave(&self, token: JoinToken) {
-        #[cfg(target_os = "macos")]
-        self.wg.leave(token.t);
-        #[cfg(not(target_os = "macos"))]
-        let _ = token;
-    }
-
-    /// A period of work starts now, to be done within `deadline` (by a member thread).
-    pub fn start(&self, deadline: Duration) -> bool {
-        #[cfg(target_os = "macos")]
-        return self.wg.start(deadline);
-        #[cfg(not(target_os = "macos"))]
-        {
-            let _ = deadline;
-            false
-        }
-    }
-
-    /// The period's work is done (by a member thread).
-    pub fn finish(&self) -> bool {
-        #[cfg(target_os = "macos")]
-        return self.wg.finish();
-        #[cfg(not(target_os = "macos"))]
-        false
-    }
-}
-
-/// A thread's membership of a [`WorkInterval`].
-#[derive(Debug)]
-pub struct JoinToken {
-    #[cfg(target_os = "macos")]
-    t: Box<workgroup::Token>,
-}
-
-#[cfg(target_os = "macos")]
-mod workgroup {
-    use std::ffi::{CString, c_char, c_int, c_void};
-    use std::time::Duration;
-
-    /// `os_workgroup_join_token_s`: its signature and 36 opaque bytes.
-    #[repr(C)]
-    #[derive(Debug)]
-    pub struct Token {
-        sig: u32,
-        opaque: [u8; 36],
-    }
-
-    #[repr(C)]
-    struct MachTimebaseInfo {
-        numer: u32,
-        denom: u32,
-    }
-
-    /// `OS_CLOCK_MACH_ABSOLUTE_TIME`.
-    const MACH_ABSOLUTE_TIME: u32 = 32;
-
-    #[link(name = "AudioToolbox", kind = "framework")]
-    unsafe extern "C" {
-        fn AudioWorkIntervalCreate(
-            name: *const c_char,
-            clock: u32,
-            attr: *mut c_void,
-        ) -> *mut c_void;
-    }
-
-    unsafe extern "C" {
-        fn os_workgroup_join(wg: *mut c_void, token: *mut Token) -> c_int;
-        fn os_workgroup_leave(wg: *mut c_void, token: *mut Token);
-        fn os_workgroup_interval_start(
-            wg: *mut c_void,
-            start: u64,
-            deadline: u64,
-            data: *mut c_void,
-        ) -> c_int;
-        fn os_workgroup_interval_finish(wg: *mut c_void, data: *mut c_void) -> c_int;
-        fn os_release(object: *mut c_void);
-        fn mach_absolute_time() -> u64;
-        fn mach_timebase_info(info: *mut MachTimebaseInfo) -> i32;
-    }
-
-    /// The interval (retained; released when dropped).
-    #[derive(Debug)]
-    pub struct Handle {
-        wg: *mut c_void,
-        /// Mach absolute time units a nanosecond: numerator and denominator.
-        tb: (u32, u32),
-    }
-
-    // SAFETY: an os_workgroup is a thread-safe object, used from any thread by its API.
-    unsafe impl Send for Handle {}
-    // SAFETY: as above.
-    unsafe impl Sync for Handle {}
-
-    impl Handle {
-        pub fn new(name: &str) -> Option<Handle> {
-            let name = CString::new(name).ok()?;
-            let mut tb = MachTimebaseInfo { numer: 0, denom: 0 };
-            // SAFETY: `tb` is a valid, writable timebase structure.
-            if unsafe { mach_timebase_info(&mut tb) } != 0 || tb.numer == 0 {
-                return None;
-            }
-            // SAFETY: a valid C string, the Mach clock and no attributes (the default).
-            let wg = unsafe {
-                AudioWorkIntervalCreate(name.as_ptr(), MACH_ABSOLUTE_TIME, std::ptr::null_mut())
-            };
-            (!wg.is_null()).then_some(Handle {
-                wg,
-                tb: (tb.numer, tb.denom),
-            })
-        }
-
-        pub fn join(&self) -> Option<Box<Token>> {
-            let mut t = Box::new(Token {
-                sig: 0,
-                opaque: [0; 36],
-            });
-            // SAFETY: the workgroup is alive (held by `self`) and the token is writable.
-            (unsafe { os_workgroup_join(self.wg, &mut *t) } == 0).then_some(t)
-        }
-
-        #[allow(clippy::boxed_local)]
-        pub fn leave(&self, mut t: Box<Token>) {
-            // (Boxed so that the token stays where `join` filled it.)
-            // SAFETY: the token is the one `join` filled on this thread.
-            unsafe { os_workgroup_leave(self.wg, &mut *t) };
-        }
-
-        pub fn start(&self, deadline: Duration) -> bool {
-            let (numer, denom) = self.tb;
-            let ticks = (deadline.as_nanos() * u128::from(denom) / u128::from(numer)) as u64;
-            // SAFETY: the clock read has no preconditions; the workgroup is alive.
-            unsafe {
-                let now = mach_absolute_time();
-                os_workgroup_interval_start(self.wg, now, now + ticks, std::ptr::null_mut()) == 0
-            }
-        }
-
-        pub fn finish(&self) -> bool {
-            // SAFETY: the workgroup is alive.
-            unsafe { os_workgroup_interval_finish(self.wg, std::ptr::null_mut()) == 0 }
-        }
-    }
-
-    impl Drop for Handle {
-        fn drop(&mut self) {
-            // SAFETY: the workgroup was created (retained) by `new` and is released once.
-            unsafe { os_release(self.wg) };
-        }
-    }
 }
 
 #[cfg(test)]

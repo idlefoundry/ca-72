@@ -32,8 +32,8 @@ use toml::Value;
 
 use crate::drive::STEPS;
 
-/// The format of the files this reads and writes.
-pub const FORMAT: i64 = 1;
+pub use plugin_kit_library::{FORMAT, Origin};
+pub use plugin_kit_settings::shared_dir;
 
 /// The parameters a preset never sets: the PITCH wheel (where the player leaves it), the
 /// bypass (the host's), POWER (the player's: decisions.md R-POWER) and QUALITY (the
@@ -105,15 +105,6 @@ fn curve_value(db: &[f32; STEPS]) -> Value {
             .map(|d| Value::Float(d.to_string().parse().unwrap_or(0.0)))
             .collect(),
     )
-}
-
-/// Where a preset comes from.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Origin {
-    Factory,
-    /// The user's version of a factory preset (edited or renamed), standing in for it.
-    Edited,
-    User,
 }
 
 /// A preset as the library offers it.
@@ -202,48 +193,7 @@ fn sound_of(t: &toml::Table) -> Result<Sound, String> {
 /// An opaque section, including unknown keys, comments and the state’s exact spelling.
 /// Keep its formatting when a plug-in saves a sound it cannot host (R-FX-PRESETS).
 pub(crate) fn effects_section(text: &str) -> Option<String> {
-    // Slice the original text by the parser's header spans. Formatting it again would
-    // normalise CRLF, including mixed line endings and newlines inside saved state.
-    fn table_headers(table: &toml_edit::Table, keep: bool, out: &mut Vec<(usize, bool)>) {
-        if !table.is_implicit()
-            && !table.is_dotted()
-            && let Some(span) = table.span()
-        {
-            let start = table
-                .decor()
-                .prefix()
-                .and_then(|p| p.span())
-                .map_or(span.start, |s| s.start);
-            out.push((start, keep));
-        }
-        for (_, child) in table.iter() {
-            headers(child, keep, out);
-        }
-    }
-    fn headers(item: &toml_edit::Item, keep: bool, out: &mut Vec<(usize, bool)>) {
-        if let Some(table) = item.as_table() {
-            table_headers(table, keep, out);
-        } else if let Some(array) = item.as_array_of_tables() {
-            for table in array.iter() {
-                table_headers(table, keep, out);
-            }
-        }
-    }
-    let doc = toml_edit::Document::parse(text).ok()?;
-    doc.get("effects")?;
-    let mut starts = Vec::new();
-    for (key, item) in doc.iter() {
-        headers(item, key == "effects", &mut starts);
-    }
-    starts.sort_by_key(|(start, _)| *start);
-    starts.push((text.len(), false));
-    let mut raw = String::new();
-    for pair in starts.windows(2) {
-        if pair[0].1 {
-            raw.push_str(text.get(pair[0].0..pair[1].0)?);
-        }
-    }
-    (!raw.is_empty()).then_some(raw)
+    plugin_kit_settings::raw_section(text, "effects")
 }
 
 /// The factory presets' file, built in whole.
@@ -356,28 +306,6 @@ pub fn parse_tags(text: &str) -> Result<Vec<String>, String> {
         return Err(format!("At most {MOST_TAGS} tags"));
     }
     Ok(out)
-}
-
-/// The folder of the libraries the plug-in shares with the DAW.
-pub fn shared_dir() -> PathBuf {
-    if let Some(d) = std::env::var_os("IDLE_FOUNDRY_SHARED") {
-        return PathBuf::from(d);
-    }
-    let home = std::env::var_os("HOME").map(PathBuf::from);
-    if cfg!(windows) {
-        if let Some(a) = std::env::var_os("APPDATA") {
-            return PathBuf::from(a).join("Idle Foundry");
-        }
-    } else if cfg!(target_os = "macos") {
-        if let Some(h) = &home {
-            return h.join("Library/Application Support/Idle Foundry");
-        }
-    } else if let Some(x) = std::env::var_os("XDG_DATA_HOME") {
-        return PathBuf::from(x).join("Idle Foundry");
-    } else if let Some(h) = &home {
-        return h.join(".local/share/Idle Foundry");
-    }
-    PathBuf::from("idle-foundry-shared")
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1028,37 +956,30 @@ pub fn matching(
     favorite: bool,
     mine: bool,
 ) -> Vec<Entry> {
-    let words: Vec<String> = query.split_whitespace().map(str::to_lowercase).collect();
-    list.iter()
-        .filter(|e| {
-            let text = format!(
-                "{} {} {}",
-                e.sound.name,
-                e.sound.description,
-                e.sound.tags.join(" ")
-            )
-            .to_lowercase();
-            words.iter().all(|w| text.contains(w.as_str()))
-                && tags.iter().all(|t| e.sound.tags.iter().any(|x| same(x, t)))
-                && (!favorite || e.favorite)
-                && (!mine || e.origin != Origin::Factory)
-        })
-        .cloned()
-        .collect()
+    plugin_kit_library::matching(list, query, tags, favorite, mine)
 }
 
 /// Every tag `list` uses, by name.
 pub fn tags_of(list: &[Entry]) -> Vec<String> {
-    let mut all: Vec<String> = Vec::new();
-    for e in list {
-        for t in &e.sound.tags {
-            if !all.iter().any(|a| same(a, t)) {
-                all.push(t.clone());
-            }
-        }
+    plugin_kit_library::tags_of(list)
+}
+
+impl plugin_kit_library::Metadata for Entry {
+    fn name(&self) -> &str {
+        &self.sound.name
     }
-    all.sort_by_key(|t| t.to_lowercase());
-    all
+    fn description(&self) -> &str {
+        &self.sound.description
+    }
+    fn tags(&self) -> &[String] {
+        &self.sound.tags
+    }
+    fn favorite(&self) -> bool {
+        self.favorite
+    }
+    fn origin(&self) -> Origin {
+        self.origin
+    }
 }
 
 /// A table written whole, then moved into place.

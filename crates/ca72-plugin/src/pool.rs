@@ -84,10 +84,10 @@ const CLOSED: u64 = 1 << 16;
 /// next run (its second [`crate::engine::CHUNK`]), not the next block, which is milliseconds
 /// away; 200 us spent most of it after a block's last voice, a fifth of a core and more for
 /// one HI voice (decisions.md R-SPIN).
-const SPIN: Duration = Duration::from_micros(50);
+use plugin_kit_pool::SPIN;
 
 /// A voice as the engine and the workers share it.
-pub type Shared<V = Playing> = Arc<Mutex<V>>;
+pub type Shared<V = Playing> = plugin_kit_pool::Shared<V>;
 
 /// What a voice does for a run: the engine's [`Playing`] (stand-ins in the tests).
 pub trait Play: Send + 'static {
@@ -161,7 +161,7 @@ struct SeatEntry {
 }
 
 /// How often the helper threads look at the other processes' seats ([`Budget::refresh`]).
-pub(crate) const LOOK: Duration = Duration::from_millis(500);
+pub(crate) use plugin_kit_pool::LOOK;
 
 impl Budget {
     /// One of the tests' own, of `most` threads, no instance's capped, its seats the process's
@@ -297,8 +297,10 @@ impl Budget {
                     filed + unfiled - 1
                 }
             };
-            e.share
-                .store(most / n + usize::from(rank < most % n), Ordering::Release);
+            e.share.store(
+                plugin_kit_pool::rules::share(most, n, rank),
+                Ordering::Release,
+            );
         }
     }
 

@@ -9,14 +9,13 @@ publish.workspace = true
 
 [dependencies]
 resvg = { version = "0.45", default-features = false, features = ["text"] }
-# The worn skins' materials (plugin-kit's K5), from github.com/idlefoundry/plugin-kit at the
-# one commit the plug-in takes every kit crate at (its K-X11-REPEAT, decisions.md R-X11-REPEAT).
-plugin-kit-materials = { git = "https://github.com/idlefoundry/plugin-kit", rev = "fef93228e1cc7b9daf6c1f51e7b01c0035473f52" }
+# The worn skins' materials (K5), at the core revision.
+plugin-kit-materials = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
 rustybuzz = "0.20"
 serde = { workspace = true }
 serde_json = { workspace = true }
-# Skin packs, every plug-in's (plugin-kit's K-SKIN-PACK, decisions.md R-KIT-SKIN-PACK): taken at
-# the kit's own commit for it, ahead of the others', which it shares no code with.
+# Keep the released PNG reader. The newer decoder also checks the final
+# chunk and rejects some pictures that existing packs can load.
 skin-pack = { package = "plugin-kit-skin-pack", git = "https://github.com/idlefoundry/plugin-kit", rev = "fef93228e1cc7b9daf6c1f51e7b01c0035473f52" }
 toml = "0.7"
 

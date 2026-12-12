@@ -8,6 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
+plugin-kit-analysis.workspace = true
 libm.workspace = true
 serde.workspace = true
 png = "0.17"
