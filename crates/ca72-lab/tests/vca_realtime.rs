@@ -8,8 +8,8 @@
 //! and the audio-rate tremolo are checked at 1x and 4x; the others at 4x too with
 //! `CA72_VCA_FACTOR=4` (by hand).
 //!
-//! The known difference: the output pair loads the second pair's collectors about 5 %
-//! less in the model (its linearised base current), which leaves the gain 0.1 dB high.
+//! The drive sweep also checks the output waveform in volts, including the
+//! second pair's loading by the output pair and its compression at high drive.
 
 use ca72::vca::{CONTOUR_FULL, OversampledVca, Vca, VcaCircuit};
 use ca72_lab::bench::Solver;
@@ -309,7 +309,7 @@ fn gain_matches_the_circuit() {
         )
         .expect("ac");
         let d = rt_gain(&b, 1000.0) - ac[0].1;
-        fail |= d.abs() > 0.15;
+        fail |= !d.is_finite() || d.abs() > 0.01;
         report.push_str(&format!(
             "contour {cont:+}: ngspice {:+.2} dB at 1 kHz, RT {d:+.3} dB\n",
             ac[0].1
@@ -331,13 +331,13 @@ fn gain_matches_the_circuit() {
     .expect("ac");
     for (f, g) in ac {
         let d = rt_gain(&b, f) - g;
-        fail |= d.abs() > 0.15;
+        fail |= !d.is_finite() || d.abs() > 0.01;
         report.push_str(&format!(
             "contour {CONTOUR_FULL}: {f:7.0} Hz ngspice {g:+.2} dB, RT {d:+.3} dB\n"
         ));
     }
     eprintln!("{report}");
-    assert!(!fail, "budget: 0.15 dB\n{report}");
+    assert!(!fail, "budget: 0.01 dB\n{report}");
 }
 
 #[test]
@@ -364,12 +364,13 @@ fn static_transfer_matches_the_circuit() {
         let mut worst = (0.0, 0.0f64);
         for (w, o) in st {
             let d = v.static_output(w, cont) - o;
+            assert!(d.is_finite());
             if d.abs() > worst.1.abs() {
                 worst = (w, d);
             }
         }
         // The output swings 0..6.45 V.
-        fail |= worst.1.abs() > 0.05;
+        fail |= worst.1.abs() > 0.01;
         report.push_str(&format!(
             "contour {cont}: worst {:+.1} mV at {:+.4} V on the first pair\n",
             worst.1 * 1e3,
@@ -377,7 +378,7 @@ fn static_transfer_matches_the_circuit() {
         ));
     }
     eprintln!("{report}");
-    assert!(!fail, "budget: 50 mV of a 6.45 V swing\n{report}");
+    assert!(!fail, "budget: 10 mV of a 6.45 V swing\n{report}");
 }
 
 /// Uniformly resampled `v(main)` from a transient plot.
@@ -727,17 +728,9 @@ fn the_loudness_jack_follows_audio_rate_cv() {
             let err: Vec<f64> = ng.iter().zip(tail).map(|(a, b)| a - b).collect();
             let worst = err.iter().fold(0.0f64, |a, e| a.max(e.abs()));
             let below = 20.0 * (rms(&ng) / rms(&err)).log10();
-            // A tremolo at 1 kHz is 27.9 dB below: the model's step, which converges as it is
-            // oversampled (31.4, 33.8, 35.2 dB at 2, 4, 8 times; `tremolo_step_budget`). The
-            // model before its fast-attack correction read 35.5 dB here by an accident: its
-            // tails, two Newton steps behind, cancelled part of that error. ULTRA's at 4x: 33.5
-            // dB.
-            fail |= below
-                < match (hz < 500.0, factor) {
-                    (true, _) => 33.0,
-                    (false, 1) => 27.5,
-                    (false, _) => 32.0,
-                };
+            // Audio-rate CV still includes bias and interpolation errors.
+            // C8's implicit step removes the old half-step lag at Q14.
+            fail |= !below.is_finite() || below < if hz < 500.0 { 42.0 } else { 35.0 };
             report.push_str(&format!(
             "tremolo at {hz} Hz, VCA at {factor}x: ngspice {:.2} mV rms, RT difference {:.3} mV rms ({:.1} dB below), worst {:.3} mV\n",
             rms(&ng) * 1e3,
@@ -750,8 +743,7 @@ fn the_loudness_jack_follows_audio_rate_cv() {
     eprintln!("{report}");
     assert!(
         !fail,
-        "budget: the difference 33 dB below the output up to 100 Hz (the VCA's thump and its\n\
-         pairs' linearised base current; board4.md), 27.5 dB at 1 kHz (the model's step; 32 at 4x)\n{report}"
+        "budget: 42 dB below the output through 100 Hz, 35 dB at 1 kHz\n{report}"
     );
 }
 
@@ -844,4 +836,134 @@ fn tremolo_step_budget() {
             );
         }
     }
+}
+
+/// Compare MAIN in volts, including distortion and DC. Drive each VCA at
+/// its own signal rate, removing only the known output decimator delay.
+fn drive_esr(
+    plot: &Plot,
+    c: VcaCircuit,
+    contour: f64,
+    tones: [(f64, f64); 2],
+    sr: f64,
+    factor: usize,
+) -> f64 {
+    let mut bias = Vca::new(c, sr, contour);
+    if factor == 2 {
+        bias.prepare_potato();
+        bias.potato_on = true;
+    }
+    let mut vca = OversampledVca::new(&bias, factor);
+    vca.set_plain(true);
+    let mut down = ca72::resample::Decimator::new(2);
+    let delay = OversampledVca::bias_latency(factor);
+    let start = (0.01 * sr + delay).ceil() as usize;
+    let n = (0.04 * sr) as usize;
+    let t0 = (start as f64 - delay) / sr;
+    let times = plot.vec("time");
+    assert!(times[0] <= t0 && times[times.len() - 1] >= t0 + (n - 1) as f64 / sr);
+    let ng = resampled(plot, t0, sr, n);
+
+    ca72::unconverged::take();
+    let _fast = ca72::ulp::FastScope::new(true);
+    let mut signal = 0.0;
+    let mut error = 0.0;
+    for i in 0..start + n {
+        let input = |k: usize| {
+            let t = ((i * factor + k + 1) as f64 / factor as f64 - 1.0).max(0.0) / sr;
+            tones
+                .iter()
+                .map(|(a, f)| a * (2.0 * PI * f * t).sin())
+                .sum()
+        };
+        let d = bias.control(contour);
+        let y = if factor == 2 {
+            // HI takes the 2x signal between the two halfbands.
+            let ramp = vca.start(&d);
+            let y = down.push(vca.raw(&ramp, 0, input(0))).expect("first phase");
+            assert!(down.push(vca.raw(&ramp, 1, input(1))).is_none());
+            y
+        } else {
+            vca.signal(&std::array::from_fn::<_, 4, _>(input), &d)
+        };
+        assert!(y.is_finite() && !y.is_subnormal());
+        if i >= start {
+            let x = ng[i - start];
+            signal += x * x;
+            error += (x - y).powi(2);
+        }
+    }
+    assert!(ca72::unconverged::take().is_empty());
+    assert!(signal.is_finite() && signal > 1e-8 && error.is_finite());
+    10.0 * (error / signal).log10()
+}
+
+#[test]
+fn driven_waveform_matches_the_circuit() {
+    let Some(spice) = for_test("driven_waveform_matches_the_circuit") else {
+        return;
+    };
+    let mut failed = false;
+    // Keep the trim settings independent of the model's calibration.
+    let reference = (0.564, 0.496);
+    let single = (0.0, 0.0);
+    for (k, (cont, first, second, (r14, r12))) in [
+        (5.0, (0.05, 1000.0), single, reference),
+        (5.0, (0.5, 1000.0), single, reference),
+        (5.0, (1.0, 1000.0), single, reference),
+        (5.0, (2.0, 1000.0), single, reference),
+        (5.0, (3.0, 1000.0), single, reference),
+        (5.0, (5.0, 1000.0), single, reference),
+        (2.0, (3.0, 1000.0), single, reference),
+        // Held out from development, including intermodulation and a change of trims.
+        (3.3, (1.7, 137.0), single, reference),
+        (4.4, (4.1, 731.0), single, reference),
+        (3.8, (1.6, 223.0), (1.1, 997.0), reference),
+        (5.0, (2.5, 451.0), single, (0.560, 0.670)),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let b = VcaBench {
+            cont,
+            r14,
+            r12,
+            ..VcaBench::default()
+        };
+        let (amp, hz) = first;
+        let (a, f) = second;
+        let src = format!("bsrc src 0 v={amp}*sin(2*pi*{hz}*time)+{a}*sin(2*pi*{f}*time)");
+        let solver = Solver {
+            reltol: 1e-6,
+            ..Solver::default()
+        };
+        let net = lab::netlist(&b, &src, solver) + ".save v(main)\n";
+        let dir = work_dir(&format!("vca-wave-{k}"));
+        let plot = spice
+            .run(&net, &["tran 1u 51m 0 1u"], &dir)
+            .expect("transient")
+            .remove(0);
+        for sr in [44100.0, 48000.0] {
+            for factor in [4, 2] {
+                let esr = |c| drive_esr(&plot, c, cont, [first, second], sr, factor);
+                let c = circuit(&b);
+                let db = esr(c);
+                eprintln!("case {k} at {sr} {factor}x: {db:.5} dB");
+                failed |= !db.is_finite() || db > -50.0;
+                if amp == 0.5 {
+                    // Change the model only. Reuse exactly the same ngspice trace.
+                    let control = esr(VcaCircuit {
+                        r2: c.r2 * 1.01,
+                        ..c
+                    });
+                    eprintln!("R2 +1%: {control:.5} dB");
+                    failed |= !control.is_finite() || control <= -50.0;
+                }
+            }
+        }
+    }
+    assert!(
+        !failed,
+        "MAIN must pass -50 dB ESR and the R2 perturbation must fail it"
+    );
 }

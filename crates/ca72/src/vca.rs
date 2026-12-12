@@ -254,7 +254,8 @@ struct PairBias {
     /// Each base's resting current and its change per unit of the tanh.
     ib0: f64,
     b: f64,
-    /// Effective thermal voltage (high injection), and the thermal voltage.
+    /// Effective thermal voltage (high injection, plus collector loading
+    /// on the first two pairs), and the thermal voltage.
     vt: f64,
     vt0: f64,
     /// The base charge's Early factor at rest (q1 of Gummel-Poon at the resting
@@ -537,8 +538,10 @@ pub struct Vca {
     pub circuit: VcaCircuit,
     pub celsius: f64,
     h: f64,
-    /// States: C6's voltage (from rest), C8's (absolute), C2's (absolute), R10's drop (C4)
-    /// and the node bb (C15).
+    /// States: C6's voltage (from rest); for C8, the history voltage of its trapezoidal
+    /// companion (in series with h/(2 C8); `q8 + a440` is the absolute source voltage),
+    /// not the raw capacitor voltage, so it depends on the step size; C2's voltage
+    /// (absolute), R10's drop (C4) and the node bb (C15).
     q6: f64,
     q8: f64,
     q2: f64,
@@ -814,6 +817,25 @@ impl Vca {
             pair_bias(&tis, self.celsius, b.i_b, vbc[1]),
             pair_bias(&pnp, self.celsius, b.i_c, vbc[2]),
         ];
+
+        // Forward transport is a function of Ic * q1 (BjtAt::transport).
+        // Its fractional input change is dIc/Ic + q1 dVbc/VAF. Per unit
+        // split in either TIS97 pair the base rises by about vt and the
+        // collector falls by Ic times its load. Use the mean of the two
+        // sides for this first-order correction to the pair's slope.
+        let loads = [c.r19 + 0.5 * c.r14, c.r18 + 0.5 * c.r12];
+        for (pair, load) in self.pairs[..2].iter_mut().zip(loads) {
+            let ic = 0.5 * pair.alpha * pair.tail;
+            pair.vt *= 1.0 + pair.q1 * (pair.vt + ic * load) / tis.vaf;
+        }
+        // The PNP pair already solves the collector swing in the split
+        // (path's early_log). Its base currents also change with that swing,
+        // loading Q14/Q13. Keep the dominant collector term here, with C2
+        // conducting in the audio band. Both corrections run at bias rate.
+        let output = &mut self.pairs[2];
+        let r17 = 1.0 / (1.0 / c.r29 + 1.0 / (c.r77 + c.load));
+        let ic = 0.5 * output.alpha * output.tail;
+        output.b *= 1.0 + output.q1 * ic * (0.5 * (c.r30 + r17)) / pnp.vaf;
     }
 
     /// The tails that follow the contour at once, every sample: Q18 (its collector under
@@ -930,10 +952,28 @@ impl Vca {
         // Output pair (PNP) on the second's collectors; Q14's also loaded by R40 and C8.
         let ra3 = c.r18 + c.r12 * c.r12_pos;
         let rb3 = c.r18 + c.r12 * (1.0 - c.r12_pos);
-        let ra3p = ra3 * c.r40 / (ra3 + c.r40);
-        let v14_open = (c.r40 * (b.nm - ra3 * ic14) + ra3 * q8) / (c.r40 + ra3);
+        // C8's trapezoidal companion is its history voltage in series
+        // with h/(2 C8). Include that resistance here so Q14 sees this
+        // step's voltage even when EXT. LOUDNESS is moving at audio rate.
+        // In the static transfer (w supplied) C8 is open.
+        let (ra3p, v14_open) = if w.is_some() {
+            (ra3, b.nm - ra3 * ic14)
+        } else {
+            let r = c.r40 + 0.5 * self.h / c.c8;
+            (
+                ra3 * r / (ra3 + r),
+                (r * (b.nm - ra3 * ic14) + ra3 * q8) / (r + ra3),
+            )
+        };
         let a3 = v14_open - b.nm + rb3 * ic13 + (ra3p - rb3) * p3.ib0;
-        let b3 = (ra3p + rb3) * p3.b + 2.0 * pnp.rb * p3.b + (pnp.re + c.r8) * b.i_c;
+        // High injection adds Vt log((1 + h(1+u))/(1 + h(1-u))) for
+        // h = q1 Ic / IKF and split u. Its linear term is 2 (vt - vt0) u.
+        // Put it in the series drop so that at large drive it stays bounded
+        // instead of multiplying atanh(u). The junction uses vt0 below.
+        let b3 = (ra3p + rb3) * p3.b
+            + 2.0 * pnp.rb * p3.b
+            + (pnp.re + c.r8) * b.i_c
+            + 2.0 * (p3.vt - p3.vt0);
         // The output node: R29, and R77 and the load through C2. Each output transistor's
         // collector voltage sets its base charge (Early effect), which shifts the pair's
         // split: the emitter currents divide as e^(dVeb / Vt) qb12 / qb17.
@@ -958,7 +998,7 @@ impl Vca {
                 let qb12 = 1.0 / (1.0 - (v - v_c14_rest) / pnp.vaf);
                 let delta = p3.vt0 * early_log(qb12, qb17, self.split_signal && self.plain_signal);
                 let (u1, du_da) =
-                    degenerated_warm_to(a3 + delta, b3, 2.0 * p3.vt, &mut warm[2], tol);
+                    degenerated_warm_to(a3 + delta, b3, 2.0 * p3.vt0, &mut warm[2], tol);
                 let d_delta = p3.vt0
                     * (qb12 / pnp.vaf * (-c.r30 * p3.alpha * half_c)
                         - qb17 / pnp.vaf * (p3.alpha * half_c / g_o));
@@ -974,7 +1014,7 @@ impl Vca {
                 let qb17 = 1.0 / (1.0 - (o17 - v_c13) / pnp.vaf);
                 let qb12 = 1.0 / (1.0 - (v_c12 - v_c14_rest) / pnp.vaf);
                 let delta = p3.vt0 * early_log(qb12, qb17, self.split_signal && self.plain_signal);
-                u3 = degenerated_warm_to(a3 + delta, b3, 2.0 * p3.vt, &mut warm[2], tol).0;
+                u3 = degenerated_warm_to(a3 + delta, b3, 2.0 * p3.vt0, &mut warm[2], tol).0;
                 let ic17 = p3.alpha * half_c * (1.0 + u3);
                 let ic12 = p3.alpha * half_c * (1.0 - u3);
                 o17 = (ic17 + q2 / r_out) / g_o;
@@ -1149,13 +1189,9 @@ impl Vca {
         let a6 = 1.0 / ((c.r2 + c.r34) * c.c6);
         let drive6 = (v_in - (d.bb - self.bb_rest) + c.r34 * path.ib16) * a6;
         self.q6 = (self.q6 * (1.0 - 0.5 * h * a6) + h * drive6) / (1.0 + 0.5 * h * a6);
-        // C8: dq8/dt = (v_c14 - q8 - a440) / (R40 C8), v_c14 linear in R40's far side
-        // (q8 + a440).
-        let ra3 = c.r18 + c.r12 * c.r12_pos;
-        let g = ra3 / (c.r40 + ra3);
-        let k8 = path.v_c14 - g * self.q8 - self.a440;
-        let a8 = (1.0 - g) / (c.r40 * c.c8);
-        self.q8 = (self.q8 * (1.0 - 0.5 * h * a8) + h * k8 / (c.r40 * c.c8)) / (1.0 + 0.5 * h * a8);
+        // C8's next history voltage is q8 + h I8 / C8. I8 flows
+        // through R40 and the companion resistance used in path.
+        self.q8 += h * (path.v_c14 - self.q8 - self.a440) / (c.r40 * c.c8 + 0.5 * h);
         // C2 and the load.
         let r_out = c.r77 + c.load;
         let a2 = 1.0 / (r_out * c.c2);
