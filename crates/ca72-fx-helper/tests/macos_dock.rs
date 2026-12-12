@@ -5,32 +5,28 @@
 #![cfg(target_os = "macos")]
 #![allow(clippy::unwrap_used)]
 
+use ca72_fx::helper::HelperProc;
 use std::path::Path;
-use std::process::{Child, Command, Stdio};
+use std::process::Command;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 const HELPER: &str = env!("CARGO_BIN_EXE_ca72-fx-helper");
 
-/// A helper serving (its standard input kept open), ended when dropped.
-struct Running(Child);
+/// LaunchServices can list a bare helper as BackgroundOnly between AppKit's check-in and
+/// the call that sets the accessory policy. The host waits for a Hello reply.
+/// At that point startup is complete and no plug-in has been loaded or window opened.
+struct Running(Arc<HelperProc>);
 
 impl Running {
     fn start(exe: &Path) -> Running {
-        Running(
-            Command::new(exe)
-                .stdin(Stdio::piped())
-                .stdout(Stdio::null())
-                .stderr(Stdio::null())
-                .spawn()
-                .unwrap(),
-        )
+        Running(HelperProc::spawn(exe, Box::new(|_| {})).unwrap())
     }
 }
 
 impl Drop for Running {
     fn drop(&mut self) {
-        let _ = self.0.kill();
-        let _ = self.0.wait();
+        self.0.shutdown(Duration::from_secs(1));
     }
 }
 
@@ -60,7 +56,7 @@ fn registered(pid: u32) -> Option<(String, String)> {
 #[test]
 fn the_helper_run_bare_is_an_agent_from_its_start() {
     let helper = Running::start(Path::new(HELPER));
-    let (kind, _) = registered(helper.0.id()).expect("the helper never checked in");
+    let (kind, _) = registered(helper.0.pid()).expect("the helper never checked in");
     assert_eq!(kind, "UIElement");
 }
 
@@ -116,6 +112,6 @@ fn the_helper_in_its_own_bundle_is_an_agent_of_its_own() {
         .expect("the helper's bundle not found");
     assert_eq!(found, host.join("MacOS/ca72-fx-helper"));
     let helper = Running::start(&found);
-    let (kind, bundle) = registered(helper.0.id()).expect("the helper never checked in");
+    let (kind, bundle) = registered(helper.0.pid()).expect("the helper never checked in");
     assert_eq!((kind.as_str(), bundle.as_str()), ("UIElement", id));
 }
