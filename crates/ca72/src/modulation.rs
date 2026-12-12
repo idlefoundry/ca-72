@@ -2,11 +2,11 @@
 //! board 3's modulation mix amplifier (circuit No. 15, `board3-modmix.lib`), R57, and the
 //! left hand controller's wheels.
 //!
-//! The amplifier is linear to 0.05 % over +-5 V and flat to 100 kHz in ngspice, so it is its
-//! DC transfer: an offset and a gain from each end of the MODULATION MIX pot, solved from the
-//! circuit (the nodal solver) for the pot's positions and interpolated. The line after R57
-//! divides against the MODULATION wheel and its loads (the oscillators' MOD bus, the filter's
-//! R52) as resistors.
+//! [`Modulation::tick`] solves the loaded line including Q7 cutoff and
+//! C14. The unloaded transfer remains available for the continuous
+//! waveform control and the memoryless divider for static comparisons.
+
+mod loaded;
 
 use crate::contour::Q2N3392;
 use crate::mna::{Circuit, GND, NoConvergence, Node, Part};
@@ -156,7 +156,7 @@ const NODES: usize = 12;
 
 /// The amplifier with the MODULATION MIX network at `mix`, sources held.
 fn circuit(mix: f64) -> Circuit {
-    let m = mix.clamp(0.0, 1.0);
+    let m = loaded::bounded(mix, 0.0, 1.0);
     let mut c = Circuit::new(NODES, HELD);
     c.set(P10, 10.0);
     c.set(N10, -10.0);
@@ -243,6 +243,8 @@ pub struct LineLoads {
 #[derive(Debug, Clone)]
 pub struct Modulation {
     table: Vec<MixTransfer>,
+    pair: &'static [[f64; 2]],
+    state: loaded::State,
 }
 
 impl Modulation {
@@ -251,12 +253,36 @@ impl Modulation {
         let table = (0..MIX_POINTS)
             .map(|k| transfer(k as f64 / (MIX_POINTS - 1) as f64))
             .collect::<Result<Vec<_>, _>>()?;
-        Ok(Modulation { table })
+        Ok(Modulation {
+            table,
+            pair: loaded::pair_table()?,
+            state: loaded::State::default(),
+        })
+    }
+
+    /// One sample of the loaded modulation line, in volts. The two source
+    /// voltages are measured at R24 (noise) and R23 (oscillator 3).
+    pub fn tick(
+        &mut self,
+        rate: f64,
+        mix: f64,
+        noise: f64,
+        osc3: f64,
+        wheel_r: f64,
+        loads: &LineLoads,
+    ) -> f64 {
+        self.state
+            .step(self.pair, rate, mix, [noise, osc3], wheel_r, loads)
+    }
+
+    /// The next connected sample starts at its operating point.
+    pub(crate) fn disconnect(&mut self) {
+        self.state = loaded::State::default();
     }
 
     /// The amplifier's transfer at a MODULATION MIX position (interpolated).
     pub fn mix(&self, mix: f64) -> MixTransfer {
-        let x = mix.clamp(0.0, 1.0) * (MIX_POINTS - 1) as f64;
+        let x = loaded::bounded(mix, 0.0, 1.0) * (MIX_POINTS - 1) as f64;
         let i = (x.floor() as usize).min(MIX_POINTS - 2);
         let f = x - i as f64;
         let (a, b) = (self.table[i], self.table[i + 1]);
@@ -273,7 +299,7 @@ impl Modulation {
     /// track to GND against R62 or R64 43K into the amplifier's summing junction (at about
     /// GND): (noise's side, oscillator 3's side).
     pub fn source_loads(mix: f64) -> (f64, f64) {
-        let m = mix.clamp(0.0, 1.0);
+        let m = loaded::bounded(mix, 0.0, 1.0);
         let par = |a: f64, b: f64| if a <= 0.0 { 0.0 } else { a * b / (a + b) };
         (
             24e3 + par(25e3 * m, 43e3),
@@ -297,8 +323,8 @@ impl Modulation {
         g_src / (g_src + g_l)
     }
 
-    /// The line's voltage (to the MOD bus and R52): the amplifier's output behind its output
-    /// resistance and R57 1K, against the MODULATION wheel's resistance and the loads. The
+    /// Static approximation of the line voltage (see [`Self::tick`] for playback).
+    /// The amplifier drives the wheel and loads through its output resistance and R57. The
     /// output stage only sources (Q7, a PNP, pulls up; R30 10K to -10 V pulls down): where
     /// the line would need Q7 to sink, Q7 is off and R30 alone drives it.
     pub fn line(amp: f64, r_out: f64, wheel_r: f64, loads: &LineLoads) -> f64 {
