@@ -538,8 +538,10 @@ pub struct Vca {
     pub circuit: VcaCircuit,
     pub celsius: f64,
     h: f64,
-    /// States: C6's voltage (from rest), C8's (absolute), C2's (absolute), R10's drop (C4)
-    /// and the node bb (C15).
+    /// States: C6's voltage (from rest); for C8, the history voltage of its trapezoidal
+    /// companion (in series with h/(2 C8); `q8 + a440` is the absolute source voltage),
+    /// not the raw capacitor voltage, so it depends on the step size; C2's voltage
+    /// (absolute), R10's drop (C4) and the node bb (C15).
     q6: f64,
     q8: f64,
     q2: f64,
