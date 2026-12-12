@@ -977,9 +977,9 @@ impl Learning {
         // in the smaller ones), as little smaller as fits.
         let room = (x - PANEL[0], PANEL[3] - y);
         menu = menu.in_columns(fonts, room, SETTINGS_COLUMNS);
-        // The standalone adds audio and agent groups. With three built-in looks, a seventh
-        // row can force STANDARD below its minimum. Use the gutters before shrinking the type.
-        if agents.is_some() && menu.size < size {
+        // Seven rows of looks compete with the audio and agent groups for room.
+        // Reduce the gutters and row pitch before shrinking the type.
+        if menu.size < size {
             menu.compact = true;
             menu.size = size;
             menu = menu.in_columns(fonts, room, SETTINGS_COLUMNS);

@@ -21,7 +21,7 @@ CONTRIBUTING.md and the README.
 - Do your task in its own worktree, beside the main checkout:
   `git worktree add <code folder>/ca-72-w-<topic> -b <topic> origin/<base>`. The code folder
   is `~/Code` on the Mac and the desktop, `~/Projects/Code` on the laptop and
-  `C:\Users\idlewile\Code` on Windows.
+  `%USERPROFILE%\Code` on Windows.
 - Don't work in the main checkout (`<code folder>/ca-72`): the owner or another agent may be
   using it, and switching its branch pulls the ground from under them.
 - Don't put worktrees or clones anywhere else (`~/.cache`, `/tmp`, `~/Documents`, `~/Music`).

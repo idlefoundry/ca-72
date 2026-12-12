@@ -32,6 +32,7 @@ use ca72_panel::fonts::Weight;
 use ca72_panel::keyboard;
 use ca72_panel::learn::{Note, Tone};
 use ca72_panel::modulation::{ModRenderer, ModScene};
+use ca72_panel::orrery::studio::{Action as FaceAction, Instrument};
 use ca72_panel::presets::{
     BarTarget, DRAWER_H, DRAWER_TOP, DrawerRenderer, DrawerTarget, PresetKey, ROW_H, drawer_hit,
     in_tags,
@@ -168,10 +169,22 @@ fn height_in(width: u32, expanded: bool, panel: art::Panel) -> u32 {
 /// The panel's size of the look chosen on this computer, as an editor last opened or changed
 /// to it: the window's height before an editor opens (its look is read as it opens, and the
 /// window asked to follow it if it differs). The official panel's (0) until then.
+#[cfg(not(test))]
 static CHOSEN_PANEL: AtomicU64 = AtomicU64::new(0);
 
+// Each test has its own host and settings folder. A tall look chosen by a
+// neighbouring test must not send an opening resize to this test's host.
+#[cfg(test)]
+thread_local! {
+    static CHOSEN_PANEL: AtomicU64 = const { AtomicU64::new(0) };
+}
+
 fn chosen_panel() -> art::Panel {
-    match CHOSEN_PANEL.load(Ordering::Relaxed) {
+    #[cfg(test)]
+    let bits = CHOSEN_PANEL.with(|panel| panel.load(Ordering::Relaxed));
+    #[cfg(not(test))]
+    let bits = CHOSEN_PANEL.load(Ordering::Relaxed);
+    match bits {
         0 => art::Panel::OFFICIAL,
         bits => art::Panel {
             wood: f64::from(f32::from_bits((bits >> 32) as u32)),
@@ -186,6 +199,9 @@ fn choose_panel(p: art::Panel) {
     } else {
         (u64::from((p.wood as f32).to_bits()) << 32) | u64::from((p.face as f32).to_bits())
     };
+    #[cfg(test)]
+    CHOSEN_PANEL.with(|panel| panel.store(bits, Ordering::Relaxed));
+    #[cfg(not(test))]
     CHOSEN_PANEL.store(bits, Ordering::Relaxed);
 }
 
@@ -1274,6 +1290,9 @@ impl Editor for Ca72Editor {
         let width = match self.params.editor_width.load(Ordering::Relaxed) {
             0 if self.preferred_width != 0 => clamp_width(self.preferred_width),
             0 => self.fitted(),
+            // A fitted width below the usual grip minimum has already been
+            // accepted by the host for this cabinet.
+            w if height_with(MIN_WIDTH, chosen_panel()) > 768 => w.clamp(MIN_FIT_WIDTH, MAX_WIDTH),
             w => clamp_width(w),
         };
         let preference = self.params.editor_panel.load(Ordering::Relaxed);
@@ -1496,6 +1515,13 @@ fn installed() -> Vec<Installed> {
         name: look.name.clone(),
         look: Some(look),
     }];
+    packs.extend(Instrument::ALL.map(|instrument| {
+        let look = Look::mechanical(instrument);
+        Installed {
+            name: look.name.clone(),
+            look: Some(look),
+        }
+    }));
     packs.extend(external_packs());
     packs
 }
@@ -2253,10 +2279,27 @@ impl Editing {
         }
     }
 
+    /// A tall cabinet can outgrow the screen even if the previous look fit.
+    /// Use the same height limit as a cold open, including when expanding.
+    fn follow_cabinet(&mut self) -> bool {
+        let look = self.renderer.look();
+        if self.expanded()
+            && (look.instrument().is_some() || look.id == ca72_panel::orrery::ID)
+            && let Some((w, h)) = (self.screen)(self.dpr)
+            && (f64::from(self.width) > w || f64::from(height_with(self.width, self.panel())) > h)
+        {
+            let fit = fitted_width_in(Some((w, h)), self.panel());
+            if fit < self.width {
+                return self.resize(fit);
+            }
+        }
+        self.ask_resize(self.width)
+    }
+
     /// The panel's renderer made again in `look` (its pictures decoded as it first draws).
     ///
     /// A look whose panel is another size than the one shown asks the window to follow it, its
-    /// width kept (decisions.md R-SKIN-PACKS); the host refusing, the look shown stays.
+    /// width kept where it fits (decisions.md R-SKIN-PACKS); the host refusing, the look shown stays.
     fn draw_in(&mut self, look: Look) {
         let lettering = self.renderer.lettering();
         let before = self.panel();
@@ -2269,7 +2312,7 @@ impl Editing {
         );
         let was = std::mem::replace(&mut self.renderer, renderer);
         if self.panel() != before {
-            if !self.ask_resize(self.width) {
+            if !self.follow_cabinet() {
                 self.renderer = was;
                 return;
             }
@@ -2302,7 +2345,7 @@ impl Editing {
         if !std::mem::take(&mut self.panel_due) {
             return;
         }
-        if self.ask_resize(self.width) {
+        if self.follow_cabinet() {
             self.resizing_window = true;
         } else {
             let base = Look::of(self.renderer.look().base);
@@ -2342,7 +2385,7 @@ impl Editing {
                 (t, w, fits(w))
             })
             .collect();
-        sizes.push(("FIT TO SCREEN", fitted_width(screen), true));
+        sizes.push(("FIT TO SCREEN", fitted_width_in(screen, self.panel()), true));
         sizes
     }
 
@@ -2496,13 +2539,17 @@ impl Editing {
 
     /// QUALITY's opening moved on towards what its setting `q` shows, by the time since it
     /// last was (at most 50 ms of it: a stalled frame does not jump it), and the voices' levels
-    /// taken: at most [`ANIMATE_S`] apart (thirty times a second, whatever the screen's rate).
+    /// taken at 60 Hz for mechanical gauges and 30 Hz for the original opening.
     /// ULTRA's note shown once its lamp is up, until it is read.
     fn move_opening(&mut self, now: Instant, q: QualityMode) {
         if self.motion_due.is_some_and(|due| now < due) {
             return;
         }
-        let tick = Duration::from_secs_f64(ANIMATE_S);
+        let tick = Duration::from_secs_f64(if self.renderer.look().instrument().is_some() {
+            1. / 60.
+        } else {
+            ANIMATE_S
+        });
         self.motion_due = Some(match self.motion_due {
             Some(due) => (due + tick).max(now),
             None => now + tick,
@@ -2626,6 +2673,43 @@ impl Editing {
         (x * k, y * k + self.renderer.top())
     }
 
+    fn face_action(&self, x: f64, y: f64) -> Option<FaceAction> {
+        self.renderer
+            .look()
+            .instrument()?
+            .hit(x, y, self.playing.root)
+    }
+
+    fn tempo_hit(&self, x: f64, y: f64) -> bool {
+        if self.renderer.look().instrument().is_some() {
+            self.face_action(x, y) == Some(FaceAction::Tempo)
+        } else {
+            art::tempo_hit(self.renderer.arrangement(), x, y)
+        }
+    }
+
+    fn tempo_key_hit(&self, x: f64, y: f64) -> Option<art::TempoKey> {
+        if self.renderer.look().instrument().is_some() {
+            match self.face_action(x, y) {
+                Some(FaceAction::TempoKey(key)) => Some(key),
+                _ => None,
+            }
+        } else {
+            art::tempo_key_hit(self.renderer.arrangement(), x, y)
+        }
+    }
+
+    fn piano_hit(&self, x: f64, y: f64) -> Option<(keyboard::Target, f64)> {
+        if let Some(FaceAction::Piano(key, depth)) = self.face_action(x, y) {
+            return Some((key, depth));
+        }
+        if self.keyboard_shown() {
+            keyboard::hit(self.playing.root, x, y).map(|key| (key, y))
+        } else {
+            None
+        }
+    }
+
     /// The compact view's grip is on the rail; controls outside the view cannot be hit.
     fn hit(&self, x: f64, y: f64) -> Option<Target> {
         if !self.expanded() {
@@ -2640,6 +2724,12 @@ impl Editing {
             if y >= DRAWER_TOP {
                 return None;
             }
+        }
+        if y < art::PANEL_H && self.renderer.look().instrument().is_some() {
+            return match self.face_action(x, y) {
+                Some(FaceAction::Target(t)) => Some(t),
+                _ => None,
+            };
         }
         if self.renderer.look().id == ca72_panel::orrery::ID
             && y < art::PANEL_H - ca72_panel::orrery::RAIL
@@ -2869,7 +2959,7 @@ impl Editing {
         if was == expanded {
             return true;
         }
-        if !self.ask_resize(self.width) {
+        if !self.follow_cabinet() {
             self.params.editor_expanded.store(was, Ordering::Relaxed);
             return false;
         }
@@ -2941,6 +3031,9 @@ impl Editing {
 
     /// The rail's part under the pointer (the drawing's units), if it is over one.
     fn on_rail(&self, (x, y): (f64, f64)) -> Option<BarTarget> {
+        if let Some(FaceAction::Rail(t)) = self.face_action(x, y) {
+            return Some(t);
+        }
         match strip::hit(self.rail, x, y) {
             Some(StripTarget::Bar(t)) => Some(t),
             _ => None,
@@ -3691,7 +3784,7 @@ impl Editing {
                 Typed::Mpe(i) => {
                     self.in_mpe((x, y)) && mpe_ui::hit(x, y) == Some(MpeTarget::Readout(i))
                 }
-                Typed::Tempo => art::tempo_hit(self.renderer.arrangement(), x, y),
+                Typed::Tempo => self.tempo_hit(x, y),
             };
             if on_it {
                 return;
@@ -3861,7 +3954,7 @@ impl Editing {
         }
         // The standalone's TEMPO screen, on the wood above the panel (R-ARP): Alt/Option, the
         // last touched source's depth on it, as a knob's (R-LFO).
-        if self.playing.standalone && art::tempo_hit(self.renderer.arrangement(), x, y) {
+        if self.playing.standalone && self.tempo_hit(x, y) {
             if !(modifiers.contains(Modifiers::ALT) && self.mod_press((x, y), modifiers)) {
                 self.tempo_press(modifiers);
             }
@@ -3869,7 +3962,7 @@ impl Editing {
         }
         // Its TYPING and PANIC keys after it (decisions.md R-TEMPO-CORNER).
         if self.playing.standalone
-            && let Some(k) = art::tempo_key_hit(self.renderer.arrangement(), x, y)
+            && let Some(k) = self.tempo_key_hit(x, y)
         {
             match k {
                 art::TempoKey::Typing => {
@@ -3962,9 +4055,7 @@ impl Editing {
             self.page_press((x, y), modifiers);
             return;
         }
-        if self.keyboard_shown()
-            && let Some(target) = keyboard::hit(self.playing.root, x, y)
-        {
+        if let Some((target, y)) = self.piano_hit(x, y) {
             match target {
                 keyboard::Target::Note(note) => {
                     let v = velocity::key_velocity(self.playing.root, note, y);
@@ -4017,6 +4108,10 @@ impl Editing {
                     }
                 }
             }
+            return;
+        }
+        if let Some(FaceAction::Rail(t)) = self.face_action(x, y) {
+            self.strip_press(StripTarget::Bar(t));
             return;
         }
         if let Some(t) = strip::hit(self.rail, x, y) {
@@ -4307,14 +4402,13 @@ impl Editing {
         }
         let (x, y) = self.in_drawing(self.pointer);
         self.tempo_hover = if self.playing.standalone {
-            art::tempo_key_hit(self.renderer.arrangement(), x, y)
+            self.tempo_key_hit(x, y)
         } else {
             None
         };
         if self.playing.dragging() {
-            let target = keyboard::hit(self.playing.root, x, y);
-            match target {
-                Some(keyboard::Target::Note(note)) => {
+            match self.piano_hit(x, y) {
+                Some((keyboard::Target::Note(note), y)) => {
                     let v = velocity::key_velocity(self.playing.root, note, y);
                     self.playing.drag_at(Some(note), v);
                 }
@@ -4359,7 +4453,8 @@ impl Editing {
         }
         if let Some((x0, w0)) = self.resizing {
             // Asked of the host at the next frame: a resize renders the whole panel again.
-            let width = clamp_width((f64::from(w0) + self.pointer.0 - x0).round().max(0.0) as u32);
+            let requested = (f64::from(w0) + self.pointer.0 - x0).round().max(0.0) as u32;
+            let width = requested.clamp(w0.clamp(MIN_FIT_WIDTH, MIN_WIDTH), MAX_WIDTH);
             self.gripped = Some(width);
             return;
         }
@@ -4618,7 +4713,7 @@ impl Editing {
             return;
         }
         // The TEMPO screen: a beat a minute a notch (up faster), or a trackpad's travel.
-        if self.playing.standalone && art::tempo_hit(self.renderer.arrangement(), x, y) {
+        if self.playing.standalone && self.tempo_hit(x, y) {
             let beats = match delta {
                 ScrollDelta::Lines { y, .. } => f64::from(y.signum()),
                 ScrollDelta::Pixels { y, .. } => {
@@ -5384,7 +5479,21 @@ impl Editing {
         if let Some(notes) = &mut self.whats_new {
             notes.fit(self.renderer.fonts(), notes_height, self.settings.lettering);
         }
-        let panel = if self.renderer.look().id == ca72_panel::orrery::ID {
+        let instrument = self.renderer.look().instrument();
+        if instrument.is_some() {
+            let live = &mut self.scene.performance;
+            live.output = self.output;
+            live.tempo = self
+                .meters
+                .tempo()
+                .unwrap_or(f64::from(self.settings.tempo));
+            live.preset.clone_from(&self.browser.bar.name);
+            live.root = self.playing.root;
+            if instrument == Some(Instrument::MarbleRun) {
+                live.held = self.playing.held();
+            }
+        }
+        let panel = if instrument.is_some() || self.renderer.look().id == ca72_panel::orrery::ID {
             let mut filter = Meters::load(&self.meters.filter);
             if self.source_moves(crate::lfo::Target::Cutoff) {
                 filter += Meters::load(&self.meters.cutoff)
@@ -10477,7 +10586,61 @@ mod tests {
         }
     }
 
-    /// Installed skin packs (decisions.md R-SKIN-PACKS) under LOOK, after the built-in three, one
+    #[test]
+    fn mechanical_looks_persist_route_controls_and_fit_a_768_pixel_screen() {
+        for (instrument, cutoff, filter_mod) in [
+            (Instrument::MarbleRun, (2438., 449.), (2790., 1033.)),
+            (Instrument::PneumaticWorks, (2644., 840.), (2374., 1824.)),
+            (Instrument::LigneClaire, (2135., 563.), (2132., 1377.)),
+        ] {
+            let (mut e, _, _) = editing();
+            e.screen = |_| Some((1366., 768.));
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("CA-72").join("settings.toml");
+            e.settings_file = Some(path.clone());
+            let key = on_strip(&e, strip_at(StripTarget::Bar(BarTarget::Settings)));
+            click(&mut e, key);
+            menu_item(&mut e, instrument.name());
+            assert_eq!(
+                chosen_look(&Settings::read(&path), &installed()).instrument(),
+                Some(instrument)
+            );
+            assert_eq!(e.renderer.look().instrument(), Some(instrument));
+            assert!(
+                height_with(e.width, e.panel()) <= 768,
+                "{instrument:?} at {}",
+                e.width
+            );
+            assert!(e.width >= MIN_FIT_WIDTH);
+            let fit = fitted_width_in(Some((1366., 768.)), e.panel());
+            assert!(height_with(fit, e.panel()) <= 768);
+            e.draw();
+            let scale = art::W / 3840.;
+            for (id, (x, y)) in [("cutoff", cutoff), ("filter_mod", filter_mod)] {
+                assert_eq!(
+                    e.hit(x * scale, e.panel().top() + y * scale),
+                    Some(Target::Control(ca72_panel::controls::index(id).unwrap())),
+                    "{instrument:?} {id}"
+                );
+            }
+            if instrument == Instrument::MarbleRun {
+                assert!(matches!(
+                    e.piano_hit(836. * scale, e.panel().top() + 1950. * scale),
+                    Some((keyboard::Target::Note(42), _))
+                ));
+                assert!(e.tempo_hit(1539. * scale, e.panel().top() + 164. * scale));
+                let accidental = at(&e, (836. * scale, 1950. * scale));
+                go(&mut e, accidental);
+                press(&mut e);
+                assert!(e.playing.notes.pop().expect("upper key down").on);
+                assert_ne!(e.playing.held()[0] & (1 << 42), 0);
+                release(&mut e);
+                assert!(!e.playing.notes.pop().expect("upper key up").on);
+            }
+        }
+    }
+
+    /// Installed skin packs (decisions.md R-SKIN-PACKS) under LOOK, after the built-in looks, one
     /// that cannot be used shown so and not to be chosen. Choosing one draws the editor in it,
     /// a click finding each control where its layout has it; nothing but the look changes (not
     /// one parameter is set); and the pack gone, the editor falls back to the pack's base look.
@@ -10504,12 +10667,15 @@ mod tests {
         let key = on_strip(&e, strip_at(StripTarget::Bar(BarTarget::Settings)));
         click(&mut e, key);
         assert_eq!(
-            menu_items(&e)[..6],
+            menu_items(&e)[..9],
             [
                 ("LOOK".to_owned(), false),
                 ("REALISTIC".to_owned(), false),
                 ("CLASSIC".to_owned(), true),
                 ("BRASS ORRERY".to_owned(), true),
+                ("MARBLE RUN".to_owned(), true),
+                ("PNEUMATIC WORKS".to_owned(), true),
+                ("LIGNE CLAIRE".to_owned(), true),
                 ("STARTER (UNSIGNED)".to_owned(), true),
                 ("broken-pack (CANNOT BE USED)".to_owned(), false),
             ]
@@ -10533,7 +10699,7 @@ mod tests {
         assert_eq!(e.hit(moved.0, moved.1), Some(Target::Control(tune)));
         // Marked in the menu, as the look shown.
         click(&mut e, key);
-        assert_eq!(e.learning.menu().map(|m| m.marked[0]), Some(4));
+        assert_eq!(e.learning.menu().map(|m| m.marked[0]), Some(7));
         menu_item(&mut e, "REALISTIC");
         assert_eq!(e.settings.pack, None);
         // The pack chosen, then gone: its base look, the setting kept for when it is back.
@@ -10570,7 +10736,7 @@ mod tests {
         let key = on_strip(&e, strip_at(StripTarget::Bar(BarTarget::Settings)));
         click(&mut e, key);
         assert_eq!(
-            menu_items(&e)[4..7],
+            menu_items(&e)[7..10],
             [
                 ("LETTERING".to_owned(), false),
                 ("STANDARD".to_owned(), false),
@@ -10579,7 +10745,7 @@ mod tests {
         );
         assert_eq!(
             e.learning.menu().map(|m| m.marked.clone()),
-            Some(vec![1, 5, 8, 11])
+            Some(vec![1, 8, 11, 14])
         );
         let standard = e.learning.menu().expect("a menu").size;
         menu_item(&mut e, "LARGE");
@@ -10599,7 +10765,7 @@ mod tests {
         assert!((m.size / standard - 1.25).abs() < 1e-9);
         let (w, h) = m.extent(e.renderer.fonts());
         assert!(m.x >= 0.0 && m.x + w <= art::W && m.y + h <= art::H);
-        assert_eq!(menu_items(&e)[6], ("LARGE".to_owned(), false));
+        assert_eq!(menu_items(&e)[9], ("LARGE".to_owned(), false));
         menu_item(&mut e, "CLASSIC");
         assert_eq!(
             (e.renderer.skin(), e.renderer.lettering()),
@@ -10643,14 +10809,14 @@ mod tests {
         let key = on_strip(&e, strip_at(StripTarget::Bar(BarTarget::Settings)));
         click(&mut e, key);
         assert_eq!(
-            menu_items(&e)[7..10],
+            menu_items(&e)[10..13],
             [
                 ("TICKS & TITLES".to_owned(), false),
                 ("STANDARD".to_owned(), false),
                 ("QUIET".to_owned(), true),
             ]
         );
-        assert!(e.learning.menu().expect("a menu").marked.contains(&8));
+        assert!(e.learning.menu().expect("a menu").marked.contains(&11));
         menu_item(&mut e, "QUIET");
         assert_eq!(
             (
@@ -10677,9 +10843,9 @@ mod tests {
         menu_item(&mut e, "STANDARD");
         assert_eq!(e.renderer.print(), TicksTitles::Quiet);
         click(&mut e, key);
-        assert_eq!(menu_items(&e)[8], ("STANDARD".to_owned(), true));
+        assert_eq!(menu_items(&e)[11], ("STANDARD".to_owned(), true));
         let m = e.learning.menu().expect("a menu").clone();
-        let p = at(&e, m.item_at(8));
+        let p = at(&e, m.item_at(11));
         click(&mut e, p);
         assert_eq!(
             (e.settings.ticks_titles, e.renderer.print()),
@@ -10699,45 +10865,40 @@ mod tests {
     /// the rail, at 4K's FIT TO SCREEN (100 % and 150 %), SIZE's 100 % (at either), a 1080p
     /// screen's FIT TO SCREEN, a 1366 by 768 laptop's 1076, SIZE's 75 % and the grip's 860, in
     /// both looks and letterings (decisions.md R-READABILITY-MINIMUM): in as few columns as fit,
-    /// up to five, its groups as evenly spread as they go, its lettering at its size (never
-    /// under the 4K minimum) and its rows' pitch as they were; LARGE at 860, which no columns
-    /// fit, as little smaller as fits. With three built-in looks the narrowest windows need
-    /// all five columns to keep the same six-row height and lettering. Each item must still
-    /// be found where it is drawn.
+    /// up to five, its groups as evenly spread as they go. The seven rows under LOOK
+    /// stay together. Tighten spacing before reducing the lettering. Every item must
+    /// still be found where it is drawn.
     #[test]
     fn the_settings_menu_opens_below_its_key_at_every_size() {
         // The window, its scale, and each lettering's columns' rows (the test's menu: LOOK,
-        // four rows, LETTERING, TICKS & TITLES, FREQUENCY DIALS three rows each, WINDOW four,
+        // seven rows, LETTERING, TICKS & TITLES, FREQUENCY DIALS three rows each, WINDOW four,
         // MOD WHEEL SOURCE and MPE two).
-        let ten_eleven: &[usize] = &[10, 11];
-        let three: &[usize] = &[7, 6, 8];
-        let four: &[usize] = &[7, 6, 4, 4];
-        let five: &[usize] = &[4, 6, 3, 4, 4];
+        let two: &[usize] = &[13, 11];
+        let three: &[usize] = &[7, 9, 8];
+        let four: &[usize] = &[7, 6, 7, 4];
         let fhd = fitted_width_in(Some((1920.0, 1080.0)), art::Panel::OFFICIAL);
         assert_eq!(fhd, 1513, "a 1080p screen's FIT TO SCREEN");
         for (dpr, width, std, large) in [
-            (1.0, 3026, ten_eleven, ten_eleven),
-            (1.5, 2017, ten_eleven, ten_eleven),
-            (1.0, 1380, three, three),
-            (1.5, 1380, three, three),
-            (1.0, fhd, ten_eleven, three),
-            (1.0, 1076, three, five),
-            (1.0, 1035, four, five),
-            (1.0, MIN_WIDTH, five, five),
+            (1.0, 3026, two, two),
+            (1.5, 2017, two, two),
+            (1.0, 1380, three, four),
+            (1.5, 1380, three, four),
+            (1.0, fhd, three, three),
+            (1.0, 1076, four, four),
+            (1.0, 1035, four, four),
+            (1.0, MIN_WIDTH, four, four),
         ] {
             for skin in [Skin::Worn, Skin::Drawn] {
                 for (lettering, rows) in [(Lettering::Standard, std), (Lettering::Large, large)] {
                     let (mut e, _, _) = editing();
                     let (m, got, at) = settings_menu_at(&mut e, (dpr, width), (skin, lettering));
                     assert_eq!(got, rows, "{at}: its columns' rows");
-                    // Its lettering: as it is (so never under the 4K minimum), but for LARGE at
-                    // 860, made smaller only as far as fits, as round 3 had it, and no smaller
-                    // than round 1's.
+                    // Only LARGE at 860 needs a smaller em. Keep the readability floor.
                     if width == MIN_WIDTH && lettering == Lettering::Large {
                         settings_menu_as_large_as_fits(&e, &m, &at);
                         // (Round 1's em there and round 3's, physical pixels: `sizes.csv`.)
                         let em = m.size * e.renderer.scale();
-                        assert!(em >= 13.493 && (em - 14.57).abs() < 0.005, "{at}: {em}");
+                        assert!(em >= 13.493 && (em - 14.565).abs() < 0.005, "{at}: {em}");
                     } else {
                         let full = e.renderer.text_size() * MENU_TEXT;
                         assert_eq!(m.size, full, "{at}: not shrunk");
@@ -10750,12 +10911,12 @@ mod tests {
     /// The standalone's settings menu (decisions.md R-READABILITY-MINIMUM, rounds 4 and 5): with
     /// STANDALONE and AGENTS after MPE, at the sizes the plug-in's is tried at, below its key and
     /// not over it, in balanced columns that never split a group, up to five. As it opens
-    /// (AGENTS off, its setups to copy: 28 rows) and at its fullest (the audio not real-time,
-    /// AGENTS allowed and saying how they stand, a setup copied: 30). Its lettering as it is at
+    /// (AGENTS off, its setups to copy: 31 rows) and at its fullest (the audio not real-time,
+    /// AGENTS allowed and saying how they stand, a setup copied: 33). Its lettering as it is at
     /// 4K FIT TO SCREEN, wherever its columns fit and, as it opens in STANDARD, at every size;
     /// in the smaller windows, where five columns of its groups are wider or taller than the
     /// room left of and under the key, reduce the spacing first, then the type only as far
-    /// as fits. Each em is at least as large as before the third look.
+    /// as fits. Preserve the minimum lettering sizes for the standalone.
     #[cfg(feature = "standalone-production")]
     #[test]
     fn the_standalones_settings_menu_opens_below_its_key_at_every_size() {
@@ -10763,32 +10924,28 @@ mod tests {
         // em (physical pixels) where it is made smaller.
         type Case<'a> = (&'a [usize], Option<f64>);
         let (two, three, four, five): (Case, Case, Case, Case) = (
-            ([13, 15].as_slice(), None),
-            (&[10, 9, 9], None),
-            (&[7, 6, 8, 7], None),
-            (&[7, 6, 6, 4, 5], None),
+            (&[16, 15], None),
+            (&[10, 10, 11], None),
+            (&[7, 9, 8, 7], None),
+            (&[7, 6, 7, 6, 5], None),
         );
-        let five_at = |em| (five.0, Some(em));
-        let (three_full, four_full, five_full, narrow_full): (Case, Case, Case, Case) = (
-            (&[10, 11, 9], None),
-            (&[7, 6, 8, 9], None),
-            (&[7, 6, 6, 5, 6], None),
-            (&[7, 6, 4, 7, 6], None),
+        let (three_full, four_full, five_full): (Case, Case, Case) = (
+            (&[10, 12, 11], None),
+            (&[7, 9, 8, 9], None),
+            (&[7, 6, 7, 7, 6], None),
         );
-        // At its fullest, smaller: LOOK alone in its first column, the narrowest way and so the
-        // one that needs it least (the more even 7, 6, 6, 5, 6 is wider).
-        let small_full = |em| ([4, 6, 7, 7, 6].as_slice(), Some(em));
+        let small_full = |em| (five_full.0, Some(em));
         let fhd = fitted_width_in(Some((1920.0, 1080.0)), art::Panel::OFFICIAL);
         #[rustfmt::skip]
         let cases: [(f64, u32, [Case; 2], [Case; 2]); 8] = [
             (1.0, 3026, [two, three], [three_full, three_full]),
             (1.5, 2017, [two, three], [three_full, three_full]),
-            (1.0, 1380, [three, four], [four_full, five_full]),
-            (1.5, 1380, [three, four], [four_full, five_full]),
+            (1.0, 1380, [four, five], [four_full, five_full]),
+            (1.5, 1380, [four, five], [four_full, five_full]),
             (1.0, fhd, [three, four], [three_full, four_full]),
-            (1.0, 1076, [four, five], [five_full, small_full(15.332)]),
-            (1.0, 1035, [five, five_at(17.056)], [narrow_full, small_full(14.748)]),
-            (1.0, MIN_WIDTH, [five, five_at(14.172)], [small_full(12.254), small_full(12.254)]),
+            (1.0, 1076, [five, five], [five_full, small_full(15.382)]),
+            (1.0, 1035, [five, five], [four_full, small_full(14.796)]),
+            (1.0, MIN_WIDTH, [five, (five.0, Some(14.565))], [small_full(12.294), small_full(12.294)]),
         ];
         for (dpr, width, opens, fullest) in cases {
             assert_eq!(
@@ -10808,7 +10965,7 @@ mod tests {
                         let heads: Vec<&str> =
                             m.heads.iter().map(|&i| m.items[i].0.as_str()).collect();
                         assert_eq!(heads[7..], ["STANDALONE", "AGENTS"], "{at}");
-                        assert_eq!(m.items.len(), if full { 30 } else { 28 }, "{at}");
+                        assert_eq!(m.items.len(), if full { 33 } else { 31 }, "{at}");
                         let said = |text: &str| m.items.iter().any(|(t, _)| t.starts_with(text));
                         assert_eq!(
                             (
@@ -10822,9 +10979,10 @@ mod tests {
                         );
                         assert_eq!(got, rows, "{at}: its columns' rows");
                         let tighter = shrunk.is_some()
+                            || (full && width == 1035)
                             || (!full
                                 && (width == MIN_WIDTH
-                                    || (width == 1076 && lettering == Lettering::Large)));
+                                    || (width <= 1076 && lettering == Lettering::Large)));
                         assert_eq!(m.compact, tighter, "{at}: spacing");
                         if let Some(em) = shrunk {
                             settings_menu_as_large_as_fits(&e, &m, &at);
@@ -10966,7 +11124,7 @@ mod tests {
         let key = on_strip(&e, strip_at(StripTarget::Bar(BarTarget::Settings)));
         click(&mut e, key);
         assert_eq!(
-            menu_items(&e)[10..13],
+            menu_items(&e)[13..16],
             [
                 ("FREQUENCY DIALS".to_owned(), false),
                 ("SEMITONES".to_owned(), false),
@@ -10979,7 +11137,7 @@ mod tests {
                 .map(|m| (m.heads.clone(), m.marked.clone())),
             // (WINDOW's HOVER CABLES row before MOD WHEEL SOURCE: R-VELOCITY; TICKS & TITLES
             // after LETTERING: R-QUIET-PRINT.)
-            Some((vec![0, 4, 7, 10, 13, 17, 19], vec![1, 5, 8, 11]))
+            Some((vec![0, 7, 10, 13, 16, 20, 22], vec![1, 8, 11, 14]))
         );
         // Oscillator 2 at +5 semitones, oscillator 3's pot at its clockwise end (+8.22).
         let ps: Arc<dyn Params> = params.clone();
@@ -11020,7 +11178,7 @@ mod tests {
         click(&mut e, key);
         assert_eq!(
             e.learning.menu().map(|m| m.marked.clone()),
-            Some(vec![1, 5, 8, 12])
+            Some(vec![1, 8, 11, 15])
         );
         let away = at(&e, (0.0, 0.0));
         click(&mut e, away);
@@ -15589,7 +15747,7 @@ mod tests {
         click(&mut e, key);
         let items = menu_items(&e);
         assert_eq!(
-            items[13..15],
+            items[16..18],
             [
                 ("WINDOW".to_owned(), false),
                 ("SIZE\u{2026}".to_owned(), true)
@@ -15633,7 +15791,7 @@ mod tests {
                 (1725, false),
                 (2070, false),
                 (2760, false),
-                (fitted_width(Some((1512.0, 945.0))), true),
+                (fitted_width_in(Some((1512.0, 945.0)), e.panel()), true),
             ]
         );
         let key = on_strip(&e, strip_at(StripTarget::Bar(BarTarget::Settings)));
@@ -15649,7 +15807,7 @@ mod tests {
         menu_item(&mut e, "FIT TO SCREEN");
         e.grip();
         e.draw();
-        assert_eq!(e.width, fitted_width(Some((1512.0, 945.0))));
+        assert_eq!(e.width, fitted_width_in(Some((1512.0, 945.0)), e.panel()));
     }
 
     /// The grip (R-SIZE): over it, the tip says what it does, within the window, in the full

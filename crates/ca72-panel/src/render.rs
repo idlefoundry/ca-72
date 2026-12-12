@@ -17,6 +17,7 @@ use crate::controls::{CONTROLS, Kind, Mark, feedback_silent};
 use crate::fonts::{FAMILY, Fonts};
 use crate::learn::{self, Menu, Note};
 use crate::look::Look;
+use crate::orrery::studio;
 use crate::skin::{Part, Pictures, Skin};
 use crate::ultra::Glow;
 
@@ -117,6 +118,7 @@ pub struct TempoKeys {
 /// What the panel shows.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Scene {
+    pub performance: studio::Performance,
     /// Each control's value, normalized, by its index in [`CONTROLS`].
     pub values: [f64; CONTROLS.len()],
     /// A MIDI keyboard's pitch bend (0 fully down, 0.5 centred, 1 fully up) and its
@@ -227,6 +229,7 @@ impl Scene {
 impl Default for Scene {
     fn default() -> Self {
         Self {
+            performance: Default::default(),
             values: [0.0; CONTROLS.len()],
             midi: (0.5, 0.0),
             power: true,
@@ -258,9 +261,43 @@ struct Slot {
     pixels: Option<(i32, i32, Pixmap)>,
 }
 
+/// The native strip needs a new wheel and velocity reading during a sweep.
+/// Rasterize the fixed SVG artwork once per scale, like the upper sheets.
+struct StripFrames {
+    index: usize,
+    frames: Vec<(i32, i32, Pixmap)>,
+}
+
+impl StripFrames {
+    fn sample(&self, s: &Scene) -> (i32, i32, Pixmap) {
+        let Some(c) = CONTROLS.get(self.index) else {
+            return self.frames[s.velocity_lit.min(self.frames.len() - 1)].clone();
+        };
+        let pitch = c.param == "pitch_wheel";
+        let v = art::wheel_shown(
+            pitch,
+            s.values[self.index],
+            if pitch { s.midi.0 } else { s.midi.1 },
+        );
+        let f = v.clamp(0., 1.) * (self.frames.len() - 1) as f64;
+        let (x, y, a) = &self.frames[f.floor() as usize];
+        let (_, _, b) = &self.frames[f.ceil() as usize];
+        let mut out = Pixmap::new(a.width(), a.height()).expect("strip roller");
+        crate::orrery::raster::dissolve(
+            out.data_mut().as_chunks_mut::<4>().0,
+            a.data().as_chunks::<4>().0,
+            b.data().as_chunks::<4>().0,
+            (f.fract() * 256.).round() as u64,
+        );
+        (*x, *y, out)
+    }
+}
+
 /// The panel's renderer at a scale.
 pub struct Renderer {
     movement: Option<crate::orrery::Movement>,
+    studio: Option<studio::Movement>,
+    strip_frames: Vec<StripFrames>,
     orrery_input: crate::orrery::Input,
     fonts: Fonts,
     /// What the panel is drawn with (a built-in look, or a skin pack's), and where everything
@@ -452,6 +489,8 @@ impl Renderer {
         let empty = || Pixmap::new(w, h).expect("a frame of at least a pixel");
         Self {
             movement: None,
+            studio: None,
+            strip_frames: Vec::new(),
             orrery_input: Default::default(),
             fonts,
             look,
@@ -700,6 +739,33 @@ impl Renderer {
         &self.frame
     }
 
+    fn prepare_strip(&mut self) {
+        self.strip_frames.clear();
+        for id in ["pitch_wheel", "mod_wheel"] {
+            let index = crate::controls::index(id).expect("wheel");
+            let c = CONTROLS[index];
+            let midi = if id == "pitch_wheel" { 0.5 } else { 0. };
+            let frames = (0..=48)
+                .map(|n| {
+                    self.render_layer(&art::control(&c, f64::from(n) / 48., midi))
+                        .expect("wheel pixels")
+                })
+                .collect();
+            self.strip_frames.push(StripFrames { index, frames });
+        }
+        let colour = crate::strip::velocity::colour(&self.look.colours);
+        let frames = (0..=crate::strip::velocity::LAMPS)
+            .map(|n| {
+                self.render_layer(&crate::strip::velocity::meter(n, colour))
+                    .expect("velocity pixels")
+            })
+            .collect();
+        self.strip_frames.push(StripFrames {
+            index: CONTROLS.len() + FIXED - 1,
+            frames,
+        });
+    }
+
     fn draw_background(&mut self) {
         // (The timed dials' places, whose surfaces are kept as they are painted: R-OSC-TIMED.)
         self.timed_rects = self.dial_rects();
@@ -748,13 +814,29 @@ impl Renderer {
                 resvg::render(&tree, Transform::identity(), &mut frame.as_mut());
             }
         };
-        if self.look.id == crate::orrery::ID {
+        if self.look.id == crate::orrery::ID || self.look.instrument().is_some() {
             self.background.fill(Color::from_rgba8(16, 36, 54, 255));
             svg(
                 &mut self.background,
-                &art::orrery_background(&self.layout, &self.arrangement),
+                &art::mechanical_background(
+                    &self.layout,
+                    &self.arrangement,
+                    self.look.id == crate::orrery::ID,
+                ),
                 &self.options,
             );
+            if let Some(face) = self.look.instrument() {
+                self.prepare_strip();
+                let height = self.strip_row();
+                self.studio = Some(studio::Movement::new(
+                    face,
+                    self.scale,
+                    &mut self.background,
+                    height,
+                    self.studio.take(),
+                ));
+                return;
+            }
             self.movement = Some(crate::orrery::Movement::new(
                 self.scale,
                 &mut self.background,
@@ -1091,7 +1173,8 @@ impl Renderer {
                     && c.place == crate::controls::Place::Panel
                     && c.kind != Kind::Key
                     && !matches!(c.param, "filter_mode" | "filter_poles");
-                if c.place.drawn_apart() || on_orrery {
+                let on_face = self.studio.is_some() && c.place == crate::controls::Place::Panel;
+                if c.place.drawn_apart() || on_orrery || on_face {
                     return Layer::default();
                 }
                 let midi = match c.kind {
@@ -1198,7 +1281,9 @@ impl Renderer {
             let shape = scene.shape[n];
             out.push(
                 match (
-                    shape.orb.filter(|_| shape.continuous),
+                    shape
+                        .orb
+                        .filter(|_| shape.continuous && self.studio.is_none()),
                     a.controls.iter().find(|c| c.param == *wave),
                 ) {
                     (Some(at), Some(c)) => art::shape_orb(c, at, shape.way),
@@ -1212,7 +1297,9 @@ impl Renderer {
             l.origin = to;
             l
         };
-        if self.movement.is_some() {
+        if let Some(face) = self.look.instrument() {
+            out.extend(studio::displays(face, scene));
+        } else if self.movement.is_some() {
             out.extend(crate::orrery::displays(scene, self.orrery_input));
             out.extend([Layer::default(), Layer::default()]);
         } else {
@@ -1245,6 +1332,7 @@ impl Renderer {
             scene
                 .tempo
                 .as_deref()
+                .filter(|_| self.studio.is_none())
                 .map(|t| art::tempo_screen(t, a))
                 .unwrap_or_default(),
         );
@@ -1258,6 +1346,7 @@ impl Renderer {
             out.push(
                 scene
                     .tempo_keys
+                    .filter(|_| self.studio.is_none())
                     .map(|t| {
                         let lit = match k {
                             art::TempoKey::Typing => t.typing,
@@ -1359,23 +1448,39 @@ impl Renderer {
             let (wx, wy, ww, wh) = screen.window;
             let window = (ox + wx - x0 / s, oy + wy - y0 / s, ww, wh);
             let place = [x0 as i32, y0 as i32, w as i32, h as i32];
-            if self.screens.as_ref().is_none_or(|(at, _)| *at != place) {
-                let glass = Pixmap::decode_png(crate::skin::GLASS).expect("the glass decodes");
-                let mut still = Pixmap::new(w, h)?;
-                crate::strip::screen_still(&self.options, &mut still, &glass, s, window);
-                self.screens = Some((place, still));
+            if self.studio.is_some() {
+                // The glass and bezel are already part of the Cycles plate.
+                let pitch = (wh / 41.)
+                    .min(1.55)
+                    .min(ww / (17. + 30. * screen.text.chars().count().clamp(1, 12) as f64));
+                let mut lamp = crate::strip::Lamp::ORANGE;
+                lamp.on = (255, 190, 94);
+                crate::strip::screen_text(
+                    &mut pixmap,
+                    s * pitch,
+                    (window.0 / pitch, window.1 / pitch, ww / pitch, wh / pitch),
+                    &screen.text,
+                    &lamp,
+                );
+            } else {
+                if self.screens.as_ref().is_none_or(|(at, _)| *at != place) {
+                    let glass = Pixmap::decode_png(crate::skin::GLASS).expect("the glass decodes");
+                    let mut still = Pixmap::new(w, h)?;
+                    crate::strip::screen_still(&self.options, &mut still, &glass, s, window);
+                    self.screens = Some((place, still));
+                }
+                if let Some((_, still)) = &self.screens {
+                    put(&mut pixmap, still, (0, 0), 1.0);
+                }
+                // (The built-in glass and lamp: a skin pack does not dress the TEMPO screen.)
+                crate::strip::screen_text(
+                    &mut pixmap,
+                    s,
+                    window,
+                    &screen.text,
+                    &crate::strip::Lamp::ORANGE,
+                );
             }
-            if let Some((_, still)) = &self.screens {
-                put(&mut pixmap, still, (0, 0), 1.0);
-            }
-            // (The built-in glass and lamp: a skin pack does not dress the TEMPO screen.)
-            crate::strip::screen_text(
-                &mut pixmap,
-                s,
-                window,
-                &screen.text,
-                &crate::strip::Lamp::ORANGE,
-            );
         }
         // Each picture placed (resampled once; kept if it is placed so again), then put with
         // its opacity: drawn so whether it was kept or not.
@@ -1585,6 +1690,9 @@ impl Renderer {
             .movement
             .as_mut()
             .map_or_else(Vec::new, |m| m.draw(scene, input, now));
+        if let Some(m) = &mut self.studio {
+            rects = m.draw(scene, input, now);
+        }
         if rects.is_empty()
             && self.shown.as_ref() == Some(scene)
             && self.orrery_input.mode == input.mode
@@ -1598,7 +1706,11 @@ impl Renderer {
         let glide_was = self.shown.as_ref().map(|s| s.glide_long);
         self.shown = Some(scene.clone());
         let dials = scene.timed_dials();
-        if self.movement.is_none() && dials.contains(&true) && self.timed_background.is_none() {
+        if self.movement.is_none()
+            && self.studio.is_none()
+            && dials.contains(&true)
+            && self.timed_background.is_none()
+        {
             let a = self.timed_arrangement();
             self.timed_background = match (self.timed_part(0, &a), self.timed_part(1, &a)) {
                 (Some(two), Some(three)) => Some([two, three]),
@@ -1606,13 +1718,21 @@ impl Renderer {
             };
         }
         let arcs = scene.arcs();
-        if self.movement.is_none() && arcs.contains(&true) && self.arc_background.is_none() {
+        if self.movement.is_none()
+            && self.studio.is_none()
+            && arcs.contains(&true)
+            && self.arc_background.is_none()
+        {
             self.arc_background = match (self.arc_part(0), self.arc_part(1), self.arc_part(2)) {
                 (Some(a), Some(b), Some(c)) => Some([a, b, c]),
                 _ => None,
             };
         }
-        if self.movement.is_none() && scene.glide_long && self.glide_background.is_none() {
+        if self.movement.is_none()
+            && self.studio.is_none()
+            && scene.glide_long
+            && self.glide_background.is_none()
+        {
             self.glide_background = self.glide_surface.as_ref().and_then(|surface| {
                 self.print_part(
                     self.glide_rect,
@@ -1656,13 +1776,20 @@ impl Renderer {
                 continue;
             }
             add(&self.slots[i].pixels);
-            self.slots[i].pixels = self.render_layer(&layer);
+            self.slots[i].pixels =
+                if let Some(cached) = self.strip_frames.iter().find(|c| c.index == i) {
+                    Some(cached.sample(scene))
+                } else {
+                    self.render_layer(&layer)
+                };
             add(&self.slots[i].pixels);
             self.slots[i].layer = Some(layer);
             changed = true;
         }
         self.damages = if first {
             vec![[0, 0, self.frame.width() as i32, self.frame.height() as i32]]
+        } else if self.studio.is_some() {
+            merged_parts(rects)
         } else {
             merged(rects)
         };
@@ -1689,10 +1816,15 @@ impl Renderer {
         if x1 <= x0 || y1 <= y0 {
             return;
         }
-        if let Some(m) = &self.movement {
+        if self.movement.is_some() || self.studio.is_some() {
             let clip = [x0, y0, x1, y1];
-            m.restore(&mut self.frame, &self.background, clip);
-            m.composite(&mut self.frame, clip);
+            if let Some(m) = &self.studio {
+                m.restore(&mut self.frame, &self.background, clip);
+            }
+            if let Some(m) = &self.movement {
+                m.restore(&mut self.frame, &self.background, clip);
+                m.composite(&mut self.frame, clip);
+            }
             for slot in &self.slots {
                 if let Some((x, y, p)) = &slot.pixels {
                     crate::orrery::raster::blit(&mut self.frame, p, *x, *y, clip);
@@ -1833,7 +1965,17 @@ const MOST_PLACES: usize = 8;
 
 /// Places changed, those that overlap or come within [`NEAR`] of each other merged (again until
 /// none do), at most [`MOST_PLACES`] of them.
-fn merged(mut rects: Vec<[i32; 4]>) -> Vec<[i32; 4]> {
+fn merged(rects: Vec<[i32; 4]>) -> Vec<[i32; 4]> {
+    let mut rects = merged_parts(rects);
+    if rects.len() > MOST_PLACES {
+        rects = rects.into_iter().reduce(union).into_iter().collect();
+    }
+    rects
+}
+
+/// Independent mechanisms can change in many small places across the face.
+/// Keep those spans separate to avoid repainting the whole instrument.
+pub(crate) fn merged_parts(mut rects: Vec<[i32; 4]>) -> Vec<[i32; 4]> {
     let near = |a: [i32; 4], b: [i32; 4]| {
         a[0] - NEAR < b[2] && b[0] - NEAR < a[2] && a[1] - NEAR < b[3] && b[1] - NEAR < a[3]
     };
@@ -1848,9 +1990,6 @@ fn merged(mut rects: Vec<[i32; 4]>) -> Vec<[i32; 4]> {
             }
         }
         break;
-    }
-    if rects.len() > MOST_PLACES {
-        rects = rects.into_iter().reduce(union).into_iter().collect();
     }
     rects
 }

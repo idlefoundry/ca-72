@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export CA-72's native 4K (3840x1135) 0-degree flat-orthographic Blender Cycles sprite pack.
 
-Uses Cycles OPTIX on NVIDIA RTX 4080 SUPER (falling back to CUDA -> CPU automatically),
+Uses Cycles with OptiX, falling back to CUDA and then CPU,
 AgX / AgX - Medium High Contrast, exposure = -0.30, and an identical high broad KeySoftbox
 studio rig across `face-3d.png` and every moving sprite atlas.
 

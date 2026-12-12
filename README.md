@@ -774,14 +774,27 @@ arrows, Enter and Delete reach the MIDI list either way.
 
 ## Skins
 
-Under **Settings → Look**, choose **REALISTIC**, **CLASSIC**, **BRASS ORRERY** or an
-[installed skin pack](docs/skin-packs.md#installing). Your choice stays on this computer.
+Under **Settings → Look**, choose **REALISTIC**, **CLASSIC**, one of the four animated
+instruments below, or an [installed skin pack](docs/skin-packs.md#installing). Your choice stays on this computer.
 The sound, presets and MIDI settings stay the same.
 
 In [Brass Orrery](tools/brass-orrery/README.md), FILTER CUTOFF turns the gear train.
 The filter contour and modulation move it as you play. OSC 3 and MOD set the pace of the
 three planets. The strip below the cabinet holds FILTER MODE, POLES, QUALITY and the
 oscillators' sync and modulation keys.
+
+In **Marble Run**, MOD changes the speed of the MIX turntable. The filter and
+envelopes move the brass gates. Play the upper keyboard on any page, or use its
+octave buttons to change the range.
+
+In **Pneumatic Works**, OVERLOAD follows output and drive. VACUUM responds to
+EMPHASIS and the filter opening. Turn the red valve to set CUTOFF.
+
+In **Ligne Claire**, the VCA needle follows the output. The bars show how the
+filter shapes an illustrative harmonic series. PITCH and MOD operate the same
+wheels as the strip below.
+
+[Capturing and measuring these three looks](docs/mechanical-looks.md)
 
 **Making one with an AI agent.** The [CA-72 skin pack agent skill](docs/skin-packs/agent-skill)
 teaches a coding agent (Claude Code, Codex and others) to make a pack from your description of

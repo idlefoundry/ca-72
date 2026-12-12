@@ -62,11 +62,11 @@ pub struct Menu {
 
 impl Menu {
     fn pad(&self) -> f64 {
-        self.size * if self.compact { 0.5 } else { 0.8 }
+        self.size * if self.compact { 0.25 } else { 0.8 }
     }
 
     fn row(&self) -> f64 {
-        self.size * if self.compact { 1.8 } else { 2.0 }
+        self.size * if self.compact { 1.75 } else { 2.0 }
     }
 
     /// The title's lettering: smaller than the items', bold, spaced (its size, its spacing).

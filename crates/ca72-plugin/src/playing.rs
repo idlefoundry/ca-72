@@ -319,27 +319,29 @@ impl Playing {
         self.standalone && self.typing && self.focused
     }
 
+    pub fn held(&self) -> [u64; 2] {
+        let mut held = self.notes.held();
+        // Local presses are visible immediately, even with a stopped audio device.
+        // The audio snapshot still shows notes held by physical MIDI inputs.
+        for (note, count) in self.owned.iter().enumerate() {
+            if *count != 0 {
+                held[note / 64] |= 1 << (note % 64);
+            }
+        }
+        held
+    }
+
     pub fn scene(&self, skin: ca72_panel::Skin) -> Option<Scene> {
-        self.visible.then(|| {
-            let mut held = self.notes.held();
-            // Local presses are visible immediately, even with a stopped audio device.
-            // The audio snapshot still shows notes held by physical MIDI inputs.
-            for (note, count) in self.owned.iter().enumerate() {
-                if *count != 0 {
-                    held[note / 64] |= 1 << (note % 64);
-                }
-            }
-            Scene {
-                root: self.root,
-                standalone: self.standalone,
-                typing: self.standalone && self.typing,
-                typing_root: self.typing_root,
-                held,
-                hover: self
-                    .hover
-                    .filter(|t| !matches!(t, keyboard::Target::Note(_) | keyboard::Target::Back)),
-                skin,
-            }
+        self.visible.then(|| Scene {
+            root: self.root,
+            standalone: self.standalone,
+            typing: self.standalone && self.typing,
+            typing_root: self.typing_root,
+            held: self.held(),
+            hover: self
+                .hover
+                .filter(|t| !matches!(t, keyboard::Target::Note(_) | keyboard::Target::Back)),
+            skin,
         })
     }
 }

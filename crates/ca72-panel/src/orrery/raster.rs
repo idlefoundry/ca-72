@@ -95,17 +95,7 @@ impl Atlas {
         }
     }
     pub fn turn(&self, pivot: [f64; 2], angle: f64, inner: f64) -> Turn<'_> {
-        let (sin, cos) = angle.to_radians().sin_cos();
-        let radius = f64::from(self.pix.width()) * self.zoom * 0.5;
-        Turn {
-            src: self.pix.data().as_chunks::<4>().0,
-            side: self.pix.width() as usize,
-            pivot,
-            inner,
-            outer: radius,
-            cos: cos / self.zoom,
-            sin: sin / self.zoom,
-        }
+        Turn::new(&self.pix, pivot, angle, inner, self.zoom)
     }
     /// A discrete cell, or a smooth knob frame drawn here on one thread.
     pub fn frame(&self, value: f64, smooth: bool) -> Pixmap {
@@ -172,7 +162,7 @@ fn blend(d: [u8; 4], p: u64) -> [u8; 4] {
     ((out & 0xff00ff | (out >> 24) & 0xff00ff00) as u32).to_le_bytes()
 }
 
-fn over(dst: &mut [[u8; 4]], src: &[[u8; 4]]) {
+pub(super) fn over(dst: &mut [[u8; 4]], src: &[[u8; 4]]) {
     for (d, &s) in dst.iter_mut().zip(src) {
         match s[3] {
             0 => {}
@@ -199,11 +189,28 @@ pub(crate) fn blit(dst: &mut Pixmap, src: &Pixmap, x: i32, y: i32, [l, t, r, b]:
     }
 }
 
-impl Turn<'_> {
+impl<'a> Turn<'a> {
+    pub(super) fn new(pix: &'a Pixmap, pivot: [f64; 2], angle: f64, inner: f64, zoom: f64) -> Self {
+        let (sin, cos) = angle.to_radians().sin_cos();
+        let radius = f64::from(pix.width()) * zoom * 0.5;
+        Turn {
+            src: pix.data().as_chunks::<4>().0,
+            side: pix.width() as usize,
+            pivot,
+            inner,
+            outer: radius,
+            cos: cos / zoom,
+            sin: sin / zoom,
+        }
+    }
+
     #[inline(always)]
     fn span(&self, row: &mut [[u8; 4]], lo: f64, hi: f64, dy: f64) {
         let x0 = (self.pivot[0] + lo).floor().max(0.) as usize;
         let x1 = ((self.pivot[0] + hi).ceil() as usize).min(row.len());
+        if x0 >= x1 {
+            return;
+        }
         let dx = x0 as f64 + 0.5 - self.pivot[0];
         let mid = (self.side as f64 - 1.) * 0.5;
         let mut u = ((mid + dx * self.cos + dy * self.sin) * 65536.).round() as i64;
@@ -219,6 +226,14 @@ impl Turn<'_> {
                 continue;
             }
             let at = j * self.side + i;
+            if self.src[at][3]
+                | self.src[at + 1][3]
+                | self.src[at + self.side][3]
+                | self.src[at + self.side + 1][3]
+                == 0
+            {
+                continue;
+            }
             let pair = |k: usize| mix(lanes(self.src[k]), lanes(self.src[k + 1]), tx);
             let p = mix(pair(at), pair(at + self.side), ty);
             let a = p >> 48;
@@ -228,7 +243,7 @@ impl Turn<'_> {
             *dst = blend(*dst, p);
         }
     }
-    fn row(&self, row: &mut [[u8; 4]], y: usize) {
+    pub(super) fn row(&self, row: &mut [[u8; 4]], y: usize) {
         let dy = y as f64 + 0.5 - self.pivot[1];
         if dy.abs() >= self.outer {
             return;
@@ -312,5 +327,27 @@ pub(super) fn animate(
         for a in arms {
             a.row(line, y);
         }
+    }
+}
+
+/// Crossfade adjacent poses of a tread or a glass inclusion in premultiplied space.
+pub(crate) fn dissolve(dst: &mut [[u8; 4]], a: &[[u8; 4]], b: &[[u8; 4]], weight: u64) {
+    for ((d, &a), &b) in dst.iter_mut().zip(a).zip(b) {
+        *d = blend(*d, mix(lanes(a), lanes(b), weight));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rotation_can_miss_a_narrow_damage_span_on_either_side() {
+        let image = Pixmap::new(40, 40).unwrap();
+        let mut pixels = [[17; 4]; 8];
+        for x in [-30., 38.] {
+            Turn::new(&image, [x, 12.], 30., 6., 1.).row(&mut pixels, 12);
+        }
+        assert_eq!(pixels, [[17; 4]; 8]);
     }
 }
