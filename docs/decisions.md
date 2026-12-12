@@ -18670,3 +18670,44 @@ against the same traces. All four failed the limit as required. The result
 is for a fixed contour at the VCA input. The separate 1 kHz EXT. LOUDNESS
 test still measures about −36 dB at 4×. Neither test measures an entire
 note against a physical instrument.
+
+## R-MOD-LINE. Board 3 modulation through cutoff and recovery
+
+The unloaded gains of circuit 15 agree with ngspice to four digits.
+With the wheel connected, Q7 can stop sourcing. R60 still loads the output
+and C14 changes how fast Q7 conducts again. Opening C14 in the new
+model failed 40 of 44 transient comparisons.
+
+The voice reduces the two input arms and the loads on R57 to resistors
+and sources. It tabulates the Q17 collector and Q18 base currents once
+at preparation, with first-order corrections for source resistance and
+collector voltage. At a given Q7 junction voltage its collector current
+is linear in output voltage, leaving one equation at its base. A bounded
+Newton solve with bisection includes R38 and the trapezoidal step of C14.
+Below 88.2 kHz two steps per sample resolve the transition. At higher
+rates one suffices for the measured drives.
+
+HI and ULTRA can change where OSCILLATOR MODULATION or FILTER MODULATION
+is on. Eleven HI factory AUTO GAIN curves changed by up to 0.039 dB.
+LO and the separate waveform MOD control retain their laws.
+
+Run `CA72_REQUIRE_NGSPICE=1 cargo test --release -p ca72-lab --test modmix_transient -- --nocapture`.
+Each transient uses the transistor netlist and independently wired loads. Starting
+at 1 ms, the score is 10 log10 of summed squared voltage error divided by
+summed squared reference voltage, including DC, with no alignment or gain
+fit. Five development cases and six holdouts use one or two sine waves
+at 44.1, 48, 96 and 192 kHz. Each must improve on the old divider by at
+least 20 dB and reach −55 dB or better. Reducing only the model's wheel
+resistance by 10% must miss the target.
+
+| Worst ESR in dB | Old divider | Loaded line | Smallest paired gain |
+|---|---:|---:|---:|
+| Development | −27.31 | −67.57 | 40.23 |
+| Held out | −20.87 | −61.34 | 40.47 |
+
+Halving the maximum ngspice step from 1 to 0.5 µs gave a worst ESR of
+−61.26 dB. The comparison covers MOD with imposed voltages and fixed
+loads. It does not establish agreement with hardware. In particular, the
+sampled input cannot locate an edge between samples. In a separate test
+at 48 kHz, a ±4.3 V square at 73 Hz with 5 µs edges and the oscillator
+load at 685 ohms improved by only 12.40 dB (−16.43 to −28.83 dB).

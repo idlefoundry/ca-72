@@ -2593,9 +2593,8 @@ impl FrontPart {
         } else {
             (nz.pink, (nz.white, 0.0))
         };
-        // The modulation line: the amplifier's output (from the last sample's oscillator 3,
-        // computed below: a sample's delay in a path flat to 100 kHz) through R57 against the
-        // wheel and the line's loads.
+        // Oscillator 3 reaches the modulation path one sample late.
+        // Shape MOD uses the unloaded swing, independent of the two bus switches.
         let amp = mix.offset + mix.gain_noise * noise_to_mod + mix.gain_osc3 * self.last_osc3;
         let line_loads = LineLoads {
             osc_mod: p.osc_mod,
@@ -2603,7 +2602,21 @@ impl FrontPart {
             filter_node: self.filter_node,
         };
         let r_wheel = self.wheel.get(p.mod_wheel, mod_wheel_r);
-        let line = Modulation::line(amp, mix.r_out, r_wheel, &line_loads);
+        let line = if p.osc_mod || p.filter_mod {
+            self.modulation.tick(
+                self.rate,
+                p.mod_mix,
+                noise_to_mod,
+                self.last_osc3,
+                r_wheel,
+                &line_loads,
+            )
+        } else {
+            // Neither bus reads the line. Keep the inexpensive probe and
+            // discard stale charge while the sources can be asleep.
+            self.modulation.disconnect();
+            Modulation::line(amp, mix.r_out, r_wheel, &line_loads)
+        };
         self.line = line;
         let buses = Buses {
             bend: pitch_wheel_volts(p.pitch_wheel),
@@ -3108,6 +3121,44 @@ mod waveform_source_tests {
                 let reverse_current = (back - at_load) / (source_ohms + SHARK_SAW_OHMS);
                 // Kirchhoff's current law at the loaded physical mix node.
                 assert!((triangle_current + reverse_current - at_load / load).abs() < 1e-12);
+            }
+        }
+    }
+}
+
+#[test]
+fn the_voice_drives_the_loaded_line_and_rebiases_after_disconnect() {
+    let rate = 48_000.0;
+    let mut voice = Voice::prototype(rate);
+    let mut expected = Modulation::new().expect("operating points");
+    let _fast = crate::ulp::FastScope::new(true);
+    for (i, quality) in [Quality::Potato, Quality::HighFidelity]
+        .into_iter()
+        .enumerate()
+    {
+        voice.panel.quality = quality;
+        voice.panel.mod_wheel = 1.0;
+        voice.panel.mod_mix = 0.23;
+        for k in 0..128 {
+            let p = &mut voice.panel;
+            p.osc_mod = !(60..96).contains(&k);
+            p.filter_mod = k > 64;
+            let mut c = ControlOut::default();
+            c.noise.pink = if k % 5 == 0 { 0.4 } else { -0.2 };
+            let osc = if k % 32 < 16 { 3.7 } else { -4.1 };
+            let front = &mut voice.audio.front;
+            front.last_osc3 = osc;
+            let loads = LineLoads {
+                osc_mod: p.osc_mod,
+                filter_mod: p.filter_mod,
+                filter_node: front.filter_node,
+            };
+            front.tick(p, &Jacks::default(), 0.0, &c, 0.0);
+            if p.osc_mod || p.filter_mod {
+                let y = expected.tick(rate, p.mod_mix, c.noise.pink, osc, MOD_WHEEL_FULL, &loads);
+                assert_eq!(front.line.to_bits(), y.to_bits(), "pass {i}, sample {k}");
+            } else {
+                expected = Modulation::new().expect("fresh bias");
             }
         }
     }

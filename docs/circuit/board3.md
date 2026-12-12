@@ -56,7 +56,7 @@ The headphone amplifier (circuit No. 11) is not transcribed, at the owner's dire
    the bus is grounded (A21). FILTER MODULATION puts it on the filter's control node through
    R52 33K; off, R52 is grounded. With the wheel fully forward and oscillator 3's square,
    the line swings about 2 V peak to peak (Figure 9-2: "1.75 P-P MAX"). A line that would
-   need Q7 to sink current clips: Q7 turns off and R30 drives the output alone.
+   need Q7 to sink current clips. R30 pulls down and R60 continues to load the output.
 9. **The pitch wheel** (dwg 1449): a 25K linear pot from +10 V to ground, its wiper 15.3K
    from ground in the detent (+6.12 V), +-2 V over its travel (Figure 9-2: "5V +- 2V";
    A22), into the oscillators' pitch bus.
@@ -86,12 +86,12 @@ The headphone amplifier (circuit No. 11) is not transcribed, at the owner's dire
   outputs are AC coupled, so their loads (the NOISE switch, the mixer's VOLUME,
   MODULATION MIX) change only the output nodes' conductances. A change is applied at most
   every 64 samples, and the nodes keep their state across it.
-- **Modulation mix** (`modulation.rs`): the amplifier's DC transfer (offset, the gain from
-  each end, and its output resistance while sourcing about 1 mA) solved from its circuit
-  at 65 MODULATION MIX positions and interpolated. The line is the output behind that
-  resistance and R57 against the wheel and the switched loads, with the second regime
-  where Q7 turns off (A24). It uses the last sample's oscillator 3 (a sample's delay in a
-  path flat to 100 kHz).
+- **Modulation mix** (`modulation/loaded.rs`, A24). With either bus connected,
+  the voice solves Q7 against R30, R60 and the loaded wheel through R57. It
+  keeps the charge on C14 through cutoff and recovery. Oscillator 3 still
+  contributes its previous sample. With both switches off, the sources may
+  sleep. Reconnection starts at the new operating point. The waveform
+  control still uses the unloaded transfer in `modulation.rs`.
 - **Wheels** (`modulation.rs`): the pitch wheel's voltage and the MODULATION wheel's
   resistance, from their pots (A22).
 - **Regulators**: not in the real-time model; the rails are ideal (A1), on the measurements
@@ -103,7 +103,8 @@ The headphone amplifier (circuit No. 11) is not transcribed, at the owner's dire
 |---|---|---|
 | `noise_realtime.rs` | The noise circuit's operating point, its small-signal response from the source to each output as the switch loads them, the discretised response, and the generated noise's spectrum | Operating point within 0.065 mV of ngspice. Responses within 0.001 dB and 0.00 degrees from 1 Hz to 20 kHz. Discretised at 4x within 0.09 dB (white), 0.21 dB (pink) and 0.001 dB (red) of the continuous response to 16 kHz (0.6 dB allowed to 20 kHz, the trapezoidal rule's warping). Generated noise in octave bands within 0.42 dB of the response |
 | `ca72/tests/noise.rs` | Loads changed in place against the circuit solved again with them | Within 8.5e-15; the state carries over |
-| `modmix_realtime.rs` | The amplifier's transfer at five MODULATION MIX positions; the line with the wheel fully forward and the MOD bus, oscillator 3 from -4.3 to +2.5 V | Offset and gains equal to four digits. The line within 1.7 mV while Q7 sources firmly; 7.5 mV at +1.8 V and 17 mV at +2.5 V, near the clip (A24) |
+| `modmix_realtime.rs` | Static transfer at five mix positions and the original divider on the MOD bus | Offset and gains agree to four digits. The divider misses by 9.2 mV at +2.5 V with the 685 ohm wheel |
+| `modmix_transient.rs` | MOD voltage with oscillator, filter and combined loads at four rates | Worst error-to-signal ratio −61.34 dB across 44 comparisons (R-MOD-LINE) |
 | `regulator.rs` | Circuit No. 10 trimmed as 5.6 does, at 150 mA a rail from +-20 V | Output impedance 41.6 milliohm (+10 V) and 47.4 (-10 V) at most, 10 Hz to 100 kHz; -10 V moves 41.7 milliohm with +10 V's load (it tracks), +10 V 0.4 with -10 V's. Load regulation 50 to 300 mA: 10.6 mV and 22.6 mV. Ripple at 120 Hz 78 dB down: from 1.25 V peak to peak on each unregulated rail, 0.16 mV on +10 V and 0.30 mV on -10 V |
 | `voice.rs`: `modulation_and_the_wheels_meet_the_service_manual` | 5.37, 5.19 and 5.35 on the voice | Oscillator 1 swings 13.5 semitones under oscillator 3's low square, wheel fully forward (5.37: 13 to 23; 18.0 with the drawing's 1.2K). The filter's corner (its I0) rises 16.5 times with FILTER MODULATION (33.8) (5.19: at least 2400/440 = 5.45). The pitch wheel's travel 16.1 semitones (5.35: 13 to 17) |
 | `voice.rs`: `the_noise_sits_under_the_triangle_as_the_factory_set_it` | 5.8 and 5.27 on the voice | At the output, both channels at VOLUME 4 and the filter open: white -6.39 dB and pink -6.02 dB against oscillator 1's triangle (5.8 and 5.27: -6, each within 3 dB). From 125-250 Hz to 4-8 kHz the white tilts -0.5 dB and the pink +15.1 dB (3 dB an octave) |

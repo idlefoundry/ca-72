@@ -1540,3 +1540,73 @@ fn a_moving_tempo_neither_allocates_nor_frees() {
         "the moving tempo allocated {allocs} and freed {frees} times; the first:\n{first}"
     );
 }
+
+/// First use, changing the two line loads and reconnecting after a
+/// disconnect must be allocation-free on the actual block renderer.
+#[test]
+fn loaded_modulation_in_six_voices_neither_allocates_nor_frees() {
+    let _serial = start();
+    let mut left = [0.0; 4096];
+    let mut right = [0.0; 4096];
+    let mut input = [0.0; 4096];
+    input[..7].copy_from_slice(&[
+        f32::NAN,
+        f32::INFINITY,
+        f32::NEG_INFINITY,
+        f32::from_bits(1),
+        -f32::from_bits(1),
+        -2.0,
+        2.0,
+    ]);
+    for rate in [44_100.0, 48_000.0, 96_000.0, 192_000.0] {
+        for ultra in [false, true] {
+            let mut e = Engine::new();
+            let mut c = Controls {
+                poly: true,
+                voices: 6,
+                potato: false,
+                ultra,
+                ..Controls::default()
+            };
+            c.panel.osc_mod = true;
+            c.panel.filter_mod = true;
+            c.panel.osc[2].waveform = Waveform::Square;
+            c.panel.mod_wheel = 1.0;
+            c.panel.ext_on = true;
+            e.set(&c);
+            e.prepare(rate, 7);
+            HERE.with(|h| h.set(true));
+            ARMED.store(true, Ordering::SeqCst);
+            for key in [40, 47, 52, 56, 59, 64] {
+                e.event(Event::Note { key, on: true });
+            }
+            let mut peak = 0.0_f32;
+            for (k, n) in [1, 7, 32, 63, 64, 127, 128, 255, 256, 512, 1024, 2048, 4096]
+                .into_iter()
+                .enumerate()
+            {
+                c.panel.osc_mod = k.is_multiple_of(2);
+                c.panel.filter_mod = k % 4 < 2;
+                c.panel.mod_mix = (k % 5) as f64 / 4.0;
+                c.panel.mod_wheel = if k % 3 == 1 { 0.0 } else { 1.0 };
+                e.set(&c);
+                e.render(&input[..n], &mut left[..n], &mut right[..n]);
+                assert!(e.end_block(n).is_finite());
+                for y in left[..n].iter().chain(&right[..n]) {
+                    assert!(y.is_finite());
+                    peak = peak.max(y.abs());
+                }
+            }
+            ARMED.store(false, Ordering::SeqCst);
+            assert!(
+                peak > 1e-6 && !e.render_faulted(),
+                "{rate}, ULTRA {ultra}, peak {peak}"
+            );
+            assert_eq!(
+                (ALLOCS.load(Ordering::SeqCst), FREES.load(Ordering::SeqCst)),
+                (0, 0),
+                "{rate}, ULTRA {ultra}"
+            );
+        }
+    }
+}

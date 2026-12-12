@@ -54,7 +54,7 @@ spread = 0
 name = "Saw Monolith"
 description = "Three sawtooths, one an octave down, through a biting, resonant filter: a huge 70s prog-rock bass."
 tags = ["bass", "fat", "prog"]
-drive_curve = [-4.987763, -8.707098, -10.70755, -11.5458145]
+drive_curve = [-4.987791, -8.707168, -10.707667, -11.545999]
 drive_curve_lo = [-5.116654, -8.760852, -10.257317, -10.857347]
 
 [preset.values]
@@ -109,7 +109,7 @@ spread = 0
 name = "Feedback Funk"
 description = "Narrow pulses with a high pulse on top, a squelchy resonant filter and the output fed back into the mixer: a late-night funk bass."
 tags = ["bass", "funk", "feedback"]
-drive_curve = [-4.4459853, -7.7843857, -8.892201, -9.993974]
+drive_curve = [-4.4459853, -7.7843866, -8.892198, -9.993983]
 drive_curve_lo = [-3.514435, -6.6952267, -8.71837, -9.501238]
 
 [preset.values]
@@ -269,7 +269,7 @@ volume = 9.611
 name = "Tenor Pluck"
 description = "One shark-tooth oscillator at 16' through a gently resonant filter that follows the keys, fading like a plucked string an octave above the upright bass; RETRIGGER starts it again on every note."
 tags = ["bass", "plucked"]
-drive_curve = [-5.9381466, -11.7042465, -16.763815, -20.181387]
+drive_curve = [-5.938149, -11.704269, -16.763895, -20.181358]
 drive_curve_lo = [-5.9173226, -11.6217575, -16.617035, -19.570364]
 
 [preset.values]
@@ -541,7 +541,7 @@ volume = 6.585
 name = "Smoke Flute"
 description = "A 4' triangle with a breath of white noise and a gentle swell: two UNISON voices, DOUBLE 7 cents wide and spread apart, driven 10 dB into the filter. The mod wheel sets the vibrato. A breathy, doubled flute."
 tags = ["woodwind", "flute"]
-drive_curve = [-5.963872, -11.832178, -17.36051, -21.794607]
+drive_curve = [-5.9638624, -11.832125, -17.360243, -21.794678]
 drive_curve_lo = [-5.9614797, -11.814618, -17.272491, -21.243418]
 
 [preset.values]
@@ -769,7 +769,7 @@ volume = 10
 name = "Wide Bow"
 description = "A triangle and a sawtooth in unison, a slow attack, a swelling filter and vibrato from the mod wheel, DOUBLE 5 cents wide, its two instruments drifting apart (ENTROPY 51) and spread: a pair of bowed cellos."
 tags = ["strings", "slow"]
-drive_curve = [-5.388204, -9.550442, -12.223692, -13.842378]
+drive_curve = [-5.3882637, -9.550634, -12.224033, -13.842415]
 drive_curve_lo = [-5.405066, -9.717315, -12.441055, -13.733826]
 
 [preset.values]
@@ -1245,7 +1245,7 @@ volume = 10
 name = "Warp Field"
 description = "Two sawtooths a hair apart, opened slowly, with a slow vibrato from oscillator 3 at LO: POLY's eight voices, each built from its own parts (ENTROPY 85) and DOUBLE 11 cents wide, drift like worn tape across the whole field, its centre left clear (INNER 30). Hold chords."
 tags = ["pad", "poly", "entropy", "slow"]
-drive_curve = [-4.7928495, -7.8045216, -8.9540205, -9.256565]
+drive_curve = [-4.7925096, -7.80392, -8.953575, -9.254397]
 drive_curve_lo = [-4.4576483, -6.834673, -7.3890047, -7.386191]
 
 [preset.values]
@@ -1313,7 +1313,7 @@ volume = 7.141
 name = "White Lotus"
 description = "One narrow rectangle into a filter that rings on its third harmonic and follows the keys; oscillator 3 at LO wobbles the ring at 11 Hz through FILTER MODULATION. A mellow held bass with a ring an octave and a fifth above each note."
 tags = ["bass", "resonant", "held"]
-drive_curve = [-3.30893, -5.6020575, -6.0207953, -7.0545983]
+drive_curve = [-3.3073678, -5.600912, -6.020118, -7.0541573]
 drive_curve_lo = [-2.027353, -2.7517626, -3.8071709, -4.90262]
 
 [preset.values]
@@ -1777,7 +1777,7 @@ lfo4_fade = 0
 name = "Glass Bell"
 description = "A triangle at 8' and a quieter one at 4', both frequency-modulated by oscillator 3 at 2' (OSCILLATOR MODULATION, the mod wheel a third forward) a little over three octaves above, struck and left to ring: an inharmonic glass bell, POLY's eight voices across the field, TUNE a little down to take back the pitch the modulation adds. MACRO 1 (CLANG) retunes oscillator 3 for a harsher strike."
 tags = ["bell", "metallic", "poly", "macros"]
-drive_curve = [-4.9881806, -8.180211, -9.654434, -10.57772]
+drive_curve = [-4.984868, -8.169376, -9.632025, -10.539098]
 drive_curve_lo = [-5.2550173, -8.917688, -10.578967, -11.078526]
 macro_names = ["CLANG", "", "", "", "", ""]
 
@@ -3039,7 +3039,7 @@ osc2_shape_mod_dir = 2
 name = "Gatekeeper"
 description = "Two sawtooths a hair apart, POLY's eight voices, chopped into sixteenths by oscillator 3 TIMED at LO (a square) through FILTER MODULATION, in step with the host's tempo, and a two-bar LFO sweeping the filter, with a gently opening gate. The mod wheel sets how hard it chops."
 tags = ["pad", "poly", "gate", "tempo", "lfo"]
-drive_curve = [-4.506262, -7.4014974, -8.867381, -9.373645]
+drive_curve = [-4.5063286, -7.4015536, -8.867416, -9.373762]
 drive_curve_lo = [-4.748331, -7.580429, -8.320788, -8.464433]
 
 [preset.values]
@@ -3200,7 +3200,7 @@ lfo4_fade = 0
 name = "Pressure Solo"
 description = "A sawtooth and a square at 8', gliding, with a vibrato that rises in after each note starts (an LFO on TUNE, FADE in about a second). Pressure, a note's own (MPE) or the keyboard's, opens the filter up to an octave and a half; MPE's slide (timbre) adds a noisy growl through the mod wheel. An expressive solo lead."
 tags = ["lead", "expressive", "glide", "lfo"]
-drive_curve = [-5.137578, -9.238162, -11.322357, -11.82601]
+drive_curve = [-5.137578, -9.238162, -11.322357, -11.826011]
 drive_curve_lo = [-5.427994, -10.0415125, -11.655596, -11.565901]
 
 [preset.values]
@@ -3743,7 +3743,7 @@ lfo4_fade = 0
 name = "Droning On"
 description = "Wide rectangles at 8', 4' and 2', oscillators 2 and 3 tuned apart, UNISON's four instruments spread across the field, DOUBLE and FEEDBACK thickening them; timed LFOs turn the first's width and the pitch over bars, a slow one the filter, and HOLD keeps the notes sounding until the next. A dark drone."
 tags = ["bass", "dark", "drone"]
-drive_curve = [-3.4112446, -5.1044016, -5.8243866, -5.9762535]
+drive_curve = [-3.411216, -5.103326, -5.8235455, -5.9751596]
 drive_curve_lo = [-2.9262462, -3.9060316, -4.1516457, -3.9828844]
 
 [preset.values]
