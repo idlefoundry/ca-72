@@ -18614,3 +18614,59 @@ as it opens, including at 860 px. Hit testing and drawing share the spacing.
 
 See the [rendering guide](../tools/brass-orrery/README.md) for the pitch
 geometry, shadow processing, asset generation, benchmark and capture.
+
+## R-VCA-LOADING. The collector loads and the driven output of Board 4
+
+The real-time VCA gained about 0.09 dB too much in the small-signal test.
+That is about 1% in voltage. Its error fell at high drive, so an output trim
+would have changed the compression curve in the wrong direction.
+
+The first two differential pairs now include the first-order change in base
+charge as their collector voltages move. The last pair already accounts for
+the Early effect in its current split. Its **base currents** must also follow
+the collector swing, since they load the preceding pair. These slopes come
+from the transistors and the mean of the two collector loads at bias time.
+At high drive, the output pair's extra junction drop from high injection is
+approximately proportional to its split. Including that term in the series
+drop keeps it bounded as one side turns off.
+
+At Q14, C8 couples the A-440 input through R40. Its trapezoidal step now
+includes the capacitor's series resistance in the same sample's solve.
+The static transfer leaves C8 open. Holding C8 at the undriven operating
+point had left an extra load in that measurement.
+
+HI and ULTRA renders change, including the signal returned through FEEDBACK.
+The light voice, oversampling, latency, trim settings used by the voice and
+public interface are unchanged. The load corrections are small-signal
+approximations. They do not model transistor capacitances.
+
+### Checking the result
+
+Run the circuit comparison with ngspice 47 installed.
+
+```sh
+CA72_REQUIRE_NGSPICE=1 cargo test -p ca72-lab --release --test vca_realtime driven_waveform_matches_the_circuit -- --nocapture
+cargo run -p ca72 --release --example voice_cost
+cargo run -p ca72 --release --example voice_cost -- --paced
+```
+
+The waveform test compares MAIN from the transistor netlist with the two VCA
+signal paths at 44.1 and 48 kHz. Both take the analytic input at their signal
+rate. Each comparison scores 10 to 50 ms with only the decimator delay removed.
+ESR in dB is `10 log10(sum((model - MAIN)^2) / sum(MAIN^2))`, including DC,
+with no gain or phase fit. The limit is −50 dB per case. The seven 1 kHz
+cases sweep drive and contour. Four more cases held out during development
+change the frequency, combine two tones or change the balance trims.
+
+| Worst ESR in dB | Before | After |
+|---|---:|---:|
+| 1 kHz, HI | −39.20 | −59.49 |
+| 1 kHz, ULTRA | −39.23 | −59.66 |
+| Held out, HI | −41.77 | −60.92 |
+| Held out, ULTRA | −41.84 | −61.19 |
+
+Increasing only the model's R2 by 1% at 0.5 V gave −40.17 to −40.09 dB
+against the same traces. All four failed the limit as required. The result
+is for a fixed contour at the VCA input. The separate 1 kHz EXT. LOUDNESS
+test still measures about −36 dB at 4×. Neither test measures an entire
+note against a physical instrument.

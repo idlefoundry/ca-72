@@ -101,7 +101,7 @@ Agreement with ngspice (2026-09-28, 4x at 48 kHz):
 | Ladder current | CUTOFF -10..+10 V at 15, 25, 40 C, and with the keyboard input at 2 V (1.3 uA..1.8 mA) | Within 0.09 cent while Q28 is active, 0.49 cent where it saturates; the table adds under 0.001 cent below the knee |
 
 Not modelled in real time yet: the output stage's capacitances (A11); the control node's
-dynamics (C18 100 pF against about 2K: a 0.2 us lag, irrelevant below 100 kHz); the VCAs.
+dynamics (C18 100 pF against about 2K: a 0.2 us lag, irrelevant below 100 kHz).
 
 ## The real-time VCAs (`crates/ca72/src/vca.rs`)
 
@@ -112,10 +112,16 @@ Derived from circuit No. 7 and checked against it (`crates/ca72-lab/tests/vca_re
 | Signal path | Three pairs (Q16/Q15, Q14/Q13, the PNP Q12/Q17), each a tanh behind its series drop (RB, RE, and R8 for the output pair) and its per-side source resistances against its base currents (so the balance trims act as they do in the circuit); the input through R2, C6 and R34 (C6's reference moves with bb); the A-440's R40 and C8 on Q14's collector; the output node Q17's collector across R29 and, through C2, R77 and the load; the output pair's Early effect (its collectors swing volts) | Circuit equations; `QTIS97`, `Q2N4058` |
 | Tails | Q18 from the loudness contour (it saturates near 5 V: the gain peaks there), Q21 from EXT. LOUDNESS (J3's 33K to +10 V), Q1 from the chain's node nl: full Gummel-Poon transistors | Circuit equations |
 | Supply chain | R10 with C4, R11, R13, R22, R36 with C15, loaded by the pairs: the first pair's tail lowers nl and raises Q1's current, so the output's resting voltage rises 0.2 V with the contour (C4, about 23 ms): the circuit's thump, about 117 mV at the output after C2 for a 5 V contour | Circuit equations |
-| Balance trims | The factory procedure (service manual 5.24.1, 5.25; Folkman 1973) run on the model: R12 nulls EXT. LOUDNESS feedthrough with the first VCA off (0.670), R14 at full sustain (0.560 with R43 180K). The voice takes the hardware reference's instead, R14 0.564 and R12 0.496, fitted to the 2nd harmonic its VCA adds and to its thump (docs/calibration, change 32; a departure from the procedure, not from the drawing) | `VcaCircuit::calibrated`, `reference_trims` |
+| Balance trims | The factory procedure (service manual 5.24.1, 5.25; Folkman 1973) run on the model: R12 nulls EXT. LOUDNESS feedthrough with the first VCA off (0.6714), R14 at full sustain (0.5601 with R43 180K). The voice takes the hardware reference's instead, R14 0.564 and R12 0.496, fitted to the 2nd harmonic its VCA adds and to its thump (docs/calibration, change 32; a departure from the procedure, not from the drawing) | `VcaCircuit::calibrated`, `reference_trims` |
 | Numerics | Couplings (C6, C8, C2) by the trapezoidal rule, the chain by backward Euler; each tail solved together with the pair it feeds (their three junctions by Newton's method, Kirchhoff's law at the pair's emitters), passes over the three until they agree to 1e-12; Q18 and Q21 (which follow the contour, directly or through nn) every sample, warm-started Newton steps to convergence; Q1 and the pairs' base-current ratios (which follow the chain) every 1/3000 s, interpolated, and at once whenever the contour has moved 2 mV since (a fast attack or release), or every sample while EXT. LOUDNESS is plugged | numerics.md |
 
-Agreement with ngspice (2026-09-28):
+The collector loading and C8 changed after the original measurements.
+See [R-VCA-LOADING](../decisions.md#r-vca-loading-the-collector-loads-and-the-driven-output-of-board-4)
+for the current waveform test. The new measurements with ngspice 47 put the
+gain error below 0.01 dB and the static error below 5 mV. Both are checked
+by `vca_realtime.rs` with limits of 0.01 dB and 10 mV.
+
+Original agreement with ngspice (2026-09-28):
 
 | Behaviour | Settings | Result |
 |---|---|---|
