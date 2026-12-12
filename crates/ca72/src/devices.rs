@@ -132,6 +132,13 @@ impl PairWarm {
         t: f64::NAN,
     };
 
+    #[inline(always)]
+    fn anchored(anchor: f64, d: f64) -> f64 {
+        let d2 = d * d;
+        let td = d * (1.0 - d2 * (1.0 / 3.0 - d2 * (2.0 / 15.0 - d2 * (17.0 / 315.0))));
+        (anchor + td) / (1.0 + anchor * td)
+    }
+
     /// tanh(u): within 0.01 of the anchor from the anchor's exact value,
     /// tanh(a + d) = (tanh a + tanh d) / (1 + tanh a tanh d) with tanh d to its d^7 term
     /// (what that leaves is under 3e-18 of tanh d), within an ulp or two of libm's; farther,
@@ -141,9 +148,7 @@ impl PairWarm {
     fn tanh(&mut self, u: f64) -> f64 {
         let d = u - self.at;
         if d.abs() < 0.01 {
-            let d2 = d * d;
-            let td = d * (1.0 - d2 * (1.0 / 3.0 - d2 * (2.0 / 15.0 - d2 * (17.0 / 315.0))));
-            (self.t + td) / (1.0 + self.t * td)
+            Self::anchored(self.t, d)
         } else {
             let t = crate::ulp::tanh_in_tick(u);
             self.at = u;
@@ -207,19 +212,31 @@ pub(crate) fn degenerated_ladder(
     });
     let tolerance: [f64; 4] = a.map(|v| 1e-15 * (1.0 + v.abs()));
     let (mut t, mut last, mut active) = ([0.0; 4], [0.0; 4], [true; 4]);
+    // Evaluate the near-anchor polynomial across all four stages. Only active
+    // lanes outside its radius refresh their anchor. A converged lane keeps
+    // its last Newton correction and its own warm start.
+    let mut anchors: [f64; 4] = std::array::from_fn(|i| w[i + 1].at);
+    let mut values: [f64; 4] = std::array::from_fn(|i| w[i + 1].t);
     for _ in 0..8 {
         let u: [f64; 4] = std::array::from_fn(|i| x[i] / two_vt[i]);
-        for i in 0..4 {
-            if active[i] {
-                t[i] = w[i + 1].tanh(u[i]);
+        let d: [f64; 4] = std::array::from_fn(|i| u[i] - anchors[i]);
+        let mut next: [f64; 4] = std::array::from_fn(|i| PairWarm::anchored(values[i], d[i]));
+        let near = d.map(|v| v.abs() < 0.01);
+        if near != [true; 4] {
+            for i in 0..4 {
+                if active[i] && !near[i] {
+                    next[i] = crate::ulp::tanh_in_tick(u[i]);
+                    anchors[i] = u[i];
+                    values[i] = next[i];
+                }
             }
         }
-        let residual: [f64; 4] = std::array::from_fn(|i| x[i] + b[i] * t[i] - a[i]);
-        let derivative: [f64; 4] =
-            std::array::from_fn(|i| 1.0 + b[i] * (1.0 - t[i] * t[i]) / two_vt[i]);
-        let dx: [f64; 4] = std::array::from_fn(|i| residual[i] / derivative[i]);
+        let dx: [f64; 4] = std::array::from_fn(|i| {
+            (x[i] + b[i] * next[i] - a[i]) / (1.0 + b[i] * (1.0 - next[i] * next[i]) / two_vt[i])
+        });
         for i in 0..4 {
             if active[i] {
+                t[i] = next[i];
                 last[i] = dx[i];
                 x[i] -= dx[i];
                 if dx[i].abs() <= tolerance[i] {
@@ -236,6 +253,8 @@ pub(crate) fn degenerated_ladder(
         if last[i].abs() > tolerance[i] {
             crate::unconverged::note(crate::unconverged::Solver::DegeneratedPair);
         }
+        w[i + 1].at = anchors[i];
+        w[i + 1].t = values[i];
         w[i + 1].z = x[i];
         t[i] = if last[i].abs() <= 1e-12 * (1.0 + a[i].abs()) {
             t[i] - (1.0 - t[i] * t[i]) * last[i] / two_vt[i]

@@ -54,6 +54,7 @@ fn the_voice_does_not_allocate_while_it_plays() {
     COUNT.store(0, Ordering::SeqCst);
     // Built as the plug-in builds it: a copy of the rate's prototype.
     let mut v = Voice::prototype(48_000.0);
+    let mut chord: Vec<_> = (0..6).map(|_| Voice::prototype(48_000.0)).collect();
     // Counted from the copy's first sample, as a host plays it (its first step records
     // the solvers' eliminations for a step afresh: that must not allocate either), on this
     // thread only.
@@ -136,6 +137,32 @@ fn the_voice_does_not_allocate_while_it_plays() {
     for i in 0..4800 {
         v.panel.emphasis = if i % 256 < 128 { 0.7 } else { 1.0 };
         v.tick();
+    }
+    // Six distinct notes, three active pairs. Count the first callback
+    // too, including the move from one quality to the other.
+    for (i, v) in chord.iter_mut().enumerate() {
+        v.set_seed(7 + i as u64);
+        v.note(43 + 5 * i as i32, true);
+        v.panel.osc[1].on = true;
+        v.panel.osc[2].on = true;
+    }
+    let j = Jacks::default();
+    for q in [Quality::Potato, Quality::HighFidelity, Quality::Potato] {
+        for v in &mut chord {
+            v.panel.quality = q;
+        }
+        for pair in chord.chunks_exact_mut(2) {
+            let [a, b] = pair else { unreachable!() };
+            assert!(a.pairs() && b.pairs());
+            for i in 0..1024 {
+                a.panel.cutoff = f64::from(i) / 1024.;
+                b.panel.emphasis = 1.;
+                let ha = a.before_filter(&j);
+                let hb = b.before_filter(&j);
+                let (fa, fb) = Voice::filter_pair(a, &ha, b, &hb);
+                std::hint::black_box((a.after_filter(&ha, fa), b.after_filter(&hb, fb)));
+            }
+        }
     }
     ARMED.store(false, Ordering::SeqCst);
     ONLY_HERE.store(false, Ordering::SeqCst);

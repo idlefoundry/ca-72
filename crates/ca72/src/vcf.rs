@@ -669,8 +669,7 @@ impl VcfCircuit {
         let r54_seen = self.r54 * d.gain;
         let bias = &d.bias;
         let e = bias.e;
-        let (di, ddi) = table_hermite(&OUT_DI, OUT_DI_MIN, OUT_DI_STEP, y[W]);
-        let (dib, ddib) = table_hermite(&OUT_DIB, OUT_DIB_MIN, OUT_DIB_STEP, y[W]);
+        let ((di, ddi), (dib, ddib)) = output_pair(y[W]);
         // Without the input pair's base currents: the bus current and the emphasis current.
         let i_in0 = (d.i_n - d.g_n * (y[Q27] + y[VB])) * k_in;
         let i_f0 = (y[NT] - self.r7 * di - y[Q10] - y[VB]) / r_tot;
@@ -856,7 +855,11 @@ fn solve_loop<const RECIP: bool>(
             m[row + 1][c + 1] = a(k, n);
         }
     }
-    let u = solve::<5, RECIP>(m, b);
+    let u = if RECIP {
+        diagonal(m, b).unwrap_or_else(|| solve::<5, true>(m, b))
+    } else {
+        solve::<5, false>(m, b)
+    };
     let x0 = u[0];
     let xw = pw + qw * x0;
     let mut x = [0.0; STATES];
@@ -869,6 +872,87 @@ fn solve_loop<const RECIP: bool>(
         x[n] = u[c + 1];
     }
     x
+}
+
+/// Arithmetic shared by one filter and a pair. The guarded elimination
+/// below uses both lanes only when both make the same pivot decisions.
+trait Pivot:
+    Copy + std::ops::Sub<Output = Self> + std::ops::Mul<Output = Self> + std::ops::Div<Output = Self>
+{
+    const ONE: Self;
+    fn live(self) -> bool;
+    fn accepts(self, entry: Self, factor: Self) -> bool;
+}
+
+impl Pivot for f64 {
+    const ONE: Self = 1.;
+    #[inline(always)]
+    fn live(self) -> bool {
+        self.abs() >= 1e-300
+    }
+    #[inline(always)]
+    fn accepts(self, entry: Self, factor: Self) -> bool {
+        (entry.abs() <= self.abs()) & (factor != 0.0)
+    }
+}
+
+impl Pivot for pair::L {
+    const ONE: Self = Self([1.; 2]);
+    #[inline(always)]
+    fn live(self) -> bool {
+        self.0[0].live() & self.0[1].live()
+    }
+    #[inline(always)]
+    fn accepts(self, entry: Self, factor: Self) -> bool {
+        self.0[0].accepts(entry.0[0], factor.0[0]) & self.0[1].accepts(entry.0[1], factor.0[1])
+    }
+}
+
+/// Fast path for the reduced ladder system. Check every pivot against
+/// the entries *after* earlier eliminations. A tie keeps the diagonal.
+/// If either voice needs a row swap, a tiny pivot or a skipped zero
+/// factor (including -0), retry from the original matrix with pivoting.
+/// The eliminated column is never read again.
+#[inline(always)]
+fn diagonal<T: Pivot>(mut m: [[T; 5]; 5], mut r: [T; 5]) -> Option<[T; 5]> {
+    #[inline(always)]
+    fn column<const C: usize, T: Pivot>(m: &mut [[T; 5]; 5], r: &mut [T; 5], ok: &mut bool) -> T {
+        let d = m[C][C];
+        *ok &= d.live();
+        let inv = T::ONE / d;
+        let pivot = m[C];
+        for i in C + 1..5 {
+            let f = m[i][C] * inv;
+            *ok &= d.accepts(m[i][C], f);
+            for (a, p) in m[i][C + 1..].iter_mut().zip(&pivot[C + 1..]) {
+                *a = *a - f * *p;
+            }
+            r[i] = r[i] - f * r[C];
+        }
+        inv
+    }
+    #[inline(always)]
+    fn back<const I: usize, T: Pivot>(m: &[[T; 5]; 5], r: &mut [T; 5], inv: T) {
+        let mut s = r[I];
+        for k in I + 1..5 {
+            s = s - m[I][k] * r[k];
+        }
+        r[I] = s * inv;
+    }
+
+    // Constant column indices let the compiler unroll the triangular loops.
+    let mut ok = true;
+    let i0 = column::<0, _>(&mut m, &mut r, &mut ok);
+    let i1 = column::<1, _>(&mut m, &mut r, &mut ok);
+    let i2 = column::<2, _>(&mut m, &mut r, &mut ok);
+    let i3 = column::<3, _>(&mut m, &mut r, &mut ok);
+    let i4 = column::<4, _>(&mut m, &mut r, &mut ok);
+    back::<4, _>(&m, &mut r, i4);
+    back::<3, _>(&m, &mut r, i3);
+    back::<2, _>(&m, &mut r, i2);
+    back::<1, _>(&m, &mut r, i1);
+    back::<0, _>(&m, &mut r, i0);
+    ok.then_some(r)
 }
 
 /// Two voices' loop eliminations at once ([`solve_loop`] with reciprocals, HI's), each voice
@@ -1001,6 +1085,9 @@ mod pair {
     /// ([`sse2::solve5`]), elsewhere [`solve5_lanes`].
     #[inline(always)]
     pub(super) fn solve5(m: [[L; 5]; 5], r: [L; 5]) -> [L; 5] {
+        if let Some(x) = super::diagonal(m, r) {
+            return x;
+        }
         #[cfg(target_arch = "x86_64")]
         return sse2::solve5(m, r);
         #[cfg(not(target_arch = "x86_64"))]
@@ -1009,7 +1096,8 @@ mod pair {
 
     /// [`super::solve`] at 5 with reciprocals, a lane a voice, each lane's pivot searched
     /// and swapped by itself.
-    #[inline(always)]
+    #[cold]
+    #[inline(never)]
     #[cfg_attr(target_arch = "x86_64", allow(dead_code))]
     pub(super) fn solve5_lanes(mut m: [[L; 5]; 5], mut r: [L; 5]) -> [L; 5] {
         let mut inv = [L::s(0.0); 5];
@@ -1408,19 +1496,29 @@ pub struct Vcf {
     free: Option<(f64, f64)>,
 }
 
-/// The loop Jacobian's entries that are not always zero ([`VcfCircuit::eval_full`]), row by
-/// row in column order.
-const JAC_ROWS: [&[usize]; STATES] = [
-    &[0, W, Q10, NT, VB, Q27],
-    &[0, 1],
-    &[1, 2],
-    &[2, 3, W],
-    &[2, 3, W],
-    &[W, Q10, NT, VB, Q27],
-    &[W, Q10, NT, VB, Q27],
-    &[W, Q10, NT, VB, Q27],
-    &[W, Q10, NT, VB, Q27],
-];
+/// The loop Jacobian has a fixed pattern. Visit only live columns in
+/// ascending order, with constant bounds for the short ladder rows.
+#[inline(always)]
+fn correct(
+    mut f: [f64; STATES],
+    jac: &[[f64; STATES]; STATES],
+    dy: &[f64; STATES],
+) -> [f64; STATES] {
+    let mut row = |i: usize, cols: &[usize]| {
+        for &k in cols {
+            f[i] -= jac[i][k] * dy[k];
+        }
+    };
+    row(0, &[0, W, Q10, NT, VB, Q27]);
+    row(1, &[0, 1]);
+    row(2, &[1, 2]);
+    row(3, &[2, 3, W]);
+    row(W, &[2, 3, W]);
+    for i in Q10..STATES {
+        row(i, &[W, Q10, NT, VB, Q27]);
+    }
+    f
+}
 
 /// Samples the bus's conductance must hold before its resampler's outputs are taken as
 /// held: at least its longest halfband's taps (79), at the sample rate.
@@ -1979,12 +2077,7 @@ impl Vcf {
             Some((fy, out, dy)) => {
                 // (Each row's terms in the order the full product took them, its zero entries
                 // left out: they take nothing away.)
-                let mut f = fy;
-                for (i, cols) in JAC_ROWS.iter().enumerate() {
-                    for &k in *cols {
-                        f[i] -= self.jac[i][k] * dy[k];
-                    }
-                }
+                let f = correct(fy, &self.jac, &dy);
                 let mut o = out;
                 for (g, d) in self.gout[W..].iter().zip(&dy[W..]) {
                     o -= g * d;
@@ -2030,11 +2123,16 @@ impl Vcf {
         let (nsb, gsb) = b.resampled(xb.0, xb.1);
         let (mut oa, mut ob) = (0.0, 0.0);
         let (mut ia, mut ib) = (0, 0);
+        // The bias and prewarping depend only on the host-rate control
+        // current. Only the mixer's current and load run at the inner rate.
+        let mut da = a.drive(nsa[0], gsa[0].max(0.0), xa.2);
+        let mut db = b.drive(nsb[0], gsb[0].max(0.0), xb.2);
         for k in 0..a.oversample {
-            let (va, vb) = Vcf::step_pair(
-                (a, (nsa[k], gsa[k].max(0.0), xa.2), &mut ia),
-                (b, (nsb[k], gsb[k].max(0.0), xb.2), &mut ib),
-            );
+            da.i_n = nsa[k];
+            da.g_n = gsa[k].max(0.0);
+            db.i_n = nsb[k];
+            db.g_n = gsb[k].max(0.0);
+            let (va, vb) = Vcf::step_pair((a, &da, &mut ia), (b, &db, &mut ib));
             let va = a.filter_mode(nsa[k], va);
             xsa[k] = va;
             if let Some(o) = if a.split_output {
@@ -2081,22 +2179,19 @@ impl Vcf {
 
     /// [`Vcf::step`] for a pair. Each filter uses its own convergence test and iteration count.
     fn step_pair(
-        (a, xa, ia): (&mut Vcf, (f64, f64, f64), &mut usize),
-        (b, xb, ib): (&mut Vcf, (f64, f64, f64), &mut usize),
+        (a, da, ia): (&mut Vcf, &Drive, &mut usize),
+        (b, db, ib): (&mut Vcf, &Drive, &mut usize),
     ) -> (f64, f64) {
         type Done = Option<([f64; STATES], f64, [f64; STATES])>;
-        let da = a.drive(xa.0, xa.1, xa.2);
-        let db = b.drive(xb.0, xb.1, xb.2);
-        let (ca, cb) = (a.circuit, b.circuit);
         let (ha, hb) = (a.h, b.h);
         let (y0a, y0b) = (a.y, b.y);
         let fa_old = match a.f_prev {
             Some(f) => f,
-            None => ca.eval_from(&y0a, &da, None, &mut a.zs).0,
+            None => a.circuit.eval_from(&y0a, da, None, &mut a.zs).0,
         };
         let fb_old = match b.f_prev {
             Some(f) => f,
-            None => cb.eval_from(&y0b, &db, None, &mut b.zs).0,
+            None => b.circuit.eval_from(&y0b, db, None, &mut b.zs).0,
         };
         let (mut ya, mut yb) = (y0a, y0b);
         for i in 0..STATES {
@@ -2110,7 +2205,6 @@ impl Vcf {
         for it in 0..iterations {
             // Each filter still iterating: its loop evaluated and its residual.
             let res = |v: &mut Vcf,
-                       c: &VcfCircuit,
                        d: &Drive,
                        y: &[f64; STATES],
                        y0: &[f64; STATES],
@@ -2118,7 +2212,7 @@ impl Vcf {
                        h: f64,
                        n: &mut usize| {
                 *n += 1;
-                let (fy, out) = c.eval_sparse(
+                let (fy, out) = v.circuit.eval_sparse(
                     y,
                     d,
                     Some((&mut v.jac, Some(&mut v.gout))),
@@ -2133,10 +2227,10 @@ impl Vcf {
             };
             let ra = done_a
                 .is_none()
-                .then(|| res(a, &ca, &da, &ya, &y0a, &fa_old, ha, ia));
+                .then(|| res(a, da, &ya, &y0a, &fa_old, ha, ia));
             let rb = done_b
                 .is_none()
-                .then(|| res(b, &cb, &db, &yb, &y0b, &fb_old, hb, ib));
+                .then(|| res(b, db, &yb, &y0b, &fb_old, hb, ib));
             let (dya, dyb) = match (&ra, &rb) {
                 (Some(x), Some(z)) => {
                     let [p, q] =
@@ -2165,36 +2259,81 @@ impl Vcf {
             };
             update(&mut ya, a.tol, ra, dya, &mut done_a);
             update(&mut yb, b.tol, rb, dyb, &mut done_b);
+            if done_a.is_some() && done_b.is_some() {
+                break;
+            }
         }
-        let finish = |v: &mut Vcf, c: &VcfCircuit, d: &Drive, y: [f64; STATES], done: Done| {
+        let finish = |v: &mut Vcf, d: &Drive, y: [f64; STATES], done: Done| {
             if done.is_none() && !v.potato {
                 crate::unconverged::note(crate::unconverged::Solver::FilterLoop);
             }
             v.y = y;
             let (f_new, out) = match done {
                 Some((fy, out, dy)) => {
-                    let mut f = fy;
-                    for (i, cols) in JAC_ROWS.iter().enumerate() {
-                        for &k in *cols {
-                            f[i] -= v.jac[i][k] * dy[k];
-                        }
-                    }
+                    let f = correct(fy, &v.jac, &dy);
                     let mut o = out;
                     for (g, d) in v.gout[W..].iter().zip(&dy[W..]) {
                         o -= g * d;
                     }
                     (f, o)
                 }
-                None => c.eval_from(&y, d, None, &mut v.zs),
+                None => v.circuit.eval_from(&y, d, None, &mut v.zs),
             };
             v.f_prev = Some(f_new);
             out
         };
-        (
-            finish(a, &ca, &da, ya, done_a),
-            finish(b, &cb, &db, yb, done_b),
-        )
+        (finish(a, da, ya, done_a), finish(b, db, yb, done_b))
     }
+}
+
+/// The amplifier's two tables have the same grid. Keep each point next
+/// to its two slopes and interpolate both currents with the same weights.
+#[inline(always)]
+fn output_pair(x: f64) -> ((f64, f64), (f64, f64)) {
+    use pair::L;
+    const N: usize = OUT_DI.len();
+    const _: () =
+        assert!(OUT_DI_MIN == OUT_DIB_MIN && OUT_DI_STEP == OUT_DIB_STEP && N == OUT_DIB.len());
+    static TABLE: [(L, L); N] = {
+        let mut t = [(L([0.; 2]), L([0.; 2])); N];
+        let mut i = 0;
+        while i < N {
+            let l = i.saturating_sub(1);
+            let r = if i + 1 == N { i } else { i + 1 };
+            let span = (r - l) as f64;
+            t[i] = (
+                L([OUT_DI[i], OUT_DIB[i]]),
+                L([
+                    (OUT_DI[r] - OUT_DI[l]) / span,
+                    (OUT_DIB[r] - OUT_DIB[l]) / span,
+                ]),
+            );
+            i += 1;
+        }
+        t
+    };
+    let u = (x - OUT_DI_MIN) / OUT_DI_STEP;
+    if !(0.0 < u && u < (N - 1) as f64) {
+        return (
+            table_hermite(&OUT_DI, OUT_DI_MIN, OUT_DI_STEP, x),
+            table_hermite(&OUT_DIB, OUT_DIB_MIN, OUT_DIB_STEP, x),
+        );
+    }
+    let i = (u as usize).min(N - 2);
+    let f = u - i as f64;
+    let (p0, m0) = TABLE[i];
+    let (p1, m1) = TABLE[i + 1];
+    let (f2, f3) = (f * f, f * f * f);
+    let v = L::s(2.0 * f3 - 3.0 * f2 + 1.0) * p0
+        + L::s(f3 - 2.0 * f2 + f) * m0
+        + L::s(-2.0 * f3 + 3.0 * f2) * p1
+        + L::s(f3 - f2) * m1;
+    let d = L::s(6.0 * f2 - 6.0 * f) * p0
+        + L::s(3.0 * f2 - 4.0 * f + 1.0) * m0
+        + L::s(-6.0 * f2 + 6.0 * f) * p1
+        + L::s(3.0 * f2 - 2.0 * f) * m1;
+    let slope = d / L::s(OUT_DI_STEP);
+    ((v.0[0], slope.0[0]), (v.0[1], slope.0[1]))
 }
 
 /// A table's value and slope at x by cubic Hermite interpolation (Catmull-Rom slopes);
@@ -2286,6 +2425,53 @@ fn solve<const N: usize, const RECIP: bool>(mut m: [[f64; N]; N], mut r: [f64; N
 mod pair_tests {
     use super::pair::L;
     use super::*;
+
+    #[test]
+    fn diagonal_checks_each_lane_after_elimination() {
+        let mut m = [[0.125; 5]; 5];
+        for (i, row) in m.iter_mut().enumerate() {
+            row[i] = 2.0;
+        }
+        let r = [1., -3., 2., -0., 7.];
+        let expected = solve::<5, true>(m, r);
+        assert_eq!(
+            diagonal(m, r).unwrap().map(f64::to_bits),
+            expected.map(f64::to_bits)
+        );
+        let lanes = m.map(|row| row.map(L::s));
+        assert_eq!(
+            diagonal(lanes, r.map(L::s))
+                .unwrap()
+                .map(|v| v.0[1].to_bits()),
+            expected.map(f64::to_bits)
+        );
+        for (i, j, x) in [
+            (4, 0, -0.),
+            (3, 0, -2.5),
+            (1, 1, 0.125 * 0.125 / 2.0),
+            (0, 0, 1e-301),
+        ] {
+            let mut bad = lanes;
+            bad[i][j].0[1] = x;
+            assert!(diagonal(bad, r.map(L::s)).is_none());
+        }
+    }
+
+    #[test]
+    fn paired_output_tables_follow_the_scalar_interpolator() {
+        for i in -8..(OUT_DI.len() as i32 * 8 + 8) {
+            let x = OUT_DI_MIN + f64::from(i) * 0.125 * OUT_DI_STEP;
+            let (a, b) = output_pair(x);
+            for ((v, d), table) in [(a, &OUT_DI), (b, &OUT_DIB)] {
+                let (rv, rd) = table_hermite(table, OUT_DI_MIN, OUT_DI_STEP, x);
+                assert_eq!(
+                    (v.to_bits(), d.to_bits()),
+                    (rv.to_bits(), rd.to_bits()),
+                    "step {i}"
+                );
+            }
+        }
+    }
 
     /// A random number generator for the tests (a 64-bit LCG's top bits).
     struct Rng(u64);

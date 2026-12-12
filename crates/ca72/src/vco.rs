@@ -503,6 +503,14 @@ impl Vco {
     /// summing junction (see [`ExpoCircuit::input_current`]), and the rectangle's width
     /// bias in volts (0, -1.5 or -2.5 from the waveform switch).
     pub fn tick(&mut self, i_in: f64, width: f64) -> VcoOut {
+        self.tick_outputs(i_in, width, [true; 3])
+    }
+
+    pub(crate) fn tick_selected(&mut self, i_in: f64, width: f64) -> VcoOut {
+        self.tick_outputs(i_in, width, self.outputs)
+    }
+
+    fn tick_outputs(&mut self, i_in: f64, width: f64, read: [bool; 3]) -> VcoOut {
         // The timing current is linear in the ramp voltage (the Early effect, amplified a
         // little by R42's feedback): I(v) = i0 + b v, from the converter at 0 V and -4 V.
         let key = (
@@ -595,7 +603,7 @@ impl Vco {
         };
         self.guess = Some(top);
         let b = (top - bottom) / 4.0;
-        self.tick_current(top, b, width)
+        self.tick_net(top - self.core.i_leak, b, width, read)
     }
 
     /// The last sample's timing current with the ramp at 0 V, A: the converter's output,
@@ -615,7 +623,7 @@ impl Vco {
     /// One output sample for a timing current given directly: `i0` at a ramp of 0 V and its
     /// slope `b` per volt (the Early effect). [`Vco::tick`] computes them from the inputs.
     pub fn tick_current(&mut self, i0: f64, b: f64, width: f64) -> VcoOut {
-        self.tick_net(i0 - self.core.i_leak, b, width)
+        self.tick_net(i0 - self.core.i_leak, b, width, [true; 3])
     }
 
     /// One output sample of the oscillator held to a clock (decisions.md R-OSC-TIMED): its
@@ -666,7 +674,7 @@ impl Vco {
         let b = TIMED_EARLY * a;
         self.guess = Some(a + self.core.i_leak);
         self.timed_delay = self.core.delay_at((a + b * self.core.v_threshold) / c);
-        self.tick_net(a, b, width)
+        self.tick_net(a, b, width, [true; 3])
     }
 
     /// How far down its ramp the voltage `v` is in a timed ramp's time from the top: the log
@@ -722,7 +730,7 @@ impl Vco {
 
     /// One output sample for the ramp's net current `a` at 0 V (the timing current less the
     /// leakage) and its slope `b` a volt.
-    fn tick_net(&mut self, a: f64, b: f64, width: f64) -> VcoOut {
+    fn tick_net(&mut self, a: f64, b: f64, width: f64, read: [bool; 3]) -> VcoOut {
         let c = self.core.c1 + self.core.c_par;
         let sh = self.shaper;
         let (fall_buf, rise_buf) = self.rect_thresholds(width);
@@ -737,9 +745,11 @@ impl Vco {
         }
         self.last_width = width;
         let mut out = VcoOut::default();
+        // A full ramp step has the same exponent in every sub-sample.
+        let decay = crate::ulp::exp(-b * self.dt / c);
         for k in 0..self.oversample {
             self.sub = k;
-            self.step(a, b, c, v_fall, rise_buf);
+            self.step(a, b, c, v_fall, rise_buf, decay);
             let buf = sh.buf_gain * self.v + sh.buf_offset;
             let level = if self.rect_is_low {
                 sh.rect_low
@@ -749,13 +759,19 @@ impl Vco {
             let s = self.saw.push(sh.saw_ratio * buf);
             let t = self.tri.push(triangle(buf));
             let r = self.rect.push(level);
-            if let Some(v) = self.dec[0].push(s) {
+            if self.oversample == 1 {
+                out.saw = s;
+                out.tri = t;
+                out.rect = r;
+                continue;
+            }
+            if let Some(v) = self.dec[0].push_if(s, read[0]) {
                 out.saw = v;
             }
-            if let Some(v) = self.dec[1].push(t) {
+            if let Some(v) = self.dec[1].push_if(t, read[1]) {
                 out.tri = v;
             }
-            if let Some(v) = self.dec[2].push(r) {
+            if let Some(v) = self.dec[2].push_if(r, read[2]) {
                 out.rect = v;
             }
         }
@@ -766,7 +782,7 @@ impl Vco {
     /// One oversampled step: the ramp (C dv/dt = -(a + b v)) and its events, taken in
     /// time order: the threshold, the reset after the comparator's delay, the end of the
     /// hold, the ramp passing the rectangle's threshold, and the rectangle's delayed edges.
-    fn step(&mut self, a: f64, b: f64, c: f64, v_fall: f64, rise_buf: f64) {
+    fn step(&mut self, a: f64, b: f64, c: f64, v_fall: f64, rise_buf: f64, decay: f64) {
         let dt = self.dt;
         let mut t = 0.0;
         // v(t) = -A + (v0 + A) e^(-b t / C), A = a / b.
@@ -779,6 +795,8 @@ impl Vco {
             let holding = self.hold_left > 0.0;
             let v_end = if holding {
                 self.v
+            } else if t == 0.0 {
+                -big_a + (self.v + big_a) * decay
             } else {
                 advance(self.v, left)
             };
@@ -818,8 +836,21 @@ impl Vco {
             if !holding && self.v > v_fold && v_end <= v_fold {
                 take(cross(self.v, v_fold).clamp(0.0, left), 7);
             }
+            // The common case has neither an event nor a pending
+            // countdown. The predicted endpoint already is the result.
+            if which == 0
+                && self.hold_left == 0.0
+                && self.reset_in.is_none()
+                && self.rise_in.is_none()
+                && self.fall_in.is_none()
+            {
+                self.v = v_end;
+                break;
+            }
             // Move everything to it.
-            if !holding {
+            if which == 0 {
+                self.v = v_end;
+            } else if !holding {
                 self.v = advance(self.v, next);
             }
             self.hold_left = (self.hold_left - next).max(0.0);
@@ -943,5 +974,42 @@ impl Vco {
         self.last_reset =
             self.ticks as f64 + (self.sub as f64 + frac - 1.0) / self.oversample as f64;
         self.resets += 1;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn selecting_another_output_keeps_the_full_decimator_history() {
+        for factor in [1, 2, 4, 8] {
+            let mut full = Vco::new(48_000., factor);
+            let mut selected = full.clone();
+            for i in 0..2048 {
+                let mask = match (i / 37) % 5 {
+                    0 => [true, false, false],
+                    1 => [false, true, false],
+                    2 => [false, false, true],
+                    3 => [true, true, false],
+                    _ => [true; 3],
+                };
+                full.set_outputs(mask);
+                selected.set_outputs(mask);
+                let current = 0.8e-6 + 1e-8 * f64::from(i % 23);
+                let a = full.tick(current, -1.5);
+                let b = selected.tick_selected(current, -1.5);
+                for (read, x, y) in [
+                    (mask[0], a.saw, b.saw),
+                    (mask[1], a.tri, b.tri),
+                    (mask[2], a.rect, b.rect),
+                ] {
+                    if read {
+                        assert!(x.is_finite());
+                        assert_eq!(x.to_bits(), y.to_bits(), "{factor}x at {i}");
+                    }
+                }
+            }
+        }
     }
 }
