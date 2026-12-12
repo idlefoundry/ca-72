@@ -362,14 +362,20 @@ impl Halfband {
     }
 
     /// Pushes one input sample; returns an output sample every second call.
+    #[inline]
     pub fn push(&mut self, x: f64) -> Option<f64> {
+        self.push_if(x, true)
+    }
+
+    #[inline(always)]
+    fn push_if(&mut self, x: f64, read: bool) -> Option<f64> {
         let n = self.taps.len();
         // A doubled ring buffer: the window [pos, pos + n) is always contiguous.
         self.line[self.pos] = x;
         self.line[self.pos + n] = x;
         self.pos = if self.pos == 0 { n - 1 } else { self.pos - 1 };
         self.phase = !self.phase;
-        if !self.phase {
+        if !self.phase || !read {
             return None;
         }
         let w = &self.line[self.pos + 1..self.pos + 1 + n];
@@ -386,6 +392,37 @@ impl Halfband {
         let acc = self.sum(w);
         self.pos = if self.pos == 0 { n - 1 } else { self.pos - 1 };
         acc
+    }
+
+    /// Both phases of an interpolation stage, using the ring for real
+    /// input samples only. Its taps see the samples in the original order.
+    /// A sparse halfband with an odd centre has just one odd tap.
+    fn interpolate(&mut self, x: f64) -> [f64; 2] {
+        let m = self.taps.len() / 2;
+        if self.sparse && m.is_multiple_of(2) {
+            return [self.filter(x), self.filter_stuffed_zero()];
+        }
+        let n = self.taps.len().div_ceil(2);
+        self.line[self.pos] = x;
+        self.line[self.pos + n] = x;
+        let w = &self.line[self.pos..self.pos + n];
+        let mut even = 0.;
+        self.pos = if self.pos == 0 { n - 1 } else { self.pos - 1 };
+        if self.sparse {
+            for (t, s) in self.taps.iter().step_by(2).zip(w) {
+                even += t * s;
+            }
+            // Explicit filtering adds the centre last, even on the
+            // zero-stuffed half. Preserve the sign of a zero result.
+            return [even + 0.0, self.taps[m] * w[m / 2]];
+        }
+        let mut odd = 0.;
+        for (t, s) in self.taps.chunks_exact(2).zip(w) {
+            even += t[0] * s;
+            odd += t[1] * s;
+        }
+        even += self.taps[self.taps.len() - 1] * w[n - 1];
+        [even, odd]
     }
 
     /// [`Halfband::filter`] of a stuffed zero in a sparse halfband: its window then holds
@@ -478,12 +515,28 @@ impl Decimator {
             .sum()
     }
 
+    #[inline]
     pub fn push(&mut self, x: f64) -> Option<f64> {
         let mut v = x;
         for s in &mut self.stages {
             v = s.push(v)?;
         }
         Some(v)
+    }
+
+    /// Advance the full history. The last FIR sum feeds no state and
+    /// can be left out when this sample has no listener.
+    #[inline(always)]
+    pub(crate) fn push_if(&mut self, x: f64, read: bool) -> Option<f64> {
+        if read {
+            return self.push(x);
+        }
+        let (last, earlier) = self.stages.split_last_mut()?;
+        let mut v = x;
+        for s in earlier {
+            v = s.push(v)?;
+        }
+        last.push_if(v, false)
     }
 
     /// Group delay in output samples: each stage's delay at its own input rate, which is
@@ -545,18 +598,20 @@ impl Interpolator {
 
     /// One input sample to `factor` output samples.
     pub fn push(&mut self, x: f64, out: &mut [f64]) {
+        if let [first, last] = self.stages.as_mut_slice() {
+            let [a, b] = first.interpolate(2.0 * x);
+            let [s, t] = last.interpolate(2.0 * a);
+            let [u, v] = last.interpolate(2.0 * b);
+            out[..4].copy_from_slice(&[s, t, u, v]);
+            return;
+        }
         let mut buf = [0.0f64; 8];
         let mut n = 1usize;
         buf[0] = x;
         for s in &mut self.stages {
             let mut next = [0.0f64; 8];
             for i in 0..n {
-                next[2 * i] = s.filter(2.0 * buf[i]);
-                next[2 * i + 1] = if s.sparse {
-                    s.filter_stuffed_zero()
-                } else {
-                    s.filter(0.0)
-                };
+                [next[2 * i], next[2 * i + 1]] = s.interpolate(2.0 * buf[i]);
             }
             n *= 2;
             buf = next;
@@ -608,6 +663,57 @@ fn stages_len(factor: usize) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn interpolation_matches_explicit_zero_stuffing_to_the_bit() {
+        for factor in [1, 2, 4, 8] {
+            for sparse in [false, true] {
+                let mut up = if sparse {
+                    Interpolator::sparse(factor)
+                } else {
+                    Interpolator::new(factor)
+                };
+                let mut reference = up.stages.clone();
+                for i in 0..768 {
+                    if i == 317 {
+                        up.reset();
+                        reference.iter_mut().for_each(Halfband::reset);
+                    }
+                    let x = match i {
+                        0 => 1.0,
+                        120 => -0.0,
+                        180 => f64::from_bits(1),
+                        264 => f64::NAN,
+                        492 => f64::INFINITY,
+                        563 => f64::NEG_INFINITY,
+                        _ => f64::from((i * 137) % 257 - 128) / 128.0,
+                    };
+                    let mut actual = [0.0; 8];
+                    up.push(x, &mut actual);
+                    let mut expected = [0.; 8];
+                    expected[0] = x;
+                    let mut n = 1;
+                    for stage in &mut reference {
+                        let input = expected;
+                        for k in 0..n {
+                            expected[k * 2] = stage.filter(2. * input[k]);
+                            expected[k * 2 + 1] = if sparse {
+                                stage.filter_stuffed_zero()
+                            } else {
+                                stage.filter(0.)
+                            };
+                        }
+                        n *= 2;
+                    }
+                    assert_eq!(
+                        actual.map(f64::to_bits),
+                        expected.map(f64::to_bits),
+                        "{factor}x sparse={sparse} at {i}"
+                    );
+                }
+            }
+        }
+    }
 
     #[test]
     fn the_kernels_corrections_end_where_they_reach() {

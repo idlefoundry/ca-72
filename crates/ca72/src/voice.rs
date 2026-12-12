@@ -1866,40 +1866,40 @@ impl Voice {
         } else {
             *j
         };
-        let p = self.panel;
+        let p = &self.panel;
         let mut c = self.keys.step(p.priority);
         c.s_trig = j.s_trig;
         let pc = match self.control_quality {
-            Some(quality) => Panel { quality, ..p },
+            Some(quality) => &Panel { quality, ..*p },
             None => p,
         };
-        let v_kbd = self.kbd.tick(&pc, c);
+        let v_kbd = self.kbd.tick(pc, c);
         // (The contours' delays follow the audio path's quality, as in `tick_at`.)
-        let ctl = self.ctl.tick_for(&pc, c, p.quality);
+        let ctl = self.ctl.tick_for(pc, c, p.quality);
         self.last_ctl = (ctl.env_f, ctl.env_l);
         let d = self.bias.tick(ctl.env_l, j.loudness, p.quality);
-        if loops(&p, self.feedback) {
+        if loops(p, self.feedback) {
             let (f, y, out) = tick_looped(
                 &mut self.audio.pre,
                 &mut self.audio.front,
                 &mut self.audio.back,
-                (&p, &j, v_kbd, &ctl, &d),
+                (p, &j, v_kbd, &ctl, &d),
                 self.feedback,
             );
             self.audio.back.ready = Some(out);
             return Halfway {
-                p,
+                p: *p,
                 f,
                 d,
                 v_kbd,
                 looped: Some(y),
             };
         }
-        let i_pre = self.audio.pre.tick(&p, j.ext);
-        let f = self.audio.front.tick(&p, &j, v_kbd, &ctl, i_pre);
-        self.audio.back.set_filter(&p);
+        let i_pre = self.audio.pre.tick(p, j.ext);
+        let f = self.audio.front.tick(p, &j, v_kbd, &ctl, i_pre);
+        self.audio.back.set_filter(p);
         Halfway {
-            p,
+            p: *p,
             f,
             d,
             v_kbd,
@@ -2697,7 +2697,7 @@ impl FrontPart {
                         d.inputs[5].v += j.detune[n] / 1200.0 * tuning.octave_step;
                     }
                     let i_in = d.apply(&mut self.vcos[n].expo);
-                    self.vcos[n].tick(i_in, width)
+                    self.vcos[n].tick_selected(i_in, width)
                 }
             };
             self.last_i[n] = self.vcos[n].timing_current();
