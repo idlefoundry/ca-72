@@ -222,7 +222,6 @@
     "drift_deg_s": 2,
     "frequency_deg_s": 12,
     "mod_deg_s": 24,
-    "modulation_degrees": 30,
     "response_ms": 55,
     "orbit_per_sun": 0.18
   },

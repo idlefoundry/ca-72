@@ -59,9 +59,10 @@ Its starting tooth centre is a + 180° + 180°/22 + a × 60/22. This puts a toot
 opposite a space at both contacts. The indexes have independent shafts outside
 the ring. Their speeds are coupled visually, with no direct mesh implied.
 
-The sun follows 272° of cutoff, up to ±30° of filtered displacement with a
-55 ms response, and shared free-running phase. The phase rate in degrees per
-second is 2 + 12 × frequency × (0.5 + range) + 24 × wheel × (1 − mix/2),
+The sun follows 272° of cutoff. Filter modulation turns it on the same scale,
+up to one full 272° sweep either way, with a 55 ms response, and shared
+free-running phase. The phase rate in degrees per second is
+2 + 12 × frequency × (0.5 + range) + 24 × wheel × (1 − mix/2),
 with normalized controls. The three planet bridges follow the common phase
 plus 18% of the cutoff and modulation turn. They start at −32°, 88° and 211°,
 on radii of 441, 436 and 422 px. Each bridge rotates around the main shaft

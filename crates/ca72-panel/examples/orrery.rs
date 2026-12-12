@@ -65,7 +65,7 @@ fn patch() -> Scene {
 }
 fn main() {
     let mut args = env::args().skip(1);
-    let action = args.next().expect("bench | angles | video");
+    let action = args.next().expect("bench | resize | angles | video");
     let width = args
         .next()
         .expect("width")
@@ -90,6 +90,39 @@ fn main() {
         r.render_at(scene, input, now);
         start.elapsed().as_secs_f64() * 1000.
     };
+    if action == "resize" {
+        // A grip drag and a look switch: each step redraws the plate and every sprite.
+        frame(0, &scene, input);
+        let mut steps = Vec::new();
+        for (i, w) in [width * 3 / 4, width, width / 2, width]
+            .into_iter()
+            .enumerate()
+        {
+            let start = Instant::now();
+            r.rescale(f64::from(w) / W, 1.);
+            r.render_at(&scene, input, epoch);
+            steps.push(start.elapsed().as_secs_f64() * 1000.);
+            let start = Instant::now();
+            let mut fresh = Renderer::with_pack(
+                Look::brass_orrery(),
+                Lettering::Standard,
+                f64::from(w) / W,
+                1.,
+            );
+            fresh.render_at(&scene, input, epoch + Duration::from_secs(i as u64));
+            steps.push(start.elapsed().as_secs_f64() * 1000.);
+        }
+        let ms = |s: Vec<f64>| {
+            let max = s.iter().copied().fold(0., f64::max);
+            (s.iter().sum::<f64>() / s.len() as f64, max)
+        };
+        let (resize, switch): (Vec<_>, Vec<_>) = steps.chunks(2).map(|p| (p[0], p[1])).unzip();
+        let ((rm, rx), (sm, sx)) = (ms(resize), ms(switch));
+        println!(
+            "{width}px 4 resizes ms mean {rm:.1}, max {rx:.1}; 4 look switches ms mean {sm:.1}, max {sx:.1}"
+        );
+        return;
+    }
     if action == "bench" {
         frame(0, &scene, input);
         let mut timings = Vec::with_capacity(120);

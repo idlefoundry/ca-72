@@ -758,6 +758,7 @@ impl Renderer {
             self.movement = Some(crate::orrery::Movement::new(
                 self.scale,
                 &mut self.background,
+                self.movement.take(),
             ));
             return;
         }
@@ -1580,9 +1581,10 @@ impl Renderer {
     ) -> bool {
         self.damage = None;
         self.damages.clear();
-        let mut rects = self.movement.as_mut().map_or_else(Vec::new, |m| {
-            m.draw(&mut self.background, scene, input, now)
-        });
+        let mut rects = self
+            .movement
+            .as_mut()
+            .map_or_else(Vec::new, |m| m.draw(scene, input, now));
         if rects.is_empty()
             && self.shown.as_ref() == Some(scene)
             && self.orrery_input.mode == input.mode
@@ -1689,7 +1691,7 @@ impl Renderer {
         }
         if let Some(m) = &self.movement {
             let clip = [x0, y0, x1, y1];
-            crate::orrery::raster::restore(&mut self.frame, &self.background, clip);
+            m.restore(&mut self.frame, &self.background, clip);
             m.composite(&mut self.frame, clip);
             for slot in &self.slots {
                 if let Some((x, y, p)) = &slot.pixels {

@@ -307,43 +307,91 @@ pub fn render_knob_smooth(
     val: f32,
     light_gain: f32,
 ) -> Option<Pixmap> {
-    render_knob_bands(atlas, spec, val, light_gain, 1)
+    let knob = KnobRows::new(atlas, spec, val, light_gain);
+    let mut out = Pixmap::new(spec.cell_w, spec.cell_h)?;
+    for (y, line) in out
+        .data_mut()
+        .chunks_exact_mut(spec.cell_w as usize * 4)
+        .enumerate()
+    {
+        knob.row(line, y as i32);
+    }
+    Some(out)
 }
 
-pub(crate) fn render_knob_bands(
-    atlas: &Pixmap,
-    spec: &SpriteSpec,
-    val: f32,
+/// [`render_knob_smooth`]'s cell one row at a time, so callers can share its
+/// rows between threads. Each row writes only covered pixels: start from clear.
+pub(crate) struct KnobRows<'a> {
+    src: &'a [u8],
+    atlas_w: i32,
+    cw: i32,
+    ch: i32,
+    from: [i32; 2],
+    to: [i32; 2],
+    t: f32,
+    exact: bool,
+    turns: [(f32, f32); 2],
+    anchor: [f32; 2],
+    ring: [f32; 2],
     light_gain: f32,
-    lanes: usize,
-) -> Option<Pixmap> {
-    let cw = spec.cell_w as i32;
-    let ch = spec.cell_h as i32;
-    let mut out = Pixmap::new(spec.cell_w, spec.cell_h)?;
-    let frames = spec.frames.max(1);
-    let cols = spec.cols.max(1);
-    let fpos = val.clamp(0.0, 1.0) * (frames - 1) as f32;
-    let i0 = (fpos.floor() as u32).min(frames - 1);
-    let i1 = (i0 + 1).min(frames - 1);
-    let t = (fpos - i0 as f32).clamp(0.0, 1.0);
+}
 
-    let ox0 = (i0 % cols) as i32 * cw;
-    let oy0 = (i0 / cols) as i32 * ch;
-    let ox1 = (i1 % cols) as i32 * cw;
-    let oy1 = (i1 / cols) as i32 * ch;
+impl<'a> KnobRows<'a> {
+    pub(crate) fn new(atlas: &'a Pixmap, spec: &SpriteSpec, val: f32, light_gain: f32) -> Self {
+        let cw = spec.cell_w as i32;
+        let ch = spec.cell_h as i32;
+        let frames = spec.frames.max(1);
+        let cols = spec.cols.max(1);
+        let fpos = val.clamp(0.0, 1.0) * (frames - 1) as f32;
+        let i0 = (fpos.floor() as u32).min(frames - 1);
+        let i1 = (i0 + 1).min(frames - 1);
+        let t = (fpos - i0 as f32).clamp(0.0, 1.0);
+        let at = |i: u32| [(i % cols) as i32 * cw, (i / cols) as i32 * ch];
+        // Angle step between i0 and i1 (clockwise positive in screen coordinates)
+        let step_deg = if spec.angles_deg.len() > i1 as usize {
+            spec.angles_deg[i1 as usize] - spec.angles_deg[i0 as usize]
+        } else {
+            300.0 / (frames - 1).max(1) as f32
+        };
+        // To rotate frame i0 forward by +t*step_deg, inverse-sample at -t*step_deg.
+        // To rotate frame i1 backward by -(1-t)*step_deg, inverse-sample at +(1-t)*step_deg.
+        let body_r = spec.body_r.unwrap_or(cw as f32 * 0.30);
+        Self {
+            src: atlas.data(),
+            atlas_w: atlas.width() as i32,
+            cw,
+            ch,
+            from: at(i0),
+            to: at(i1),
+            t,
+            // Fast path: exact frame hit (no rotation needed)
+            exact: i0 == i1 || t < 1e-4,
+            turns: [
+                (-(t * step_deg)).to_radians().sin_cos(),
+                ((1.0 - t) * step_deg).to_radians().sin_cos(),
+            ],
+            anchor: spec.anchor,
+            ring: [body_r - 1.2, body_r + 1.2],
+            light_gain,
+        }
+    }
 
-    let atlas_w = atlas.width() as i32;
-    let src = atlas.data();
-    let dst = out.data_mut();
-
-    // Fast path: exact frame hit (no rotation needed)
-    if i0 == i1 || t < 1e-4 {
-        for y in 0..ch {
+    pub(crate) fn row(&self, dst: &mut [u8], y: i32) {
+        let (src, atlas_w, cw, ch, t, light_gain) = (
+            self.src,
+            self.atlas_w,
+            self.cw,
+            self.ch,
+            self.t,
+            self.light_gain,
+        );
+        let [ox0, oy0] = self.from;
+        let [ox1, oy1] = self.to;
+        if self.exact {
             let s_off = ((oy0 + y) * atlas_w + ox0) as usize * 4;
-            let d_off = (y * cw) as usize * 4;
             for x in 0..cw as usize {
                 let si = s_off + x * 4;
-                let di = d_off + x * 4;
+                let di = x * 4;
                 let a = src[si + 3];
                 if a == 0 {
                     continue;
@@ -354,27 +402,11 @@ pub(crate) fn render_knob_bands(
                 dst[di + 2] = (f32::from(src[si + 2]) * light_gain).round().clamp(0.0, af) as u8;
                 dst[di + 3] = a;
             }
+            return;
         }
-        return Some(out);
-    }
-
-    // Angle step between i0 and i1 (clockwise positive in screen coordinates)
-    let step_deg = if spec.angles_deg.len() > i1 as usize {
-        spec.angles_deg[i1 as usize] - spec.angles_deg[i0 as usize]
-    } else {
-        300.0 / (frames - 1).max(1) as f32
-    };
-    // To rotate frame i0 forward by +t*step_deg, inverse-sample at -t*step_deg.
-    // To rotate frame i1 backward by -(1-t)*step_deg, inverse-sample at +(1-t)*step_deg.
-    let (s0, c0) = (-(t * step_deg)).to_radians().sin_cos();
-    let (s1, c1) = ((1.0 - t) * step_deg).to_radians().sin_cos();
-    let ax = spec.anchor[0];
-    let ay = spec.anchor[1];
-    let body_r = spec.body_r.unwrap_or(cw as f32 * 0.30);
-    let r_inner = body_r - 1.2;
-    let r_outer = body_r + 1.2;
-
-    let row = |dst: &mut [u8], y: i32| {
+        let [(s0, c0), (s1, c1)] = self.turns;
+        let [ax, ay] = self.anchor;
+        let [r_inner, r_outer] = self.ring;
         let dy = y as f32 - ay;
         for x in 0..cw {
             let dx = x as f32 - ax;
@@ -429,41 +461,7 @@ pub(crate) fn render_knob_bands(
             dst[di + 2] = (px[2] * light_gain).round().clamp(0.0, a) as u8;
             dst[di + 3] = a as u8;
         }
-    };
-    bands(dst, cw as usize * 4, lanes, |y, pixels| {
-        row(pixels, y as i32)
-    });
-    Some(out)
-}
-
-/// Disjoint rows in bounded, scoped UI work. The calling thread takes the
-/// last band and no worker outlives the draw or the loaded plug-in.
-pub(crate) fn bands<T: Send>(
-    pixels: &mut [T],
-    stride: usize,
-    lanes: usize,
-    row: impl Fn(usize, &mut [T]) + Sync,
-) {
-    let stripe = (pixels.len() / stride).div_ceil(lanes);
-    let draw = |base: usize, part: &mut [T]| {
-        for (i, line) in part.chunks_exact_mut(stride).enumerate() {
-            row(i + base, line)
-        }
-    };
-    if lanes == 1 {
-        return draw(0, pixels);
     }
-    std::thread::scope(|scope| {
-        let mut chunks = pixels.chunks_mut(stripe * stride).enumerate();
-        let Some((i, last)) = chunks.next_back() else {
-            return;
-        };
-        let draw = &draw;
-        for (n, p) in chunks {
-            scope.spawn(move || draw(n * stripe, p));
-        }
-        draw(i * stripe, last);
-    });
 }
 
 /// Extract one exact discrete cell from an atlas with spatial studio lighting gain applied.

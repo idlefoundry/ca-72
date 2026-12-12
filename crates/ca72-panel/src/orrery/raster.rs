@@ -4,15 +4,14 @@ use super::{Pixmap, book, panel3d, skin};
 use resvg::tiny_skia::IntRect;
 
 pub(super) struct Atlas {
-    pix: Pixmap,
-    spec: panel3d::SpriteSpec,
+    pub pix: Pixmap,
+    pub spec: panel3d::SpriteSpec,
     zoom: f64,
-    lanes: usize,
     runs: Vec<Vec<(usize, usize)>>,
 }
 
 impl Atlas {
-    pub fn new(name: &str, pix: Pixmap, scale: f64, lanes: usize) -> Self {
+    pub fn new(name: &str, pix: &Pixmap, scale: f64) -> Self {
         let c = &book().sprites[name];
         let [w, h] = c.cell;
         // Mip levels keep the smallest teeth legible. Use the exact inverse
@@ -41,9 +40,9 @@ impl Atlas {
         let (cw, ch) = (dim(w), dim(h));
         let r = f64::from(cw) / f64::from(w);
         let pix = if (cw, ch) == (w, h) {
-            pix
+            pix.clone()
         } else {
-            skin::resample(&pix, cw * c.cols, ch * c.frames.div_ceil(c.cols))
+            skin::resample(pix, cw * c.cols, ch * c.frames.div_ceil(c.cols))
         };
         let spec = panel3d::SpriteSpec {
             file: String::new(),
@@ -83,7 +82,6 @@ impl Atlas {
             pix,
             spec,
             zoom: scale / r,
-            lanes,
         }
     }
     pub fn fixed(&self, [x, y]: [f64; 2]) -> Fixed<'_> {
@@ -92,7 +90,7 @@ impl Atlas {
             src: self.pix.data().as_chunks::<4>().0,
             runs: &self.runs,
             width: w as usize,
-            x: (x - f64::from(w) * 0.5).round() as usize,
+            x: (x - f64::from(w) * 0.5).round() as isize,
             y: (y - f64::from(h) * 0.5).round() as usize,
         }
     }
@@ -109,17 +107,11 @@ impl Atlas {
             sin: sin / self.zoom,
         }
     }
-    pub fn stamp(&self, value: f64, width: f64, smooth: bool) -> Pixmap {
+    /// A discrete cell, or a smooth knob frame drawn here on one thread.
+    pub fn frame(&self, value: f64, smooth: bool) -> Pixmap {
         let sp = &self.spec;
-        let frame = if smooth {
-            panel3d::render_knob_bands(
-                &self.pix,
-                sp,
-                value as f32,
-                1.,
-                if sp.cell_w > 190 { self.lanes } else { 1 },
-            )
-            .expect("knob cell")
+        if smooth {
+            panel3d::render_knob_smooth(&self.pix, sp, value as f32, 1.).expect("knob cell")
         } else {
             let index = (value.clamp(0., 1.) * f64::from(sp.frames - 1)).round() as u32;
             let cell = IntRect::from_xywh(
@@ -130,7 +122,11 @@ impl Atlas {
             )
             .expect("cell");
             self.pix.clone_rect(cell).expect("atlas")
-        };
+        }
+    }
+    /// A frame at its width on the face.
+    pub fn fit(&self, frame: Pixmap, width: f64) -> Pixmap {
+        let sp = &self.spec;
         let w = width.round().max(1.) as u32;
         if sp.cell_w == w {
             frame
@@ -143,15 +139,6 @@ impl Atlas {
                     .max(1.) as u32,
             )
         }
-    }
-}
-
-pub(crate) fn restore(bg: &mut Pixmap, clean: &Pixmap, [x0, y0, x1, y1]: [i32; 4]) {
-    let n = (x1 - x0) as usize * 4;
-    for y in y0..y1 {
-        let i = (y as usize * bg.width() as usize + x0 as usize) * 4;
-        let j = (y as usize * clean.width() as usize + x0 as usize) * 4;
-        bg.data_mut()[i..i + n].copy_from_slice(&clean.data()[j..j + n]);
     }
 }
 
@@ -261,60 +248,69 @@ pub(super) struct Fixed<'a> {
     src: &'a [[u8; 4]],
     runs: &'a [Vec<(usize, usize)>],
     width: usize,
-    x: usize,
+    x: isize,
     y: usize,
 }
 
 impl Fixed<'_> {
+    /// Moves the sheet `dx` pixels left, into a stripe that starts there.
+    pub fn shift(mut self, dx: usize) -> Self {
+        self.x -= dx as isize;
+        self
+    }
     pub fn row(&self, pixels: &mut [[u8; 4]], y: usize) {
         let row = y.wrapping_sub(self.y);
-        if let Some(spans) = self.runs.get(row) {
-            for &(col, n) in spans {
-                let from = row * self.width + col;
-                let to = self.x + col;
-                over(&mut pixels[to..to + n], &self.src[from..from + n]);
+        let Some(spans) = self.runs.get(row) else {
+            return;
+        };
+        for &(col, n) in spans {
+            let to = self.x + col as isize;
+            let (lo, hi) = (to.max(0), (to + n as isize).min(pixels.len() as isize));
+            if lo >= hi {
+                continue;
             }
+            let from = row * self.width + col + (lo - to) as usize;
+            let n = (hi - lo) as usize;
+            over(
+                &mut pixels[lo as usize..hi as usize],
+                &self.src[from..from + n],
+            );
         }
     }
 }
 
-/// One pass through the changed scan lines. Copy only the three damaged
-/// spans, then paint each shaft, its fixed bearing and the front bridges.
+/// One stripe of the staged box: rows from `top`, columns from `left`. Copy
+/// only the damaged spans, then paint each shaft, its fixed bearing and the
+/// front bridges. Every sheet arrives already moved to the stripe's columns.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn animate(
-    bg: &mut Pixmap,
+    pixels: &mut [[u8; 4]],
+    width: usize,
+    [left, top]: [usize; 2],
     clean: &Pixmap,
     rects: &[[i32; 4]],
     gears: &[Turn<'_>],
     fixtures: &[Fixed<'_>],
     arms: &[Turn<'_>],
-    lanes: usize,
 ) {
-    let width = bg.width() as usize;
+    let face = clean.width() as usize;
     let src = clean.data().as_chunks::<4>().0;
-    let data = bg.data_mut().as_chunks_mut::<4>().0;
-    let y0 = rects.iter().map(|r| r[1]).min().unwrap_or(0) as usize;
-    let y1 = rects.iter().map(|r| r[3]).max().unwrap_or(0) as usize;
-    panel3d::bands(
-        &mut data[y0 * width..y1 * width],
-        width,
-        lanes,
-        |row, pixels| {
-            let y = row + y0;
-            for &[x0, top, x1, bottom] in rects {
-                if (top..bottom).contains(&(y as i32)) {
-                    let (lo, hi) = (x0 as usize, x1 as usize);
-                    pixels[lo..hi].copy_from_slice(&src[y * width + lo..y * width + hi]);
-                }
+    for (row, line) in pixels.chunks_exact_mut(width).enumerate() {
+        let y = top + row;
+        for &[x0, y0, x1, y1] in rects {
+            if (y0..y1).contains(&(y as i32)) {
+                let (lo, hi) = (x0 as usize, x1 as usize);
+                line[lo - left..hi - left].copy_from_slice(&src[y * face + lo..y * face + hi]);
             }
-            for g in gears {
-                g.row(pixels, y);
-            }
-            for f in fixtures {
-                f.row(pixels, y);
-            }
-            for a in arms {
-                a.row(pixels, y);
-            }
-        },
-    );
+        }
+        for g in gears {
+            g.row(line, y);
+        }
+        for f in fixtures {
+            f.row(line, y);
+        }
+        for a in arms {
+            a.row(line, y);
+        }
+    }
 }

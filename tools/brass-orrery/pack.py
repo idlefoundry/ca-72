@@ -151,7 +151,7 @@ manifest = dict(
     origin=spec["origin"], module=module, gears=gears, arms=arms,
     layers=["face-4k", "bed", "gears", "forks", "stops", "bezel", "arms", "crown", "glass"],
     drive=dict(cutoff_sweep=272, drift_deg_s=2, frequency_deg_s=12, mod_deg_s=24,
-               modulation_degrees=30, response_ms=55, orbit_per_sun=0.18),
+               response_ms=55, orbit_per_sun=0.18),
     damage=[1320, 555, 2520, 1755], sprites=sprites, controls=parts,
 )
 (dest / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")

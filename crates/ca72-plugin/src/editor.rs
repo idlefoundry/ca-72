@@ -78,6 +78,9 @@ pub const DEFAULT_WIDTH: u32 = 1380;
 /// How small and large the grip makes it.
 const MIN_WIDTH: u32 = 860;
 const MAX_WIDTH: u32 = 3108;
+/// How far below [`MIN_WIDTH`] the first width may go, and only where the grip's minimum
+/// would not fit on the screen at all (a tall look, the Brass Orrery's, on a 768-pixel display).
+const MIN_FIT_WIDTH: u32 = 640;
 
 /// The compact view's grip's square in the rail's bottom right corner (drawing units): where
 /// it is drawn (`render::compact_grip`) and found.
@@ -200,8 +203,16 @@ fn fitted_width(screen: Option<(f64, f64)>) -> u32 {
 /// opening another look changes).
 fn fitted_width_in(screen: Option<(f64, f64)>, panel: art::Panel) -> u32 {
     screen.map_or(DEFAULT_WIDTH, |(w, h)| {
-        let w = (w * SCREEN_SHARE).min(h * SCREEN_SHARE * art::W / panel.drawing_h());
-        clamp_width(w.round() as u32)
+        let aspect = art::W / panel.drawing_h();
+        let fit = (w * SCREEN_SHARE).min(h * SCREEN_SHARE * aspect).round() as u32;
+        // The grip's minimum, unless the window would be taller or wider than the screen at
+        // it: then the same share of the screen, down to a floor that still reads.
+        let least = f64::from(MIN_WIDTH);
+        if least <= w && least / aspect <= h {
+            clamp_width(fit)
+        } else {
+            fit.clamp(MIN_FIT_WIDTH, MIN_WIDTH)
+        }
     })
 }
 
@@ -14360,6 +14371,34 @@ mod tests {
             Ca72Params::default().editor_width.load(Ordering::Relaxed),
             0
         );
+    }
+
+    /// The Brass Orrery's cabinet is taller than the official panel: on a 1366 by 768 laptop
+    /// the grip's minimum width would make it taller than the screen, so it opens at the
+    /// screen's share instead, never below a floor; where the minimum fits, nothing changes.
+    #[test]
+    fn a_tall_look_opens_within_a_768_pixel_screen() {
+        let orrery = Look::brass_orrery().arrangement.panel;
+        assert!(height_with(MIN_WIDTH, orrery) > 768, "the case this guards");
+        for screen in [(1366.0, 768.0), (1024.0, 768.0), (1280.0, 800.0)] {
+            let w = fitted_width_in(Some(screen), orrery);
+            assert!((MIN_FIT_WIDTH..MIN_WIDTH).contains(&w), "{screen:?}: {w}");
+            assert!(f64::from(w) <= screen.0 * SCREEN_SHARE + 0.5);
+            let tall = height_with(w, orrery);
+            assert!(
+                f64::from(tall) <= screen.1 * SCREEN_SHARE + 0.5,
+                "{screen:?}: {tall}"
+            );
+        }
+        assert_eq!(fitted_width_in(Some((1366.0, 768.0)), orrery), 642);
+        // Tiny screens keep a usable floor; the official panel at 768 is as before.
+        assert_eq!(fitted_width_in(Some((800.0, 480.0)), orrery), MIN_FIT_WIDTH);
+        assert_eq!(
+            fitted_width_in(Some((1366.0, 768.0)), art::Panel::OFFICIAL),
+            1076
+        );
+        // The minimum fits on a 1080-pixel screen: the grip's minimum still holds there.
+        assert!(fitted_width_in(Some((1920.0, 1080.0)), orrery) >= MIN_WIDTH);
     }
 
     /// X11's screen spans every monitor: the first size comes from the monitor the pointer
