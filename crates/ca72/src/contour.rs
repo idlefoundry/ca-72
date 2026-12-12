@@ -845,16 +845,10 @@ impl Contours {
                     - out
             }
         };
-        // Falling in the output.
-        debug_assert!(f(c.vn) >= 0.0);
-        root_dir(
-            f,
-            c.vn,
-            v + 1.0,
-            guess.clamp(c.vn, v + 1.0),
-            false,
-            self.tol,
-        )
+        // Falling in the output. The terminal is at or above the negative rail,
+        // so the root is bracketed. root_dir bounds the warm start itself.
+        debug_assert!(v.is_finite() && f(c.vn) >= 0.0);
+        root_dir(f, c.vn, v + 1.0, guess, false, self.tol)
     }
 
     /// One sample: the key (held or not) and the settings in; the contours out.
@@ -1290,7 +1284,14 @@ impl Contours {
                     // steps can run off below the -10 V rail. Then the step again from where the
                     // capacitor was, both nodes' steps held to 0.2 V, and failing that the
                     // capacitor held where it was for this sample.
-                    if !(v.is_finite() && e7.is_finite()) || v < c.vn {
+                    // Check the terminal as well as the charge. Switching to minimum DECAY
+                    // can leave a Newton iterate high on the dump diode's exponential.
+                    // Even with v above the rail the drop across the capacitor's series
+                    // resistance can then put the follower's input far below it.
+                    let at_terminal = |v: f64, e7: f64| v - s.esr * ((v - e7) / r_dec + i_dump(v));
+                    let valid = |x: f64| x.is_finite() && x >= c.vn;
+                    let mut end = at_terminal(v, e7);
+                    if !valid(v) || !e7.is_finite() || !valid(end) {
                         let (mut v2, mut e72) = (v_old, st.e7);
                         let mut settled = false;
                         for _ in 0..400 {
@@ -1305,11 +1306,18 @@ impl Contours {
                                 break;
                             }
                         }
-                        (v, e7) = if settled && v2.is_finite() && e72.is_finite() && v2 >= c.vn {
+                        (v, e7) = if settled && valid(v2) && e72.is_finite() {
                             (v2, e72)
                         } else {
                             (v_old, st.e7)
                         };
+                        end = at_terminal(v, e7);
+                        if !valid(end) {
+                            // No physical terminal even on retry. Hold the charge for
+                            // this tick, with no current through the series resistance.
+                            (v, e7) = (v_old, st.e7);
+                            end = v_old;
+                        }
                     }
                     if couple {
                         // How they move with V-trig (through CR2 [CR9]; the dump node is held
@@ -1327,7 +1335,7 @@ impl Contours {
                     st.e7 = e7;
                     st.j7 = series_junction_from(su.v_e6 - e7, s.r9 + c.npn.rb, &base, j7.get()).0;
                     st.j8 = series_junction_from(e7 - su.v_th8, su.r_e8, emitter, j8.get()).0;
-                    terminal = v - s.esr * ((v - e7) / r_dec + i_dump(v));
+                    terminal = end;
                 }
                 laps.lap(Part::Decay);
                 st.out = self.follow(&s, g, terminal, st.out, (npn, pnp));
