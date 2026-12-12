@@ -89,6 +89,8 @@ function Read-Lints([string]$Path, [string]$StderrPath, [int]$ExitCode) {
         if ($item.message.level -ne 'warning') { continue }
         $primary = @($item.message.spans | Where-Object is_primary | Select-Object -First 1)
         $path = if ($primary.Count) { $primary[0].file_name.Replace('\','/').Replace("$root/",'') } else { '' }
+        # Rust's own sources can live under a different home or toolchain on each host.
+        $path = $path -replace '^.*?/rustlib/src/rust/library/', 'rust/library/'
         $key = "$($item.target.name) | $path | $($item.message.code.code) | $($item.message.message)"
         $lints[$key] = 1 + [int]$lints[$key]
     }

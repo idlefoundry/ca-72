@@ -7015,7 +7015,7 @@ held them at its end; for 4 and 8, the common start's, halfway.)
 - **The lab copies** were cleaned up afterwards, and checked:
   - on the Linux machine, moved to the user's Trash with `gio trash` and seen in
     `~/.local/share/Trash/files`;
-  - on Windows, the copy moved to `C:\Users\idlewile\Code\tmp\holding`, not the Recycle Bin.
+  - on Windows, the copy moved to `%USERPROFILE%\Code\tmp\holding`, not the Recycle Bin.
   - The copied archive on Windows was deleted after it was unpacked, and each run's own
     temporary folder on the Linux machine was removed by the script.
 
@@ -7102,7 +7102,7 @@ Raw lines: `docs/threads/recheck-2241e70-*.txt`. The figures before are `d82e9b2
   - Windows: about 2 % busy before;
   - Linux: below.
 - **Cleanup:** the lab copies went to the Linux machine's Trash (`gio trash`, checked) and to
-  Windows' `C:\Users\idlewile\Code\tmp\holding`. No benchmark or real-time thread was left
+  Windows' `%USERPROFILE%\Code\tmp\holding`. No benchmark or real-time thread was left
   running.
 
 **The built engine** (the mean / the worst block, % of the period, for the two repeats · late

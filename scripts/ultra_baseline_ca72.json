@@ -680,14 +680,14 @@
     }
   },
   "lints": {
-    "rt_alloc | C:/Users/idlewile/.rustup/toolchains/1.97.1-x86_64-pc-windows-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 1,
-    "ca72_panel | C:/Users/idlewile/.rustup/toolchains/1.97.1-x86_64-pc-windows-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 1,
-    "daw_helper | C:/Users/idlewile/.rustup/toolchains/1.97.1-x86_64-pc-windows-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 4,
-    "vst3_host | C:/Users/idlewile/.rustup/toolchains/1.97.1-x86_64-pc-windows-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 5,
-    "ca72_plugin | C:/Users/idlewile/.rustup/toolchains/1.97.1-x86_64-pc-windows-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 9,
-    "realtime | C:/Users/idlewile/.rustup/toolchains/1.97.1-x86_64-pc-windows-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 1,
-    "no_alloc | C:/Users/idlewile/.rustup/toolchains/1.97.1-x86_64-pc-windows-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 1,
-    "ca72_rt | C:/Users/idlewile/.rustup/toolchains/1.97.1-x86_64-pc-windows-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 2,
-    "ca72 | C:/Users/idlewile/.rustup/toolchains/1.97.1-x86_64-pc-windows-gnu/lib/rustlib/src/rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 4
+    "rt_alloc | rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 1,
+    "ca72_panel | rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 1,
+    "daw_helper | rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 4,
+    "vst3_host | rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 5,
+    "ca72_plugin | rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 9,
+    "realtime | rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 1,
+    "no_alloc | rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 1,
+    "ca72_rt | rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 2,
+    "ca72 | rust/library/std/src/thread/local.rs | clippy::missing_const_for_thread_local | initializer for `thread_local` value can be made `const`": 4
   }
 }
