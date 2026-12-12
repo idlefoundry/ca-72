@@ -307,6 +307,16 @@ pub fn render_knob_smooth(
     val: f32,
     light_gain: f32,
 ) -> Option<Pixmap> {
+    render_knob_bands(atlas, spec, val, light_gain, 1)
+}
+
+pub(crate) fn render_knob_bands(
+    atlas: &Pixmap,
+    spec: &SpriteSpec,
+    val: f32,
+    light_gain: f32,
+    lanes: usize,
+) -> Option<Pixmap> {
     let cw = spec.cell_w as i32;
     let ch = spec.cell_h as i32;
     let mut out = Pixmap::new(spec.cell_w, spec.cell_h)?;
@@ -364,13 +374,12 @@ pub fn render_knob_smooth(
     let r_inner = body_r - 1.2;
     let r_outer = body_r + 1.2;
 
-    for y in 0..ch {
+    let row = |dst: &mut [u8], y: i32| {
         let dy = y as f32 - ay;
-        let d_row = (y * cw) as usize * 4;
         for x in 0..cw {
             let dx = x as f32 - ax;
             let r = dx.hypot(dy);
-            let di = d_row + x as usize * 4;
+            let di = x as usize * 4;
 
             // Outside body_r: lock cast shadow by blending unrotated i0 & i1 directly!
             let s0_off = ((oy0 + y) * atlas_w + ox0 + x) as usize * 4;
@@ -420,8 +429,41 @@ pub fn render_knob_smooth(
             dst[di + 2] = (px[2] * light_gain).round().clamp(0.0, a) as u8;
             dst[di + 3] = a as u8;
         }
-    }
+    };
+    bands(dst, cw as usize * 4, lanes, |y, pixels| {
+        row(pixels, y as i32)
+    });
     Some(out)
+}
+
+/// Disjoint rows in bounded, scoped UI work. The calling thread takes the
+/// last band and no worker outlives the draw or the loaded plug-in.
+pub(crate) fn bands<T: Send>(
+    pixels: &mut [T],
+    stride: usize,
+    lanes: usize,
+    row: impl Fn(usize, &mut [T]) + Sync,
+) {
+    let stripe = (pixels.len() / stride).div_ceil(lanes);
+    let draw = |base: usize, part: &mut [T]| {
+        for (i, line) in part.chunks_exact_mut(stride).enumerate() {
+            row(i + base, line)
+        }
+    };
+    if lanes == 1 {
+        return draw(0, pixels);
+    }
+    std::thread::scope(|scope| {
+        let mut chunks = pixels.chunks_mut(stripe * stride).enumerate();
+        let Some((i, last)) = chunks.next_back() else {
+            return;
+        };
+        let draw = &draw;
+        for (n, p) in chunks {
+            scope.spawn(move || draw(n * stripe, p));
+        }
+        draw(i * stripe, last);
+    });
 }
 
 /// Extract one exact discrete cell from an atlas with spatial studio lighting gain applied.
@@ -516,6 +558,16 @@ pub fn lamp_dirty_rect(lamp: &LampSpec) -> FaceRect {
 /// Physically-based multi-brightness linear-light lamp shader (`vst-3d-ui` Section 5).
 /// Renders directly onto `frame` inside `clip` in linear RGB (`sRGB -> linear -> sRGB`).
 pub fn render_lamp_linear(frame: &mut Pixmap, lamp: &LampSpec, drive: f32, clip: FaceRect) {
+    render_lamp_with_radius(lamp.bezel_outer_r * 3.8, frame, lamp, drive, clip);
+}
+
+pub(crate) fn render_lamp_with_radius(
+    max_r: f32,
+    frame: &mut Pixmap,
+    lamp: &LampSpec,
+    drive: f32,
+    clip: FaceRect,
+) {
     let b = drive.clamp(0.0, 1.0);
     if b <= 0.004 {
         return;
@@ -549,7 +601,7 @@ pub fn render_lamp_linear(frame: &mut Pixmap, lamp: &LampSpec, drive: f32, clip:
     let dome_r = lamp.dome_r;
     let bez_r = lamp.bezel_outer_r;
     let sigma = dome_r * 1.15;
-    let max_r = bez_r * 3.8;
+
     // Incandescent core shifts in smoothly only at high drive (b > 0.35)
     let hot_shift = smoothstep_f32(0.35, 1.0, b);
     let spill_drive = b.powf(1.65);

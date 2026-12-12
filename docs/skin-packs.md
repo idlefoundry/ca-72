@@ -2,8 +2,8 @@
 
 *This document, and the starter pack in [skin-packs/starter](skin-packs/starter), are dedicated to
 the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): follow
-them, copy them and build on them under any terms you like. The CA-72 itself, its code and its
-official artwork are under the GNU General Public License, version 3 or later.*
+them, copy them and build on them under any terms you like. The CA-72 source uses [Apache-2.0](../LICENSE).
+See [TRADEMARKS.md](../TRADEMARKS.md) for marks and commercial artwork.*
 
 **Status (decisions.md R-SKIN-PACKS).** The CA-72 reads skin packs from 0.3.0 on, and Idle
 Foundry's first-party public key is built in from 0.3.0, so Idle Foundry can publish signed
@@ -18,10 +18,16 @@ a drawing over the panel, and its typeface. A pack holds **artwork and declarati
 never code**. The plug-in's own open-source renderer draws the controls and decides what each
 one does. A pack cannot change the sound, the presets, MIDI, automation or what a session saves.
 
-The CA-72's own looks, CLASSIC and REALISTIC, are packs in this format. They are built into the
-plug-in under the GPL; `cargo run -p ca72-panel --example export_pack -- realistic <folder>`
+CLASSIC and REALISTIC are built-in looks in this format.
+`cargo run -p ca72-panel --example export_pack -- realistic <folder>`
 writes one out as a folder to study. Its id (`com.idlefoundry.*`) is reserved for the built-in
 packs, so a copy must be given another id before it will load.
+
+BRASS ORRERY is a third built-in look. Its mechanical layers use a private sprite
+manifest and a compiled renderer. Select it under **Settings → Look**. The editor saves
+`com.idlefoundry.ca72.brass-orrery` in the same local preference as an installed
+pack. This id is reserved. The [rendering guide](../tools/brass-orrery/README.md)
+covers its controls, assets and motion.
 
 ## Licences: the pack's are its own
 
@@ -34,10 +40,9 @@ packs, so a copy must be given another id before it will load.
 - **The plug-in's licence does not apply to a pack, and a pack's does not apply to the
   plug-in.** Every pack keeps its licence, creators, each asset's provenance and its
   third-party notices in its own manifest and folder.
-- **Don't copy the CA-72's artwork into a pack under other terms.** Its pictures, its drawn
-  panel and its official layout (`crates/ca72-panel/packs/official/layout.toml`) are under the
-  GPL. A pack made from them is under the GPL too, unless Idle Foundry gives additional
-  permission. If a pack under another licence contains a byte-for-byte copy of one of the
+- **Check the licence for each asset you use.** See [TRADEMARKS.md](../TRADEMARKS.md)
+  for the terms covering brand assets and commercial artwork. If a pack under another
+  licence contains a byte-for-byte copy of one of the
   plug-in's pictures, the check flags it for review. Start from the [CC0
   starter](skin-packs/starter) instead.
 - **Fonts, stock pictures and other makers' branding** go in a pack only when their licences
@@ -554,7 +559,7 @@ it:** anyone who edits a font can change what its tables say.
 ## The layout, `layout.toml`
 
 The official layout is the reference for every field: it is
-`crates/ca72-panel/packs/official/layout.toml` (under the GPL), and the [starter's](skin-packs/starter/layout.toml)
+`crates/ca72-panel/packs/official/layout.toml`, and the [starter's](skin-packs/starter/layout.toml)
 is a CC0 one to begin from.
 
 Units are the drawing's. The face's top left corner is at 0, 0, x runs right (0 to 3108) and y

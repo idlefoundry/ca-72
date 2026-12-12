@@ -774,10 +774,14 @@ arrows, Enter and Delete reach the MIDI list either way.
 
 ## Skins
 
-The settings key's **LOOK** chooses the editor's look: **REALISTIC**, **CLASSIC**, or a skin
-pack you have installed (a folder or a `.ifskin` file in Idle Foundry's `Skins` folder; see
-[Skin packs](docs/skin-packs.md), "Installing"). A pack is artwork and data only: it changes
-how the editor looks, never the sound, presets or MIDI.
+Under **Settings → Look**, choose **REALISTIC**, **CLASSIC**, **BRASS ORRERY** or an
+[installed skin pack](docs/skin-packs.md#installing). Your choice stays on this computer.
+The sound, presets and MIDI settings stay the same.
+
+In [Brass Orrery](tools/brass-orrery/README.md), FILTER CUTOFF turns the gear train.
+The filter contour and modulation move it as you play. OSC 3 and MOD set the pace of the
+three planets. The strip below the cabinet holds FILTER MODE, POLES, QUALITY and the
+oscillators' sync and modulation keys.
 
 **Making one with an AI agent.** The [CA-72 skin pack agent skill](docs/skin-packs/agent-skill)
 teaches a coding agent (Claude Code, Codex and others) to make a pack from your description of
@@ -795,7 +799,7 @@ and hands you a `.ifskin` with its previews.
 - **It can't change:** the sound or anything a session saves; the colour of the panel's
   lettering (always the plug-in's cream ink) or of the classic look's controls; the dial numbers
   and selectors' legends; where the strip's controls are; the name plate's words. It won't copy
-  the official panel's GPL layout or pictures into a pack under another licence, use another
+  the official panel's layout or pictures into a pack under another licence, use another
   maker's names or logos, sign a pack, or claim a pack is cleared for sale.
 
 ## Agents and audio references

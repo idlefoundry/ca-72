@@ -692,6 +692,7 @@ impl Learning {
                 .collect(),
             hover: None,
             columns: Vec::new(),
+            compact: false,
         }
         .placed(fonts, x, y, PANEL);
         self.open = Some(Open {
@@ -741,6 +742,7 @@ impl Learning {
             marked,
             hover: None,
             columns: Vec::new(),
+            compact: false,
         }
         .placed(fonts, x, y, PANEL);
         self.open = Some(Open {
@@ -777,6 +779,7 @@ impl Learning {
             marked: Vec::new(),
             hover: None,
             columns: Vec::new(),
+            compact: false,
         }
         .placed(fonts, x, y, PANEL);
         self.open = Some(Open {
@@ -964,6 +967,7 @@ impl Learning {
                 .collect(),
             hover: None,
             columns: Vec::new(),
+            compact: false,
         };
         // Below its key, in as many columns as that takes (taller than the room under the rail
         // in one column at 4K's FIT TO SCREEN and SIZE's 100 %, it rose over the rail and its
@@ -971,7 +975,15 @@ impl Learning {
         // the key, its groups spread over them as evenly as they go, its lettering and rows as
         // they are; where none fit (LARGE in the smallest window, the standalone's longer menu
         // in the smaller ones), as little smaller as fits.
-        menu = menu.in_columns(fonts, (x - PANEL[0], PANEL[3] - y), SETTINGS_COLUMNS);
+        let room = (x - PANEL[0], PANEL[3] - y);
+        menu = menu.in_columns(fonts, room, SETTINGS_COLUMNS);
+        // The standalone adds audio and agent groups. With three built-in looks, a seventh
+        // row can force STANDARD below its minimum. Use the gutters before shrinking the type.
+        if agents.is_some() && menu.size < size {
+            menu.compact = true;
+            menu.size = size;
+            menu = menu.in_columns(fonts, room, SETTINGS_COLUMNS);
+        }
         let (w, _) = menu.extent(fonts);
         menu = menu.placed(fonts, x - w, y, PANEL);
         self.open = Some(Open {
@@ -1031,6 +1043,7 @@ impl Learning {
                 .collect(),
             hover: None,
             columns: Vec::new(),
+            compact: false,
         };
         let (w, _) = menu.extent(fonts);
         menu = menu.placed(fonts, x - w, y, PANEL);
@@ -1113,6 +1126,7 @@ impl Learning {
                 .collect(),
             hover: None,
             columns: Vec::new(),
+            compact: false,
         };
         let (w, _) = menu.extent(fonts);
         menu = menu.placed(fonts, x - w, y, PANEL);
@@ -1154,6 +1168,7 @@ impl Learning {
                 .collect(),
             hover: None,
             columns: Vec::new(),
+            compact: false,
         };
         let (w, _) = menu.extent(fonts);
         menu = menu.placed(fonts, x - w, y, PANEL);
@@ -1187,6 +1202,7 @@ impl Learning {
             marked: Vec::new(),
             hover: None,
             columns: Vec::new(),
+            compact: false,
         }
         .placed(fonts, x, y, PANEL);
         self.open = Some(Open {

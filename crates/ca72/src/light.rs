@@ -1453,6 +1453,8 @@ pub struct Light {
     rate: f64,
     /// MOD's share of CONTINUOUS's travel (onward), the last sample's ([`Light::probe_shape_mod`]).
     mod_u: f32,
+    /// Last FILTER MOD displacement, before upsampling, for the editor meter.
+    filter_octaves: f32,
     /// Each oscillator's CONTINUOUS shape where it was, the last sample's ([`Light::probe_shapes`]).
     shape_now: [Option<f64>; 3],
     /// The panel, and whether `set` is worked out from it.
@@ -1971,6 +1973,7 @@ impl Light {
             panel: Panel::default(),
             set_for_panel: false,
             mod_u: 0.0,
+            filter_octaves: 0.0,
             shape_now: [None; 3],
             set: Setting::default(),
             held: Held::default(),
@@ -2443,6 +2446,15 @@ impl Light {
         (self.contours[0].volts, self.contours[1].volts)
     }
 
+    /// The last oscillator/noise modulation sent to the ladder, in octaves.
+    pub fn filter_octaves(&self) -> f64 {
+        if self.line_live {
+            f64::from(self.filter_octaves)
+        } else {
+            0.0
+        }
+    }
+
     /// The OVERLOAD lamp now (0 off, 1 fully lit).
     pub fn overload(&self) -> f64 {
         self.lamp
@@ -2806,6 +2818,7 @@ impl Light {
                         + mix_k * n * (laws::NOISE_OCTAVES_RMS / rms) as f32)
                     + offset
                         * ((1.0 - mix) * laws::MOD_OFFSET.1 + mix * laws::NOISE_OFFSET.1) as f32;
+                self.filter_octaves = octaves;
                 // Use the same bounded cutoff law for audio-rate modulation and contours: at
                 // twice the voice's rate, or what its exponential adds to a fast line folds
                 // (decisions.md R-LO-FILTER-FM). The bus takes longer to reach the ladder than

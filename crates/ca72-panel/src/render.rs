@@ -260,6 +260,8 @@ struct Slot {
 
 /// The panel's renderer at a scale.
 pub struct Renderer {
+    movement: Option<crate::orrery::Movement>,
+    orrery_input: crate::orrery::Input,
     fonts: Fonts,
     /// What the panel is drawn with (a built-in look, or a skin pack's), and where everything
     /// on it is (its layout).
@@ -449,6 +451,8 @@ impl Renderer {
         };
         let empty = || Pixmap::new(w, h).expect("a frame of at least a pixel");
         Self {
+            movement: None,
+            orrery_input: Default::default(),
             fonts,
             look,
             arrangement,
@@ -744,6 +748,19 @@ impl Renderer {
                 resvg::render(&tree, Transform::identity(), &mut frame.as_mut());
             }
         };
+        if self.look.id == crate::orrery::ID {
+            self.background.fill(Color::from_rgba8(16, 36, 54, 255));
+            svg(
+                &mut self.background,
+                &art::orrery_background(&self.layout, &self.arrangement),
+                &self.options,
+            );
+            self.movement = Some(crate::orrery::Movement::new(
+                self.scale,
+                &mut self.background,
+            ));
+            return;
+        }
         match (self.look.art.clone(), self.look.strip_art.clone()) {
             // (The surfaces, then the panel's print over them: the timed dials' places kept between.)
             (None, None) => {
@@ -1069,7 +1086,11 @@ impl Renderer {
             .zip(scene.values)
             .map(|(c, v)| {
                 // (The drawers and the LFO page draw their own: `Renderer::paint_control`.)
-                if c.place.drawn_apart() {
+                let on_orrery = self.movement.is_some()
+                    && c.place == crate::controls::Place::Panel
+                    && c.kind != Kind::Key
+                    && !matches!(c.param, "filter_mode" | "filter_poles");
+                if c.place.drawn_apart() || on_orrery {
                     return Layer::default();
                 }
                 let midi = match c.kind {
@@ -1190,27 +1211,34 @@ impl Renderer {
             l.origin = to;
             l
         };
-        if worn {
-            out.push(moved(art::power_worn(scene.power), at(a.power)));
-            out.push(moved(art::lamp_worn(scene.power), at(a.lamp)));
-            out.push(moved(art::overload_worn(scene.overload), at(a.overload)));
-            out.extend(crate::ultra::ultra_worn(&scene.opening).map(|l| moved(l, a.ultra_at())));
+        if self.movement.is_some() {
+            out.extend(crate::orrery::displays(scene, self.orrery_input));
+            out.extend([Layer::default(), Layer::default()]);
         } else {
-            out.push(moved(art::power(scene.power), at(a.power)));
-            out.push(moved(art::lamp(scene.power), at(a.lamp)));
-            out.push(moved(art::overload(scene.overload), at(a.overload)));
-            out.push(moved(crate::ultra::ultra(&scene.opening), a.ultra_at()));
-            // (The drawn skin's opening is one layer: an empty second keeps the count.)
-            out.push(Layer::default());
-        }
-        out.push(moved(
             if worn {
-                art::plate_worn()
+                out.push(moved(art::power_worn(scene.power), at(a.power)));
+                out.push(moved(art::lamp_worn(scene.power), at(a.lamp)));
+                out.push(moved(art::overload_worn(scene.overload), at(a.overload)));
+                out.extend(
+                    crate::ultra::ultra_worn(&scene.opening).map(|l| moved(l, a.ultra_at())),
+                );
             } else {
-                art::plate()
-            },
-            a.plate_at(),
-        ));
+                out.push(moved(art::power(scene.power), at(a.power)));
+                out.push(moved(art::lamp(scene.power), at(a.lamp)));
+                out.push(moved(art::overload(scene.overload), at(a.overload)));
+                out.push(moved(crate::ultra::ultra(&scene.opening), a.ultra_at()));
+                // (The drawn skin's opening is one layer: an empty second keeps the count.)
+                out.push(Layer::default());
+            }
+            out.push(moved(
+                if worn {
+                    art::plate_worn()
+                } else {
+                    art::plate()
+                },
+                a.plate_at(),
+            ));
+        }
         // (Always a layer, none in a plug-in, so that the count stays.)
         out.push(
             scene
@@ -1540,18 +1568,35 @@ impl Renderer {
     /// Brings the frame up to `scene`, rendering only the layers whose art changed: whether
     /// the frame changed.
     pub fn render(&mut self, scene: &Scene) -> bool {
+        self.render_at(scene, Default::default(), std::time::Instant::now())
+    }
+
+    /// Supply the editor's monotonic clock or a deterministic capture time.
+    pub fn render_at(
+        &mut self,
+        scene: &Scene,
+        input: crate::orrery::Input,
+        now: std::time::Instant,
+    ) -> bool {
         self.damage = None;
         self.damages.clear();
-        if self.shown.as_ref() == Some(scene) {
+        let mut rects = self.movement.as_mut().map_or_else(Vec::new, |m| {
+            m.draw(&mut self.background, scene, input, now)
+        });
+        if rects.is_empty()
+            && self.shown.as_ref() == Some(scene)
+            && self.orrery_input.mode == input.mode
+        {
             return false;
         }
+        self.orrery_input = input;
         let first = self.shown.is_none();
         let dials_were = self.shown.as_ref().map(Scene::timed_dials);
         let arcs_were = self.shown.as_ref().map(Scene::arcs);
         let glide_was = self.shown.as_ref().map(|s| s.glide_long);
         self.shown = Some(scene.clone());
         let dials = scene.timed_dials();
-        if dials.contains(&true) && self.timed_background.is_none() {
+        if self.movement.is_none() && dials.contains(&true) && self.timed_background.is_none() {
             let a = self.timed_arrangement();
             self.timed_background = match (self.timed_part(0, &a), self.timed_part(1, &a)) {
                 (Some(two), Some(three)) => Some([two, three]),
@@ -1559,13 +1604,13 @@ impl Renderer {
             };
         }
         let arcs = scene.arcs();
-        if arcs.contains(&true) && self.arc_background.is_none() {
+        if self.movement.is_none() && arcs.contains(&true) && self.arc_background.is_none() {
             self.arc_background = match (self.arc_part(0), self.arc_part(1), self.arc_part(2)) {
                 (Some(a), Some(b), Some(c)) => Some([a, b, c]),
                 _ => None,
             };
         }
-        if scene.glide_long && self.glide_background.is_none() {
+        if self.movement.is_none() && scene.glide_long && self.glide_background.is_none() {
             self.glide_background = self.glide_surface.as_ref().and_then(|surface| {
                 self.print_part(
                     self.glide_rect,
@@ -1576,10 +1621,9 @@ impl Renderer {
             });
         }
         let layers = self.layers(scene);
-        let mut changed = self.slots.len() != layers.len();
+        let mut changed = !rects.is_empty() || self.slots.len() != layers.len();
         // Where the layers changed, as they were and as they are; and a dial's print that
         // changed.
-        let mut rects: Vec<[i32; 4]> = Vec::new();
         if glide_was.is_some_and(|on| on != scene.glide_long) {
             rects.push(self.glide_rect);
             changed = true;
@@ -1641,6 +1685,17 @@ impl Renderer {
             rect[3].clamp(0, fh),
         ];
         if x1 <= x0 || y1 <= y0 {
+            return;
+        }
+        if let Some(m) = &self.movement {
+            let clip = [x0, y0, x1, y1];
+            crate::orrery::raster::restore(&mut self.frame, &self.background, clip);
+            m.composite(&mut self.frame, clip);
+            for slot in &self.slots {
+                if let Some((x, y, p)) = &slot.pixels {
+                    crate::orrery::raster::blit(&mut self.frame, p, *x, *y, clip);
+                }
+            }
             return;
         }
         let whole = [x0, y0, x1, y1] == [0, 0, fw, fh];

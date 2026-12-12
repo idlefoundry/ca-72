@@ -1142,7 +1142,8 @@ impl Plugin for Ca72 {
             });
             self.meters.publish_levels(self.engine.levels(), peak);
             // MOD's orbs (decisions.md R-CONTINUOUS-WAVE): where the newest voice's shapes are.
-            if let Some(shapes) = self.engine.shapes() {
+            if let Some((shapes, filter)) = self.engine.visuals() {
+                self.meters.publish_filter(filter);
                 self.meters.publish_shapes(shapes);
             }
             // The LFOs' scopes, orbs and rings (decisions.md R-LFO).

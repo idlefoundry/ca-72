@@ -1,0 +1,1761 @@
+{
+  "id": "com.idlefoundry.ca72.brass-orrery",
+  "face": {
+    "file": "face-4k.png",
+    "size": [
+      3840,
+      2400
+    ]
+  },
+  "origin": "top-left, +X right, +Y down, Z toward lens. All dimensions in face pixels. Angles clockwise from 12.",
+  "module": 10.5,
+  "gears": [
+    {
+      "sprite": "sun",
+      "pivot": [
+        1920,
+        1155
+      ],
+      "teeth": 60,
+      "pitch": 315.0,
+      "phase": 0,
+      "sign": 1,
+      "inner": 259,
+      "meshes": []
+    },
+    {
+      "sprite": "annulus",
+      "pivot": [
+        1920,
+        1155
+      ],
+      "teeth": 104,
+      "pitch": 546.0,
+      "phase": 0,
+      "sign": -1,
+      "inner": 531,
+      "meshes": []
+    },
+    {
+      "sprite": "pinion-0",
+      "pivot": [
+        1920.0,
+        724.5
+      ],
+      "teeth": 22,
+      "pitch": 115.5,
+      "phase": 188.1818181818182,
+      "sign": -1,
+      "inner": 0,
+      "meshes": [
+        "sun",
+        "annulus"
+      ]
+    },
+    {
+      "sprite": "pinion-1",
+      "pivot": [
+        2290.04471580799,
+        935.0064584980189
+      ],
+      "teeth": 22,
+      "pitch": 115.5,
+      "phase": 409.09090909090907,
+      "sign": -1,
+      "inner": 0,
+      "meshes": [
+        "sun",
+        "annulus"
+      ]
+    },
+    {
+      "sprite": "pinion-2",
+      "pivot": [
+        2290.04471580799,
+        1374.9935415019809
+      ],
+      "teeth": 22,
+      "pitch": 115.5,
+      "phase": 638.1818181818182,
+      "sign": -1,
+      "inner": 0,
+      "meshes": [
+        "sun",
+        "annulus"
+      ]
+    },
+    {
+      "sprite": "pinion-3",
+      "pivot": [
+        1920.0,
+        1585.5
+      ],
+      "teeth": 22,
+      "pitch": 115.5,
+      "phase": 859.0909090909091,
+      "sign": -1,
+      "inner": 0,
+      "meshes": [
+        "sun",
+        "annulus"
+      ]
+    },
+    {
+      "sprite": "pinion-4",
+      "pivot": [
+        1549.95528419201,
+        1374.9935415019809
+      ],
+      "teeth": 22,
+      "pitch": 115.5,
+      "phase": 1080.0,
+      "sign": -1,
+      "inner": 0,
+      "meshes": [
+        "sun",
+        "annulus"
+      ]
+    },
+    {
+      "sprite": "pinion-5",
+      "pivot": [
+        1549.95528419201,
+        935.0064584980189
+      ],
+      "teeth": 22,
+      "pitch": 115.5,
+      "phase": 1309.090909090909,
+      "sign": -1,
+      "inner": 0,
+      "meshes": [
+        "sun",
+        "annulus"
+      ]
+    },
+    {
+      "sprite": "index-left",
+      "pivot": [
+        1342,
+        566
+      ],
+      "teeth": 16,
+      "pitch": 84.0,
+      "phase": 8,
+      "sign": -1,
+      "inner": 0,
+      "meshes": []
+    },
+    {
+      "sprite": "index-right",
+      "pivot": [
+        2498,
+        566
+      ],
+      "teeth": 16,
+      "pitch": 84.0,
+      "phase": 8,
+      "sign": 1,
+      "inner": 0,
+      "meshes": []
+    }
+  ],
+  "arms": [
+    {
+      "sprite": "arm-0",
+      "pivot": [
+        1920,
+        1155
+      ],
+      "centre": [
+        1714.9212447417497,
+        826.8053867874631
+      ],
+      "phase": -32,
+      "bearing": 271,
+      "orbit": 441,
+      "ratio": 1
+    },
+    {
+      "sprite": "arm-1",
+      "pivot": [
+        1920,
+        1155
+      ],
+      "centre": [
+        2306.76425005639,
+        1141.493894776132
+      ],
+      "phase": 88,
+      "bearing": 271,
+      "orbit": 436,
+      "ratio": 1
+    },
+    {
+      "sprite": "arm-2",
+      "pivot": [
+        1920,
+        1155
+      ],
+      "centre": [
+        1720.680265009809,
+        1486.7237453717175
+      ],
+      "phase": 211,
+      "bearing": 271,
+      "orbit": 422,
+      "ratio": 1
+    }
+  ],
+  "layers": [
+    "face-4k",
+    "bed",
+    "gears",
+    "forks",
+    "stops",
+    "bezel",
+    "arms",
+    "crown",
+    "glass"
+  ],
+  "drive": {
+    "cutoff_sweep": 272,
+    "drift_deg_s": 2,
+    "frequency_deg_s": 12,
+    "mod_deg_s": 24,
+    "modulation_degrees": 30,
+    "response_ms": 55,
+    "orbit_per_sun": 0.18
+  },
+  "damage": [
+    1320,
+    555,
+    2520,
+    1755
+  ],
+  "sprites": {
+    "sun": {
+      "file": "sun.png",
+      "cell": [
+        672,
+        672
+      ],
+      "anchor": [
+        336.0,
+        336.0
+      ],
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "angles": null,
+      "body": null
+    },
+    "annulus": {
+      "file": "annulus.png",
+      "cell": [
+        1160,
+        1160
+      ],
+      "anchor": [
+        580.0,
+        580.0
+      ],
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "angles": null,
+      "body": null
+    },
+    "pinion-0": {
+      "file": "pinion-0.png",
+      "cell": [
+        264,
+        264
+      ],
+      "anchor": [
+        132.0,
+        132.0
+      ],
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "angles": null,
+      "body": null
+    },
+    "pinion-1": {
+      "file": "pinion-1.png",
+      "cell": [
+        264,
+        264
+      ],
+      "anchor": [
+        132.0,
+        132.0
+      ],
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "angles": null,
+      "body": null
+    },
+    "pinion-2": {
+      "file": "pinion-2.png",
+      "cell": [
+        264,
+        264
+      ],
+      "anchor": [
+        132.0,
+        132.0
+      ],
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "angles": null,
+      "body": null
+    },
+    "pinion-3": {
+      "file": "pinion-3.png",
+      "cell": [
+        264,
+        264
+      ],
+      "anchor": [
+        132.0,
+        132.0
+      ],
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "angles": null,
+      "body": null
+    },
+    "pinion-4": {
+      "file": "pinion-4.png",
+      "cell": [
+        264,
+        264
+      ],
+      "anchor": [
+        132.0,
+        132.0
+      ],
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "angles": null,
+      "body": null
+    },
+    "pinion-5": {
+      "file": "pinion-5.png",
+      "cell": [
+        264,
+        264
+      ],
+      "anchor": [
+        132.0,
+        132.0
+      ],
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "angles": null,
+      "body": null
+    },
+    "index-left": {
+      "file": "index-left.png",
+      "cell": [
+        208,
+        208
+      ],
+      "anchor": [
+        104.0,
+        104.0
+      ],
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "angles": null,
+      "body": null
+    },
+    "index-right": {
+      "file": "index-right.png",
+      "cell": [
+        208,
+        208
+      ],
+      "anchor": [
+        104.0,
+        104.0
+      ],
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "angles": null,
+      "body": null
+    },
+    "fork-left": {
+      "file": "fork-left.png",
+      "cell": [
+        208,
+        208
+      ],
+      "anchor": [
+        104.0,
+        104.0
+      ],
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "angles": null,
+      "body": null
+    },
+    "fork-right": {
+      "file": "fork-right.png",
+      "cell": [
+        208,
+        208
+      ],
+      "anchor": [
+        104.0,
+        104.0
+      ],
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "angles": null,
+      "body": null
+    },
+    "bed": {
+      "file": "bed.png",
+      "cell": [
+        1200,
+        1200
+      ],
+      "anchor": [
+        600.0,
+        600.0
+      ],
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "angles": null,
+      "body": null
+    },
+    "arm-0": {
+      "file": "arm-0.png",
+      "cell": [
+        384,
+        384
+      ],
+      "anchor": [
+        192.0,
+        192.0
+      ],
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "angles": null,
+      "body": null
+    },
+    "arm-1": {
+      "file": "arm-1.png",
+      "cell": [
+        384,
+        384
+      ],
+      "anchor": [
+        192.0,
+        192.0
+      ],
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "angles": null,
+      "body": null
+    },
+    "arm-2": {
+      "file": "arm-2.png",
+      "cell": [
+        384,
+        384
+      ],
+      "anchor": [
+        192.0,
+        192.0
+      ],
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "angles": null,
+      "body": null
+    },
+    "glass": {
+      "file": "glass.png",
+      "cell": [
+        480,
+        480
+      ],
+      "anchor": [
+        240.0,
+        240.0
+      ],
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "angles": null,
+      "body": null
+    },
+    "bezel": {
+      "file": "bezel.png",
+      "cell": [
+        560,
+        560
+      ],
+      "anchor": [
+        280.0,
+        280.0
+      ],
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "angles": null,
+      "body": null
+    },
+    "stops": {
+      "file": "stops.png",
+      "cell": [
+        1200,
+        1200
+      ],
+      "anchor": [
+        600.0,
+        600.0
+      ],
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "angles": null,
+      "body": null
+    },
+    "slider": {
+      "file": "slider.png",
+      "cell": [
+        104,
+        112
+      ],
+      "anchor": [
+        52.0,
+        56.0
+      ],
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "angles": null,
+      "body": null
+    },
+    "power": {
+      "file": "power.png",
+      "cell": [
+        144,
+        144
+      ],
+      "anchor": [
+        72.0,
+        72.0
+      ],
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "angles": null,
+      "body": null
+    },
+    "crown": {
+      "file": "crown.png",
+      "cell": [
+        384,
+        384
+      ],
+      "anchor": [
+        192.0,
+        192.0
+      ],
+      "frames": 49,
+      "cols": 7,
+      "rows": 7,
+      "angles": [
+        -150.0,
+        -143.75,
+        -137.5,
+        -131.25,
+        -125.0,
+        -118.75,
+        -112.5,
+        -106.25,
+        -100.0,
+        -93.75,
+        -87.5,
+        -81.25,
+        -75.0,
+        -68.75,
+        -62.5,
+        -56.25,
+        -50.0,
+        -43.75,
+        -37.5,
+        -31.25,
+        -25.0,
+        -18.75,
+        -12.5,
+        -6.25,
+        0.0,
+        6.25,
+        12.5,
+        18.75,
+        25.0,
+        31.25,
+        37.5,
+        43.75,
+        50.0,
+        56.25,
+        62.5,
+        68.75,
+        75.0,
+        81.25,
+        87.5,
+        93.75,
+        100.0,
+        106.25,
+        112.5,
+        118.75,
+        125.0,
+        131.25,
+        137.5,
+        143.75,
+        150.0
+      ],
+      "body": 147
+    },
+    "pot": {
+      "file": "pot.png",
+      "cell": [
+        240,
+        240
+      ],
+      "anchor": [
+        120.0,
+        120.0
+      ],
+      "frames": 49,
+      "cols": 7,
+      "rows": 7,
+      "angles": [
+        -150.0,
+        -143.75,
+        -137.5,
+        -131.25,
+        -125.0,
+        -118.75,
+        -112.5,
+        -106.25,
+        -100.0,
+        -93.75,
+        -87.5,
+        -81.25,
+        -75.0,
+        -68.75,
+        -62.5,
+        -56.25,
+        -50.0,
+        -43.75,
+        -37.5,
+        -31.25,
+        -25.0,
+        -18.75,
+        -12.5,
+        -6.25,
+        0.0,
+        6.25,
+        12.5,
+        18.75,
+        25.0,
+        31.25,
+        37.5,
+        43.75,
+        50.0,
+        56.25,
+        62.5,
+        68.75,
+        75.0,
+        81.25,
+        87.5,
+        93.75,
+        100.0,
+        106.25,
+        112.5,
+        118.75,
+        125.0,
+        131.25,
+        137.5,
+        143.75,
+        150.0
+      ],
+      "body": 89
+    },
+    "selector": {
+      "file": "selector.png",
+      "cell": [
+        208,
+        208
+      ],
+      "anchor": [
+        104.0,
+        104.0
+      ],
+      "frames": 7,
+      "cols": 3,
+      "rows": 3,
+      "angles": [
+        -100,
+        -60,
+        -20,
+        20,
+        60,
+        100,
+        140
+      ],
+      "body": 77
+    },
+    "wheel": {
+      "file": "wheel.png",
+      "cell": [
+        208,
+        336
+      ],
+      "anchor": [
+        104.0,
+        168.0
+      ],
+      "frames": 49,
+      "cols": 7,
+      "rows": 7,
+      "angles": [
+        -110.0,
+        -105.41666666666667,
+        -100.83333333333333,
+        -96.25,
+        -91.66666666666667,
+        -87.08333333333333,
+        -82.5,
+        -77.91666666666666,
+        -73.33333333333334,
+        -68.75,
+        -64.16666666666666,
+        -59.58333333333334,
+        -55.0,
+        -50.41666666666667,
+        -45.83333333333333,
+        -41.25,
+        -36.66666666666667,
+        -32.08333333333333,
+        -27.5,
+        -22.91666666666667,
+        -18.33333333333333,
+        -13.75,
+        -9.166666666666671,
+        -4.5833333333333295,
+        0.0,
+        4.583333333333341,
+        9.166666666666659,
+        13.75,
+        18.333333333333343,
+        22.916666666666657,
+        27.5,
+        32.08333333333334,
+        36.66666666666666,
+        41.25,
+        45.83333333333334,
+        50.41666666666666,
+        55.0,
+        59.58333333333334,
+        64.16666666666666,
+        68.75,
+        73.33333333333334,
+        77.91666666666666,
+        82.5,
+        87.08333333333334,
+        91.66666666666666,
+        96.25,
+        100.83333333333334,
+        105.41666666666666,
+        110.0
+      ],
+      "body": null
+    },
+    "rocker": {
+      "file": "rocker.png",
+      "cell": [
+        160,
+        100
+      ],
+      "anchor": [
+        80.0,
+        50.0
+      ],
+      "frames": 2,
+      "cols": 2,
+      "rows": 1,
+      "angles": [
+        18,
+        -18
+      ],
+      "body": null
+    },
+    "toggle": {
+      "file": "toggle.png",
+      "cell": [
+        104,
+        176
+      ],
+      "anchor": [
+        52.0,
+        88.0
+      ],
+      "frames": 3,
+      "cols": 3,
+      "rows": 1,
+      "angles": [
+        39,
+        0,
+        -39
+      ],
+      "body": null
+    }
+  },
+  "controls": [
+    {
+      "id": "a440",
+      "kind": "switch",
+      "param": "a440",
+      "pos": [
+        3066,
+        1972
+      ],
+      "size": [
+        134,
+        74
+      ]
+    },
+    {
+      "id": "contour_amount",
+      "kind": "knob",
+      "param": "contour_amount",
+      "pos": [
+        2511,
+        1690
+      ],
+      "size": [
+        184,
+        184
+      ]
+    },
+    {
+      "id": "cutoff",
+      "kind": "knob",
+      "param": "cutoff",
+      "pos": [
+        1920,
+        1155
+      ],
+      "size": [
+        294,
+        294
+      ]
+    },
+    {
+      "id": "emphasis",
+      "kind": "knob",
+      "param": "emphasis",
+      "pos": [
+        1329,
+        1690
+      ],
+      "size": [
+        184,
+        184
+      ]
+    },
+    {
+      "id": "ext_on",
+      "kind": "switch",
+      "param": "ext_on",
+      "pos": [
+        543,
+        873
+      ],
+      "size": [
+        134,
+        74
+      ]
+    },
+    {
+      "id": "ext_volume",
+      "kind": "knob",
+      "param": "ext_volume",
+      "pos": [
+        321,
+        873
+      ],
+      "size": [
+        160,
+        160
+      ]
+    },
+    {
+      "id": "feedback",
+      "kind": "knob",
+      "param": "feedback",
+      "pos": [
+        3196,
+        1766
+      ],
+      "size": [
+        164,
+        164
+      ]
+    },
+    {
+      "id": "filter_attack",
+      "kind": "knob",
+      "param": "filter_attack",
+      "pos": [
+        2878,
+        1057
+      ],
+      "size": [
+        164,
+        164
+      ]
+    },
+    {
+      "id": "filter_decay",
+      "kind": "knob",
+      "param": "filter_decay",
+      "pos": [
+        3196,
+        1057
+      ],
+      "size": [
+        164,
+        164
+      ]
+    },
+    {
+      "id": "filter_mod",
+      "kind": "switch",
+      "param": "filter_mod",
+      "pos": [
+        2878,
+        754
+      ],
+      "size": [
+        134,
+        74
+      ]
+    },
+    {
+      "id": "filter_sustain",
+      "kind": "knob",
+      "param": "filter_sustain",
+      "pos": [
+        3514,
+        1057
+      ],
+      "size": [
+        164,
+        164
+      ]
+    },
+    {
+      "id": "glide",
+      "kind": "knob",
+      "param": "glide",
+      "pos": [
+        644,
+        1350
+      ],
+      "size": [
+        178,
+        178
+      ]
+    },
+    {
+      "id": "keyboard_control_1",
+      "kind": "switch",
+      "param": "keyboard_control_1",
+      "pos": [
+        3196,
+        754
+      ],
+      "size": [
+        134,
+        74
+      ]
+    },
+    {
+      "id": "keyboard_control_2",
+      "kind": "switch",
+      "param": "keyboard_control_2",
+      "pos": [
+        3514,
+        754
+      ],
+      "size": [
+        134,
+        74
+      ]
+    },
+    {
+      "id": "loudness_attack",
+      "kind": "knob",
+      "param": "loudness_attack",
+      "pos": [
+        2878,
+        1406
+      ],
+      "size": [
+        164,
+        164
+      ]
+    },
+    {
+      "id": "loudness_decay",
+      "kind": "knob",
+      "param": "loudness_decay",
+      "pos": [
+        3196,
+        1406
+      ],
+      "size": [
+        164,
+        164
+      ]
+    },
+    {
+      "id": "loudness_sustain",
+      "kind": "knob",
+      "param": "loudness_sustain",
+      "pos": [
+        3514,
+        1406
+      ],
+      "size": [
+        164,
+        164
+      ]
+    },
+    {
+      "id": "main_output",
+      "kind": "switch",
+      "param": "main_output",
+      "pos": [
+        3540,
+        1972
+      ],
+      "size": [
+        134,
+        74
+      ]
+    },
+    {
+      "id": "mod_mix",
+      "kind": "knob",
+      "param": "mod_mix",
+      "pos": [
+        972,
+        1350
+      ],
+      "size": [
+        178,
+        178
+      ]
+    },
+    {
+      "id": "noise_on",
+      "kind": "switch",
+      "param": "noise_on",
+      "pos": [
+        1026,
+        873
+      ],
+      "size": [
+        134,
+        74
+      ]
+    },
+    {
+      "id": "noise_type",
+      "kind": "switch",
+      "param": "noise_type",
+      "pos": [
+        905,
+        1070
+      ],
+      "size": [
+        134,
+        74
+      ]
+    },
+    {
+      "id": "noise_volume",
+      "kind": "knob",
+      "param": "noise_volume",
+      "pos": [
+        804,
+        873
+      ],
+      "size": [
+        160,
+        160
+      ]
+    },
+    {
+      "id": "osc1_on",
+      "kind": "switch",
+      "param": "osc1_on",
+      "pos": [
+        1046,
+        379
+      ],
+      "size": [
+        134,
+        74
+      ]
+    },
+    {
+      "id": "osc1_range",
+      "kind": "selector",
+      "param": "osc1_range",
+      "pos": [
+        299,
+        379
+      ],
+      "size": [
+        154,
+        154
+      ],
+      "legends": [
+        [
+          190.67,
+          398.1
+        ],
+        [
+          203.74,
+          324.0
+        ],
+        [
+          261.38,
+          275.63
+        ],
+        [
+          336.62,
+          275.63
+        ],
+        [
+          394.26,
+          324.0
+        ],
+        [
+          407.33,
+          398.1
+        ]
+      ]
+    },
+    {
+      "id": "osc1_volume",
+      "kind": "knob",
+      "param": "osc1_volume",
+      "pos": [
+        842,
+        379
+      ],
+      "size": [
+        154,
+        154
+      ]
+    },
+    {
+      "id": "osc1_waveform",
+      "kind": "selector",
+      "param": "osc1_waveform",
+      "pos": [
+        570,
+        379
+      ],
+      "size": [
+        154,
+        154
+      ],
+      "legends": [
+        [
+          461.67,
+          398.1
+        ],
+        [
+          474.74,
+          324.0
+        ],
+        [
+          532.38,
+          275.63
+        ],
+        [
+          607.62,
+          275.63
+        ],
+        [
+          665.26,
+          324.0
+        ],
+        [
+          678.33,
+          398.1
+        ]
+      ]
+    },
+    {
+      "id": "osc2_frequency",
+      "kind": "knob",
+      "param": "osc2_frequency",
+      "pos": [
+        1960,
+        305
+      ],
+      "size": [
+        154,
+        154
+      ]
+    },
+    {
+      "id": "osc2_on",
+      "kind": "switch",
+      "param": "osc2_on",
+      "pos": [
+        2410,
+        305
+      ],
+      "size": [
+        134,
+        74
+      ]
+    },
+    {
+      "id": "osc2_range",
+      "kind": "selector",
+      "param": "osc2_range",
+      "pos": [
+        1460,
+        305
+      ],
+      "size": [
+        154,
+        154
+      ],
+      "legends": [
+        [
+          1351.67,
+          324.1
+        ],
+        [
+          1364.74,
+          250.0
+        ],
+        [
+          1422.38,
+          201.63
+        ],
+        [
+          1497.62,
+          201.63
+        ],
+        [
+          1555.26,
+          250.0
+        ],
+        [
+          1568.33,
+          324.1
+        ]
+      ]
+    },
+    {
+      "id": "osc2_volume",
+      "kind": "knob",
+      "param": "osc2_volume",
+      "pos": [
+        2198,
+        305
+      ],
+      "size": [
+        154,
+        154
+      ]
+    },
+    {
+      "id": "osc2_waveform",
+      "kind": "selector",
+      "param": "osc2_waveform",
+      "pos": [
+        1720,
+        305
+      ],
+      "size": [
+        154,
+        154
+      ],
+      "legends": [
+        [
+          1611.67,
+          324.1
+        ],
+        [
+          1624.74,
+          250.0
+        ],
+        [
+          1682.38,
+          201.63
+        ],
+        [
+          1757.62,
+          201.63
+        ],
+        [
+          1815.26,
+          250.0
+        ],
+        [
+          1828.33,
+          324.1
+        ]
+      ]
+    },
+    {
+      "id": "osc3_control",
+      "kind": "switch",
+      "param": "osc3_control",
+      "pos": [
+        3389,
+        583
+      ],
+      "size": [
+        134,
+        74
+      ]
+    },
+    {
+      "id": "osc3_frequency",
+      "kind": "knob",
+      "param": "osc3_frequency",
+      "pos": [
+        3262,
+        379
+      ],
+      "size": [
+        138,
+        138
+      ]
+    },
+    {
+      "id": "osc3_on",
+      "kind": "switch",
+      "param": "osc3_on",
+      "pos": [
+        3618,
+        379
+      ],
+      "size": [
+        134,
+        74
+      ]
+    },
+    {
+      "id": "osc3_range",
+      "kind": "selector",
+      "param": "osc3_range",
+      "pos": [
+        2821,
+        379
+      ],
+      "size": [
+        138,
+        138
+      ],
+      "legends": [
+        [
+          2720.55,
+          396.71
+        ],
+        [
+          2732.67,
+          328.0
+        ],
+        [
+          2786.11,
+          283.15
+        ],
+        [
+          2855.89,
+          283.15
+        ],
+        [
+          2909.33,
+          328.0
+        ],
+        [
+          2921.45,
+          396.71
+        ]
+      ]
+    },
+    {
+      "id": "osc3_volume",
+      "kind": "knob",
+      "param": "osc3_volume",
+      "pos": [
+        3449,
+        379
+      ],
+      "size": [
+        138,
+        138
+      ]
+    },
+    {
+      "id": "osc3_waveform",
+      "kind": "selector",
+      "param": "osc3_waveform",
+      "pos": [
+        3059,
+        379
+      ],
+      "size": [
+        138,
+        138
+      ],
+      "legends": [
+        [
+          2958.55,
+          396.71
+        ],
+        [
+          2970.67,
+          328.0
+        ],
+        [
+          3024.11,
+          283.15
+        ],
+        [
+          3093.89,
+          283.15
+        ],
+        [
+          3147.33,
+          328.0
+        ],
+        [
+          3159.45,
+          396.71
+        ]
+      ]
+    },
+    {
+      "id": "osc_mod",
+      "kind": "switch",
+      "param": "osc_mod",
+      "pos": [
+        737,
+        583
+      ],
+      "size": [
+        134,
+        74
+      ]
+    },
+    {
+      "id": "overload",
+      "kind": "lamp",
+      "param": "",
+      "pos": [
+        287,
+        1070
+      ],
+      "size": [
+        81,
+        81
+      ]
+    },
+    {
+      "id": "power",
+      "kind": "switch",
+      "param": "bypass",
+      "pos": [
+        2593,
+        1934
+      ],
+      "size": [
+        134,
+        74
+      ]
+    },
+    {
+      "id": "power_lamp",
+      "kind": "lamp",
+      "param": "",
+      "pos": [
+        2430,
+        1934
+      ],
+      "size": [
+        120,
+        120
+      ]
+    },
+    {
+      "id": "resize",
+      "kind": "grip",
+      "param": "",
+      "pos": [
+        3641,
+        2213
+      ],
+      "size": [
+        76,
+        76
+      ]
+    },
+    {
+      "id": "tune",
+      "kind": "knob",
+      "param": "tune",
+      "pos": [
+        316,
+        1350
+      ],
+      "size": [
+        178,
+        178
+      ]
+    },
+    {
+      "id": "volume",
+      "kind": "knob",
+      "param": "volume",
+      "pos": [
+        2884,
+        1766
+      ],
+      "size": [
+        180,
+        180
+      ]
+    },
+    {
+      "id": "analog",
+      "kind": "slider",
+      "param": "entropy",
+      "pos": [
+        1941,
+        2171
+      ],
+      "size": [
+        430,
+        51
+      ],
+      "travel": 380
+    },
+    {
+      "id": "analog_on",
+      "kind": "switch",
+      "param": "entropy",
+      "pos": [
+        2430,
+        2171
+      ],
+      "size": [
+        134,
+        74
+      ]
+    },
+    {
+      "id": "analog_value",
+      "kind": "display",
+      "param": "",
+      "pos": [
+        2256,
+        2171
+      ],
+      "size": [
+        157,
+        87
+      ]
+    },
+    {
+      "id": "poly",
+      "kind": "switch",
+      "param": "poly",
+      "pos": [
+        383,
+        2171
+      ],
+      "size": [
+        134,
+        74
+      ]
+    },
+    {
+      "id": "realtime_status",
+      "kind": "display",
+      "param": "",
+      "pos": [
+        1230,
+        2171
+      ],
+      "size": [
+        421,
+        82
+      ]
+    },
+    {
+      "id": "spread",
+      "kind": "slider",
+      "param": "spread",
+      "pos": [
+        2970,
+        2171
+      ],
+      "size": [
+        430,
+        51
+      ],
+      "travel": 380
+    },
+    {
+      "id": "spread_on",
+      "kind": "switch",
+      "param": "spread",
+      "pos": [
+        3459,
+        2171
+      ],
+      "size": [
+        134,
+        74
+      ]
+    },
+    {
+      "id": "spread_value",
+      "kind": "display",
+      "param": "",
+      "pos": [
+        3285,
+        2171
+      ],
+      "size": [
+        157,
+        87
+      ]
+    },
+    {
+      "id": "voice_count",
+      "kind": "display",
+      "param": "voices",
+      "pos": [
+        818,
+        2171
+      ],
+      "size": [
+        114,
+        95
+      ]
+    },
+    {
+      "id": "voices_down",
+      "kind": "button",
+      "param": "",
+      "pos": [
+        710,
+        2171
+      ],
+      "size": [
+        89,
+        84
+      ]
+    },
+    {
+      "id": "voices_up",
+      "kind": "button",
+      "param": "",
+      "pos": [
+        926,
+        2171
+      ],
+      "size": [
+        89,
+        84
+      ]
+    },
+    {
+      "id": "decay_on",
+      "kind": "switch",
+      "param": "decay_on",
+      "pos": [
+        1025,
+        1742
+      ],
+      "size": [
+        134,
+        74
+      ]
+    },
+    {
+      "id": "glide_on",
+      "kind": "switch",
+      "param": "glide_on",
+      "pos": [
+        824,
+        1742
+      ],
+      "size": [
+        134,
+        74
+      ]
+    },
+    {
+      "id": "mod_wheel",
+      "kind": "wheel",
+      "param": "mod_wheel",
+      "pos": [
+        565,
+        1804
+      ],
+      "size": [
+        183,
+        302
+      ]
+    },
+    {
+      "id": "pitch_wheel",
+      "kind": "wheel",
+      "param": "pitch_wheel",
+      "pos": [
+        312,
+        1804
+      ],
+      "size": [
+        183,
+        302
+      ]
+    }
+  ]
+}

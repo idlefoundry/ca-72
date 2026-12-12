@@ -1,0 +1,2021 @@
+{
+  "title": "CA-72   /   Brass Orrery",
+  "source": {
+    "commit": "a881620ef67ffedc336289210870ae24e7a9edb8",
+    "sha256": "1edcd5e6c53c746b50b7bbca969fb5dd78950e45d15d801745d1b84c8da43100",
+    "branch": "ui3d/ca-72/themed-brass-orrery-rework",
+    "file": "design/controls.toml",
+    "repository": "https://github.com/idlefoundry/ca-72.git"
+  },
+  "width": 3840,
+  "height": 2400,
+  "scale_m_per_unit": 0.00018,
+  "texture_scale": 2,
+  "origin": "top-left, +X right, +Y down, Z toward lens. All dimensions in face pixels. Angles clockwise from 12.",
+  "mechanism": {
+    "pitch_module": 10.5,
+    "teeth": [
+      60,
+      22,
+      104
+    ],
+    "planet_angles": [
+      0,
+      60,
+      120,
+      180,
+      240,
+      300
+    ],
+    "face_radius": 677,
+    "vernier": {
+      "division_deg": 0.9,
+      "first": -10,
+      "last": 10
+    }
+  },
+  "panels": [
+    [
+      642,
+      391,
+      1036,
+      534
+    ],
+    [
+      1920,
+      289,
+      1390,
+      330
+    ],
+    [
+      3198,
+      391,
+      1036,
+      534
+    ],
+    [
+      642,
+      1358,
+      1036,
+      1350
+    ],
+    [
+      3198,
+      1358,
+      1036,
+      1350
+    ],
+    [
+      1920,
+      2167,
+      3588,
+      213
+    ]
+  ],
+  "nameplate": [
+    1920,
+    1934,
+    840,
+    144
+  ],
+  "controls": {
+    "a440": {
+      "id": "a440",
+      "label": "A–440",
+      "kind": "switch",
+      "surface": "face",
+      "param": "a440",
+      "element": "face/a440",
+      "states": [
+        "off",
+        "on",
+        "hover",
+        "pressed"
+      ],
+      "pos": [
+        3066,
+        1972
+      ],
+      "size": [
+        134,
+        74
+      ],
+      "shown": false,
+      "caption": "A-440"
+    },
+    "badge": {
+      "id": "badge",
+      "label": "CA-72",
+      "kind": "badge",
+      "surface": "face",
+      "element": "face/badge",
+      "states": [
+        "CA-72",
+        "turning",
+        "Model DEEZ"
+      ],
+      "pos": [
+        1334,
+        1934
+      ],
+      "size": [
+        262,
+        128
+      ],
+      "shown": "CA-72"
+    },
+    "contour_amount": {
+      "id": "contour_amount",
+      "label": "CONTOUR AMT",
+      "kind": "knob",
+      "surface": "face",
+      "param": "contour_amount",
+      "element": "face/contour_amount",
+      "states": [
+        "continuous",
+        "hover",
+        "drag",
+        "default"
+      ],
+      "pos": [
+        2511,
+        1690
+      ],
+      "size": [
+        184,
+        184
+      ],
+      "shown": 63,
+      "angle_deg": 63
+    },
+    "cutoff": {
+      "id": "cutoff",
+      "label": "CUTOFF",
+      "kind": "knob",
+      "surface": "face",
+      "param": "cutoff",
+      "element": "face/cutoff",
+      "states": [
+        "continuous",
+        "hover",
+        "drag",
+        "default"
+      ],
+      "pos": [
+        1920,
+        1155
+      ],
+      "size": [
+        294,
+        294
+      ],
+      "shown": 38,
+      "caption": "CUTOFF",
+      "angle_deg": 38
+    },
+    "emphasis": {
+      "id": "emphasis",
+      "label": "EMPHASIS",
+      "kind": "knob",
+      "surface": "face",
+      "param": "emphasis",
+      "element": "face/emphasis",
+      "states": [
+        "continuous",
+        "hover",
+        "drag",
+        "default"
+      ],
+      "pos": [
+        1329,
+        1690
+      ],
+      "size": [
+        184,
+        184
+      ],
+      "shown": -55,
+      "angle_deg": -55
+    },
+    "ext_on": {
+      "id": "ext_on",
+      "label": "EXT ON",
+      "kind": "switch",
+      "surface": "face",
+      "param": "ext_on",
+      "element": "face/ext_on",
+      "states": [
+        "off",
+        "on",
+        "hover",
+        "pressed"
+      ],
+      "pos": [
+        543,
+        873
+      ],
+      "size": [
+        134,
+        74
+      ],
+      "shown": false
+    },
+    "ext_volume": {
+      "id": "ext_volume",
+      "label": "INPUT LEVEL",
+      "kind": "knob",
+      "surface": "face",
+      "param": "ext_volume",
+      "element": "face/ext_volume",
+      "states": [
+        "continuous",
+        "hover",
+        "drag",
+        "default"
+      ],
+      "pos": [
+        321,
+        873
+      ],
+      "size": [
+        160,
+        160
+      ],
+      "shown": -46,
+      "caption": "EXT IN   /   LEVEL",
+      "angle_deg": -46
+    },
+    "feedback": {
+      "id": "feedback",
+      "label": "FEEDBACK",
+      "kind": "knob",
+      "surface": "face",
+      "param": "feedback",
+      "element": "face/feedback",
+      "states": [
+        "continuous",
+        "hover",
+        "drag",
+        "default"
+      ],
+      "pos": [
+        3196,
+        1766
+      ],
+      "size": [
+        164,
+        164
+      ],
+      "shown": -79,
+      "angle_deg": -79
+    },
+    "filter_attack": {
+      "id": "filter_attack",
+      "label": "ATTACK",
+      "kind": "knob",
+      "surface": "face",
+      "param": "filter_attack",
+      "element": "face/filter_attack",
+      "states": [
+        "continuous",
+        "hover",
+        "drag",
+        "default"
+      ],
+      "pos": [
+        2878,
+        1057
+      ],
+      "size": [
+        164,
+        164
+      ],
+      "shown": -72,
+      "angle_deg": -72
+    },
+    "filter_decay": {
+      "id": "filter_decay",
+      "label": "DECAY",
+      "kind": "knob",
+      "surface": "face",
+      "param": "filter_decay",
+      "element": "face/filter_decay",
+      "states": [
+        "continuous",
+        "hover",
+        "drag",
+        "default"
+      ],
+      "pos": [
+        3196,
+        1057
+      ],
+      "size": [
+        164,
+        164
+      ],
+      "shown": 21,
+      "angle_deg": 21
+    },
+    "filter_mod": {
+      "id": "filter_mod",
+      "label": "FILTER MOD",
+      "kind": "switch",
+      "surface": "face",
+      "param": "filter_mod",
+      "element": "face/filter_mod",
+      "states": [
+        "off",
+        "on",
+        "hover",
+        "pressed"
+      ],
+      "pos": [
+        2878,
+        754
+      ],
+      "size": [
+        134,
+        74
+      ],
+      "shown": true
+    },
+    "filter_sustain": {
+      "id": "filter_sustain",
+      "label": "SUSTAIN",
+      "kind": "knob",
+      "surface": "face",
+      "param": "filter_sustain",
+      "element": "face/filter_sustain",
+      "states": [
+        "continuous",
+        "hover",
+        "drag",
+        "default"
+      ],
+      "pos": [
+        3514,
+        1057
+      ],
+      "size": [
+        164,
+        164
+      ],
+      "shown": 98,
+      "angle_deg": 98
+    },
+    "glide": {
+      "id": "glide",
+      "label": "GLIDE",
+      "kind": "knob",
+      "surface": "face",
+      "param": "glide",
+      "element": "face/glide",
+      "states": [
+        "continuous",
+        "hover",
+        "drag",
+        "default"
+      ],
+      "pos": [
+        644,
+        1350
+      ],
+      "size": [
+        178,
+        178
+      ],
+      "shown": -71,
+      "angle_deg": -71
+    },
+    "keyboard_control_1": {
+      "id": "keyboard_control_1",
+      "label": "KEY TRACK 1",
+      "kind": "switch",
+      "surface": "face",
+      "param": "keyboard_control_1",
+      "element": "face/keyboard_control_1",
+      "states": [
+        "off",
+        "on",
+        "hover",
+        "pressed"
+      ],
+      "pos": [
+        3196,
+        754
+      ],
+      "size": [
+        134,
+        74
+      ],
+      "shown": false
+    },
+    "keyboard_control_2": {
+      "id": "keyboard_control_2",
+      "label": "KEY TRACK 2",
+      "kind": "switch",
+      "surface": "face",
+      "param": "keyboard_control_2",
+      "element": "face/keyboard_control_2",
+      "states": [
+        "off",
+        "on",
+        "hover",
+        "pressed"
+      ],
+      "pos": [
+        3514,
+        754
+      ],
+      "size": [
+        134,
+        74
+      ],
+      "shown": true
+    },
+    "loudness_attack": {
+      "id": "loudness_attack",
+      "label": "ATTACK",
+      "kind": "knob",
+      "surface": "face",
+      "param": "loudness_attack",
+      "element": "face/loudness_attack",
+      "states": [
+        "continuous",
+        "hover",
+        "drag",
+        "default"
+      ],
+      "pos": [
+        2878,
+        1406
+      ],
+      "size": [
+        164,
+        164
+      ],
+      "shown": -100,
+      "angle_deg": -100
+    },
+    "loudness_decay": {
+      "id": "loudness_decay",
+      "label": "DECAY",
+      "kind": "knob",
+      "surface": "face",
+      "param": "loudness_decay",
+      "element": "face/loudness_decay",
+      "states": [
+        "continuous",
+        "hover",
+        "drag",
+        "default"
+      ],
+      "pos": [
+        3196,
+        1406
+      ],
+      "size": [
+        164,
+        164
+      ],
+      "shown": -13,
+      "angle_deg": -13
+    },
+    "loudness_sustain": {
+      "id": "loudness_sustain",
+      "label": "SUSTAIN",
+      "kind": "knob",
+      "surface": "face",
+      "param": "loudness_sustain",
+      "element": "face/loudness_sustain",
+      "states": [
+        "continuous",
+        "hover",
+        "drag",
+        "default"
+      ],
+      "pos": [
+        3514,
+        1406
+      ],
+      "size": [
+        164,
+        164
+      ],
+      "shown": 67,
+      "angle_deg": 67
+    },
+    "main_output": {
+      "id": "main_output",
+      "label": "MAIN OUTPUT",
+      "kind": "switch",
+      "surface": "face",
+      "param": "main_output",
+      "element": "face/main_output",
+      "states": [
+        "off",
+        "on",
+        "hover",
+        "pressed"
+      ],
+      "pos": [
+        3540,
+        1972
+      ],
+      "size": [
+        134,
+        74
+      ],
+      "shown": true
+    },
+    "mod_mix": {
+      "id": "mod_mix",
+      "label": "MOD MIX",
+      "kind": "knob",
+      "surface": "face",
+      "param": "mod_mix",
+      "element": "face/mod_mix",
+      "states": [
+        "continuous",
+        "hover",
+        "drag",
+        "default"
+      ],
+      "pos": [
+        972,
+        1350
+      ],
+      "size": [
+        178,
+        178
+      ],
+      "shown": 27,
+      "angle_deg": 27
+    },
+    "noise_on": {
+      "id": "noise_on",
+      "label": "ON",
+      "kind": "switch",
+      "surface": "face",
+      "param": "noise_on",
+      "element": "face/noise_on",
+      "states": [
+        "off",
+        "on",
+        "hover",
+        "pressed"
+      ],
+      "pos": [
+        1026,
+        873
+      ],
+      "size": [
+        134,
+        74
+      ],
+      "shown": true
+    },
+    "noise_type": {
+      "id": "noise_type",
+      "label": "WHITE / PINK",
+      "kind": "switch",
+      "surface": "face",
+      "param": "noise_type",
+      "element": "face/noise_type",
+      "states": [
+        "white",
+        "pink",
+        "hover",
+        "pressed"
+      ],
+      "pos": [
+        905,
+        1070
+      ],
+      "size": [
+        134,
+        74
+      ],
+      "shown": "pink"
+    },
+    "noise_volume": {
+      "id": "noise_volume",
+      "label": "NOISE LEVEL",
+      "kind": "knob",
+      "surface": "face",
+      "param": "noise_volume",
+      "element": "face/noise_volume",
+      "states": [
+        "continuous",
+        "hover",
+        "drag",
+        "default"
+      ],
+      "pos": [
+        804,
+        873
+      ],
+      "size": [
+        160,
+        160
+      ],
+      "shown": -81,
+      "caption": "NOISE   /   LEVEL",
+      "angle_deg": -81
+    },
+    "osc1_on": {
+      "id": "osc1_on",
+      "label": "ON",
+      "kind": "switch",
+      "surface": "face",
+      "param": "osc1_on",
+      "element": "face/osc1_on",
+      "states": [
+        "off",
+        "on",
+        "hover",
+        "pressed"
+      ],
+      "pos": [
+        1046,
+        379
+      ],
+      "size": [
+        134,
+        74
+      ],
+      "shown": true
+    },
+    "osc1_range": {
+      "id": "osc1_range",
+      "label": "RANGE",
+      "kind": "selector",
+      "surface": "face",
+      "param": "osc1_range",
+      "element": "face/osc1_range",
+      "states": [
+        "LO",
+        "32′",
+        "16′",
+        "8′",
+        "4′",
+        "2′"
+      ],
+      "pos": [
+        299,
+        379
+      ],
+      "size": [
+        154,
+        154
+      ],
+      "shown": 3,
+      "detents": [
+        {
+          "angle": -100,
+          "pos": [
+            190.67,
+            398.1
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "LO"
+        },
+        {
+          "angle": -60,
+          "pos": [
+            203.74,
+            324.0
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "32′"
+        },
+        {
+          "angle": -20,
+          "pos": [
+            261.38,
+            275.63
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "16′"
+        },
+        {
+          "angle": 20,
+          "pos": [
+            336.62,
+            275.63
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "8′"
+        },
+        {
+          "angle": 60,
+          "pos": [
+            394.26,
+            324.0
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "4′"
+        },
+        {
+          "angle": 100,
+          "pos": [
+            407.33,
+            398.1
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "2′"
+        }
+      ]
+    },
+    "osc1_volume": {
+      "id": "osc1_volume",
+      "label": "LEVEL",
+      "kind": "knob",
+      "surface": "face",
+      "param": "osc1_volume",
+      "element": "face/osc1_volume",
+      "states": [
+        "continuous",
+        "hover",
+        "drag",
+        "default"
+      ],
+      "pos": [
+        842,
+        379
+      ],
+      "size": [
+        154,
+        154
+      ],
+      "shown": 68,
+      "angle_deg": 68
+    },
+    "osc1_waveform": {
+      "id": "osc1_waveform",
+      "label": "WAVEFORM",
+      "kind": "selector",
+      "surface": "face",
+      "param": "osc1_waveform",
+      "element": "face/osc1_waveform",
+      "states": [
+        "Triangle",
+        "Shark tooth",
+        "Saw",
+        "Square",
+        "Wide pulse",
+        "Narrow pulse"
+      ],
+      "pos": [
+        570,
+        379
+      ],
+      "size": [
+        154,
+        154
+      ],
+      "shown": 2,
+      "detents": [
+        {
+          "angle": -100,
+          "pos": [
+            461.67,
+            398.1
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "Triangle"
+        },
+        {
+          "angle": -60,
+          "pos": [
+            474.74,
+            324.0
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "Shark tooth"
+        },
+        {
+          "angle": -20,
+          "pos": [
+            532.38,
+            275.63
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "Saw"
+        },
+        {
+          "angle": 20,
+          "pos": [
+            607.62,
+            275.63
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "Square"
+        },
+        {
+          "angle": 60,
+          "pos": [
+            665.26,
+            324.0
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "Wide pulse"
+        },
+        {
+          "angle": 100,
+          "pos": [
+            678.33,
+            398.1
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "Narrow pulse"
+        }
+      ]
+    },
+    "osc2_frequency": {
+      "id": "osc2_frequency",
+      "label": "FREQUENCY",
+      "kind": "knob",
+      "surface": "face",
+      "param": "osc2_frequency",
+      "element": "face/osc2_frequency",
+      "states": [
+        "continuous",
+        "hover",
+        "drag",
+        "default"
+      ],
+      "pos": [
+        1960,
+        305
+      ],
+      "size": [
+        154,
+        154
+      ],
+      "shown": 7,
+      "angle_deg": 7
+    },
+    "osc2_on": {
+      "id": "osc2_on",
+      "label": "ON",
+      "kind": "switch",
+      "surface": "face",
+      "param": "osc2_on",
+      "element": "face/osc2_on",
+      "states": [
+        "off",
+        "on",
+        "hover",
+        "pressed"
+      ],
+      "pos": [
+        2410,
+        305
+      ],
+      "size": [
+        134,
+        74
+      ],
+      "shown": true
+    },
+    "osc2_range": {
+      "id": "osc2_range",
+      "label": "RANGE",
+      "kind": "selector",
+      "surface": "face",
+      "param": "osc2_range",
+      "element": "face/osc2_range",
+      "states": [
+        "LO",
+        "32′",
+        "16′",
+        "8′",
+        "4′",
+        "2′"
+      ],
+      "pos": [
+        1460,
+        305
+      ],
+      "size": [
+        154,
+        154
+      ],
+      "shown": 3,
+      "detents": [
+        {
+          "angle": -100,
+          "pos": [
+            1351.67,
+            324.1
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "LO"
+        },
+        {
+          "angle": -60,
+          "pos": [
+            1364.74,
+            250.0
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "32′"
+        },
+        {
+          "angle": -20,
+          "pos": [
+            1422.38,
+            201.63
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "16′"
+        },
+        {
+          "angle": 20,
+          "pos": [
+            1497.62,
+            201.63
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "8′"
+        },
+        {
+          "angle": 60,
+          "pos": [
+            1555.26,
+            250.0
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "4′"
+        },
+        {
+          "angle": 100,
+          "pos": [
+            1568.33,
+            324.1
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "2′"
+        }
+      ]
+    },
+    "osc2_volume": {
+      "id": "osc2_volume",
+      "label": "LEVEL",
+      "kind": "knob",
+      "surface": "face",
+      "param": "osc2_volume",
+      "element": "face/osc2_volume",
+      "states": [
+        "continuous",
+        "hover",
+        "drag",
+        "default"
+      ],
+      "pos": [
+        2198,
+        305
+      ],
+      "size": [
+        154,
+        154
+      ],
+      "shown": 28,
+      "angle_deg": 28
+    },
+    "osc2_waveform": {
+      "id": "osc2_waveform",
+      "label": "WAVEFORM",
+      "kind": "selector",
+      "surface": "face",
+      "param": "osc2_waveform",
+      "element": "face/osc2_waveform",
+      "states": [
+        "Triangle",
+        "Shark tooth",
+        "Saw",
+        "Square",
+        "Wide pulse",
+        "Narrow pulse"
+      ],
+      "pos": [
+        1720,
+        305
+      ],
+      "size": [
+        154,
+        154
+      ],
+      "shown": 3,
+      "detents": [
+        {
+          "angle": -100,
+          "pos": [
+            1611.67,
+            324.1
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "Triangle"
+        },
+        {
+          "angle": -60,
+          "pos": [
+            1624.74,
+            250.0
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "Shark tooth"
+        },
+        {
+          "angle": -20,
+          "pos": [
+            1682.38,
+            201.63
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "Saw"
+        },
+        {
+          "angle": 20,
+          "pos": [
+            1757.62,
+            201.63
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "Square"
+        },
+        {
+          "angle": 60,
+          "pos": [
+            1815.26,
+            250.0
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "Wide pulse"
+        },
+        {
+          "angle": 100,
+          "pos": [
+            1828.33,
+            324.1
+          ],
+          "size": [
+            36,
+            28
+          ],
+          "state": "Narrow pulse"
+        }
+      ]
+    },
+    "osc3_control": {
+      "id": "osc3_control",
+      "label": "OSC 3 CONTROL",
+      "kind": "switch",
+      "surface": "face",
+      "param": "osc3_control",
+      "element": "face/osc3_control",
+      "states": [
+        "off",
+        "on",
+        "hover",
+        "pressed"
+      ],
+      "pos": [
+        3389,
+        583
+      ],
+      "size": [
+        134,
+        74
+      ],
+      "shown": true
+    },
+    "osc3_frequency": {
+      "id": "osc3_frequency",
+      "label": "FREQUENCY",
+      "kind": "knob",
+      "surface": "face",
+      "param": "osc3_frequency",
+      "element": "face/osc3_frequency",
+      "states": [
+        "continuous",
+        "hover",
+        "drag",
+        "default"
+      ],
+      "pos": [
+        3262,
+        379
+      ],
+      "size": [
+        138,
+        138
+      ],
+      "shown": -35,
+      "angle_deg": -35
+    },
+    "osc3_on": {
+      "id": "osc3_on",
+      "label": "ON",
+      "kind": "switch",
+      "surface": "face",
+      "param": "osc3_on",
+      "element": "face/osc3_on",
+      "states": [
+        "off",
+        "on",
+        "hover",
+        "pressed"
+      ],
+      "pos": [
+        3618,
+        379
+      ],
+      "size": [
+        134,
+        74
+      ],
+      "shown": true
+    },
+    "osc3_range": {
+      "id": "osc3_range",
+      "label": "RANGE",
+      "kind": "selector",
+      "surface": "face",
+      "param": "osc3_range",
+      "element": "face/osc3_range",
+      "states": [
+        "LO",
+        "32′",
+        "16′",
+        "8′",
+        "4′",
+        "2′"
+      ],
+      "pos": [
+        2821,
+        379
+      ],
+      "size": [
+        138,
+        138
+      ],
+      "shown": 2,
+      "detents": [
+        {
+          "angle": -100,
+          "pos": [
+            2720.55,
+            396.71
+          ],
+          "size": [
+            32,
+            28
+          ],
+          "state": "LO"
+        },
+        {
+          "angle": -60,
+          "pos": [
+            2732.67,
+            328.0
+          ],
+          "size": [
+            32,
+            28
+          ],
+          "state": "32′"
+        },
+        {
+          "angle": -20,
+          "pos": [
+            2786.11,
+            283.15
+          ],
+          "size": [
+            32,
+            28
+          ],
+          "state": "16′"
+        },
+        {
+          "angle": 20,
+          "pos": [
+            2855.89,
+            283.15
+          ],
+          "size": [
+            32,
+            28
+          ],
+          "state": "8′"
+        },
+        {
+          "angle": 60,
+          "pos": [
+            2909.33,
+            328.0
+          ],
+          "size": [
+            32,
+            28
+          ],
+          "state": "4′"
+        },
+        {
+          "angle": 100,
+          "pos": [
+            2921.45,
+            396.71
+          ],
+          "size": [
+            32,
+            28
+          ],
+          "state": "2′"
+        }
+      ]
+    },
+    "osc3_volume": {
+      "id": "osc3_volume",
+      "label": "LEVEL",
+      "kind": "knob",
+      "surface": "face",
+      "param": "osc3_volume",
+      "element": "face/osc3_volume",
+      "states": [
+        "continuous",
+        "hover",
+        "drag",
+        "default"
+      ],
+      "pos": [
+        3449,
+        379
+      ],
+      "size": [
+        138,
+        138
+      ],
+      "shown": -32,
+      "angle_deg": -32
+    },
+    "osc3_waveform": {
+      "id": "osc3_waveform",
+      "label": "WAVEFORM",
+      "kind": "selector",
+      "surface": "face",
+      "param": "osc3_waveform",
+      "element": "face/osc3_waveform",
+      "states": [
+        "Triangle",
+        "Reverse saw",
+        "Saw",
+        "Square",
+        "Wide pulse",
+        "Narrow pulse"
+      ],
+      "pos": [
+        3059,
+        379
+      ],
+      "size": [
+        138,
+        138
+      ],
+      "shown": 0,
+      "detents": [
+        {
+          "angle": -100,
+          "pos": [
+            2958.55,
+            396.71
+          ],
+          "size": [
+            32,
+            28
+          ],
+          "state": "Triangle"
+        },
+        {
+          "angle": -60,
+          "pos": [
+            2970.67,
+            328.0
+          ],
+          "size": [
+            32,
+            28
+          ],
+          "state": "Reverse saw"
+        },
+        {
+          "angle": -20,
+          "pos": [
+            3024.11,
+            283.15
+          ],
+          "size": [
+            32,
+            28
+          ],
+          "state": "Saw"
+        },
+        {
+          "angle": 20,
+          "pos": [
+            3093.89,
+            283.15
+          ],
+          "size": [
+            32,
+            28
+          ],
+          "state": "Square"
+        },
+        {
+          "angle": 60,
+          "pos": [
+            3147.33,
+            328.0
+          ],
+          "size": [
+            32,
+            28
+          ],
+          "state": "Wide pulse"
+        },
+        {
+          "angle": 100,
+          "pos": [
+            3159.45,
+            396.71
+          ],
+          "size": [
+            32,
+            28
+          ],
+          "state": "Narrow pulse"
+        }
+      ]
+    },
+    "osc_mod": {
+      "id": "osc_mod",
+      "label": "OSC MOD",
+      "kind": "switch",
+      "surface": "face",
+      "param": "osc_mod",
+      "element": "face/osc_mod",
+      "states": [
+        "off",
+        "on",
+        "hover",
+        "pressed"
+      ],
+      "pos": [
+        737,
+        583
+      ],
+      "size": [
+        134,
+        74
+      ],
+      "shown": true
+    },
+    "overload": {
+      "id": "overload",
+      "label": "OVERLOAD",
+      "kind": "lamp",
+      "surface": "face",
+      "element": "face/overload",
+      "states": [
+        "dark",
+        "low",
+        "medium",
+        "bright"
+      ],
+      "pos": [
+        287,
+        1070
+      ],
+      "size": [
+        81,
+        81
+      ],
+      "shown": "low"
+    },
+    "phones": {
+      "id": "phones",
+      "label": "PHONES",
+      "kind": "socket",
+      "surface": "face",
+      "element": "face/phones",
+      "states": [
+        "dim"
+      ],
+      "pos": [
+        3514,
+        1766
+      ],
+      "size": [
+        118,
+        118
+      ]
+    },
+    "power": {
+      "id": "power",
+      "label": "POWER",
+      "kind": "switch",
+      "surface": "face",
+      "param": "bypass",
+      "element": "face/power",
+      "states": [
+        "off",
+        "on",
+        "hover",
+        "pressed"
+      ],
+      "pos": [
+        2593,
+        1934
+      ],
+      "size": [
+        134,
+        74
+      ],
+      "shown": true
+    },
+    "power_lamp": {
+      "id": "power_lamp",
+      "label": "Power jewel",
+      "kind": "lamp",
+      "surface": "face",
+      "element": "face/power_lamp",
+      "states": [
+        "off",
+        "on"
+      ],
+      "pos": [
+        2430,
+        1934
+      ],
+      "size": [
+        120,
+        120
+      ],
+      "shown": "on"
+    },
+    "resize": {
+      "id": "resize",
+      "label": "Resize",
+      "kind": "grip",
+      "surface": "face",
+      "element": "face/resize",
+      "states": [
+        "idle",
+        "hover",
+        "drag",
+        "refused"
+      ],
+      "pos": [
+        3641,
+        2213
+      ],
+      "size": [
+        76,
+        76
+      ]
+    },
+    "tune": {
+      "id": "tune",
+      "label": "TUNE",
+      "kind": "knob",
+      "surface": "face",
+      "param": "tune",
+      "element": "face/tune",
+      "states": [
+        "continuous",
+        "hover",
+        "drag",
+        "default"
+      ],
+      "pos": [
+        316,
+        1350
+      ],
+      "size": [
+        178,
+        178
+      ],
+      "shown": 0,
+      "angle_deg": 0
+    },
+    "volume": {
+      "id": "volume",
+      "label": "VOLUME",
+      "kind": "knob",
+      "surface": "face",
+      "param": "volume",
+      "element": "face/volume",
+      "states": [
+        "continuous",
+        "hover",
+        "drag",
+        "default"
+      ],
+      "pos": [
+        2884,
+        1766
+      ],
+      "size": [
+        180,
+        180
+      ],
+      "shown": 47,
+      "angle_deg": 47
+    },
+    "value_tip": {
+      "id": "value_tip",
+      "label": "CUTOFF FREQUENCY: 0",
+      "kind": "tooltip",
+      "surface": "overlay",
+      "element": "overlay/value_tip",
+      "states": [
+        "hidden",
+        "hover",
+        "drag",
+        "scroll",
+        "power status"
+      ],
+      "pos": [
+        1920,
+        1395
+      ],
+      "size": [
+        412,
+        69
+      ],
+      "shown": "hidden"
+    },
+    "analog": {
+      "id": "analog",
+      "label": "ENTROPY",
+      "kind": "slider",
+      "surface": "strip",
+      "param": "entropy",
+      "element": "strip/analog",
+      "states": [
+        "zero",
+        "continuous",
+        "full",
+        "hover",
+        "drag"
+      ],
+      "pos": [
+        1941,
+        2171
+      ],
+      "size": [
+        430,
+        51
+      ],
+      "shown": 0.38,
+      "thumb_size": [
+        72,
+        82
+      ],
+      "travel": 380
+    },
+    "analog_on": {
+      "id": "analog_on",
+      "label": "ENTROPY",
+      "kind": "switch",
+      "surface": "strip",
+      "operates": "analog",
+      "element": "strip/analog_on",
+      "states": [
+        "off",
+        "on",
+        "hover",
+        "pressed"
+      ],
+      "pos": [
+        2430,
+        2171
+      ],
+      "size": [
+        134,
+        74
+      ],
+      "shown": true,
+      "param": "entropy"
+    },
+    "analog_value": {
+      "id": "analog_value",
+      "label": "ENTROPY",
+      "kind": "display",
+      "surface": "strip",
+      "element": "strip/analog_value",
+      "states": [
+        "zero",
+        "percentage"
+      ],
+      "pos": [
+        2256,
+        2171
+      ],
+      "size": [
+        157,
+        87
+      ]
+    },
+    "poly": {
+      "id": "poly",
+      "label": "POLY",
+      "kind": "switch",
+      "surface": "strip",
+      "param": "poly",
+      "element": "strip/poly",
+      "states": [
+        "off",
+        "on",
+        "hover",
+        "pressed"
+      ],
+      "pos": [
+        383,
+        2171
+      ],
+      "size": [
+        134,
+        74
+      ],
+      "shown": true
+    },
+    "realtime_status": {
+      "id": "realtime_status",
+      "label": "4 in real time here (128-sample blocks)",
+      "kind": "display",
+      "surface": "strip",
+      "element": "strip/realtime_status",
+      "states": [
+        "unknown",
+        "fits",
+        "dropout warning"
+      ],
+      "pos": [
+        1230,
+        2171
+      ],
+      "size": [
+        421,
+        82
+      ]
+    },
+    "spread": {
+      "id": "spread",
+      "label": "WIDTH",
+      "kind": "slider",
+      "surface": "strip",
+      "param": "spread",
+      "element": "strip/spread",
+      "states": [
+        "zero",
+        "continuous",
+        "full",
+        "hover",
+        "drag"
+      ],
+      "pos": [
+        2970,
+        2171
+      ],
+      "size": [
+        430,
+        51
+      ],
+      "shown": 0.62,
+      "thumb_size": [
+        72,
+        82
+      ],
+      "travel": 380
+    },
+    "spread_on": {
+      "id": "spread_on",
+      "label": "WIDTH switch",
+      "kind": "switch",
+      "surface": "strip",
+      "operates": "spread",
+      "element": "strip/spread_on",
+      "states": [
+        "off",
+        "on",
+        "hover",
+        "pressed"
+      ],
+      "pos": [
+        3459,
+        2171
+      ],
+      "size": [
+        134,
+        74
+      ],
+      "shown": true,
+      "param": "spread"
+    },
+    "spread_value": {
+      "id": "spread_value",
+      "label": "0 %",
+      "kind": "display",
+      "surface": "strip",
+      "element": "strip/spread_value",
+      "states": [
+        "zero",
+        "percentage"
+      ],
+      "pos": [
+        3285,
+        2171
+      ],
+      "size": [
+        157,
+        87
+      ]
+    },
+    "voice_count": {
+      "id": "voice_count",
+      "label": "4",
+      "kind": "display",
+      "surface": "strip",
+      "param": "voices",
+      "element": "strip/voice_count",
+      "states": [
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10"
+      ],
+      "pos": [
+        818,
+        2171
+      ],
+      "size": [
+        114,
+        95
+      ]
+    },
+    "voices_down": {
+      "id": "voices_down",
+      "label": "−",
+      "kind": "button",
+      "surface": "strip",
+      "operates": "voices",
+      "element": "strip/voices_down",
+      "states": [
+        "released",
+        "hover",
+        "pressed"
+      ],
+      "pos": [
+        710,
+        2171
+      ],
+      "size": [
+        89,
+        84
+      ]
+    },
+    "voices_up": {
+      "id": "voices_up",
+      "label": "+",
+      "kind": "button",
+      "surface": "strip",
+      "operates": "voices",
+      "element": "strip/voices_up",
+      "states": [
+        "released",
+        "hover",
+        "pressed"
+      ],
+      "pos": [
+        926,
+        2171
+      ],
+      "size": [
+        89,
+        84
+      ]
+    },
+    "decay_on": {
+      "id": "decay_on",
+      "label": "DECAY",
+      "kind": "switch",
+      "surface": "wheels",
+      "param": "decay_on",
+      "element": "wheels/decay_on",
+      "states": [
+        "off",
+        "on",
+        "hover",
+        "pressed"
+      ],
+      "pos": [
+        1025,
+        1742
+      ],
+      "size": [
+        134,
+        74
+      ],
+      "shown": false
+    },
+    "decay_socket": {
+      "id": "decay_socket",
+      "label": "DECAY",
+      "kind": "socket",
+      "surface": "wheels",
+      "element": "wheels/decay_socket",
+      "states": [
+        "dim"
+      ],
+      "pos": [
+        1025,
+        1919
+      ],
+      "size": [
+        82,
+        82
+      ]
+    },
+    "glide_on": {
+      "id": "glide_on",
+      "label": "GLIDE",
+      "kind": "switch",
+      "surface": "wheels",
+      "param": "glide_on",
+      "element": "wheels/glide_on",
+      "states": [
+        "off",
+        "on",
+        "hover",
+        "pressed"
+      ],
+      "pos": [
+        824,
+        1742
+      ],
+      "size": [
+        134,
+        74
+      ],
+      "shown": true
+    },
+    "glide_socket": {
+      "id": "glide_socket",
+      "label": "GLIDE",
+      "kind": "socket",
+      "surface": "wheels",
+      "element": "wheels/glide_socket",
+      "states": [
+        "dim"
+      ],
+      "pos": [
+        824,
+        1919
+      ],
+      "size": [
+        82,
+        82
+      ]
+    },
+    "mod_wheel": {
+      "id": "mod_wheel",
+      "label": "MODULATION",
+      "kind": "wheel",
+      "surface": "wheels",
+      "param": "mod_wheel",
+      "element": "wheels/mod_wheel",
+      "states": [
+        "minimum",
+        "centre",
+        "maximum",
+        "continuous",
+        "midi",
+        "drag"
+      ],
+      "pos": [
+        565,
+        1804
+      ],
+      "size": [
+        183,
+        302
+      ],
+      "shown": 0.33,
+      "caption": "MOD"
+    },
+    "pitch_wheel": {
+      "id": "pitch_wheel",
+      "label": "PITCH",
+      "kind": "wheel",
+      "surface": "wheels",
+      "param": "pitch_wheel",
+      "element": "wheels/pitch_wheel",
+      "states": [
+        "minimum",
+        "centre",
+        "maximum",
+        "continuous",
+        "midi",
+        "drag"
+      ],
+      "pos": [
+        312,
+        1804
+      ],
+      "size": [
+        183,
+        302
+      ],
+      "shown": 0.5
+    }
+  }
+}
