@@ -8,83 +8,12 @@
 //! temporary folder (on macOS the user's own). It is made readable by the user alone, and the
 //! sockets in it too: only the user's own programs reach a CA-72 (decisions.md R-MCP).
 
-use serde::{Deserialize, Serialize};
+pub use plugin_kit_agent::discovery::{Record, ensure, record_path, socket_path};
 use std::path::{Path, PathBuf};
-
-/// A CA-72 listening for agents.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Record {
-    /// Its id for agents: `<kind>-<pid>` (a plug-in in a host will add which one).
-    pub id: String,
-    pub pid: u32,
-    /// `standalone` (later, a plug-in's format: `clap`, `vst3`, `au`).
-    pub kind: String,
-    pub version: String,
-    pub protocol: u64,
-    /// The socket's path.
-    pub endpoint: String,
-    /// When it began listening (seconds since 1970).
-    pub started: u64,
-}
 
 /// The folder records and sockets are in.
 pub fn dir() -> PathBuf {
-    if let Some(d) = std::env::var_os("CA72_AGENT_DIR") {
-        return PathBuf::from(d);
-    }
-    if let Some(r) = std::env::var_os("XDG_RUNTIME_DIR").filter(|r| !r.is_empty()) {
-        return PathBuf::from(r).join("ca-72");
-    }
-    let user = std::env::var("USER")
-        .or_else(|_| std::env::var("USERNAME"))
-        .unwrap_or_else(|_| "user".into());
-    let user: String = user
-        .chars()
-        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
-        .collect();
-    std::env::temp_dir().join(format!("ca-72-{user}"))
-}
-
-/// The folder made, for the user alone: refused if someone else may enter it and it cannot
-/// be made the user's alone.
-pub fn ensure(dir: &Path) -> Result<(), String> {
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
-        if !dir.exists() {
-            std::fs::DirBuilder::new()
-                .recursive(true)
-                .mode(0o700)
-                .create(dir)
-                .map_err(|e| format!("{}: {e}", dir.display()))?;
-        }
-        let meta = std::fs::symlink_metadata(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-        if !meta.is_dir() {
-            return Err(format!("{} is not a folder", dir.display()));
-        }
-        if meta.permissions().mode() & 0o077 != 0 {
-            std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700)).map_err(|e| {
-                format!(
-                    "{} may be entered by other users and cannot be made private: {e}",
-                    dir.display()
-                )
-            })?;
-        }
-        Ok(())
-    }
-    // (On Windows the folder is in the user's own profile, which others may not enter.)
-    #[cfg(not(unix))]
-    {
-        std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))
-    }
-}
-
-pub fn record_path(dir: &Path, id: &str) -> PathBuf {
-    dir.join(format!("{id}.json"))
-}
-
-pub fn socket_path(dir: &Path, id: &str) -> PathBuf {
-    dir.join(format!("{id}.sock"))
+    plugin_kit_agent::discovery::dir("ca-72", "CA72_AGENT_DIR")
 }
 
 /// The record written (whole, by a rename, so that a reader never sees half of it).

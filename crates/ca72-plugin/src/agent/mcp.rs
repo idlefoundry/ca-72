@@ -32,45 +32,10 @@ fn reply(id: Value, result: Value) -> Value {
 }
 
 fn error(id: Value, code: i64, message: &str) -> Value {
-    json!({"jsonrpc": "2.0", "id": id, "error": {"code": code, "message": message}})
+    json!({"jsonrpc": "2.0", "id": id, "error": ApiError::new(code, message).to_json()})
 }
 
-/// A tool's outcome as `tools/call`'s result: its JSON as text, and structured; a failure
-/// with `isError`.
-pub fn tool_result(result: Reply) -> Value {
-    let (mut body, is_error) = match result {
-        Ok(r) => (r, false),
-        Err(ApiError {
-            message,
-            data,
-            code,
-        }) => {
-            let mut e = json!({"error": message, "code": code});
-            if let Some(d) = data {
-                e["details"] = d;
-            }
-            (e, true)
-        }
-    };
-    // Offline measurements can return PNGs as native MCP image content. Keep base64 out
-    // of text and structuredContent so a client does not receive it three times.
-    let images = body.as_object_mut().and_then(|b| b.remove("__mcp_images"));
-    let text = serde_json::to_string_pretty(&body).unwrap_or_default();
-    let mut content = vec![json!({"type": "text", "text": text})];
-    if let Some(Value::Array(images)) = images {
-        content.extend(images);
-    }
-    let structured = if body.is_object() {
-        body
-    } else {
-        json!({"result": body})
-    };
-    json!({
-        "content": content,
-        "structuredContent": structured,
-        "isError": is_error,
-    })
-}
+pub use plugin_kit_agent::mcp::tool_result;
 
 /// Handles one message; `None` for a notification.
 pub fn handle(backend: &mut dyn Backend, params: &Ca72Params, msg: &Value) -> Option<Value> {

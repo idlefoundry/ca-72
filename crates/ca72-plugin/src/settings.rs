@@ -475,14 +475,8 @@ fn lock(path: &Path) -> Result<std::fs::File, String> {
 
 /// The file's table: none if there is no file, an error if there is one it cannot read.
 fn table(path: &Path) -> Result<Option<toml::Table>, String> {
-    match std::fs::read_to_string(path) {
-        Ok(text) => text
-            .parse::<toml::Table>()
-            .map(Some)
-            .map_err(|e| format!("{}: {e}", path.display())),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
-        Err(e) => Err(format!("{}: {e}", path.display())),
-    }
+    plugin_kit_settings::Settings::at(path)
+        .read_with(|text| text.parse::<toml::Table>().map_err(|e| e.to_string()))
 }
 
 /// The standalone chooser’s order and six recent stable identities (R-FX-SEARCH). These

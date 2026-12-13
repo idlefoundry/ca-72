@@ -7,6 +7,9 @@ rust-version.workspace = true
 license.workspace = true
 publish.workspace = true
 
+[dependencies]
+plugin-kit-rt.workspace = true
+
 [target.'cfg(unix)'.dependencies]
 libc.workspace = true
 

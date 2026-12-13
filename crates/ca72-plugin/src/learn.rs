@@ -1069,8 +1069,7 @@ impl<'a> nih_plug::params::persist::PersistentField<'a, Saved> for std::sync::Ar
     }
 }
 
-/// The key of the table in the plug-in's state.
-pub const STATE_KEY: &str = "midi_map";
+pub use plugin_kit_learn::{STATE_KEY, Target};
 
 /// A plug-in state's table made good before it is loaded (`Plugin::filter_state`): a state
 /// without one (saved before MIDI Learn, or by a host's preset of another version) gets an empty
@@ -1084,46 +1083,6 @@ pub fn filter_state(fields: &mut std::collections::BTreeMap<String, String>) {
     let text = serde_json::to_string(&saved)
         .unwrap_or_else(|_| format!("{{\"version\":{VERSION},\"assignments\":[]}}"));
     fields.insert(STATE_KEY.to_owned(), text);
-}
-
-/// A parameter as MIDI Learn sets it, whatever its type.
-pub trait Target {
-    /// The pointer the host knows it by.
-    fn ptr(&self) -> ParamPtr;
-    /// The normalized value a 7-bit `value` sets it to: through the parameter's own
-    /// normalization, a knob value / 127 of its travel, a stepped parameter the position its
-    /// share of 0–127 holds (a switch: off below 64).
-    fn normalized_for(&self, value: u8) -> f32;
-    /// Whether it is at `normalized` already.
-    fn at(&self, normalized: f32) -> bool;
-    /// How many positions it has (none: continuous).
-    fn positions(&self) -> Option<usize>;
-}
-
-impl<P: Param> Target for P {
-    fn ptr(&self) -> ParamPtr {
-        self.as_ptr()
-    }
-
-    fn normalized_for(&self, value: u8) -> f32 {
-        let value = value.min(127);
-        match self.step_count() {
-            None => f32::from(value) / 127.0,
-            Some(steps) => {
-                let n = steps + 1;
-                let position = (usize::from(value) * n / 128).min(steps);
-                self.preview_normalized(self.preview_plain(position as f32 / steps.max(1) as f32))
-            }
-        }
-    }
-
-    fn at(&self, normalized: f32) -> bool {
-        self.preview_plain(normalized) == self.preview_plain(self.unmodulated_normalized_value())
-    }
-
-    fn positions(&self) -> Option<usize> {
-        self.step_count().map(|s| s + 1)
-    }
 }
 
 /// The learnable parameter of index `i` (see [`LEARNABLE`]).

@@ -311,6 +311,7 @@ name = "ca72-analysis"
 version = "0.3.2"
 dependencies = [
  "libm",
+ "plugin-kit-analysis",
  "png",
  "serde",
 ]
@@ -389,9 +390,15 @@ dependencies = [
  "objc",
  "objc2",
  "objc2-foundation",
- "plugin-kit-queue",
+ "plugin-kit-agent",
+ "plugin-kit-learn",
+ "plugin-kit-library",
+ "plugin-kit-pool",
+ "plugin-kit-queue 0.3.1 (git+https://github.com/idlefoundry/plugin-kit?rev=b40c0e6f24f0ded3938ffc30750d3daa728a653f)",
+ "plugin-kit-settings",
  "plugin-kit-standalone",
  "plugin-kit-stereo",
+ "plugin-kit-update",
  "raw-window-handle 0.5.2",
  "raw-window-handle 0.6.2",
  "resvg",
@@ -402,7 +409,6 @@ dependencies = [
  "softbuffer",
  "tempfile",
  "toml",
- "toml_edit 0.25.15+spec-1.1.0",
  "uds_windows",
  "winapi",
  "x11",
@@ -414,6 +420,7 @@ name = "ca72-rt"
 version = "0.3.2"
 dependencies = [
  "libc",
+ "plugin-kit-rt",
  "windows-sys 0.61.2",
 ]
 
@@ -421,6 +428,7 @@ dependencies = [
 name = "ca72-spice"
 version = "0.3.2"
 dependencies = [
+ "plugin-kit-spice",
  "tempfile",
 ]
 
@@ -1954,17 +1962,90 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b4596b6d070b27117e987119b4dac604f3c58cfb0b191112e24771b2faeac1a6"
 
 [[package]]
+name = "plugin-kit-agent"
+version = "0.3.1"
+source = "git+https://github.com/idlefoundry/plugin-kit?rev=b40c0e6f24f0ded3938ffc30750d3daa728a653f#b40c0e6f24f0ded3938ffc30750d3daa728a653f"
+dependencies = [
+ "cocoa",
+ "objc",
+ "serde",
+ "serde_json",
+ "uds_windows",
+]
+
+[[package]]
+name = "plugin-kit-analysis"
+version = "0.3.1"
+source = "git+https://github.com/idlefoundry/plugin-kit?rev=b40c0e6f24f0ded3938ffc30750d3daa728a653f#b40c0e6f24f0ded3938ffc30750d3daa728a653f"
+dependencies = [
+ "libm",
+ "serde",
+]
+
+[[package]]
+name = "plugin-kit-learn"
+version = "0.3.1"
+source = "git+https://github.com/idlefoundry/plugin-kit?rev=b40c0e6f24f0ded3938ffc30750d3daa728a653f#b40c0e6f24f0ded3938ffc30750d3daa728a653f"
+dependencies = [
+ "nih_plug",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "plugin-kit-library"
+version = "0.3.1"
+source = "git+https://github.com/idlefoundry/plugin-kit?rev=b40c0e6f24f0ded3938ffc30750d3daa728a653f#b40c0e6f24f0ded3938ffc30750d3daa728a653f"
+dependencies = [
+ "plugin-kit-settings",
+]
+
+[[package]]
 name = "plugin-kit-materials"
 version = "0.3.1"
-source = "git+https://github.com/idlefoundry/plugin-kit?rev=fef93228e1cc7b9daf6c1f51e7b01c0035473f52#fef93228e1cc7b9daf6c1f51e7b01c0035473f52"
+source = "git+https://github.com/idlefoundry/plugin-kit?rev=b40c0e6f24f0ded3938ffc30750d3daa728a653f#b40c0e6f24f0ded3938ffc30750d3daa728a653f"
 dependencies = [
  "resvg",
 ]
 
 [[package]]
+name = "plugin-kit-pool"
+version = "0.3.1"
+source = "git+https://github.com/idlefoundry/plugin-kit?rev=b40c0e6f24f0ded3938ffc30750d3daa728a653f#b40c0e6f24f0ded3938ffc30750d3daa728a653f"
+dependencies = [
+ "libc",
+ "plugin-kit-rt",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "plugin-kit-queue"
+version = "0.3.1"
+source = "git+https://github.com/idlefoundry/plugin-kit?rev=b40c0e6f24f0ded3938ffc30750d3daa728a653f#b40c0e6f24f0ded3938ffc30750d3daa728a653f"
+
+[[package]]
 name = "plugin-kit-queue"
 version = "0.3.1"
 source = "git+https://github.com/idlefoundry/plugin-kit?rev=fef93228e1cc7b9daf6c1f51e7b01c0035473f52#fef93228e1cc7b9daf6c1f51e7b01c0035473f52"
+
+[[package]]
+name = "plugin-kit-rt"
+version = "0.3.1"
+source = "git+https://github.com/idlefoundry/plugin-kit?rev=b40c0e6f24f0ded3938ffc30750d3daa728a653f#b40c0e6f24f0ded3938ffc30750d3daa728a653f"
+dependencies = [
+ "libc",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "plugin-kit-settings"
+version = "0.3.1"
+source = "git+https://github.com/idlefoundry/plugin-kit?rev=b40c0e6f24f0ded3938ffc30750d3daa728a653f#b40c0e6f24f0ded3938ffc30750d3daa728a653f"
+dependencies = [
+ "serde_json",
+ "tempfile",
+ "toml_edit 0.25.17+spec-1.1.0",
+]
 
 [[package]]
 name = "plugin-kit-skin-pack"
@@ -1984,6 +2065,11 @@ dependencies = [
 ]
 
 [[package]]
+name = "plugin-kit-spice"
+version = "0.3.1"
+source = "git+https://github.com/idlefoundry/plugin-kit?rev=b40c0e6f24f0ded3938ffc30750d3daa728a653f#b40c0e6f24f0ded3938ffc30750d3daa728a653f"
+
+[[package]]
 name = "plugin-kit-standalone"
 version = "0.3.1"
 source = "git+https://github.com/idlefoundry/plugin-kit?rev=fef93228e1cc7b9daf6c1f51e7b01c0035473f52#fef93228e1cc7b9daf6c1f51e7b01c0035473f52"
@@ -1991,7 +2077,7 @@ dependencies = [
  "cpal 0.15.3 (git+https://github.com/idlefoundry/plugin-kit?rev=fef93228e1cc7b9daf6c1f51e7b01c0035473f52)",
  "crossbeam-channel",
  "midir",
- "plugin-kit-queue",
+ "plugin-kit-queue 0.3.1 (git+https://github.com/idlefoundry/plugin-kit?rev=fef93228e1cc7b9daf6c1f51e7b01c0035473f52)",
  "serde",
  "serde_json",
  "tempfile",
@@ -2000,10 +2086,19 @@ dependencies = [
 [[package]]
 name = "plugin-kit-stereo"
 version = "0.3.1"
-source = "git+https://github.com/idlefoundry/plugin-kit?rev=fef93228e1cc7b9daf6c1f51e7b01c0035473f52#fef93228e1cc7b9daf6c1f51e7b01c0035473f52"
+source = "git+https://github.com/idlefoundry/plugin-kit?rev=b40c0e6f24f0ded3938ffc30750d3daa728a653f#b40c0e6f24f0ded3938ffc30750d3daa728a653f"
 dependencies = [
  "libm",
  "serde",
+]
+
+[[package]]
+name = "plugin-kit-update"
+version = "0.3.1"
+source = "git+https://github.com/idlefoundry/plugin-kit?rev=b40c0e6f24f0ded3938ffc30750d3daa728a653f#b40c0e6f24f0ded3938ffc30750d3daa728a653f"
+dependencies = [
+ "serde_json",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2031,7 +2126,7 @@ version = "3.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e67ba7e9b2b56446f1d419b1d807906278ffa1a658a8a5d8a39dcb1f5a78614f"
 dependencies = [
- "toml_edit 0.25.15+spec-1.1.0",
+ "toml_edit 0.25.17+spec-1.1.0",
 ]
 
 [[package]]
@@ -2667,9 +2762,9 @@ dependencies = [
 
 [[package]]
 name = "toml_datetime"
-version = "1.1.1+spec-1.1.0"
+version = "1.1.3+spec-1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3165f65f62e28e0115a00b2ebdd37eb6f3b641855f9d636d3cd4103767159ad7"
+checksum = "173f25c883cd2176a2d8212155638c0a60d484a9d84546d270866f40f56b6e49"
 dependencies = [
  "serde_core",
 ]
@@ -2689,21 +2784,21 @@ dependencies = [
 
 [[package]]
 name = "toml_edit"
-version = "0.25.15+spec-1.1.0"
+version = "0.25.17+spec-1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1340ea94a5856333492c9064b02c778b191dd2c853778d9609debdcdfea3a614"
+checksum = "e3641d5bbb5349a79e1020a242d251efbc546ad8048d133958323ce9c40a9c9c"
 dependencies = [
  "indexmap",
- "toml_datetime 1.1.1+spec-1.1.0",
+ "toml_datetime 1.1.3+spec-1.1.0",
  "toml_parser",
  "winnow 1.0.4",
 ]
 
 [[package]]
 name = "toml_parser"
-version = "1.1.3+spec-1.1.0"
+version = "1.1.7+spec-1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1d38ac1cf9b95face32296c0a3ede1fdc270627c9d9c02a7274dd6d960dc4d56"
+checksum = "0bb28d6e049a9766c3bd91a8326e6179f5b132dec87906bb97018ef7a2f3431a"
 dependencies = [
  "winnow 1.0.4",
 ]

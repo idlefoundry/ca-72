@@ -64,7 +64,15 @@ ca72-rt.workspace = true
 libm.workspace = true
 ca72-panel = { path = "../ca72-panel" }
 nih_plug.workspace = true
-plugin-kit-queue = { git = "https://github.com/idlefoundry/plugin-kit", rev = "fef93228e1cc7b9daf6c1f51e7b01c0035473f52" }
+plugin-kit-agent.workspace = true
+plugin-kit-learn.workspace = true
+plugin-kit-library.workspace = true
+plugin-kit-pool.workspace = true
+plugin-kit-settings.workspace = true
+plugin-kit-update.workspace = true
+plugin-kit-queue = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
+# AppOptions crosses the standalone host boundary. Match its pinned source until
+# the host is updated so both sides use the same Rust type.
 plugin-kit-standalone = { git = "https://github.com/idlefoundry/plugin-kit", rev = "fef93228e1cc7b9daf6c1f51e7b01c0035473f52", optional = true }
 resvg = { version = "0.45", default-features = false, features = ["text"], optional = true }
 # The editor's window and its pixels: baseview at the revision nih-plug's own examples use,
@@ -77,7 +85,6 @@ raw-window-handle-06 = { package = "raw-window-handle", version = "0.6" }
 keyboard-types = { version = "0.6.1", default-features = false }
 # The presets' files (decisions.md R10: the format the DAW's instrument shares).
 toml = "0.7"
-toml_edit = { version = "0.25", default-features = false, features = ["parse"] }
 semver = "1"
 # GitHub's answer to the update check (decisions.md R27): nih-plug's own, without the
 # workspace's features. The MIDI assignments in the plug-in's state (R34) as well, with serde
@@ -87,19 +94,17 @@ serde.workspace = true
 ca72-analysis.workspace = true
 base64 = "0.22"
 sha2 = "0.10"
-# The stereo and AUTO GAIN's machinery (plugin-kit's K6 and K7), from github.com/idlefoundry/plugin-kit
-# at the one commit every kit crate is taken at (decisions.md R-X11-REPEAT), as the panel takes K5.
-plugin-kit-stereo = { git = "https://github.com/idlefoundry/plugin-kit", rev = "fef93228e1cc7b9daf6c1f51e7b01c0035473f52" }
+# The stereo and AUTO GAIN machinery (K6 and K7).
+plugin-kit-stereo = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
 
-# The screen's size, for the editor's first size (and on Windows the keyboard's focus and
-# the pointer's capture, and the shell that opens a release in the browser): the versions
-# baseview takes.
+# The screen's size, for the editor's first size (and on Windows the keyboard's focus
+# and the pointer's capture): the versions baseview takes.
 [target.'cfg(target_os = "macos")'.dependencies]
 cocoa = "0.24.0"
 objc = "0.2.7"
 
 [target.'cfg(target_os = "windows")'.dependencies]
-winapi = { version = "0.3.9", features = ["winuser", "windef", "shellapi"] }
+winapi = { version = "0.3.9", features = ["winuser", "windef"] }
 # The agents' socket (docs/mcp.md): AF_UNIX, which Windows 10 1803 and later have, as on Unix.
 uds_windows = "1.2"
 

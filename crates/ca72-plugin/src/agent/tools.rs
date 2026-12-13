@@ -9,14 +9,7 @@ use serde_json::{Value, json};
 use super::values;
 use crate::params::Ca72Params;
 
-/// Where a tool is carried out.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Runs {
-    /// By the bridge, which finds and chooses the instance.
-    Bridge,
-    /// By the CA-72 chosen, in its editor.
-    Instance,
-}
+pub use plugin_kit_agent::tools::Runs;
 
 #[derive(Debug)]
 pub struct Tool {

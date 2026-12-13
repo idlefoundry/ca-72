@@ -54,6 +54,21 @@ tempfile = "3.27"
 vst3 = "0.3"
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Memory", "Win32_System_SystemInformation", "Win32_System_Threading"] }
 
+# Shared plug-in code. Keep these at the same revision as the materials and stereo crates.
+plugin-kit-agent = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
+plugin-kit-analysis = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
+plugin-kit-learn = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
+plugin-kit-library = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
+plugin-kit-pool = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
+plugin-kit-rt = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
+plugin-kit-settings = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
+plugin-kit-spice = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
+plugin-kit-update = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
+
+# MIDI Learn must see the same host parameter types as the plug-in.
+[patch."https://github.com/idlefoundry/plugin-kit"]
+nih_plug = { path = "third_party/nih-plug" }
+
 [workspace.lints.rust]
 unsafe_code = "deny"
 missing_debug_implementations = "warn"
@@ -73,6 +88,9 @@ opt-level = 3
 opt-level = 3
 
 [profile.dev.package.ca72-analysis]
+opt-level = 3
+
+[profile.dev.package.plugin-kit-analysis]
 opt-level = 3
 
 # The editor draws its panel in software: unoptimised, a frame takes seconds.
