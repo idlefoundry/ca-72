@@ -70,7 +70,7 @@ plugin-kit-library.workspace = true
 plugin-kit-pool.workspace = true
 plugin-kit-settings.workspace = true
 plugin-kit-update.workspace = true
-plugin-kit-queue = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
+plugin-kit-queue = { git = "https://github.com/idlefoundry/plugin-kit", rev = "2052ab554a3c2dda247a6d3058c9c94fb87cb868" }
 # AppOptions crosses the standalone host boundary. Match its pinned source until
 # the host is updated so both sides use the same Rust type.
 plugin-kit-standalone = { git = "https://github.com/idlefoundry/plugin-kit", rev = "fef93228e1cc7b9daf6c1f51e7b01c0035473f52", optional = true }
@@ -95,7 +95,7 @@ ca72-analysis.workspace = true
 base64 = "0.22"
 sha2 = "0.10"
 # The stereo and AUTO GAIN machinery (K6 and K7).
-plugin-kit-stereo = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
+plugin-kit-stereo = { git = "https://github.com/idlefoundry/plugin-kit", rev = "2052ab554a3c2dda247a6d3058c9c94fb87cb868" }
 
 # The screen's size, for the editor's first size (and on Windows the keyboard's focus
 # and the pointer's capture): the versions baseview takes.

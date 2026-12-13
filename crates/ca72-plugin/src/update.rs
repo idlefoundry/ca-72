@@ -2,6 +2,7 @@
 //! subprocesses and only starts a request or opens a browser on a button press.
 
 use ca72_panel::presets::{Tone, UpdateScene};
+use kit::star::{StarConfig, StarPrompt};
 use plugin_kit_update as kit;
 pub use plugin_kit_update::Release;
 #[cfg(test)]
@@ -14,6 +15,36 @@ const APP: kit::App = kit::App {
 };
 
 pub const RELEASES: &str = "https://github.com/idlefoundry/ca-72/releases";
+
+pub(crate) fn star_config() -> StarConfig {
+    StarConfig {
+        app_name: APP.name,
+        repository: Some(APP.repository),
+        ..StarConfig::default()
+    }
+}
+
+/// Only an editor which has opened a window counts. Recheck the shared file
+/// before showing in case another window has already saved the choice.
+pub(crate) fn star_prompt(path: &std::path::Path, now: std::time::Instant) -> Option<StarPrompt> {
+    let settings = plugin_kit_settings::Settings::at(path);
+    let record = settings.record_open()?;
+    let check = settings.clone();
+    Some(
+        StarPrompt::new(
+            star_config(),
+            record.opens,
+            record.dismissed,
+            now,
+            move || {
+                if let Err(error) = settings.dismiss_star_prompt() {
+                    nih_plug::nih_log!("Could not save the GitHub star choice: {error}");
+                }
+            },
+        )
+        .with_dismissal_check(move || check.is_star_prompt_dismissed()),
+    )
+}
 
 /// This build's version.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

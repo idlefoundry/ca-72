@@ -69,6 +69,7 @@ mod fx_pins;
 mod lfo_page;
 mod macros;
 mod mapping;
+mod star;
 mod velocity;
 use entry::Entry;
 
@@ -958,6 +959,7 @@ pub struct Ca72Editor {
 pub struct HostKeys {
     holding: AtomicBool,
     navigation: AtomicBool,
+    star_escape: AtomicBool,
     queue: Mutex<Vec<KeyboardEvent>>,
     overflow: AtomicBool,
 }
@@ -969,7 +971,9 @@ impl HostKeys {
         let event = host_key_event(k);
         let navigation = self.navigation.load(Ordering::Acquire)
             && event.as_ref().is_some_and(|e| preset_arrow(e).is_some());
-        if !self.holding.load(Ordering::Acquire) && !navigation {
+        let escape = self.star_escape.load(Ordering::Acquire)
+            && event.as_ref().is_some_and(|e| e.key == Key::Escape);
+        if !self.holding.load(Ordering::Acquire) && !navigation && !escape {
             return false;
         }
         if let Some(e) = event
@@ -1269,6 +1273,12 @@ impl Ca72Editor {
                 );
                 panel.editing.playing.notes = local_notes;
                 panel.editing.playing.sync();
+                panel.editing.star = panel
+                    .editing
+                    .settings_file
+                    .as_deref()
+                    .and_then(|path| crate::update::star_prompt(path, Instant::now()))
+                    .map(star::Star::new);
                 panel
             },
         );
@@ -1397,6 +1407,7 @@ impl Drop for PanelWindow {
     // Closed: the host's keys are the host's again.
     fn drop(&mut self) {
         self.host_keys.holding.store(false, Ordering::Release);
+        self.host_keys.star_escape.store(false, Ordering::Release);
     }
 }
 
@@ -1696,6 +1707,7 @@ struct Editing {
     ultra_note: bool,
     whats_new: Option<ca72_panel::whats_new::View>,
     whats_new_checked: bool,
+    star: Option<star::Star>,
     /// A value being typed into a readout (decisions.md R52): which, and what so far; the
     /// keyboard wanted for it, asked once; the strip's last press (where, when, and the amount
     /// a switch had before it), for a double click.
@@ -1905,6 +1917,13 @@ impl PanelWindow {
         let holding = self.editing.holds_keys();
         // (And the keys the host gives the view: the editor's while it holds them.)
         self.host_keys.holding.store(holding, Ordering::Release);
+        self.host_keys.star_escape.store(
+            self.editing
+                .star
+                .as_ref()
+                .is_some_and(star::Star::can_dismiss),
+            Ordering::Release,
+        );
         self.host_keys
             .navigation
             .store(self.editing.preset_keys_allowed(), Ordering::Release);
@@ -2088,6 +2107,7 @@ impl Editing {
             ultra_note: false,
             whats_new: None,
             whats_new_checked: false,
+            star: None,
             typing: None,
             knob_entry: None,
             typing_keys: false,
@@ -5570,7 +5590,9 @@ impl Editing {
         let drawer = k > 0.0
             && (self.drawer.render(&self.browser.drawer) || self.browser.sliding() || moved);
         let shut = k <= 0.0 && moved;
+        let star_changed = self.update_star_card();
         if !(panel
+            || star_changed
             || strip
             || drawer
             || shut
@@ -5600,6 +5622,8 @@ impl Editing {
                 || shut
                 || lower_moving
                 || self.renderer.floating()
+                || star_changed
+                || self.star.as_ref().is_some_and(|star| star.card.is_some())
                 || self.standalone_dialog_open()
                 || self.whats_new.is_some()))
         .then(|| {
@@ -5682,12 +5706,22 @@ impl Editing {
         {
             notes.draw(frame, self.renderer.scale(), self.renderer.fonts());
         }
+        if let Some(card) = self.star.as_ref().and_then(|star| star.card.as_ref())
+            && let Some(frame) = &mut self.composed
+        {
+            card.draw(frame);
+        }
         true
     }
 
     /// The pointer's events: whether the event was the panel's.
     fn mouse(&mut self, e: MouseEvent) -> bool {
         self.reconcile_resize();
+        let now = Instant::now();
+        self.star_activity(now);
+        if self.star_mouse(&e, now) {
+            return true;
+        }
         match e {
             MouseEvent::CursorMoved {
                 position,
@@ -6335,6 +6369,7 @@ fn preset_arrow(k: &KeyboardEvent) -> Option<i32> {
 impl Editing {
     /// A key: whether the drawer took it (else it is the host's).
     fn keyed(&mut self, k: &KeyboardEvent) -> bool {
+        self.star_activity(Instant::now());
         // The system's shortcut for quitting the standalone (Ctrl+Q on Linux; decisions.md
         // R-QUIT) before anything else here has it: TYPING, a value or a name being typed, MIDI
         // Learn, the notes. The app's window closes, as its close button closes it.
@@ -6437,7 +6472,7 @@ impl Editing {
         let setter = ParamSetter::new(self.context.as_ref());
         let taken = self.browser.key(k, &self.params, &setter);
         self.follow_drawer();
-        taken
+        taken || (down && k.key == Key::Escape && self.star_escape())
     }
 }
 
@@ -6567,6 +6602,7 @@ impl WindowHandler for PanelWindow {
         let seen = (cfg!(target_os = "macos")
             && !self.editing.context.native_window_occlusion_reliable())
             || window::seen(window);
+        self.editing.tick_star(seen, now);
         if !seen {
             self.shown = None;
             if self
@@ -7536,6 +7572,7 @@ fn power_switched(on: bool, power: bool, bypass: bool) -> (Option<bool>, Option<
 mod tests {
     mod fx_pins;
     mod readability;
+    mod star_prompt;
     use std::sync::Mutex;
 
     use baseview::Point;
