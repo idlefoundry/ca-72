@@ -162,16 +162,10 @@ fn input_restarts_the_wait_and_drawers_and_learning_take_priority() {
     assert!(!e.browser.open && !dismissed.get());
 }
 
-#[test]
-fn only_a_primary_press_can_start_the_command_and_an_unseen_frame_reaps_it() {
-    let (mut e, host, _) = editing();
-    e.fit(1.5, 1000, 1500);
-    let start = Instant::now();
-    let ran = Rc::new(Cell::new(false));
-    let saved = Rc::new(Cell::new(false));
+fn successful_question(start: Instant, ran: &Rc<Cell<bool>>, saved: &Rc<Cell<bool>>) -> star::Star {
     let dismissed = saved.clone();
     let invoked = ran.clone();
-    e.star = Some(star::Star::new(StarPrompt::with(
+    star::Star::new(StarPrompt::with(
         star_config(),
         5,
         false,
@@ -189,26 +183,93 @@ fn only_a_primary_press_can_start_the_command_and_an_unseen_frame_reaps_it() {
             Ok(child)
         },
         |_| panic!("success should not open a browser"),
-    )));
+    ))
+}
+
+fn target(e: &Editing, hit: Hit) -> Point {
+    let c = card(e).expect("card");
+    (0..e.window_height())
+        .step_by(5)
+        .find_map(|y| {
+            (e.width / 2..e.width).step_by(5).find_map(|x| {
+                let p = Point {
+                    x: f64::from(x),
+                    y: f64::from(y),
+                };
+                (c.hit(p.x * e.dpr, p.y * e.dpr) == Some(hit)).then_some(p)
+            })
+        })
+        .expect("button")
+}
+
+#[test]
+fn the_prompt_stays_clickable_across_hover_cords_tips_and_popups() {
+    use crate::lfo::{Source, Target};
+
+    let (mut e, host, params) = editing();
+    e.playing.visible = false;
+    params
+        .lfo_patch
+        .assign(Source::Velocity, Target::Cutoff, 0.25)
+        .expect("room");
+    let ran = Rc::new(Cell::new(false));
+    let saved = Rc::new(Cell::new(false));
+    let start = Instant::now();
+    e.star = Some(successful_question(start, &ran, &saved));
+    assert!(!frame(&mut e, start));
+    let mut now = start + IDLE;
+    assert!(frame(&mut e, now));
+
+    let jack = at(&e, ca72_panel::strip::velocity::jack_at());
+    let cutoff = control_at(&e, "cutoff");
+    let primary = target(&e, Hit::Star);
+    go(&mut e, jack);
+    assert!(frame(&mut e, now));
+    assert!(!e.mod_scene.patched.is_empty());
+    for (from, to) in [(jack, cutoff), (cutoff, primary)] {
+        for step in 1..=16 {
+            let t = f64::from(step) / 16.0;
+            let p = Point {
+                x: from.x + (to.x - from.x) * t,
+                y: from.y + (to.y - from.y) * t,
+            };
+            go(&mut e, p);
+            now += Duration::from_millis(16);
+            assert!(frame(&mut e, now), "card lost at {p:?}");
+            assert!(matches!(
+                card(&e).map(Card::scene),
+                Some(StarScene::Prompt { .. })
+            ));
+        }
+        if to == cutoff {
+            assert!(e.scene.tip.is_some() && e.renderer.floating());
+            assert!(e.mod_scene.popup.is_some());
+        }
+    }
+    assert!(!ran.get() && !saved.get());
+    press(&mut e);
+    release(&mut e);
+    e.draw();
+    assert!(ran.get() && saved.get());
+    assert!(matches!(
+        card(&e).map(Card::scene),
+        Some(StarScene::Starring { .. })
+    ));
+    assert!(host.take().is_empty());
+}
+
+#[test]
+fn only_a_primary_press_can_start_the_command_and_an_unseen_frame_reaps_it() {
+    let (mut e, host, _) = editing();
+    e.fit(1.5, 1000, 1500);
+    let start = Instant::now();
+    let ran = Rc::new(Cell::new(false));
+    let saved = Rc::new(Cell::new(false));
+    e.star = Some(successful_question(start, &ran, &saved));
     assert!(!frame(&mut e, start));
     let before = e.composed.clone().expect("normal panel");
     assert!(frame(&mut e, start + IDLE));
     assert!(e.composed.as_ref().expect("card").data() != before.data());
-    let target = |e: &Editing, hit| {
-        let c = card(e).expect("card");
-        (0..300)
-            .step_by(5)
-            .find_map(|y| {
-                (500..1000).step_by(5).find_map(|x| {
-                    let p = Point {
-                        x: f64::from(x),
-                        y: f64::from(y),
-                    };
-                    (c.hit(p.x * e.dpr, p.y * e.dpr) == Some(hit)).then_some(p)
-                })
-            })
-            .expect("button")
-    };
     let primary = target(&e, Hit::Star);
     let secondary = target(&e, Hit::Dismiss);
     right_click(&mut e, primary);

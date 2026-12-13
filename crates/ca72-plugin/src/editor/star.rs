@@ -86,16 +86,23 @@ impl Editing {
             || self.knob_entry.is_some()
             || self.macro_view.typing.is_some()
             || self.ultra_note
-            || self.renderer.floating()
-            || self.modulating.popup.is_some()
-            || self.modulating.patching.is_some()
-            || self.modulating.depth.is_some()
-            || !self.mod_scene.patched.is_empty()
-            || self.dragging()
-            || self.playing.held() != [0; 2]
+            // A MIDI Learn notice can outlast the armed control. Ordinary
+            // hover tips, popups and cords paint underneath the card.
+            || self.scene.note.is_some()
+            || self.scene.learning.is_some()
+            || self.strip_scene.learning.is_some()
+            || !self.scene.marks.is_empty()
+    }
+
+    fn panel_drag_active(&self) -> bool {
+        self.dragging() || self.modulating.patching.is_some() || self.modulating.depth.is_some()
     }
 
     pub(super) fn tick_star(&mut self, seen: bool, now: Instant) {
+        // A held gesture keeps the editor busy without covering a visible card.
+        if self.star.is_some() && (self.panel_drag_active() || self.playing.held() != [0; 2]) {
+            self.star_activity(now);
+        }
         let blocked = !seen || self.star_blocked();
         if let Some(star) = &mut self.star {
             star.tick(blocked, now);
@@ -115,7 +122,7 @@ impl Editing {
         }
     }
 
-    /// Recheck after the editor has opened any dialogs or drawn a new tip
+    /// Recheck after the editor has opened a dialog or drawn a MIDI notice
     /// in this very frame. Both showing and removing the card need repainting.
     pub(super) fn update_star_card(&mut self) -> bool {
         let blocked = self.star_blocked();
@@ -147,6 +154,9 @@ impl Editing {
     }
 
     pub(super) fn star_mouse(&mut self, event: &MouseEvent, now: Instant) -> bool {
+        if self.panel_drag_active() {
+            return false;
+        }
         let Some(star) = &mut self.star else {
             return false;
         };

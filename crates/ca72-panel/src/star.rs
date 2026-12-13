@@ -58,7 +58,7 @@ impl Card {
             fontdb: fonts.database(),
             ..Default::default()
         };
-        let tree = resvg::usvg::Tree::from_str(&svg, &options).expect("the card's SVG parses");
+        let tree = resvg::usvg::Tree::from_str(&svg, &options).ok()?;
         resvg::render(
             &tree,
             Transform::from_scale(scale as f32, scale as f32),
