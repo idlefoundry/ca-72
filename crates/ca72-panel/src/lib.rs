@@ -19,6 +19,7 @@ pub mod panel3d;
 pub mod presets;
 pub mod render;
 pub mod skin;
+pub mod star;
 pub mod strip;
 mod svg;
 pub mod ultra;

@@ -55,15 +55,15 @@ vst3 = "0.3"
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_Memory", "Win32_System_SystemInformation", "Win32_System_Threading"] }
 
 # Shared plug-in code. Keep these at the same revision as the materials and stereo crates.
-plugin-kit-agent = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
-plugin-kit-analysis = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
-plugin-kit-learn = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
-plugin-kit-library = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
-plugin-kit-pool = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
-plugin-kit-rt = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
-plugin-kit-settings = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
-plugin-kit-spice = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
-plugin-kit-update = { git = "https://github.com/idlefoundry/plugin-kit", rev = "b40c0e6f24f0ded3938ffc30750d3daa728a653f" }
+plugin-kit-agent = { git = "https://github.com/idlefoundry/plugin-kit", rev = "2052ab554a3c2dda247a6d3058c9c94fb87cb868" }
+plugin-kit-analysis = { git = "https://github.com/idlefoundry/plugin-kit", rev = "2052ab554a3c2dda247a6d3058c9c94fb87cb868" }
+plugin-kit-learn = { git = "https://github.com/idlefoundry/plugin-kit", rev = "2052ab554a3c2dda247a6d3058c9c94fb87cb868" }
+plugin-kit-library = { git = "https://github.com/idlefoundry/plugin-kit", rev = "2052ab554a3c2dda247a6d3058c9c94fb87cb868" }
+plugin-kit-pool = { git = "https://github.com/idlefoundry/plugin-kit", rev = "2052ab554a3c2dda247a6d3058c9c94fb87cb868" }
+plugin-kit-rt = { git = "https://github.com/idlefoundry/plugin-kit", rev = "2052ab554a3c2dda247a6d3058c9c94fb87cb868" }
+plugin-kit-settings = { git = "https://github.com/idlefoundry/plugin-kit", rev = "2052ab554a3c2dda247a6d3058c9c94fb87cb868" }
+plugin-kit-spice = { git = "https://github.com/idlefoundry/plugin-kit", rev = "2052ab554a3c2dda247a6d3058c9c94fb87cb868" }
+plugin-kit-update = { git = "https://github.com/idlefoundry/plugin-kit", rev = "2052ab554a3c2dda247a6d3058c9c94fb87cb868" }
 
 # MIDI Learn must see the same host parameter types as the plug-in.
 [patch."https://github.com/idlefoundry/plugin-kit"]

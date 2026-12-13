@@ -18711,3 +18711,17 @@ loads. It does not establish agreement with hardware. In particular, the
 sampled input cannot locate an edge between samples. In a separate test
 at 48 kHz, a ±4.3 V square at 73 Hz with 5 µs edges and the oscillator
 load at 685 ohms improved by only 12.40 dB (−16.43 to −28.83 dB).
+
+## R-GITHUB-STAR. Asking for a star in the editor
+
+From the fifth editor opening, CA-72 can show a small card after 30 seconds
+of inactivity. Opening a drawer or dialog hides the question and starts a
+fresh wait when it closes. Escape closes the active dialog first. Dismiss,
+Escape on the card and Star on GitHub all retire the question on this computer.
+The editor keeps `star_prompt_opens` and `star_prompt_dismissed` in `settings.toml`
+and skips the question if it cannot read the settings or save the count.
+
+Only Star on GitHub starts a command. It uses the GitHub CLI to star
+[CA-72](https://github.com/idlefoundry/ca-72) with the player's signed-in account.
+On success the card says thanks for five seconds. If the command is unavailable,
+fails or times out, the repository opens in the browser so the player can star it there.

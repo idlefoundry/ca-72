@@ -348,6 +348,8 @@ knob = "pictures/knob.png"
 walnut = "pictures/walnut.svg"
 ```
 
+- **The GitHub card** uses the pack's typeface and `lamp` colour for the mark beside
+  the title. The card sits at the top right of the window, including in compact view.
 - **The drawing** (`art`) is stretched over the panel: the wooden strip and the face, 3108 by
   925 units for the official panel's size (give it `viewBox="0 0 3108 925"`), or 3108 by the
   wooden strip and the face together for a layout's own (see The panel's size). It is drawn over the panel's surfaces (the wood,
