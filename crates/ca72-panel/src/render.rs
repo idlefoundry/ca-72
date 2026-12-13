@@ -254,11 +254,101 @@ impl Default for Scene {
     }
 }
 
-/// A layer as last rendered: its art, and its pixels at their place in the frame.
+/// Exact value key for a fixed slot so unchanged or toggled slots skip layer construction and
+/// rasterization with zero heap allocations.
+#[derive(Clone, Copy, PartialEq)]
+enum SlotKey {
+    Control {
+        val: u64,
+        midi: u64,
+        dimmed: bool,
+        continuous: bool,
+        shape_at: u64,
+        way: art::ModWay,
+        timed_inert: bool,
+        timed_div: usize,
+    },
+    ModOrb {
+        continuous: bool,
+        orb: Option<u64>,
+        way: art::ModWay,
+    },
+    Power(bool),
+    Lamp(bool),
+    Overload(u64),
+    Opening(crate::ultra::Opening),
+    Plate,
+    TempoKeys(Option<TempoKeys>),
+    Velocity(usize),
+}
+
+/// A layer as last rendered: its art, its pixels at their place in the frame, and its previous
+/// state so two-state controls (switches, power, toggles) swap back in O(1) without reallocating
+/// or re-rasterizing.
 #[derive(Default)]
 struct Slot {
+    key: Option<SlotKey>,
     layer: Option<Layer>,
     pixels: Option<(i32, i32, Pixmap)>,
+    alt_key: Option<SlotKey>,
+    alt_layer: Option<Layer>,
+    alt_pixels: Option<(i32, i32, Pixmap)>,
+}
+
+impl Slot {
+    fn swap_alt(&mut self) {
+        std::mem::swap(&mut self.key, &mut self.alt_key);
+        std::mem::swap(&mut self.layer, &mut self.alt_layer);
+        std::mem::swap(&mut self.pixels, &mut self.alt_pixels);
+    }
+}
+
+fn copy_scene_into(dst: &mut Scene, src: &Scene) {
+    if dst.performance != src.performance {
+        dst.performance.clone_from(&src.performance);
+    }
+    dst.values = src.values;
+    dst.midi = src.midi;
+    dst.power = src.power;
+    dst.overload = src.overload;
+    dst.opening = src.opening;
+    dst.detune_off = src.detune_off;
+    dst.voices_off = src.voices_off;
+    dst.osc3_control_off = src.osc3_control_off;
+    match (&mut dst.tip, &src.tip) {
+        (Some((dt, dx, dy)), Some((st, sx, sy))) => {
+            dt.clear();
+            dt.push_str(st);
+            *dx = *sx;
+            *dy = *sy;
+        }
+        _ => dst.tip.clone_from(&src.tip),
+    }
+    dst.learning = src.learning;
+    if dst.note != src.note {
+        dst.note.clone_from(&src.note);
+    }
+    if dst.menu != src.menu {
+        dst.menu.clone_from(&src.menu);
+    }
+    if dst.entry != src.entry {
+        dst.entry.clone_from(&src.entry);
+    }
+    match (&mut dst.tempo, &src.tempo) {
+        (Some(dt), Some(st)) => {
+            dt.clear();
+            dt.push_str(st);
+        }
+        _ => dst.tempo.clone_from(&src.tempo),
+    }
+    dst.tempo_keys = src.tempo_keys;
+    if dst.marks != src.marks {
+        dst.marks.clone_from(&src.marks);
+    }
+    dst.timed = src.timed;
+    dst.shape = src.shape;
+    dst.glide_long = src.glide_long;
+    dst.velocity_lit = src.velocity_lit;
 }
 
 /// The native strip needs a new wheel and velocity reading during a sweep.
@@ -321,6 +411,7 @@ pub struct Renderer {
     /// each put together again on its own (the CA-74's review: one rectangle round all of them
     /// put most of the panel together again for QUALITY's opening and a lamp at once).
     damages: Vec<[i32; 4]>,
+    rects_scratch: Vec<[i32; 4]>,
     skin: Skin,
     /// The worn skin's pictures, once it has been shown.
     pictures: Option<Pictures>,
@@ -505,6 +596,7 @@ impl Renderer {
             shown: None,
             damage: None,
             damages: Vec::new(),
+            rects_scratch: Vec::new(),
             skin,
             pictures: None,
             lights: Vec::new(),
@@ -1153,143 +1245,226 @@ impl Renderer {
         Some(part)
     }
 
-    /// The layers showing `scene`, in the order they are drawn.
-    fn layers(&self, scene: &Scene) -> Vec<Layer> {
-        let silent = feedback_silent(&scene.values);
+    /// Build the exact `Copy` key for control slot `i` so unchanged or toggled controls skip
+    /// layer allocation and rasterization.
+    fn control_slot_key(&self, i: usize, scene: &Scene, silent: bool) -> SlotKey {
+        let c = &self.arrangement.controls[i];
+        let v = scene.values[i];
+        let midi = match c.kind {
+            Kind::Wheel { detent: true, .. } => scene.midi.0,
+            Kind::Wheel { .. } => scene.midi.1,
+            _ => 0.0,
+        };
+        let dimmed = (silent && c.param == "feedback")
+            || (scene.detune_off && c.param == "double")
+            || (scene.voices_off && c.param == "voices")
+            || (scene.osc3_control_off && c.param == "osc3_control");
+        let (continuous, shape_at, way) =
+            if let Some(n) = MOD_KEYS.iter().position(|k| *k == c.param) {
+                (scene.shape[n].continuous, 0.0, scene.shape[n].way)
+            } else if let Some(n) = WAVEFORMS.iter().position(|w| *w == c.param) {
+                (
+                    scene.shape[n].continuous,
+                    scene.shape[n].at,
+                    art::ModWay::default(),
+                )
+            } else {
+                (false, 0.0, art::ModWay::default())
+            };
+        let (timed_inert, timed_div) = if c.kind == Kind::Key && !MOD_KEYS.contains(&c.param) {
+            let n = usize::from(c.param == TIMED_KEYS[1]);
+            (scene.timed[n].inert, scene.timed[n].division)
+        } else {
+            (false, 0)
+        };
+        SlotKey::Control {
+            val: v.to_bits(),
+            midi: midi.to_bits(),
+            dimmed,
+            continuous,
+            shape_at: shape_at.to_bits(),
+            way,
+            timed_inert,
+            timed_div,
+        }
+    }
+
+    fn control_layer(&self, i: usize, scene: &Scene, silent: bool) -> Layer {
         let worn = self.skin == Skin::Worn;
         let control = if worn {
             art::control_worn
         } else {
             art::control
         };
-        let a = &self.arrangement;
-        let mut out: Vec<Layer> = a
-            .controls
-            .iter()
-            .zip(scene.values)
-            .map(|(c, v)| {
-                // (The drawers and the LFO page draw their own: `Renderer::paint_control`.)
-                let on_orrery = self.movement.is_some()
-                    && c.place == crate::controls::Place::Panel
-                    && c.kind != Kind::Key
-                    && !matches!(c.param, "filter_mode" | "filter_poles");
-                let on_face = self.studio.is_some() && c.place == crate::controls::Place::Panel;
-                if c.place.drawn_apart() || on_orrery || on_face {
-                    return Layer::default();
-                }
-                let midi = match c.kind {
-                    Kind::Wheel { detent: true, .. } => scene.midi.0,
-                    Kind::Wheel { .. } => scene.midi.1,
-                    _ => 0.0,
+        let c = &self.arrangement.controls[i];
+        let v = scene.values[i];
+        // (The drawers and the LFO page draw their own: `Renderer::paint_control`.)
+        let on_orrery = self.movement.is_some()
+            && c.place == crate::controls::Place::Panel
+            && c.kind != Kind::Key
+            && !matches!(c.param, "filter_mode" | "filter_poles");
+        let on_face = self.studio.is_some() && c.place == crate::controls::Place::Panel;
+        if c.place.drawn_apart() || on_orrery || on_face {
+            return Layer::default();
+        }
+        let midi = match c.kind {
+            Kind::Wheel { detent: true, .. } => scene.midi.0,
+            Kind::Wheel { .. } => scene.midi.1,
+            _ => 0.0,
+        };
+        // An oscillator's MOD key, on the panel while its waveform is CONTINUOUS, in its
+        // way's colour (R-CONTINUOUS-WAVE).
+        if let Some(n) = MOD_KEYS.iter().position(|k| *k == c.param) {
+            return art::key(
+                c,
+                art::Keyed {
+                    on: v >= 0.5,
+                    word: Some("MOD"),
+                    hidden: !scene.shape[n].continuous,
+                    way: scene.shape[n].way,
+                    ..art::Keyed::default()
+                },
+                self.layout.lettering(),
+                self.layout.times(),
+                worn,
+            );
+        }
+        // An oscillator's TIMED key, its sign its division's (R-OSC-TIMED).
+        if c.kind == Kind::Key {
+            let n = usize::from(c.param == TIMED_KEYS[1]);
+            let t = scene.timed[n];
+            return art::key(
+                c,
+                art::Keyed {
+                    on: v >= 0.5,
+                    inert: t.inert,
+                    division: t.division,
+                    hidden: t.inert,
+                    ..art::Keyed::default()
+                },
+                self.layout.lettering(),
+                self.layout.times(),
+                worn,
+            );
+        }
+        // A WAVEFORM switch CONTINUOUS: turned where its shape is (R-CONTINUOUS-WAVE).
+        if let Some(n) = WAVEFORMS.iter().position(|w| *w == c.param)
+            && scene.shape[n].continuous
+        {
+            return art::selector_turned(c, art::shape_angle(scene.shape[n].at), worn);
+        }
+        let mut layer = control(c, v, midi);
+        // A pack's rocker drawn in its two states: its picture on or off, neither
+        // mirrored, no paddle lit or shadowed by the plug-in.
+        if worn
+            && let Some(sp) = layer.sprites.first_mut()
+            && let Some(slot) = crate::skin::on_slot(sp.part)
+            && self.look.pictures.contains_key(slot)
+        {
+            if v >= 0.5 {
+                sp.part = match sp.part {
+                    Part::RockerBlue => Part::RockerBlueOn,
+                    Part::RockerOrange => Part::RockerOrangeOn,
+                    _ => Part::RockerIvoryOn,
                 };
-                // An oscillator's MOD key, on the panel while its waveform is CONTINUOUS, in its
-                // way's colour (R-CONTINUOUS-WAVE).
-                if let Some(n) = MOD_KEYS.iter().position(|k| *k == c.param) {
-                    return art::key(
-                        c,
-                        art::Keyed {
-                            on: v >= 0.5,
-                            word: Some("MOD"),
-                            hidden: !scene.shape[n].continuous,
-                            way: scene.shape[n].way,
-                            ..art::Keyed::default()
-                        },
-                        self.layout.lettering(),
-                        self.layout.times(),
-                        worn,
-                    );
-                }
-                // An oscillator's TIMED key, its sign its division's (R-OSC-TIMED).
-                if c.kind == Kind::Key {
-                    let n = usize::from(c.param == TIMED_KEYS[1]);
-                    let t = scene.timed[n];
-                    return art::key(
-                        c,
-                        art::Keyed {
-                            on: v >= 0.5,
-                            inert: t.inert,
-                            division: t.division,
-                            hidden: t.inert,
-                            ..art::Keyed::default()
-                        },
-                        self.layout.lettering(),
-                        self.layout.times(),
-                        worn,
-                    );
-                }
-                // A WAVEFORM switch CONTINUOUS: turned where its shape is (R-CONTINUOUS-WAVE).
-                if let Some(n) = WAVEFORMS.iter().position(|w| *w == c.param)
-                    && scene.shape[n].continuous
-                {
-                    return art::selector_turned(c, art::shape_angle(scene.shape[n].at), worn);
-                }
-                let mut layer = control(c, v, midi);
-                // A pack's rocker drawn in its two states: its picture on or off, neither
-                // mirrored, no paddle lit or shadowed by the plug-in.
-                if worn
-                    && let Some(sp) = layer.sprites.first_mut()
-                    && let Some(slot) = crate::skin::on_slot(sp.part)
-                    && self.look.pictures.contains_key(slot)
-                {
-                    if v >= 0.5 {
-                        sp.part = match sp.part {
-                            Part::RockerBlue => Part::RockerBlueOn,
-                            Part::RockerOrange => Part::RockerOrangeOn,
-                            _ => Part::RockerIvoryOn,
-                        };
-                    }
-                    sp.flip = (false, false);
-                    layer.paddle = None;
-                    layer.body = String::new();
-                }
-                // FEEDBACK while EXTERNAL INPUT is closed: dimmed as the parts with no
-                // parameter are, still operable; DETUNE in SCATTER, VOICES where it does
-                // nothing and OSC. 3 CONTROL while oscillator 3 is timed: dimmed so, and not
-                // operable (the editor's `operable`).
-                if (silent && c.param == "feedback")
-                    || (scene.detune_off && c.param == "double")
-                    || (scene.voices_off && c.param == "voices")
-                    || (scene.osc3_control_off && c.param == "osc3_control")
-                {
-                    if worn {
-                        // (A picture is not dimmed: the knob is shaded, a rocker over the
-                        // whole of its picture.)
-                        let n = crate::svg::N;
-                        layer.over.push_str(&match c.kind {
-                            Kind::Rocker { w, h, .. } => format!(
-                                "<rect x='{}' y='{}' width='{}' height='{}' rx='4' fill='#000' fill-opacity='0.5'/>",
-                                n(-w / 2.0 - 2.0),
-                                n(-h / 2.0 - 2.0),
-                                n(w + 4.0),
-                                n(h + 4.0)
-                            ),
-                            _ => format!(
-                                "<circle r='{}' fill='#000' fill-opacity='0.5'/>",
-                                n(art::STD.skirt + 1.0)
-                            ),
-                        });
-                    } else {
-                        layer.body = format!("<g opacity='0.5'>{}</g>", layer.body);
-                    }
-                }
-                layer
-            })
+            }
+            sp.flip = (false, false);
+            layer.paddle = None;
+            layer.body = String::new();
+        }
+        // FEEDBACK while EXTERNAL INPUT is closed: dimmed as the parts with no
+        // parameter are, still operable; DETUNE in SCATTER, VOICES where it does
+        // nothing and OSC. 3 CONTROL while oscillator 3 is timed: dimmed so, and not
+        // operable (the editor's `operable`).
+        if (silent && c.param == "feedback")
+            || (scene.detune_off && c.param == "double")
+            || (scene.voices_off && c.param == "voices")
+            || (scene.osc3_control_off && c.param == "osc3_control")
+        {
+            if worn {
+                // (A picture is not dimmed: the knob is shaded, a rocker over the
+                // whole of its picture.)
+                let n = crate::svg::N;
+                layer.over.push_str(&match c.kind {
+                    Kind::Rocker { w, h, .. } => format!(
+                        "<rect x='{}' y='{}' width='{}' height='{}' rx='4' fill='#000' fill-opacity='0.5'/>",
+                        n(-w / 2.0 - 2.0),
+                        n(-h / 2.0 - 2.0),
+                        n(w + 4.0),
+                        n(h + 4.0)
+                    ),
+                    _ => format!(
+                        "<circle r='{}' fill='#000' fill-opacity='0.5'/>",
+                        n(art::STD.skirt + 1.0)
+                    ),
+                });
+            } else {
+                layer.body = format!("<g opacity='0.5'>{}</g>", layer.body);
+            }
+        }
+        layer
+    }
+
+    fn mod_orb_layer(&self, n: usize, scene: &Scene) -> Layer {
+        let shape = scene.shape[n];
+        match (
+            shape
+                .orb
+                .filter(|_| shape.continuous && self.studio.is_none()),
+            self.arrangement
+                .controls
+                .iter()
+                .find(|c| c.param == WAVEFORMS[n]),
+        ) {
+            (Some(at), Some(c)) => art::shape_orb(c, at, shape.way),
+            _ => Layer::default(),
+        }
+    }
+
+    fn floating_layers(&self, scene: &Scene) -> Vec<Layer> {
+        let a = &self.arrangement;
+        let mut out = Vec::new();
+        // The MIDI map mode's marks (R-MIDI-MAP), floating, under the ring, a tip, a note, a menu.
+        if !scene.marks.is_empty() {
+            let small = self.text_size() * learn::MARK_TEXT;
+            out.extend(
+                scene
+                    .marks
+                    .iter()
+                    .map(|m| learn::map_mark(&self.fonts, m, small)),
+            );
+        }
+        if let Some(c) = scene.learning.and_then(|i| a.controls.get(i)) {
+            out.push(learn::ring(c));
+        }
+        if let Some((t, x, y)) = &scene.tip {
+            out.push(art::tip(&self.fonts, *x, *y, t, self.text_size()));
+        }
+        if let Some(n) = &scene.note {
+            out.push(learn::note(&self.fonts, n));
+        }
+        if let Some(m) = &scene.menu {
+            out.push(learn::menu(&self.fonts, m));
+        }
+        if let Some(entry) = &scene.entry {
+            out.push(entry.layer());
+        }
+        out
+    }
+
+    /// The layers showing `scene`, in the order they are drawn.
+    fn layers(&self, scene: &Scene) -> Vec<Layer> {
+        let silent = feedback_silent(&scene.values);
+        let worn = self.skin == Skin::Worn;
+        let a = &self.arrangement;
+        let n_controls = a.controls.len().min(scene.values.len());
+        let mut out: Vec<Layer> = (0..n_controls)
+            .map(|i| self.control_layer(i, scene, silent))
             .collect();
         // MOD's orbs, where each CONTINUOUS shape is now (decisions.md R-CONTINUOUS-WAVE): over
         // the switches, one a layer, there or not.
-        for (n, wave) in WAVEFORMS.iter().enumerate() {
-            let shape = scene.shape[n];
-            out.push(
-                match (
-                    shape
-                        .orb
-                        .filter(|_| shape.continuous && self.studio.is_none()),
-                    a.controls.iter().find(|c| c.param == *wave),
-                ) {
-                    (Some(at), Some(c)) => art::shape_orb(c, at, shape.way),
-                    _ => Layer::default(),
-                },
-            );
+        for n in 0..WAVEFORMS.len() {
+            out.push(self.mod_orb_layer(n, scene));
         }
         // The fixtures, each drawn about the official layout's place and moved to this one's.
         let at = |(x, y): (f64, f64)| (art::COL + x, art::TOP + y);
@@ -1364,29 +1539,7 @@ impl Renderer {
             scene.velocity_lit,
             crate::strip::velocity::colour(&self.look.colours),
         ));
-        // The MIDI map mode's marks (R-MIDI-MAP), floating, under the ring, a tip, a note, a menu.
-        let small = self.text_size() * learn::MARK_TEXT;
-        out.extend(
-            scene
-                .marks
-                .iter()
-                .map(|m| learn::map_mark(&self.fonts, m, small)),
-        );
-        if let Some(c) = scene.learning.and_then(|i| a.controls.get(i)) {
-            out.push(learn::ring(c));
-        }
-        if let Some((t, x, y)) = &scene.tip {
-            out.push(art::tip(&self.fonts, *x, *y, t, self.text_size()));
-        }
-        if let Some(n) = &scene.note {
-            out.push(learn::note(&self.fonts, n));
-        }
-        if let Some(m) = &scene.menu {
-            out.push(learn::menu(&self.fonts, m));
-        }
-        if let Some(entry) = &scene.entry {
-            out.push(entry.layer());
-        }
+        out.extend(self.floating_layers(scene));
         out
     }
 
@@ -1424,6 +1577,15 @@ impl Renderer {
     /// A layer's pixels, aligned to the frame's: their place and their image (its body, its
     /// pictures turned in place, then what goes over them).
     fn render_layer(&mut self, layer: &Layer) -> Option<(i32, i32, Pixmap)> {
+        self.render_layer_into(layer, None)
+    }
+
+    /// Same as [`Renderer::render_layer`], reusing `reuse` in-place when its pixel dimensions match.
+    fn render_layer_into(
+        &mut self,
+        layer: &Layer,
+        reuse: Option<Pixmap>,
+    ) -> Option<(i32, i32, Pixmap)> {
         let (ox, oy) = layer.origin;
         let b = layer.bounds;
         let s = self.scale;
@@ -1431,14 +1593,20 @@ impl Renderer {
         let (x1, y1) = (((ox + b[2]) * s).ceil(), ((oy + b[3]) * s).ceil());
         let (w, h) = ((x1 - x0).max(1.0) as u32, (y1 - y0).max(1.0) as u32);
         let view = [x0 / s, y0 / s, f64::from(w) / s, f64::from(h) / s];
-        let body = format!(
-            "<g transform='translate({} {})'>{}</g>",
-            crate::svg::N(ox),
-            crate::svg::N(oy),
-            layer.body
-        );
-        let mut pixmap = Pixmap::new(w, h)?;
+        let mut pixmap = match reuse {
+            Some(mut p) if p.width() == w && p.height() == h => {
+                p.data_mut().fill(0);
+                p
+            }
+            _ => Pixmap::new(w, h)?,
+        };
         if !layer.body.is_empty() {
+            let body = format!(
+                "<g transform='translate({} {})'>{}</g>",
+                crate::svg::N(ox),
+                crate::svg::N(oy),
+                layer.body
+            );
             let doc = art::document(view, w, h, &body);
             let tree = usvg::Tree::from_str(&doc, &self.options).ok()?;
             resvg::render(&tree, Transform::identity(), &mut pixmap.as_mut());
@@ -1677,6 +1845,87 @@ impl Renderer {
         self.render_at(scene, Default::default(), std::time::Instant::now())
     }
 
+    fn push_slot_rect(rects: &mut Vec<[i32; 4]>, pixels: &Option<(i32, i32, Pixmap)>) {
+        if let Some((x, y, p)) = pixels {
+            rects.push([*x, *y, x + p.width() as i32, y + p.height() as i32]);
+        }
+    }
+
+    fn apply_slot_layer(&mut self, i: usize, key: Option<SlotKey>, layer: Layer) -> bool {
+        if self.slots[i].layer.as_ref() == Some(&layer) {
+            self.slots[i].key = key;
+            return false;
+        }
+        Self::push_slot_rect(&mut self.rects_scratch, &self.slots[i].pixels);
+        if self.slots[i].alt_layer.as_ref() == Some(&layer) {
+            self.slots[i].swap_alt();
+            self.slots[i].key = key;
+            Self::push_slot_rect(&mut self.rects_scratch, &self.slots[i].pixels);
+            return true;
+        }
+        let reuse = self.slots[i].alt_pixels.take().map(|(_, _, p)| p);
+        let rendered = self.render_layer_into(&layer, reuse);
+        let slot = &mut self.slots[i];
+        slot.alt_key = slot.key.take();
+        slot.alt_layer = slot.layer.take();
+        slot.alt_pixels = slot.pixels.take();
+        slot.key = key;
+        slot.layer = Some(layer);
+        slot.pixels = rendered;
+        Self::push_slot_rect(&mut self.rects_scratch, &slot.pixels);
+        true
+    }
+
+    fn update_keyed_slot(
+        &mut self,
+        i: usize,
+        key: SlotKey,
+        build: impl FnOnce(&Self) -> Layer,
+    ) -> bool {
+        if self.slots[i].key == Some(key) {
+            return false;
+        }
+        if self.slots[i].alt_key == Some(key) {
+            Self::push_slot_rect(&mut self.rects_scratch, &self.slots[i].pixels);
+            self.slots[i].swap_alt();
+            Self::push_slot_rect(&mut self.rects_scratch, &self.slots[i].pixels);
+            return true;
+        }
+        let layer = build(self);
+        self.apply_slot_layer(i, Some(key), layer)
+    }
+
+    fn set_fixed_slot_keys(&mut self, scene: &Scene) {
+        let silent = feedback_silent(&scene.values);
+        let n_controls = self.arrangement.controls.len().min(scene.values.len());
+        if self.slots.len() < n_controls + FIXED {
+            return;
+        }
+        for i in 0..n_controls {
+            self.slots[i].key = Some(self.control_slot_key(i, scene, silent));
+        }
+        for n in 0..WAVEFORMS.len() {
+            let shape = scene.shape[n];
+            self.slots[n_controls + n].key = Some(SlotKey::ModOrb {
+                continuous: shape.continuous,
+                orb: shape.orb.map(f64::to_bits),
+                way: shape.way,
+            });
+        }
+        let base = n_controls + WAVEFORMS.len();
+        self.slots[base].key = Some(SlotKey::Power(scene.power));
+        self.slots[base + 1].key = Some(SlotKey::Lamp(scene.power));
+        self.slots[base + 2].key = Some(SlotKey::Overload(scene.overload.to_bits()));
+        self.slots[base + 3].key = Some(SlotKey::Opening(scene.opening));
+        self.slots[base + 4].key = Some(SlotKey::Opening(scene.opening));
+        self.slots[base + 5].key = Some(SlotKey::Plate);
+        // base + 6 is tempo (compared via prev.tempo)
+        for k in 0..art::TempoKey::ALL.len() {
+            self.slots[base + 7 + k].key = Some(SlotKey::TempoKeys(scene.tempo_keys));
+        }
+        self.slots[base + 10].key = Some(SlotKey::Velocity(scene.velocity_lit));
+    }
+
     /// Supply the editor's monotonic clock or a deterministic capture time.
     pub fn render_at(
         &mut self,
@@ -1686,14 +1935,15 @@ impl Renderer {
     ) -> bool {
         self.damage = None;
         self.damages.clear();
-        let mut rects = self
-            .movement
-            .as_mut()
-            .map_or_else(Vec::new, |m| m.draw(scene, input, now));
-        if let Some(m) = &mut self.studio {
-            rects = m.draw(scene, input, now);
+        self.rects_scratch.clear();
+        if let Some(m) = &mut self.movement {
+            self.rects_scratch.extend(m.draw(scene, input, now));
         }
-        if rects.is_empty()
+        if let Some(m) = &mut self.studio {
+            self.rects_scratch.clear();
+            self.rects_scratch.extend(m.draw(scene, input, now));
+        }
+        if self.rects_scratch.is_empty()
             && self.shown.as_ref() == Some(scene)
             && self.orrery_input.mode == input.mode
         {
@@ -1704,7 +1954,6 @@ impl Renderer {
         let dials_were = self.shown.as_ref().map(Scene::timed_dials);
         let arcs_were = self.shown.as_ref().map(Scene::arcs);
         let glide_was = self.shown.as_ref().map(|s| s.glide_long);
-        self.shown = Some(scene.clone());
         let dials = scene.timed_dials();
         if self.movement.is_none()
             && self.studio.is_none()
@@ -1742,60 +1991,259 @@ impl Renderer {
                 )
             });
         }
-        let layers = self.layers(scene);
-        let mut changed = !rects.is_empty() || self.slots.len() != layers.len();
+        let mut changed = !self.rects_scratch.is_empty();
         // Where the layers changed, as they were and as they are; and a dial's print that
         // changed.
         if glide_was.is_some_and(|on| on != scene.glide_long) {
-            rects.push(self.glide_rect);
+            self.rects_scratch.push(self.glide_rect);
             changed = true;
         }
         for n in 0..2 {
             if dials_were.is_some_and(|d| d[n] != dials[n]) {
-                rects.push(self.timed_rects[n]);
+                self.rects_scratch.push(self.timed_rects[n]);
                 changed = true;
             }
         }
         for n in 0..3 {
             if arcs_were.is_some_and(|a| a[n] != arcs[n]) {
-                rects.push(self.arc_rects[n]);
+                self.rects_scratch.push(self.arc_rects[n]);
                 changed = true;
             }
         }
-        let mut add = |pixels: &Option<(i32, i32, Pixmap)>| {
-            if let Some((x, y, p)) = pixels {
-                rects.push([*x, *y, x + p.width() as i32, y + p.height() as i32]);
+        let n_controls = self.arrangement.controls.len().min(scene.values.len());
+        let fixed = n_controls + FIXED;
+        let can_incremental = self.movement.is_none()
+            && self.studio.is_none()
+            && self.look.instrument().is_none()
+            && self.strip_frames.is_empty();
+        if !first && can_incremental && self.slots.len() >= fixed {
+            let tempo_changed = self.shown.as_ref().is_none_or(|p| p.tempo != scene.tempo);
+            let floating_changed = self.shown.as_ref().is_none_or(|p| {
+                p.marks != scene.marks
+                    || p.learning != scene.learning
+                    || p.tip != scene.tip
+                    || p.note != scene.note
+                    || p.menu != scene.menu
+                    || p.entry != scene.entry
+            });
+            let silent = feedback_silent(&scene.values);
+            for i in 0..n_controls {
+                let key = self.control_slot_key(i, scene, silent);
+                if self.update_keyed_slot(i, key, |r| r.control_layer(i, scene, silent)) {
+                    changed = true;
+                }
             }
-        };
-        for slot in self.slots.iter().skip(layers.len()) {
-            add(&slot.pixels);
-        }
-        self.slots.resize_with(layers.len(), Slot::default);
-        for (i, layer) in layers.into_iter().enumerate() {
-            if self.slots[i].layer.as_ref() == Some(&layer) {
-                continue;
+            for n in 0..WAVEFORMS.len() {
+                let shape = scene.shape[n];
+                let key = SlotKey::ModOrb {
+                    continuous: shape.continuous,
+                    orb: shape.orb.map(f64::to_bits),
+                    way: shape.way,
+                };
+                if self.update_keyed_slot(n_controls + n, key, |r| r.mod_orb_layer(n, scene)) {
+                    changed = true;
+                }
             }
-            add(&self.slots[i].pixels);
-            self.slots[i].pixels =
-                if let Some(cached) = self.strip_frames.iter().find(|c| c.index == i) {
+            let base = n_controls + WAVEFORMS.len();
+            let worn = self.skin == Skin::Worn;
+            let at = |(x, y): (f64, f64)| (art::COL + x, art::TOP + y);
+            let moved = |mut l: Layer, to: (f64, f64)| {
+                l.origin = to;
+                l
+            };
+            if self.update_keyed_slot(base, SlotKey::Power(scene.power), |r| {
+                let l = if worn {
+                    art::power_worn(scene.power)
+                } else {
+                    art::power(scene.power)
+                };
+                moved(l, at(r.arrangement.power))
+            }) {
+                changed = true;
+            }
+            if self.update_keyed_slot(base + 1, SlotKey::Lamp(scene.power), |r| {
+                let l = if worn {
+                    art::lamp_worn(scene.power)
+                } else {
+                    art::lamp(scene.power)
+                };
+                moved(l, at(r.arrangement.lamp))
+            }) {
+                changed = true;
+            }
+            if self.update_keyed_slot(base + 2, SlotKey::Overload(scene.overload.to_bits()), |r| {
+                let l = if worn {
+                    art::overload_worn(scene.overload)
+                } else {
+                    art::overload(scene.overload)
+                };
+                moved(l, at(r.arrangement.overload))
+            }) {
+                changed = true;
+            }
+            let open_key = SlotKey::Opening(scene.opening);
+            if self.slots[base + 3].key != Some(open_key)
+                || self.slots[base + 4].key != Some(open_key)
+            {
+                if self.slots[base + 3].alt_key == Some(open_key)
+                    && self.slots[base + 4].alt_key == Some(open_key)
+                {
+                    for idx in [base + 3, base + 4] {
+                        Self::push_slot_rect(&mut self.rects_scratch, &self.slots[idx].pixels);
+                        self.slots[idx].swap_alt();
+                        Self::push_slot_rect(&mut self.rects_scratch, &self.slots[idx].pixels);
+                    }
+                    changed = true;
+                } else {
+                    let u_at = self.arrangement.ultra_at();
+                    let [l0, l1] = if worn {
+                        let [a0, a1] = crate::ultra::ultra_worn(&scene.opening);
+                        [moved(a0, u_at), moved(a1, u_at)]
+                    } else {
+                        [
+                            moved(crate::ultra::ultra(&scene.opening), u_at),
+                            Layer::default(),
+                        ]
+                    };
+                    if self.apply_slot_layer(base + 3, Some(open_key), l0) {
+                        changed = true;
+                    }
+                    if self.apply_slot_layer(base + 4, Some(open_key), l1) {
+                        changed = true;
+                    }
+                }
+            }
+            // base + 5 is Plate (invariant after initial render).
+            if tempo_changed {
+                let layer = scene
+                    .tempo
+                    .as_deref()
+                    .map(|t| art::tempo_screen(t, &self.arrangement))
+                    .unwrap_or_default();
+                if self.apply_slot_layer(base + 6, None, layer) {
+                    changed = true;
+                }
+            }
+            let tk_key = SlotKey::TempoKeys(scene.tempo_keys);
+            if (0..3).any(|k| self.slots[base + 7 + k].key != Some(tk_key)) {
+                if (0..3).all(|k| self.slots[base + 7 + k].alt_key == Some(tk_key)) {
+                    for k in 0..3 {
+                        let idx = base + 7 + k;
+                        Self::push_slot_rect(&mut self.rects_scratch, &self.slots[idx].pixels);
+                        self.slots[idx].swap_alt();
+                        Self::push_slot_rect(&mut self.rects_scratch, &self.slots[idx].pixels);
+                    }
+                    changed = true;
+                } else {
+                    let print = self.look.colours.key_print.map_or_else(
+                        || crate::strip::KEY_PRINT.to_owned(),
+                        |(r, g, b)| format!("#{r:02x}{g:02x}{b:02x}"),
+                    );
+                    for (k_i, k) in art::TempoKey::ALL.into_iter().enumerate() {
+                        let layer = scene
+                            .tempo_keys
+                            .map(|t| {
+                                let lit = match k {
+                                    art::TempoKey::Typing => t.typing,
+                                    art::TempoKey::Panic => t.panic,
+                                    art::TempoKey::Midi => t.midi,
+                                };
+                                art::tempo_key(
+                                    &self.arrangement,
+                                    k,
+                                    lit,
+                                    t.hover == Some(k),
+                                    &print,
+                                )
+                            })
+                            .unwrap_or_default();
+                        if self.apply_slot_layer(base + 7 + k_i, Some(tk_key), layer) {
+                            changed = true;
+                        }
+                    }
+                }
+            }
+            if self.update_keyed_slot(base + 10, SlotKey::Velocity(scene.velocity_lit), |r| {
+                crate::strip::velocity::meter(
+                    scene.velocity_lit,
+                    crate::strip::velocity::colour(&r.look.colours),
+                )
+            }) {
+                changed = true;
+            }
+            if floating_changed {
+                let floating = self.floating_layers(scene);
+                let new_len = fixed + floating.len();
+                if self.slots.len() != new_len {
+                    changed = true;
+                }
+                for i in new_len..self.slots.len() {
+                    Self::push_slot_rect(&mut self.rects_scratch, &self.slots[i].pixels);
+                }
+                self.slots.resize_with(new_len, Slot::default);
+                for (offset, layer) in floating.into_iter().enumerate() {
+                    if self.apply_slot_layer(fixed + offset, None, layer) {
+                        changed = true;
+                    }
+                }
+            }
+        } else {
+            let layers = self.layers(scene);
+            if self.slots.len() != layers.len() {
+                changed = true;
+            }
+            for i in layers.len()..self.slots.len() {
+                Self::push_slot_rect(&mut self.rects_scratch, &self.slots[i].pixels);
+            }
+            self.slots.resize_with(layers.len(), Slot::default);
+            for (i, layer) in layers.into_iter().enumerate() {
+                if self.slots[i].layer.as_ref() == Some(&layer) {
+                    continue;
+                }
+                Self::push_slot_rect(&mut self.rects_scratch, &self.slots[i].pixels);
+                let rendered = if let Some(cached) = self.strip_frames.iter().find(|c| c.index == i)
+                {
                     Some(cached.sample(scene))
                 } else {
-                    self.render_layer(&layer)
+                    let reuse = self.slots[i].alt_pixels.take().map(|(_, _, p)| p);
+                    self.render_layer_into(&layer, reuse)
                 };
-            add(&self.slots[i].pixels);
-            self.slots[i].layer = Some(layer);
-            changed = true;
+                let slot = &mut self.slots[i];
+                slot.alt_key = slot.key.take();
+                slot.alt_layer = slot.layer.take();
+                slot.alt_pixels = slot.pixels.take();
+                slot.pixels = rendered;
+                slot.layer = Some(layer);
+                Self::push_slot_rect(&mut self.rects_scratch, &slot.pixels);
+                changed = true;
+            }
+            if can_incremental {
+                self.set_fixed_slot_keys(scene);
+            }
         }
-        self.damages = if first {
-            vec![[0, 0, self.frame.width() as i32, self.frame.height() as i32]]
-        } else if self.studio.is_some() {
-            merged_parts(rects)
+        if let Some(shown) = &mut self.shown {
+            copy_scene_into(shown, scene);
         } else {
-            merged(rects)
-        };
+            self.shown = Some(scene.clone());
+        }
+        if first {
+            self.damages
+                .push([0, 0, self.frame.width() as i32, self.frame.height() as i32]);
+        } else {
+            merged_parts_in_place(&mut self.rects_scratch);
+            if self.studio.is_none()
+                && self.rects_scratch.len() > MOST_PLACES
+                && let Some(u) = self.rects_scratch.iter().copied().reduce(union)
+            {
+                self.rects_scratch.clear();
+                self.rects_scratch.push(u);
+            }
+            self.damages.extend_from_slice(&self.rects_scratch);
+        }
         self.damage = self.damages.iter().copied().reduce(union);
         if changed {
-            for d in self.damages.clone() {
+            for i in 0..self.damages.len() {
+                let d = self.damages[i];
                 self.recompose(d);
             }
         }
@@ -1816,8 +2264,8 @@ impl Renderer {
         if x1 <= x0 || y1 <= y0 {
             return;
         }
+        let clip = [x0, y0, x1, y1];
         if self.movement.is_some() || self.studio.is_some() {
-            let clip = [x0, y0, x1, y1];
             if let Some(m) = &self.studio {
                 m.restore(&mut self.frame, &self.background, clip);
             }
@@ -1832,21 +2280,21 @@ impl Renderer {
             }
             return;
         }
-        let whole = [x0, y0, x1, y1] == [0, 0, fw, fh];
-        let mut patch = if whole {
-            self.background.clone()
+        let whole = clip == [0, 0, fw, fh];
+        if whole {
+            self.frame
+                .data_mut()
+                .copy_from_slice(self.background.data());
         } else {
-            let Some(mut p) = Pixmap::new((x1 - x0) as u32, (y1 - y0) as u32) else {
-                return;
-            };
             let n = (x1 - x0) as usize * 4;
+            let stride = fw as usize * 4;
+            let bg = self.background.data();
+            let dst = self.frame.data_mut();
             for y in y0..y1 {
-                let from = (y as usize * fw as usize + x0 as usize) * 4;
-                let to = (y - y0) as usize * n;
-                p.data_mut()[to..to + n].copy_from_slice(&self.background.data()[from..from + n]);
+                let off = y as usize * stride + x0 as usize * 4;
+                dst[off..off + n].copy_from_slice(&bg[off..off + n]);
             }
-            p
-        };
+        }
         // A FREQUENCY dial timed: its print from the background drawn so (R-OSC-TIMED); a
         // WAVEFORM switch CONTINUOUS: its place printed with its arc (R-CONTINUOUS-WAVE).
         if let Some(scene) = &self.shown {
@@ -1871,20 +2319,19 @@ impl Renderer {
                 .iter()
                 .filter(|_| scene.glide_long)
                 .map(|p| (p, self.glide_rect));
+            let fw_u = fw as usize;
+            let dst = self.frame.data_mut();
             for (part, r) in timed.chain(arced).chain(glide) {
                 let [a0, b0, a1, b1] = [r[0].max(x0), r[1].max(y0), r[2].min(x1), r[3].min(y1)];
                 if a1 <= a0 || b1 <= b0 {
                     continue;
                 }
-                let (pw, tw, n4) = (
-                    patch.width() as usize,
-                    part.width() as usize,
-                    (a1 - a0) as usize * 4,
-                );
+                let (tw, n4) = (part.width() as usize, (a1 - a0) as usize * 4);
+                let src = part.data();
                 for y in b0..b1 {
                     let from = ((y - r[1]) as usize * tw + (a0 - r[0]) as usize) * 4;
-                    let to = ((y - y0) as usize * pw + (a0 - x0) as usize) * 4;
-                    patch.data_mut()[to..to + n4].copy_from_slice(&part.data()[from..from + n4]);
+                    let to = (y as usize * fw_u + a0 as usize) * 4;
+                    dst[to..to + n4].copy_from_slice(&src[from..from + n4]);
                 }
             }
         }
@@ -1892,19 +2339,9 @@ impl Renderer {
             if let Some((x, y, p)) = &slot.pixels {
                 let (r, b) = (x + p.width() as i32, y + p.height() as i32);
                 if *x < x1 && r > x0 && *y < y1 && b > y0 {
-                    put(&mut patch, p, (x - x0, y - y0), 1.0);
+                    put_clipped(&mut self.frame, p, (*x, *y), clip, 1.0);
                 }
             }
-        }
-        if whole {
-            self.frame = patch;
-            return;
-        }
-        let n = (x1 - x0) as usize * 4;
-        for y in y0..y1 {
-            let to = (y as usize * fw as usize + x0 as usize) * 4;
-            let from = (y - y0) as usize * n;
-            self.frame.data_mut()[to..to + n].copy_from_slice(&patch.data()[from..from + n]);
         }
     }
 
@@ -1965,10 +2402,14 @@ const MOST_PLACES: usize = 8;
 
 /// Places changed, those that overlap or come within [`NEAR`] of each other merged (again until
 /// none do), at most [`MOST_PLACES`] of them.
-fn merged(rects: Vec<[i32; 4]>) -> Vec<[i32; 4]> {
-    let mut rects = merged_parts(rects);
-    if rects.len() > MOST_PLACES {
-        rects = rects.into_iter().reduce(union).into_iter().collect();
+#[cfg(test)]
+fn merged(mut rects: Vec<[i32; 4]>) -> Vec<[i32; 4]> {
+    merged_parts_in_place(&mut rects);
+    if rects.len() > MOST_PLACES
+        && let Some(u) = rects.iter().copied().reduce(union)
+    {
+        rects.clear();
+        rects.push(u);
     }
     rects
 }
@@ -1976,6 +2417,11 @@ fn merged(rects: Vec<[i32; 4]>) -> Vec<[i32; 4]> {
 /// Independent mechanisms can change in many small places across the face.
 /// Keep those spans separate to avoid repainting the whole instrument.
 pub(crate) fn merged_parts(mut rects: Vec<[i32; 4]>) -> Vec<[i32; 4]> {
+    merged_parts_in_place(&mut rects);
+    rects
+}
+
+fn merged_parts_in_place(rects: &mut Vec<[i32; 4]>) {
     let near = |a: [i32; 4], b: [i32; 4]| {
         a[0] - NEAR < b[2] && b[0] - NEAR < a[2] && a[1] - NEAR < b[3] && b[1] - NEAR < a[3]
     };
@@ -1991,7 +2437,6 @@ pub(crate) fn merged_parts(mut rects: Vec<[i32; 4]>) -> Vec<[i32; 4]> {
         }
         break;
     }
-    rects
 }
 
 /// The layers drawn after the controls whatever the scene: MOD's three orbs (each empty while
@@ -2006,6 +2451,7 @@ const BANDS: usize = 8;
 #[cfg(test)]
 thread_local! {
     /// The bands a test has [`in_bands`] draw, instead of a band a processor.
+    #[allow(clippy::missing_const_for_thread_local)]
     static TEST_BANDS: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) };
 }
 
@@ -2254,6 +2700,12 @@ fn light_paddle(frame: &mut Pixmap, at: (f64, f64), s: f64, p: art::PaddleArt) {
             if u.abs() > hl - 1.0 || v.abs() > hw - 1.0 {
                 continue;
             }
+            let i = 4 * (py * fw + px) as usize;
+            let alpha = data[i + 3];
+            if alpha == 0 {
+                continue;
+            }
+            let a = f64::from(alpha);
             // The slope along it: up the hump to its crest, then rounding over at the end.
             let t = u / hl;
             let du = if t <= 0.0 {
@@ -2277,13 +2729,9 @@ fn light_paddle(frame: &mut Pixmap, at: (f64, f64), s: f64, p: art::PaddleArt) {
             let diffuse = (nx * light.0 + ny * light.1 + nz * light.2).max(0.0);
             let k = (0.3 + 0.7 * diffuse) / flat;
             let gloss = (nx * half.0 + ny * half.1 + nz * half.2).max(0.0).powi(28) * 60.0;
-            let i = 4 * (py * fw + px) as usize;
-            let a = f64::from(data[i + 3]);
-            if a == 0.0 {
-                continue;
-            }
+            let gloss_a = gloss * a / 255.0;
             for c in 0..3 {
-                let v = f64::from(data[i + c]) * k + gloss * a / 255.0;
+                let v = f64::from(data[i + c]) * k + gloss_a;
                 data[i + c] = v.round().clamp(0.0, a) as u8;
             }
         }
@@ -2316,52 +2764,51 @@ fn draw_wheel(
     let x1 = ((at.0 + hw * s).ceil() as i32).min(fw);
     let y0 = ((at.1 - hh * s).floor() as i32).max(0);
     let y1 = ((at.1 + hh * s).ceil() as i32).min(fh);
+    let dot_at = (7.0 - wheel.turn).to_radians();
+    let dot_visible = dot_at.cos() > 0.0;
+    let dot_y = r * dot_at.sin();
     let data = frame.data_mut();
     for py in y0..y1 {
+        let dy = (f64::from(py) + 0.5 - at.1) / s;
+        let qy = (dy.abs() - (hh - corner)).max(0.0);
+        // Where on the cylinder: the angle from its top, towards the panel's foot.
+        let th = (dy / r).clamp(-0.999, 0.999).asin();
+        let deg = th.to_degrees();
+        // A ridge's flanks tilt the surface along the wheel.
+        let mut ph = ((deg + wheel.turn) / 8.0).rem_euclid(1.0);
+        if ph > 0.5 {
+            ph -= 1.0;
+        }
+        let tilt = if ph.abs() < 0.18 {
+            -0.55 * (std::f64::consts::PI * ph / 0.18).sin()
+        } else {
+            0.0
+        };
+        let a = th + tilt;
+        let (sin_a, cos_a) = a.sin_cos();
+        // Its ends go down into the slot's shade.
+        let t = ((dy.abs() / hh - 0.55) / 0.45).clamp(0.0, 1.0);
+        let shade = 1.0 - 0.6 * t * t * (3.0 - 2.0 * t);
+        let line_marked = (deg + wheel.turn).abs() < 1.3;
+        let dy_dot = dy - dot_y;
         for px in x0..x1 {
-            let (dx, dy) = (
-                (f64::from(px) + 0.5 - at.0) / s,
-                (f64::from(py) + 0.5 - at.1) / s,
-            );
+            let dx = (f64::from(px) + 0.5 - at.0) / s;
             // Inside the wheel's rounded window, smoothed over a pixel.
-            let (qx, qy) = (
-                (dx.abs() - (hw - corner)).max(0.0),
-                (dy.abs() - (hh - corner)).max(0.0),
-            );
+            let qx = (dx.abs() - (hw - corner)).max(0.0);
             let cover = ((corner - qx.hypot(qy)) * s + 0.5).clamp(0.0, 1.0);
             if cover <= 0.0 {
                 continue;
             }
-            // Where on the cylinder: the angle from its top, towards the panel's foot.
-            let th = (dy / r).clamp(-0.999, 0.999).asin();
-            let deg = th.to_degrees();
-            // A ridge's flanks tilt the surface along the wheel.
-            let mut ph = ((deg + wheel.turn) / 8.0).rem_euclid(1.0);
-            if ph > 0.5 {
-                ph -= 1.0;
-            }
-            let tilt = if ph.abs() < 0.18 {
-                -0.55 * (std::f64::consts::PI * ph / 0.18).sin()
-            } else {
-                0.0
-            };
-            let a = th + tilt;
             let side = (dx / hw).signum() * (dx.abs() / hw).powi(4) * 0.75;
-            let n = unit((side, a.sin(), a.cos() * (1.0 - side * side).max(0.0).sqrt()));
+            let n = unit((side, sin_a, cos_a * (1.0 - side * side).max(0.0).sqrt()));
             let diffuse = (n.0 * light.0 + n.1 * light.1 + n.2 * light.2).max(0.0);
             let spec = (n.0 * half.0 + n.1 * half.1 + n.2 * half.2)
                 .max(0.0)
                 .powi(36)
                 * 0.3;
-            // Its ends go down into the slot's shade.
-            let t = ((dy.abs() / hh - 0.55) / 0.45).clamp(0.0, 1.0);
-            let shade = 1.0 - 0.6 * t * t * (3.0 - 2.0 * t);
             let marked = match wheel.mark {
-                Mark::Line => (deg + wheel.turn).abs() < 1.3,
-                Mark::Dot => {
-                    let at = (7.0 - wheel.turn).to_radians();
-                    at.cos() > 0.0 && dx.hypot(dy - r * at.sin()) < 5.0 * k
-                }
+                Mark::Line => line_marked,
+                Mark::Dot => dot_visible && dx.hypot(dy_dot) < 5.0 * k,
             };
             let i = 4 * (py * fw + px) as usize;
             for (c, alb) in albedo.iter().enumerate() {
@@ -2434,44 +2881,121 @@ pub(crate) fn mul255(a: u8, b: u8) -> u8 {
     ((t + (t >> 8)) >> 8) as u8
 }
 
+const SWAR_LO_MASK: u64 = 0x00ff_00ff_00ff_00ff;
+const SWAR_HALF_128: u64 = 0x0080_0080_0080_0080;
+
+#[inline(always)]
+fn unpack4(px: [u8; 4]) -> u64 {
+    let v = u64::from(u32::from_le_bytes(px));
+    (v | (v << 24)) & SWAR_LO_MASK
+}
+
+#[inline(always)]
+fn pack4(v: u64) -> [u8; 4] {
+    (((v & 0x00ff_00ff) | ((v >> 24) & 0xff00_ff00)) as u32).to_le_bytes()
+}
+
+/// Four-lane `mul255`, bit-identical to calling [`mul255`] on each of the four RGBA channels.
+#[inline(always)]
+fn mul255_4(lanes: u64, k: u64) -> u64 {
+    let t = lanes * k + SWAR_HALF_128;
+    ((t + ((t >> 8) & SWAR_LO_MASK)) >> 8) & SWAR_LO_MASK
+}
+
 /// `src` (premultiplied) put over `dst` with its top left corner at pixel (`x`, `y`),
-/// `opacity` (0 to 1) opaque: as tiny-skia's `draw_pixmap` puts a pixmap neither scaled nor
-/// turned at whole pixels, but several times as fast (tiny-skia samples it as a pattern, a
-/// pixel at a time, in floats; decisions.md R59).
-pub(crate) fn put(dst: &mut Pixmap, src: &Pixmap, (x, y): (i32, i32), opacity: f32) {
+/// `opacity` (0 to 1) opaque, clipped to `clip` (`[left, top, right, bottom]` in `dst` pixels).
+fn put_clipped(dst: &mut Pixmap, src: &Pixmap, (x, y): (i32, i32), clip: [i32; 4], opacity: f32) {
     let o = (opacity.clamp(0.0, 1.0) * 255.0).round() as u8;
     if o == 0 {
         return;
     }
     let (dw, dh) = (dst.width() as i32, dst.height() as i32);
     let (sw, sh) = (src.width() as i32, src.height() as i32);
-    let (x0, y0) = (x.max(0), y.max(0));
-    let (x1, y1) = ((x + sw).min(dw), (y + sh).min(dh));
+    let x0 = x.max(clip[0]).max(0);
+    let y0 = y.max(clip[1]).max(0);
+    let x1 = (x + sw).min(clip[2]).min(dw);
+    let y1 = (y + sh).min(clip[3]).min(dh);
     if x1 <= x0 || y1 <= y0 {
         return;
     }
-    let n = (x1 - x0) as usize * 4;
-    let (sd, dd) = (src.data(), dst.data_mut());
-    for row in y0..y1 {
-        let from = (((row - y) * sw + (x0 - x)) * 4) as usize;
-        let to = ((row * dw + x0) * 4) as usize;
-        let (s, d) = (&sd[from..from + n], &mut dd[to..to + n]);
-        if o == 255 {
-            for (d, s) in d.chunks_exact_mut(4).zip(s.chunks_exact(4)) {
-                let keep = 255 - s[3];
-                for j in 0..4 {
-                    d[j] = s[j] + mul255(d[j], keep);
+    let n = (x1 - x0) as usize;
+    let sw_u = sw as usize;
+    let dw_u = dw as usize;
+    let spx = src.data().as_chunks::<4>().0;
+    let dpx = dst.data_mut().as_chunks_mut::<4>().0;
+    if o == 255 {
+        for row in y0..y1 {
+            let from = (row - y) as usize * sw_u + (x0 - x) as usize;
+            let to = row as usize * dw_u + x0 as usize;
+            let s_row = &spx[from..from + n];
+            let d_row = &mut dpx[to..to + n];
+            let (s_chunks, s_rem) = s_row.as_chunks::<4>();
+            let (d_chunks, d_rem) = d_row.as_chunks_mut::<4>();
+            for (dc, sc) in d_chunks.iter_mut().zip(s_chunks) {
+                if (u32::from_le_bytes(sc[0])
+                    | u32::from_le_bytes(sc[1])
+                    | u32::from_le_bytes(sc[2])
+                    | u32::from_le_bytes(sc[3]))
+                    == 0
+                {
+                    continue;
+                }
+                if (sc[0][3] & sc[1][3] & sc[2][3] & sc[3][3]) == 255 {
+                    *dc = *sc;
+                    continue;
+                }
+                for (d, &s) in dc.iter_mut().zip(sc) {
+                    if u32::from_le_bytes(s) == 0 {
+                        continue;
+                    }
+                    let a = s[3];
+                    if a == 255 {
+                        *d = s;
+                    } else {
+                        let keep = u64::from(255 - a);
+                        *d = pack4(unpack4(s) + mul255_4(unpack4(*d), keep));
+                    }
                 }
             }
-        } else {
-            for (d, s) in d.chunks_exact_mut(4).zip(s.chunks_exact(4)) {
-                let keep = 255 - mul255(s[3], o);
-                for j in 0..4 {
-                    d[j] = mul255(s[j], o) + mul255(d[j], keep);
+            for (d, &s) in d_rem.iter_mut().zip(s_rem) {
+                if u32::from_le_bytes(s) == 0 {
+                    continue;
+                }
+                let a = s[3];
+                if a == 255 {
+                    *d = s;
+                } else {
+                    let keep = u64::from(255 - a);
+                    *d = pack4(unpack4(s) + mul255_4(unpack4(*d), keep));
                 }
             }
         }
+    } else {
+        let o64 = u64::from(o);
+        for row in y0..y1 {
+            let from = (row - y) as usize * sw_u + (x0 - x) as usize;
+            let to = row as usize * dw_u + x0 as usize;
+            let s_row = &spx[from..from + n];
+            let d_row = &mut dpx[to..to + n];
+            for (d, &s) in d_row.iter_mut().zip(s_row) {
+                if u32::from_le_bytes(s) == 0 {
+                    continue;
+                }
+                let so = mul255_4(unpack4(s), o64);
+                let keep = 255 - (so >> 48);
+                *d = pack4(so + mul255_4(unpack4(*d), keep));
+            }
+        }
     }
+}
+
+/// `src` (premultiplied) put over `dst` with its top left corner at pixel (`x`, `y`),
+/// `opacity` (0 to 1) opaque: as tiny-skia's `draw_pixmap` puts a pixmap neither scaled nor
+/// turned at whole pixels, but several times as fast (tiny-skia samples it as a pattern, a
+/// pixel at a time, in floats; decisions.md R59).
+pub(crate) fn put(dst: &mut Pixmap, src: &Pixmap, (x, y): (i32, i32), opacity: f32) {
+    let clip = [0, 0, dst.width() as i32, dst.height() as i32];
+    put_clipped(dst, src, (x, y), clip, opacity);
 }
 
 fn put_picture(
@@ -3710,6 +4234,80 @@ mod tests {
             let off = most(&parts, &at_once);
             assert!(off <= 3, "{width}: the shadows {off} levels off");
             assert!(most(&faces, &at_once) > 100, "shadows drawn");
+        }
+    }
+
+    #[test]
+    fn swar_put_matches_scalar_mul255_across_opacities_and_alphas() {
+        for o in [0.0f32, 0.25, 0.5, 0.73, 1.0] {
+            let o_u8 = (o.clamp(0.0, 1.0) * 255.0).round() as u8;
+            let mut src = Pixmap::new(16, 16).expect("src");
+            let mut dst_swar = Pixmap::new(16, 16).expect("dst");
+            let mut dst_ref = Pixmap::new(16, 16).expect("ref");
+            for (i, (sp, (dp, rp))) in src
+                .data_mut()
+                .chunks_exact_mut(4)
+                .zip(
+                    dst_swar
+                        .data_mut()
+                        .chunks_exact_mut(4)
+                        .zip(dst_ref.data_mut().chunks_exact_mut(4)),
+                )
+                .enumerate()
+            {
+                let a = (i % 256) as u8;
+                let s = [(a / 3), (a / 2), a, a];
+                let d = [
+                    (i.wrapping_mul(17) & 0xff) as u8,
+                    (i.wrapping_mul(53) & 0xff) as u8,
+                    (i.wrapping_mul(97) & 0xff) as u8,
+                    255,
+                ];
+                sp.copy_from_slice(&s);
+                dp.copy_from_slice(&d);
+                rp.copy_from_slice(&d);
+                if o_u8 == 255 {
+                    let keep = 255 - s[3];
+                    for j in 0..4 {
+                        rp[j] = s[j] + mul255(rp[j], keep);
+                    }
+                } else if o_u8 > 0 {
+                    let keep = 255 - mul255(s[3], o_u8);
+                    for j in 0..4 {
+                        rp[j] = mul255(s[j], o_u8) + mul255(rp[j], keep);
+                    }
+                }
+            }
+            put(&mut dst_swar, &src, (0, 0), o);
+            assert_eq!(dst_swar.data(), dst_ref.data(), "opacity={o}");
+        }
+    }
+
+    #[test]
+    fn incremental_dirty_recompose_matches_fresh_full_render_bit_for_bit() {
+        let cutoff = index("cutoff").expect("cutoff");
+        let osc1_on = index("osc1_on").expect("osc1_on");
+        for skin in [Skin::Drawn, Skin::Worn] {
+            let mut r = Renderer::with_skin(skin, 0.5, 1.0);
+            let mut sc = Scene {
+                values: [0.5; CONTROLS.len()],
+                ..Scene::default()
+            };
+            r.render(&sc);
+            for step in 0..6 {
+                sc.values[cutoff] = 0.2 + 0.1 * step as f64;
+                sc.values[osc1_on] = (step % 2) as f64;
+                sc.power = step % 2 == 0;
+                sc.overload = step as f64 / 5.0;
+                r.render(&sc);
+            }
+            let mut fresh = Renderer::with_skin(skin, 0.5, 1.0);
+            fresh.render(&sc);
+            assert_eq!(
+                r.frame().data(),
+                fresh.frame().data(),
+                "skin={skin:?} incremental dirty recompose must equal fresh render"
+            );
         }
     }
 }
