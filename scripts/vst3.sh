@@ -22,7 +22,7 @@ target_dir="$(cd "$target_dir" && pwd)"
 bundles="$target_dir/bundled"
 clap="$bundles/CA-72.clap"
 build="$target_dir/vst3"
-third="$root/third_party"
+third="$root/third_party/kit"
 
 case "$(uname -s)" in
 Darwin) os=macos ;;

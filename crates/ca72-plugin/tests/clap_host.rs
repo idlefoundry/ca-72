@@ -1921,3 +1921,46 @@ fn a_parameter_change_first_in_a_block_is_set_at_its_sample() {
     assert_eq!(whole, split);
     assert_ne!(whole, early);
 }
+
+/// With no preceding events, the wrapper must render the prefix before applying
+/// automation. A note at the same offset must still see the change exactly once.
+#[test]
+fn first_automation_after_reset_matches_a_host_split() {
+    let state = session(&[("quality", 1.0), ("cutoff", 0.1), ("emphasis", 0.6)]);
+    for offset in [1, 117, BLOCK - 1] {
+        let play = |split: bool, early: bool| {
+            let p = bouncing(RATE, BLOCK);
+            assert!(p.load(&state));
+            // SAFETY: The instance is active, between process calls on this thread.
+            unsafe { ((*p.plugin).reset.unwrap())(p.plugin) };
+            let mut out = Vec::new();
+            let start = if split { offset } else { 0 };
+            if split {
+                out.extend(p.audio(offset, &[]).1);
+            }
+            let time = offset - start;
+            let events = [
+                In::Param(if early { 0 } else { time }, "cutoff", 0.9),
+                In::Note(time, CLAP_EVENT_NOTE_ON, -1, 0, 48, 0.8),
+            ];
+            let (reported, samples) = p.audio(BLOCK - start, &events);
+            assert!(reported.is_empty());
+            assert!((p.value("cutoff") - 0.9).abs() < 1e-5);
+            out.extend(samples);
+            // Even a note on the last frame gets a full block to sound.
+            out.extend(p.audio(BLOCK, &[]).1);
+            out
+        };
+        let whole = play(false, false);
+        let split = play(true, false);
+        assert_eq!(
+            whole
+                .iter()
+                .zip(&split)
+                .position(|(a, b)| a.to_bits() != b.to_bits()),
+            None,
+            "first differing sample at offset {offset}"
+        );
+        assert!(whole != play(false, true), "insensitive at offset {offset}");
+    }
+}

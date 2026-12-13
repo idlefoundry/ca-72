@@ -11,6 +11,9 @@ description = "A simple but modern API-agnostic audio plugin framework"
 repository = "https://github.com/robbert-vdh/nih-plug"
 
 
+[lib]
+path = "../kit/nih-plug/src/lib.rs"
+
 [features]
 default = ["vst3"]
 
@@ -78,7 +81,7 @@ clap = { version = "4.1.8", features = ["derive", "wrap_help"], optional = true 
 cpal = { version = "0.15", optional = true }
 # The production standalone's quit shortcut (`app_window::quits`), as baseview gives its keys.
 keyboard-types = { version = "0.6.1", default-features = false, optional = true }
-plugin-kit-standalone = { git = "https://github.com/idlefoundry/plugin-kit", rev = "fef93228e1cc7b9daf6c1f51e7b01c0035473f52", optional = true }
+plugin-kit-standalone = { git = "https://github.com/idlefoundry/plugin-kit", rev = "2052ab554a3c2dda247a6d3058c9c94fb87cb868", optional = true }
 jack = { version = "0.11.4", optional = true }
 midir = { version = "0.9.1", optional = true }
 rtrb = { version = "0.2.2", optional = true }

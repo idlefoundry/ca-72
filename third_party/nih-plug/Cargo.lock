@@ -502,7 +502,7 @@ dependencies = [
 [[package]]
 name = "cpal"
 version = "0.15.3"
-source = "git+https://github.com/idlefoundry/plugin-kit?rev=fef93228e1cc7b9daf6c1f51e7b01c0035473f52#fef93228e1cc7b9daf6c1f51e7b01c0035473f52"
+source = "git+https://github.com/idlefoundry/plugin-kit?rev=2052ab554a3c2dda247a6d3058c9c94fb87cb868#2052ab554a3c2dda247a6d3058c9c94fb87cb868"
 dependencies = [
  "alsa 0.9.1",
  "core-foundation-sys",
@@ -1256,14 +1256,14 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 [[package]]
 name = "plugin-kit-queue"
 version = "0.3.1"
-source = "git+https://github.com/idlefoundry/plugin-kit?rev=fef93228e1cc7b9daf6c1f51e7b01c0035473f52#fef93228e1cc7b9daf6c1f51e7b01c0035473f52"
+source = "git+https://github.com/idlefoundry/plugin-kit?rev=2052ab554a3c2dda247a6d3058c9c94fb87cb868#2052ab554a3c2dda247a6d3058c9c94fb87cb868"
 
 [[package]]
 name = "plugin-kit-standalone"
 version = "0.3.1"
-source = "git+https://github.com/idlefoundry/plugin-kit?rev=fef93228e1cc7b9daf6c1f51e7b01c0035473f52#fef93228e1cc7b9daf6c1f51e7b01c0035473f52"
+source = "git+https://github.com/idlefoundry/plugin-kit?rev=2052ab554a3c2dda247a6d3058c9c94fb87cb868#2052ab554a3c2dda247a6d3058c9c94fb87cb868"
 dependencies = [
- "cpal 0.15.3 (git+https://github.com/idlefoundry/plugin-kit?rev=fef93228e1cc7b9daf6c1f51e7b01c0035473f52)",
+ "cpal 0.15.3 (git+https://github.com/idlefoundry/plugin-kit?rev=2052ab554a3c2dda247a6d3058c9c94fb87cb868)",
  "crossbeam-channel",
  "midir",
  "plugin-kit-queue",

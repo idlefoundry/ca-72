@@ -10,7 +10,7 @@ beyond the issue's summary was recovered.
 ## Reproduced and corrected
 
 A native `CLAP_EVENT_NOTE_ON` with velocity 0 was converted into a release in `event_of`.
-CLAP explicitly permits this attack (`third_party/clap/include/clap/events.h:55`).
+CLAP explicitly permits this attack (`third_party/kit/clap/include/clap/events.h:55`).
 nih-plug's MIDI decoder already converts MIDI 1 note-on bytes with velocity 0 into
 `NoteOff`, so the additional velocity test was wrong for typed notes. VST3 also passes
 its native note-on velocity through unchanged. The production change accepts every

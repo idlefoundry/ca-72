@@ -10,3 +10,5 @@ docs/skin-packs/**/*.toml text eol=lf
 docs/skin-packs/**/*.svg text eol=lf
 docs/skin-packs/**/*.md text eol=lf
 docs/skin-packs/**/*.txt text eol=lf
+
+third_party/patches/*.patch text eol=lf whitespace=-blank-at-eol

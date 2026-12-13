@@ -1,4 +1,6 @@
-# nih-plug, patched
+# nih-plug patch history
+
+For the current shared source and remaining patches see [the dependency guide](../README.md).
 
 **Linux standalone identity, 2026-10-18 (CA-72 issue #49).** The standalone opens its
 window through the repository's patched baseview on every platform (R-WIN-STANDALONE), so on
@@ -246,10 +248,6 @@ been as the mouse was let go, the CLAP's and the standalone's did not (CA-72 iss
     at that event's sample, as it does for every later one (the CA-72's `docs/decisions.md`
     R-SHORT-BLOCKS; its test `a_parameter_change_first_in_a_block_is_set_at_its_sample`). VST3's
     wrapper looks at every change's time, the first's too, and was right.
-
-To move to a newer upstream commit, copy its `Cargo.toml`, `LICENSE`, `README.md`, `src`
-and `nih_plug_derive` here and apply the seventeen changes again, unless upstream has fixed them.
-Then update the commit above and `nih_plug_xtask`'s `rev` in the workspace's `Cargo.toml`.
 
 The standalone app adds a separate `standalone-production` feature. Its adapter
 in `src/wrapper/standalone/production.rs` owns the instrument exclusively, keeps
