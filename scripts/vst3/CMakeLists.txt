@@ -28,7 +28,7 @@ if(APPLE)
     enable_language(OBJC OBJCXX)
 endif()
 
-get_filename_component(CA72_THIRD_PARTY "${CMAKE_CURRENT_LIST_DIR}/../../third_party" ABSOLUTE)
+get_filename_component(CA72_THIRD_PARTY "${CMAKE_CURRENT_LIST_DIR}/../../third_party/kit" ABSOLUTE)
 set(_default_clap_wrapper "${CA72_THIRD_PARTY}/clap-wrapper")
 if(DEFINED ENV{CLAP_WRAPPER_DIR} AND NOT "$ENV{CLAP_WRAPPER_DIR}" STREQUAL "")
     set(_default_clap_wrapper "$ENV{CLAP_WRAPPER_DIR}")

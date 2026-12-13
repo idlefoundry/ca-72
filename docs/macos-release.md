@@ -33,8 +33,10 @@ From a clean checkout of the version to release (once:
 
 ```sh
 export CA72_PUBLIC_RELEASE=1
+python3 scripts/prepare-deps.py
 cargo run -p ca72-panel --example check_release_key
 cargo xtask bundle-universal ca72-plugin --profile bundle
+scripts/vst3.sh
 scripts/auv2.sh
 scripts/standalone.sh
 export CA72_MACOS_SIGN_APP='Developer ID Application: Idle Foundry Ltd. (3JA8JUZ36W)'

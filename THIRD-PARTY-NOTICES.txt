@@ -7,7 +7,9 @@ plug-ins at https://github.com/idlefoundry/plugin-kit. Its plug-ins are built wi
 works below, each under its own licence, whose notices follow. The crates are those
 Cargo.lock names. The macOS Audio Unit and VST3 wrappers wrap the CLAP plug-in in
 clap-wrapper (MIT), built with the CLAP headers (MIT), Apple's AudioUnitSDK (Apache-2.0),
-and Steinberg's VST3 SDK 3.8+ (MIT). The standalone application's effects run in its
+and Steinberg's VST3 SDK 3.8+ (MIT). The wrapper, CLAP headers, AudioUnitSDK, nih-plug
+and baseview come from the same plugin-kit revision as softbuffer, with local changes
+in third_party/patches. The standalone application's effects run in its
 helper, ca72-fx-helper, built with Idle Foundry's DAW-v3 plug-in host (Apache-2.0,
 third_party/daw-v3) and the VST3 bindings of the vst3 crate, generated from Steinberg's
 VST 3 SDK interfaces, whose notice follows the crates'.
@@ -933,7 +935,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==============================================================================
-cpal 0.15.3  https://github.com/idlefoundry/plugin-kit at fef93228e1cc
+cpal 0.15.3  https://github.com/idlefoundry/plugin-kit at 2052ab554a3c
 ------------------------------------------------------------------------------
                                  Apache License
                            Version 2.0, January 2004
@@ -3431,7 +3433,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ==============================================================================
-softbuffer 0.4.8  https://github.com/rust-windowing/softbuffer
+softbuffer 0.4.8  https://github.com/idlefoundry/plugin-kit at 2052ab554a3c
 ------------------------------------------------------------------------------
 Copyright 2022 Kirill Chibisov
 

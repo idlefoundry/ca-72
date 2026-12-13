@@ -830,7 +830,8 @@ for setup, tools, replay conditions and current platform limits.
 ## Building
 
 You need [rustup](https://rustup.rs), which installs the Rust that `rust-toolchain.toml`
-names (1.97.1) the first time you build, and a C compiler:
+names (1.97.1) the first time you build. Install Git, Python 3 and a C compiler.
+The VST3 wrapper also needs CMake 3.27 or later and a C++ compiler.
 
 - **macOS:** the Xcode command line tools: `xcode-select --install`.
 - **Windows:** Visual Studio's Build Tools, with "Desktop development with C++".
@@ -847,10 +848,17 @@ Then:
 ```sh
 git clone https://github.com/idlefoundry/ca-72.git
 cd ca-72
+python3 scripts/prepare-deps.py
 cargo xtask bundle ca72-plugin --profile bundle
+scripts/vst3.sh
 ```
 
-This takes a minute or two and writes `target/bundled/CA-72.vst3` and
+Run the preparation step once per checkout and again when the kit revision or
+[local patches](third_party/README.md) change. It reads Cargo's pinned checkout
+and puts the sources in the ignored folder `third_party/kit`. On Windows use Git Bash
+and `python` if that is the name of your Python 3 executable.
+
+The build writes `target/bundled/CA-72.vst3` and
 `target/bundled/CA-72.clap`, link-time optimised (`--release` builds the same plug-in,
 some 3 % slower). Copy them into the folders in [Installing](#installing). On macOS the
 same folders under `~/Library/Audio/Plug-Ins` work as well, for you alone. To build for Apple
@@ -859,6 +867,7 @@ silicon and Intel together, add the two targets once, then bundle with `bundle-u
 ```sh
 rustup target add x86_64-apple-darwin aarch64-apple-darwin
 cargo xtask bundle-universal ca72-plugin --profile bundle
+scripts/vst3.sh
 ```
 
 On macOS, `scripts/auv2.sh` then builds the Audio Unit, `target/bundled/CA-72.component`,
@@ -908,6 +917,8 @@ release from 0.2.0 onwards have entries before making its bundles.
 
 ## Testing
 
+Prepare the checkout as in [Building](#building) before running Cargo.
+
 ```sh
 cargo test --workspace --features ca72-plugin/standalone-production
 ```
@@ -953,7 +964,7 @@ the circuit lab.
 | `docs/circuit/` | How the model was derived, board by board, with its sources and assumptions |
 | `docs/decisions.md` | The release's decisions |
 | `docs/history.md` | The model's decisions, from its development as an instrument of a DAW |
-| `third_party/` | nih-plug, baseview and softbuffer (all patched), the Jost and Noto Music fonts (OFL-1.1), DAW-v3 plug-in hosting (Apache-2.0), and for the Audio Unit/VST3 wrappers clap-wrapper (patched), the CLAP headers and Apple's AudioUnitSDK |
+| `third_party/` | [Shared source pins and patches](third_party/README.md), Jost and Noto Music fonts (OFL-1.1), plug-in hosting (Apache-2.0) and the VST3 SDK licence |
 | `scripts/` | Building the Audio Unit (`auv2.sh`, `auv2/`), validating the bundles, making the installers (`package.sh`, `installer/`), the third-party notices, fetching the sources |
 | `xtask/` | Builds the bundles |
 
@@ -1083,18 +1094,15 @@ The service documents and datasheets the model was derived from are not included
 - The note values beside the TIMED keys are Noto Music, by the Noto Project Authors, under the
   SIL Open Font License, version 1.1 (`third_party/noto-music/`).
 - The plug-in is built with [nih-plug](https://github.com/robbert-vdh/nih-plug), by Robbert
-  van der Helm (ISC; default-features disabled so its optional GPL-3.0 VST3 bindings are not
-  built), patched as
-  `third_party/nih-plug/PATCHES.md` describes. The editor uses
-  [baseview](https://github.com/RustAudio/baseview) (patched as
-  `third_party/baseview/PATCHES.md` describes),
-  [softbuffer](https://github.com/rust-windowing/softbuffer) (patched as
-  `third_party/softbuffer/PATCHES.md` describes) and
-  [resvg](https://github.com/linebender/resvg). The Audio Unit is
+  van der Helm (ISC, with its optional VST3 bindings disabled). The editor uses
+  [baseview](https://github.com/RustAudio/baseview),
+  [softbuffer](https://github.com/rust-windowing/softbuffer) and
+  [resvg](https://github.com/linebender/resvg). The Audio Unit and VST3 use
   [clap-wrapper](https://github.com/free-audio/clap-wrapper), by Timo Kaluza, Paul Walker
-  and others (MIT; patched as `third_party/clap-wrapper/PATCHES.md` describes), around the
+  and others (MIT), around the
   CLAP plug-in, built with the [CLAP](https://github.com/free-audio/clap) headers (MIT) and
-  Apple's [AudioUnitSDK](https://github.com/apple/AudioUnitSDK) (Apache 2.0).
+  Apple's [AudioUnitSDK](https://github.com/apple/AudioUnitSDK) (Apache 2.0) for the Audio Unit.
+  See the [source revisions and patches](third_party/README.md).
 - The licences of everything built into the plug-ins are in
   [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt), which every installer carries. The
   crates come from crates.io, at the versions `Cargo.lock` names; each release also carries

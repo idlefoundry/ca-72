@@ -1654,7 +1654,7 @@ its latency, which the wrapper passes on unchanged, and in this file.
   network, and the source of everything built into the component is in the repository, as
   the GPL asks of the whole. `THIRD-PARTY-NOTICES.txt` carries their licences, and {fmt}'s,
   which clap-wrapper compiles in (`scripts/notices.py`).
-- **clap-wrapper patched** (`third_party/clap-wrapper/PATCHES.md`): pluginval aborted the
+- **clap-wrapper patched** ([shared clap-wrapper patches](https://github.com/idlefoundry/plugin-kit/blob/2052ab554a3c2dda247a6d3058c9c94fb87cb868/third_party/clap-wrapper/PATCHES.md)): pluginval aborted the
   host in about one run in four with the heap corrupted, because the host's parameter
   changes went straight into the audio thread's event list from whatever thread the host
   called on; and a state saved before the host rendered a block lost the changes since the
@@ -2619,7 +2619,7 @@ host that loads the libraries it is given into its one process and works on its 
 **Agent decisions, 2026-10-06** (the owner asked for the fix; not separately approved
 otherwise):
 - **softbuffer vendored and patched,** as baseview and nih-plug are
-  (`third_party/softbuffer/PATCHES.md`): the 0.4.8 release, its macOS backend changed so that
+  ([shared softbuffer patches](https://github.com/idlefoundry/plugin-kit/blob/2052ab554a3c2dda247a6d3058c9c94fb87cb868/third_party/softbuffer/PATCHES.md)): the 0.4.8 release, its macOS backend changed so that
   each copy registers a class of its own at run time, under the first of `SoftbufferObserver1`,
   `SoftbufferObserver2`, ... that is free, never upstream's name (which an unpatched copy loaded
   later still needs). Each copy runs only its own code. The class has no state: the layer an
@@ -4502,7 +4502,7 @@ owner: "I don't have logic. What about garage band? And ya, fix bitwig."
   transport stopped, the editor's changes did not take (NOTE PRIORITY, RETRIGGER, POLY, VOICES and
   DRIVE each shown and then gone) until playback began, when they all arrived: GarageBand was not
   rendering the instrument, and clap-wrapper ignored nih-plug's request to flush them
-  (`third_party/clap-wrapper/PATCHES.md`, change 5). With the fix, stopped: NOTE PRIORITY to HIGH,
+  ([shared clap-wrapper patches](https://github.com/idlefoundry/plugin-kit/blob/2052ab554a3c2dda247a6d3058c9c94fb87cb868/third_party/clap-wrapper/PATCHES.md), change 5). With the fix, stopped: NOTE PRIORITY to HIGH,
   RETRIGGER on, POLY lit, VOICES dragged to 5, DRIVE "8.4" and Enter, LEVEL "-6" and Escape back to
   0.0, FIND "lead" (the six presets tagged so), CLASSIC and REALISTIC (`settings.toml` following),
   each at once. The same gap affects Logic's tracks that are not selected while stopped (not tried:
@@ -4637,7 +4637,7 @@ redrawn, the lamps' pictures resampled each tick): "okay, let's improve those co
 
 **Agent decisions, 2026-10-11** (each measured first, at a Retina window's scale):
 - **macOS shows the window in tiles, its buffer kept** (softbuffer's second change,
-  `third_party/softbuffer/PATCHES.md`). softbuffer's Core Graphics backend made a new buffer each
+  [shared softbuffer patches](https://github.com/idlefoundry/plugin-kit/blob/2052ab554a3c2dda247a6d3058c9c94fb87cb868/third_party/softbuffer/PATCHES.md)). softbuffer's Core Graphics backend made a new buffer each
   frame and gave Core Animation one image of all of it, damage or not; so the editor turned every
   pixel each frame and Core Animation took the whole image again. Now the buffer is kept (`age`
   1, as on Windows and X11), the layer shows it through tiles of 256 pixels (whole points at a

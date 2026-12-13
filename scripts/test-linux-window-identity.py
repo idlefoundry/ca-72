@@ -26,6 +26,10 @@ def window_backend(feature, target):
     backend_id = backends[0]["pkg"]
     package = next(package for package in metadata["packages"] if package["id"] == backend_id)
     features = next(node["features"] for node in metadata["resolve"]["nodes"] if node["id"] == backend_id)
+    editor = next(p for p in metadata["packages"] if p["name"] == "ca72-plugin")
+    editor_node = next(n for n in metadata["resolve"]["nodes"] if n["id"] == editor["id"])
+    if not any(d["name"] == "baseview" and d["pkg"] == backend_id for d in editor_node["deps"]):
+        raise AssertionError("The editor and standalone must share baseview")
     return package, features
 
 
@@ -66,15 +70,6 @@ class WindowIdentity(unittest.TestCase):
             icon = data / "icons/hicolor/512x512/apps" / (fields["Icon"] + ".png")
             self.assertEqual(icon.read_bytes(), (payload / (fields["Icon"] + ".png")).read_bytes())
 
-    def test_linux_production_and_development_launchers_use_the_patched_backend(self):
-        for feature in ["standalone-production", "standalone"]:
-            with self.subTest(feature=feature):
-                backend, features = window_backend(feature, "x86_64-unknown-linux-gnu")
-                self.assertIsNone(backend["source"])
-                self.assertEqual(Path(backend["manifest_path"]), ROOT / "third_party/baseview/Cargo.toml")
-                # The editor shares this crate and omits its feature-gated gl_config field.
-                self.assertNotIn("opengl", features)
-
     def test_every_platform_opens_the_patched_standalone_backend(self):
         # Since R-WIN-STANDALONE the standalone opens its window with the repository's
         # patched baseview on every platform, without OpenGL.
@@ -85,8 +80,10 @@ class WindowIdentity(unittest.TestCase):
                     backend, features = window_backend(feature, target)
                     self.assertNotIn("opengl", features)
                     self.assertIsNone(backend["source"])
-                    self.assertTrue(backend["manifest_path"].endswith(
-                        "third_party/baseview/Cargo.toml"))
+                    self.assertEqual(Path(backend["manifest_path"]), ROOT / "third_party/baseview/Cargo.toml")
+                    lib, = (t for t in backend["targets"] if "lib" in t["kind"])
+                    self.assertEqual(Path(lib["src_path"]).resolve(),
+                                     ROOT / "third_party/kit/baseview/src/lib.rs")
 
 if __name__ == "__main__":
     unittest.main()

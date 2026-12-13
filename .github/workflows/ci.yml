@@ -58,6 +58,12 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
+      - name: Prepare pinned wrapper and window sources
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then python scripts/prepare-deps.py
+          else python3 scripts/prepare-deps.py
+          fi
+
       - name: The editor's libraries
         if: runner.os == 'Linux'
         run: |
@@ -148,6 +154,10 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get install -y libasound2-dev libjack-jackd2-dev libgl-dev libreadline-dev bison flex xvfb
 
+      - name: Formatting
+        if: runner.os == 'Linux'
+        run: cargo fmt --all -- --check
+
       - name: Clippy
         run: cargo clippy --workspace --all-targets --all-features -- -D warnings
 
@@ -180,18 +190,18 @@ jobs:
           cargo test --workspace --features ca72-plugin/standalone-production
 
       - name: Typed persistent-field derive tests
-        run: CARGO_TARGET_DIR="$RUNNER_TEMP/ca72-derive" cargo test --manifest-path third_party/nih-plug/nih_plug_derive/Cargo.toml
+        run: CARGO_TARGET_DIR="$RUNNER_TEMP/ca72-derive" cargo test --locked --manifest-path third_party/nih-plug/nih_plug_derive/Cargo.toml
 
       - name: Native-window visibility capability tests
-        run: CARGO_TARGET_DIR="$RUNNER_TEMP/ca72-visibility" cargo test --manifest-path third_party/nih-plug/Cargo.toml --lib visibility_tests
+        run: CARGO_TARGET_DIR="$RUNNER_TEMP/ca72-visibility" cargo test --locked --manifest-path third_party/nih-plug/Cargo.toml --lib visibility_tests
 
       - name: Linux standalone window identity
         if: runner.os == 'Linux'
         run: |
           python3 scripts/test-linux-window-identity.py
-          CARGO_TARGET_DIR="$RUNNER_TEMP/ca72-window-identity" cargo test --manifest-path third_party/baseview/Cargo.toml --lib
+          CARGO_TARGET_DIR="$RUNNER_TEMP/ca72-window-identity" cargo test --locked --manifest-path third_party/baseview/Cargo.toml --lib
           # A held key through the X server's repeats (baseview's change 14, R-X11-REPEAT).
-          CARGO_TARGET_DIR="$RUNNER_TEMP/ca72-window-identity" xvfb-run -a cargo test --manifest-path third_party/baseview/Cargo.toml --test x11_key_repeat -- --ignored --test-threads=1
+          CARGO_TARGET_DIR="$RUNNER_TEMP/ca72-window-identity" xvfb-run -a cargo test --locked --manifest-path third_party/baseview/Cargo.toml --test x11_key_repeat -- --ignored --test-threads=1
 
       - name: Validators, cached
         uses: actions/cache@v5

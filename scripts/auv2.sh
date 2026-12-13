@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the Audio Unit, target/bundled/CA-72.component, from the CLAP bundle in
-# target/bundled (decisions.md R30): clap-wrapper's AUv2 wrapper (third_party/clap-wrapper,
+# target/bundled (decisions.md R30): clap-wrapper's AUv2 wrapper (third_party/kit/clap-wrapper,
 # with the CLAP headers and Apple's AudioUnitSDK beside it) around that CLAP, which goes
 # inside the component. Build the bundles first (README, Building); for both Apple silicon
 # and Intel, `cargo xtask bundle-universal`, and the component takes the same
@@ -15,7 +15,7 @@ version="$(sed -n 's/^version = "\(.*\)"/\1/p' "$root/Cargo.toml" | head -n 1)"
 bundles="$root/target/bundled"
 clap="$bundles/CA-72.clap"
 build="$root/target/auv2"
-third="$root/third_party"
+third="$root/third_party/kit"
 
 if [ "$(uname -s)" != Darwin ]; then
     echo "auv2.sh: Audio Units are macOS's" >&2

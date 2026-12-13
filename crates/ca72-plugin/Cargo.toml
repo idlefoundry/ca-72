@@ -71,15 +71,13 @@ plugin-kit-pool.workspace = true
 plugin-kit-settings.workspace = true
 plugin-kit-update.workspace = true
 plugin-kit-queue = { git = "https://github.com/idlefoundry/plugin-kit", rev = "2052ab554a3c2dda247a6d3058c9c94fb87cb868" }
-# AppOptions crosses the standalone host boundary. Match its pinned source until
-# the host is updated so both sides use the same Rust type.
-plugin-kit-standalone = { git = "https://github.com/idlefoundry/plugin-kit", rev = "fef93228e1cc7b9daf6c1f51e7b01c0035473f52", optional = true }
+# AppOptions crosses the standalone host boundary. Keep both pins in sync.
+plugin-kit-standalone = { git = "https://github.com/idlefoundry/plugin-kit", rev = "2052ab554a3c2dda247a6d3058c9c94fb87cb868", optional = true }
 resvg = { version = "0.45", default-features = false, features = ["text"], optional = true }
-# The editor's window and its pixels: baseview at the revision nih-plug's own examples use,
-# and softbuffer 0.4.8, both patched (third_party/baseview/PATCHES.md,
-# third_party/softbuffer/PATCHES.md). baseview takes `raw-window-handle` 0.5, softbuffer 0.6.
+# The editor and both standalones use the kit's baseview with the same keyboard patch.
+# baseview uses raw-window-handle 0.5, softbuffer 0.6.
 baseview = { path = "../../third_party/baseview" }
-softbuffer = { path = "../../third_party/softbuffer", default-features = false, features = ["kms", "x11"] }
+softbuffer = { git = "https://github.com/idlefoundry/plugin-kit", rev = "2052ab554a3c2dda247a6d3058c9c94fb87cb868", default-features = false, features = ["kms", "x11"] }
 raw-window-handle = "0.5"
 raw-window-handle-06 = { package = "raw-window-handle", version = "0.6" }
 keyboard-types = { version = "0.6.1", default-features = false }

@@ -19,6 +19,13 @@ edition = "2018"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/RustAudio/baseview"
 
+[lib]
+path = "../kit/baseview/src/lib.rs"
+
+[[test]]
+name = "x11_key_repeat"
+path = "../kit/baseview/tests/x11_key_repeat.rs"
+
 [features]
 default = []
 opengl = ["uuid", "x11/glx"]
@@ -56,3 +63,5 @@ derivable_impls = "allow"
 [lints.rust]
 non_snake_case = "allow"
 mismatched_lifetime_syntaxes = "allow"
+# objc 0.2's message macros check this legacy value in the consuming crate.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("cargo-clippy"))'] }

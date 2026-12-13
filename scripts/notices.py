@@ -8,7 +8,7 @@ Cargo.lock, with the licence files each crate ships; a crate that ships none get
 licence's standard text with its authors. The Rust standard library, built into every Rust
 binary, the panel's font and the macOS Audio Unit's wrapper (third_party, decisions.md R30)
 follow. Run it after any change to the dependencies, to rust-toolchain.toml or to the
-vendored wrapper:
+shared wrapper:
 
     python3 scripts/notices.py           # writes THIRD-PARTY-NOTICES.txt
     python3 scripts/notices.py --check   # fails if the file is out of date (CI)
@@ -35,17 +35,17 @@ FONT_COPYRIGHT = "Copyright 2020 The Jost Project Authors (https://github.com/in
 # The TIMED keys' notes (decisions.md R-OSC-TIMED): Noto Music (OFL-1.1).
 NOTES = "third_party/noto-music"
 NOTES_COPYRIGHT = "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/music)"
-# The Audio Unit and VST3 wrappers and what they are built with, vendored (third_party/):
+# The Audio Unit and VST3 wrappers and what they are built with, from plugin-kit and the VST3 SDK:
 # the name, where it is from, its licence, scope, and the files whose text is its notice.
 WRAPPERS = [
     ("clap-wrapper 0.16.0", "https://github.com/free-audio/clap-wrapper", "MIT",
-     "the Audio Unit and VST3 wrappers", ["third_party/clap-wrapper/LICENSE"]),
+     "the Audio Unit and VST3 wrappers", ["third_party/kit/clap-wrapper/LICENSE"]),
     ("CLAP 1.2.6", "https://github.com/free-audio/clap", "MIT",
-     "the Audio Unit and VST3 wrappers", ["third_party/clap/LICENSE"]),
+     "the Audio Unit and VST3 wrappers", ["third_party/kit/clap/LICENSE"]),
     ("{fmt}, as clap-wrapper 0.16.0 vendors it", "https://github.com/fmtlib/fmt", "MIT",
-     "the Audio Unit and VST3 wrappers", ["third_party/clap-wrapper/libs/fmt/fmt/format.h"]),
+     "the Audio Unit and VST3 wrappers", ["third_party/kit/clap-wrapper/libs/fmt/fmt/format.h"]),
     ("AudioUnitSDK 1.1.0, by Apple", "https://github.com/apple/AudioUnitSDK", "Apache-2.0",
-     "the Audio Unit", ["third_party/AudioUnitSDK/LICENSE.txt"]),
+     "the Audio Unit", ["third_party/kit/AudioUnitSDK/LICENSE.txt"]),
     ("Steinberg VST3 SDK v3.8.1_build_84", "https://github.com/steinbergmedia/vst3sdk", "MIT",
      "the VST3 wrapper", ["third_party/vst3sdk-LICENSE.txt"]),
 ]
@@ -238,7 +238,9 @@ def render():
         "works below, each under its own licence, whose notices follow. The crates are those\n"
         "Cargo.lock names. The macOS Audio Unit and VST3 wrappers wrap the CLAP plug-in in\n"
         "clap-wrapper (MIT), built with the CLAP headers (MIT), Apple's AudioUnitSDK (Apache-2.0),\n"
-        "and Steinberg's VST3 SDK 3.8+ (MIT). The standalone application's effects run in its\n"
+        "and Steinberg's VST3 SDK 3.8+ (MIT). The wrapper, CLAP headers, AudioUnitSDK, nih-plug\n"
+        "and baseview come from the same plugin-kit revision as softbuffer, with local changes\n"
+        "in third_party/patches. The standalone application's effects run in its\n"
         "helper, ca72-fx-helper, built with Idle Foundry's DAW-v3 plug-in host (Apache-2.0,\n"
         "third_party/daw-v3) and the VST3 bindings of the vst3 crate, generated from Steinberg's\n"
         "VST 3 SDK interfaces, whose notice follows the crates'.\n"

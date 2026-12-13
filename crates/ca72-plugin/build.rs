@@ -77,7 +77,7 @@ fn engine_fingerprint() {
     for part in [
         "crates/ca72/src",
         "crates/ca72-plugin/src",
-        "third_party/nih-plug/src",
+        "third_party/kit/nih-plug/src",
     ] {
         sources(&root.join(part), &mut paths);
     }

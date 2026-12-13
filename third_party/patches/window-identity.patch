@@ -1,0 +1,24 @@
+--- a/baseview/src/x11/window_identity/tests.rs
++++ b/baseview/src/x11/window_identity/tests.rs
+@@ -112,14 +112,16 @@
+ }
+ 
+ #[test]
+-fn a_standalone_window_is_given_its_class_and_title_before_it_is_mapped() {
+-    let conn = RecordingConnection::default();
+-    set_identity_and_map(&conn, 42, "Instrument", Some("Instrument")).unwrap();
++fn standalone_identity_matches_the_launcher_before_mapping() {
++    let conn = RecordingConnection::default();
++    set_identity_and_map(&conn, 42, "CA-72", Some("CA-72")).unwrap();
+     let requests = conn.requests.borrow();
+     assert_eq!(requests.len(), 3);
+-    assert_property(&requests[0], AtomEnum::WM_CLASS, b"Instrument\0Instrument\0");
+-    assert_property(&requests[1], AtomEnum::WM_NAME, b"Instrument");
++    assert_property(&requests[0], AtomEnum::WM_CLASS, b"CA-72\0CA-72\0");
++    assert_property(&requests[1], AtomEnum::WM_NAME, b"CA-72");
+     assert_map(&requests[2]);
++    let desktop = include_str!("../../../../../../scripts/standalone/CA-72.desktop");
++    assert!(desktop.lines().any(|line| line == "StartupWMClass=CA-72"));
+ }
+ 
+ #[test]

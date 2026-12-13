@@ -395,7 +395,7 @@ dependencies = [
  "plugin-kit-learn",
  "plugin-kit-library",
  "plugin-kit-pool",
- "plugin-kit-queue 0.3.1 (git+https://github.com/idlefoundry/plugin-kit?rev=2052ab554a3c2dda247a6d3058c9c94fb87cb868)",
+ "plugin-kit-queue",
  "plugin-kit-settings",
  "plugin-kit-standalone",
  "plugin-kit-stereo",
@@ -740,7 +740,7 @@ dependencies = [
 [[package]]
 name = "cpal"
 version = "0.15.3"
-source = "git+https://github.com/idlefoundry/plugin-kit?rev=fef93228e1cc7b9daf6c1f51e7b01c0035473f52#fef93228e1cc7b9daf6c1f51e7b01c0035473f52"
+source = "git+https://github.com/idlefoundry/plugin-kit?rev=2052ab554a3c2dda247a6d3058c9c94fb87cb868#2052ab554a3c2dda247a6d3058c9c94fb87cb868"
 dependencies = [
  "alsa 0.9.1",
  "core-foundation-sys",
@@ -2026,11 +2026,6 @@ version = "0.3.1"
 source = "git+https://github.com/idlefoundry/plugin-kit?rev=2052ab554a3c2dda247a6d3058c9c94fb87cb868#2052ab554a3c2dda247a6d3058c9c94fb87cb868"
 
 [[package]]
-name = "plugin-kit-queue"
-version = "0.3.1"
-source = "git+https://github.com/idlefoundry/plugin-kit?rev=fef93228e1cc7b9daf6c1f51e7b01c0035473f52#fef93228e1cc7b9daf6c1f51e7b01c0035473f52"
-
-[[package]]
 name = "plugin-kit-rt"
 version = "0.3.1"
 source = "git+https://github.com/idlefoundry/plugin-kit?rev=2052ab554a3c2dda247a6d3058c9c94fb87cb868#2052ab554a3c2dda247a6d3058c9c94fb87cb868"
@@ -2074,12 +2069,12 @@ source = "git+https://github.com/idlefoundry/plugin-kit?rev=2052ab554a3c2dda247a
 [[package]]
 name = "plugin-kit-standalone"
 version = "0.3.1"
-source = "git+https://github.com/idlefoundry/plugin-kit?rev=fef93228e1cc7b9daf6c1f51e7b01c0035473f52#fef93228e1cc7b9daf6c1f51e7b01c0035473f52"
+source = "git+https://github.com/idlefoundry/plugin-kit?rev=2052ab554a3c2dda247a6d3058c9c94fb87cb868#2052ab554a3c2dda247a6d3058c9c94fb87cb868"
 dependencies = [
- "cpal 0.15.3 (git+https://github.com/idlefoundry/plugin-kit?rev=fef93228e1cc7b9daf6c1f51e7b01c0035473f52)",
+ "cpal 0.15.3 (git+https://github.com/idlefoundry/plugin-kit?rev=2052ab554a3c2dda247a6d3058c9c94fb87cb868)",
  "crossbeam-channel",
  "midir",
- "plugin-kit-queue 0.3.1 (git+https://github.com/idlefoundry/plugin-kit?rev=fef93228e1cc7b9daf6c1f51e7b01c0035473f52)",
+ "plugin-kit-queue",
  "serde",
  "serde_json",
  "tempfile",
@@ -2507,6 +2502,7 @@ checksum = "f9395f0f0eee849a9b707b2f06bb92a6a422090e2123bb2ef8e87a0e61892a8e"
 [[package]]
 name = "softbuffer"
 version = "0.4.8"
+source = "git+https://github.com/idlefoundry/plugin-kit?rev=2052ab554a3c2dda247a6d3058c9c94fb87cb868#2052ab554a3c2dda247a6d3058c9c94fb87cb868"
 dependencies = [
  "as-raw-xcb-connection",
  "bytemuck",

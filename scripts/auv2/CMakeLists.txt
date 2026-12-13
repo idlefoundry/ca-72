@@ -5,9 +5,9 @@
 #
 #   CA72_CLAP           the CLAP bundle to wrap (target/bundled/CA-72.clap)
 #   CA72_VERSION        the plug-in's version (Cargo.toml's)
-#   CLAP_WRAPPER_ROOT   clap-wrapper's sources (third_party/clap-wrapper)
-#   CLAP_SDK_ROOT       the CLAP headers' (third_party/clap)
-#   AUDIOUNIT_SDK_ROOT  Apple's AudioUnitSDK's (third_party/AudioUnitSDK)
+#   CLAP_WRAPPER_ROOT   clap-wrapper's sources (third_party/kit/clap-wrapper)
+#   CLAP_SDK_ROOT       the CLAP headers' (third_party/kit/clap)
+#   AUDIOUNIT_SDK_ROOT  Apple's AudioUnitSDK's (third_party/kit/AudioUnitSDK)
 cmake_minimum_required(VERSION 3.21)
 
 # As the bundles' Intel slice (.cargo/config.toml): macOS 11, for the audio workgroups.
