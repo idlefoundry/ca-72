@@ -2911,15 +2911,29 @@ impl BackPart {
         self.vca_2x.set_a440(a440);
         self.vca_2x.set_plain(true);
         let ramp = self.vca_2x.start(&delayed);
-        let mut k = 0;
-        let mut out = 0.0;
+        let mut mid = [0.0f64; 2];
+        let mut n = 0usize;
         for &x in &xs[..4] {
             if let Some(v) = self.split_first.push(x) {
+                mid[n] = v;
+                n += 1;
+            }
+        }
+        let mut out = 0.0;
+        if n == 2 {
+            let [y0, y1] = self.vca_2x.raw_two(&ramp, mid[0], mid[1]);
+            if let Some(o) = self.split_last.push(y0) {
+                out = o;
+            }
+            if let Some(o) = self.split_last.push(y1) {
+                out = o;
+            }
+        } else {
+            for (k, &v) in mid[..n].iter().enumerate() {
                 let v = self.vca_2x.raw(&ramp, k, v);
                 if let Some(o) = self.split_last.push(v) {
                     out = o;
                 }
-                k += 1;
             }
         }
         out

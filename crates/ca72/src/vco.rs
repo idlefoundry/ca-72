@@ -745,11 +745,34 @@ impl Vco {
         }
         self.last_width = width;
         let mut out = VcoOut::default();
-        // A full ramp step has the same exponent in every sub-sample.
+        // A full ramp step has the same exponent and asymptote in every sub-sample.
         let decay = crate::ulp::exp(-b * self.dt / c);
+        let big_a = a / b;
+        if self.oversample == 4 {
+            let mut xs = [[0.0f64; 3]; 4];
+            for (k, frame) in xs.iter_mut().enumerate() {
+                self.sub = k;
+                self.step(a, b, big_a, c, v_fall, rise_buf, decay);
+                let buf = sh.buf_gain * self.v + sh.buf_offset;
+                let level = if self.rect_is_low {
+                    sh.rect_low
+                } else {
+                    sh.rect_high
+                };
+                frame[0] = self.saw.push(sh.saw_ratio * buf);
+                frame[1] = self.tri.push(triangle(buf));
+                frame[2] = self.rect.push(level);
+            }
+            let [saw, tri, rect] = Decimator::push_three_4x(&mut self.dec, xs, read);
+            out.saw = saw;
+            out.tri = tri;
+            out.rect = rect;
+            self.ticks += 1;
+            return out;
+        }
         for k in 0..self.oversample {
             self.sub = k;
-            self.step(a, b, c, v_fall, rise_buf, decay);
+            self.step(a, b, big_a, c, v_fall, rise_buf, decay);
             let buf = sh.buf_gain * self.v + sh.buf_offset;
             let level = if self.rect_is_low {
                 sh.rect_low
@@ -782,11 +805,11 @@ impl Vco {
     /// One oversampled step: the ramp (C dv/dt = -(a + b v)) and its events, taken in
     /// time order: the threshold, the reset after the comparator's delay, the end of the
     /// hold, the ramp passing the rectangle's threshold, and the rectangle's delayed edges.
-    fn step(&mut self, a: f64, b: f64, c: f64, v_fall: f64, rise_buf: f64, decay: f64) {
+    #[allow(clippy::too_many_arguments)]
+    fn step(&mut self, a: f64, b: f64, big_a: f64, c: f64, v_fall: f64, rise_buf: f64, decay: f64) {
         let dt = self.dt;
         let mut t = 0.0;
         // v(t) = -A + (v0 + A) e^(-b t / C), A = a / b.
-        let big_a = a / b;
         let advance = |v: f64, h: f64| -big_a + (v + big_a) * crate::ulp::exp(-b * h / c);
         let cross = |v0: f64, v1: f64| (c / b) * crate::ulp::log((v0 + big_a) / (v1 + big_a));
         let th = self.core.v_threshold;

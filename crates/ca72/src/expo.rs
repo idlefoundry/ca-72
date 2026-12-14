@@ -223,6 +223,10 @@ impl ExpoCircuit {
             vb_exp,
             ..ExpoState::default()
         };
+        let a = self.r79 / self.r42;
+        let one_plus_a = 1.0 + a;
+        let a_v_sum = a * v_sum;
+        let q1_tail = 1.0 / (1.0 - (-9.1 + 5.7) / b.vaf);
         let mut converged = false;
         for _ in 0..16 {
             let x = st.ic_exp;
@@ -232,10 +236,9 @@ impl ExpoCircuit {
             let ie_exp = x + ib_exp;
             let ic_tail = ie_exp + ie_ref;
             // The tail's collector sits at the pair's emitters, about -5.7 V.
-            let ie_tail = ic_tail + bt.base_current(ic_tail, -9.1 + 5.7, b.vaf);
+            let ie_tail = ic_tail + bt.base_current_q1(ic_tail, q1_tail);
             // R79 carries the tail's emitter current and R42's current (sum -> tail node).
-            let a = self.r79 / self.r42;
-            let v_sub = (self.vn + self.r79 * ie_tail + a * v_sum) / (1.0 + a);
+            let v_sub = (self.vn + self.r79 * ie_tail + a_v_sum) / one_plus_a;
             let sum = fixed + (v_sub - v_sum) / self.r42;
             let v_ic1 = v_sum - r20 * sum;
             let vb_ref = self.m5 + (v_ic1 - self.m5) * k - r_th * ib_ref;

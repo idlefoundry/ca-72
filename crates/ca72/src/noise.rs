@@ -455,7 +455,7 @@ impl Gauss {
             return s;
         }
         let (u1, u2) = (self.uniform(), self.uniform());
-        let r = libm::sqrt(-2.0 * crate::ulp::log(u1));
+        let r = crate::devices::exact_sqrt(-2.0 * crate::ulp::log(u1));
         let th = 2.0 * core::f64::consts::PI * u2;
         self.spare = Some(r * crate::ulp::sin(th));
         r * crate::ulp::cos(th)
