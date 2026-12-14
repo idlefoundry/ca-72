@@ -1,6 +1,64 @@
 //! Device parameters, the same values as `circuits/models/mm-devices.lib` (a lab test
 //! checks they agree), and the few device equations the real-time models use.
 
+use std::ops::{Add, Div, Mul, Sub};
+
+/// Two aligned f64 lanes for safe, bit-exact paired arithmetic.
+#[derive(Clone, Copy, Debug)]
+#[repr(C, align(16))]
+struct F2([f64; 2]);
+
+impl F2 {
+    #[inline(always)]
+    const fn splat(x: f64) -> Self {
+        F2([x, x])
+    }
+
+    #[inline(always)]
+    fn sqrt_nonneg(self) -> Self {
+        F2([exact_sqrt(self.0[0]), exact_sqrt(self.0[1])])
+    }
+}
+
+impl Add for F2 {
+    type Output = Self;
+    #[inline(always)]
+    fn add(self, rhs: Self) -> Self {
+        F2([self.0[0] + rhs.0[0], self.0[1] + rhs.0[1]])
+    }
+}
+
+impl Sub for F2 {
+    type Output = Self;
+    #[inline(always)]
+    fn sub(self, rhs: Self) -> Self {
+        F2([self.0[0] - rhs.0[0], self.0[1] - rhs.0[1]])
+    }
+}
+
+impl Mul for F2 {
+    type Output = Self;
+    #[inline(always)]
+    fn mul(self, rhs: Self) -> Self {
+        F2([self.0[0] * rhs.0[0], self.0[1] * rhs.0[1]])
+    }
+}
+
+impl Div for F2 {
+    type Output = Self;
+    #[inline(always)]
+    fn div(self, rhs: Self) -> Self {
+        F2([self.0[0] / rhs.0[0], self.0[1] / rhs.0[1]])
+    }
+}
+
+/// Hardware IEEE-754 square root on non-negative inputs (correctly rounded, bit-identical
+/// to `libm::sqrt` across platforms), falling back to `libm::sqrt` for negatives/NaNs.
+#[inline(always)]
+pub(crate) fn exact_sqrt(x: f64) -> f64 {
+    if x >= 0.0 { x.sqrt() } else { libm::sqrt(x) }
+}
+
 /// Boltzmann's constant over the electron charge, V/K.
 pub const K_OVER_Q: f64 = 8.617_333_262e-5;
 
@@ -139,18 +197,34 @@ impl PairWarm {
         (anchor + td) / (1.0 + anchor * td)
     }
 
+    #[inline(always)]
+    fn anchored_pair(anchor: F2, d: F2) -> F2 {
+        let one = F2::splat(1.0);
+        let d2 = d * d;
+        let td = d
+            * (one
+                - d2 * (F2::splat(1.0 / 3.0)
+                    - d2 * (F2::splat(2.0 / 15.0) - d2 * F2::splat(17.0 / 315.0))));
+        (anchor + td) / (one + anchor * td)
+    }
+
     /// tanh(u): within 0.01 of the anchor from the anchor's exact value,
     /// tanh(a + d) = (tanh a + tanh d) / (1 + tanh a tanh d) with tanh d to its d^7 term
     /// (what that leaves is under 3e-18 of tanh d), within an ulp or two of libm's; farther,
     /// libm's (inside a High Fidelity or Potato tick the fast one, within 2e-14 of it:
     /// decisions.md R13), which becomes the anchor. Every value comes from an exact anchor,
     /// so the rounding does not accumulate.
-    fn tanh(&mut self, u: f64) -> f64 {
+    #[inline(always)]
+    fn tanh_with(&mut self, u: f64, fast: bool) -> f64 {
         let d = u - self.at;
         if d.abs() < 0.01 {
             Self::anchored(self.t, d)
         } else {
-            let t = crate::ulp::tanh_in_tick(u);
+            let t = if fast && !cfg!(feature = "count") {
+                crate::fast::tanh(u)
+            } else {
+                crate::ulp::tanh_in_tick(u)
+            };
             self.at = u;
             self.t = t;
             t
@@ -167,29 +241,32 @@ pub fn degenerated_warm(a: f64, b: f64, two_vt: f64, w: &mut PairWarm) -> (f64, 
 /// [`degenerated_warm`] to a relative tolerance `tol` of its Newton step (Potato's
 /// looser).
 pub fn degenerated_warm_to(a: f64, b: f64, two_vt: f64, w: &mut PairWarm, tol: f64) -> (f64, f64) {
+    let fast = crate::ulp::fast_enabled();
     let mut x = if w.z.is_finite() {
         w.z
     } else {
         a / (1.0 + b / two_vt)
     };
+    let scale = 1.0 + a.abs();
+    let limit = tol * scale;
     let mut t = 0.0;
     let mut last = 0.0;
     for _ in 0..8 {
-        t = w.tanh(x / two_vt);
+        t = w.tanh_with(x / two_vt, fast);
         last = (x + b * t - a) / (1.0 + b * (1.0 - t * t) / two_vt);
         x -= last;
-        if last.abs() <= tol * (1.0 + a.abs()) {
+        if last.abs() <= limit {
             break;
         }
     }
-    if last.abs() > tol * (1.0 + a.abs()) {
+    if last.abs() > limit {
         crate::unconverged::note(crate::unconverged::Solver::DegeneratedPair);
     }
     w.z = x;
-    let t = if last.abs() <= 1e-12 * (1.0 + a.abs()) {
+    let t = if last.abs() <= 1e-12 * scale {
         t - (1.0 - t * t) * last / two_vt
     } else {
-        w.tanh(x / two_vt)
+        w.tanh_with(x / two_vt, fast)
     };
     let s = (1.0 - t * t) / two_vt;
     (t, s / (1.0 + b * s))
@@ -210,45 +287,112 @@ pub(crate) fn degenerated_ladder(
             a[i] / (1.0 + b[i] / two_vt[i])
         }
     });
-    let tolerance: [f64; 4] = a.map(|v| 1e-15 * (1.0 + v.abs()));
+    let scale: [f64; 4] = a.map(|v| 1.0 + v.abs());
+    let tolerance: [f64; 4] = scale.map(|s| 1e-15 * s);
     let (mut t, mut last, mut active) = ([0.0; 4], [0.0; 4], [true; 4]);
-    // Evaluate the near-anchor polynomial across all four stages. Only active
-    // lanes outside its radius refresh their anchor. A converged lane keeps
-    // its last Newton correction and its own warm start.
     let mut anchors: [f64; 4] = std::array::from_fn(|i| w[i + 1].at);
     let mut values: [f64; 4] = std::array::from_fn(|i| w[i + 1].t);
+    let a0 = F2([a[0], a[1]]);
+    let a1 = F2([a[2], a[3]]);
+    let b0 = F2([b[0], b[1]]);
+    let b1 = F2([b[2], b[3]]);
+    let tv0 = F2([two_vt[0], two_vt[1]]);
+    let tv1 = F2([two_vt[2], two_vt[3]]);
+    let one = F2::splat(1.0);
+    let mut remaining = 4u8;
     for _ in 0..8 {
-        let u: [f64; 4] = std::array::from_fn(|i| x[i] / two_vt[i]);
-        let d: [f64; 4] = std::array::from_fn(|i| u[i] - anchors[i]);
-        let mut next: [f64; 4] = std::array::from_fn(|i| PairWarm::anchored(values[i], d[i]));
-        let near = d.map(|v| v.abs() < 0.01);
-        if near != [true; 4] {
+        if remaining == 4 {
+            let x0 = F2([x[0], x[1]]);
+            let x1 = F2([x[2], x[3]]);
+            let u0 = x0 / tv0;
+            let u1 = x1 / tv1;
+            let d0 = u0 - F2([anchors[0], anchors[1]]);
+            let d1 = u1 - F2([anchors[2], anchors[3]]);
+            let near0 = d0.0[0].abs() < 0.01;
+            let near1 = d0.0[1].abs() < 0.01;
+            let near2 = d1.0[0].abs() < 0.01;
+            let near3 = d1.0[1].abs() < 0.01;
+            let (next0, next1) = if near0 && near1 && near2 && near3 {
+                (
+                    PairWarm::anchored_pair(F2([values[0], values[1]]), d0),
+                    PairWarm::anchored_pair(F2([values[2], values[3]]), d1),
+                )
+            } else if !(near0 || near1 || near2 || near3) && !cfg!(feature = "count") {
+                let u = [u0.0[0], u0.0[1], u1.0[0], u1.0[1]];
+                let fresh = crate::fast::tanh_lanes(u);
+                anchors = u;
+                values = fresh;
+                (F2([fresh[0], fresh[1]]), F2([fresh[2], fresh[3]]))
+            } else {
+                let u = [u0.0[0], u0.0[1], u1.0[0], u1.0[1]];
+                let d = [d0.0[0], d0.0[1], d1.0[0], d1.0[1]];
+                let near = [near0, near1, near2, near3];
+                let next: [f64; 4] = std::array::from_fn(|i| {
+                    if near[i] {
+                        PairWarm::anchored(values[i], d[i])
+                    } else {
+                        let v = if !cfg!(feature = "count") {
+                            crate::fast::tanh(u[i])
+                        } else {
+                            crate::ulp::tanh_in_tick(u[i])
+                        };
+                        anchors[i] = u[i];
+                        values[i] = v;
+                        v
+                    }
+                });
+                (F2([next[0], next[1]]), F2([next[2], next[3]]))
+            };
+            let dx0 = (x0 + b0 * next0 - a0) / (one + b0 * (one - next0 * next0) / tv0);
+            let dx1 = (x1 + b1 * next1 - a1) / (one + b1 * (one - next1 * next1) / tv1);
+            let nx0 = x0 - dx0;
+            let nx1 = x1 - dx1;
+            t = [next0.0[0], next0.0[1], next1.0[0], next1.0[1]];
+            last = [dx0.0[0], dx0.0[1], dx1.0[0], dx1.0[1]];
+            x = [nx0.0[0], nx0.0[1], nx1.0[0], nx1.0[1]];
             for i in 0..4 {
-                if active[i] && !near[i] {
-                    next[i] = crate::ulp::tanh_in_tick(u[i]);
-                    anchors[i] = u[i];
-                    values[i] = next[i];
-                }
-            }
-        }
-        let dx: [f64; 4] = std::array::from_fn(|i| {
-            (x[i] + b[i] * next[i] - a[i]) / (1.0 + b[i] * (1.0 - next[i] * next[i]) / two_vt[i])
-        });
-        for i in 0..4 {
-            if active[i] {
-                t[i] = next[i];
-                last[i] = dx[i];
-                x[i] -= dx[i];
-                if dx[i].abs() <= tolerance[i] {
+                if last[i].abs() <= tolerance[i] {
                     active[i] = false;
+                    remaining -= 1;
                 }
             }
-        }
-        if active == [false; 4] {
-            break;
+            if remaining == 0 {
+                break;
+            }
+        } else {
+            for i in 0..4 {
+                if !active[i] {
+                    continue;
+                }
+                let ui = x[i] / two_vt[i];
+                let di = ui - anchors[i];
+                let next = if di.abs() < 0.01 {
+                    PairWarm::anchored(values[i], di)
+                } else {
+                    let v = if !cfg!(feature = "count") {
+                        crate::fast::tanh(ui)
+                    } else {
+                        crate::ulp::tanh_in_tick(ui)
+                    };
+                    anchors[i] = ui;
+                    values[i] = v;
+                    v
+                };
+                let dx =
+                    (x[i] + b[i] * next - a[i]) / (1.0 + b[i] * (1.0 - next * next) / two_vt[i]);
+                t[i] = next;
+                last[i] = dx;
+                x[i] -= dx;
+                if dx.abs() <= tolerance[i] {
+                    active[i] = false;
+                    remaining -= 1;
+                }
+            }
+            if remaining == 0 {
+                break;
+            }
         }
     }
-    let mut slope = [0.0; 4];
     for i in 0..4 {
         if last[i].abs() > tolerance[i] {
             crate::unconverged::note(crate::unconverged::Solver::DegeneratedPair);
@@ -256,15 +400,192 @@ pub(crate) fn degenerated_ladder(
         w[i + 1].at = anchors[i];
         w[i + 1].t = values[i];
         w[i + 1].z = x[i];
-        t[i] = if last[i].abs() <= 1e-12 * (1.0 + a[i].abs()) {
+    }
+    if last[0].abs() <= 1e-12 * scale[0]
+        && last[1].abs() <= 1e-12 * scale[1]
+        && last[2].abs() <= 1e-12 * scale[2]
+        && last[3].abs() <= 1e-12 * scale[3]
+    {
+        let t0 = F2([t[0], t[1]]);
+        let t1 = F2([t[2], t[3]]);
+        let l0 = F2([last[0], last[1]]);
+        let l1 = F2([last[2], last[3]]);
+        let t0 = t0 - (one - t0 * t0) * l0 / tv0;
+        let t1 = t1 - (one - t1 * t1) * l1 / tv1;
+        let s0 = (one - t0 * t0) / tv0;
+        let s1 = (one - t1 * t1) / tv1;
+        let sl0 = s0 / (one + b0 * s0);
+        let sl1 = s1 / (one + b1 * s1);
+        return (
+            [t0.0[0], t0.0[1], t1.0[0], t1.0[1]],
+            [sl0.0[0], sl0.0[1], sl1.0[0], sl1.0[1]],
+        );
+    }
+    let mut slope = [0.0; 4];
+    for i in 0..4 {
+        t[i] = if last[i].abs() <= 1e-12 * scale[i] {
             t[i] - (1.0 - t[i] * t[i]) * last[i] / two_vt[i]
         } else {
-            w[i + 1].tanh(x[i] / two_vt[i])
+            w[i + 1].tanh_with(x[i] / two_vt[i], true)
         };
         let s = (1.0 - t[i] * t[i]) / two_vt[i];
         slope[i] = s / (1.0 + b[i] * s);
     }
     (t, slope)
+}
+
+/// Advance two independent transistor-pair Newton solves side by side in paired `F2` lanes,
+/// preserving exact scalar operation order and warm starts for each voice.
+pub(crate) fn degenerated_warm_pair(
+    a: [f64; 2],
+    b: [f64; 2],
+    two_vt: [f64; 2],
+    w0: &mut PairWarm,
+    w1: &mut PairWarm,
+) -> ([f64; 2], [f64; 2]) {
+    let fast = crate::ulp::fast_enabled();
+    if !fast {
+        let (t0, s0) = degenerated_warm(a[0], b[0], two_vt[0], w0);
+        let (t1, s1) = degenerated_warm(a[1], b[1], two_vt[1], w1);
+        return ([t0, t1], [s0, s1]);
+    }
+    let av = F2(a);
+    let bv = F2(b);
+    let tv = F2(two_vt);
+    let one = F2::splat(1.0);
+    let mut x = [
+        if w0.z.is_finite() {
+            w0.z
+        } else {
+            a[0] / (1.0 + b[0] / two_vt[0])
+        },
+        if w1.z.is_finite() {
+            w1.z
+        } else {
+            a[1] / (1.0 + b[1] / two_vt[1])
+        },
+    ];
+    let scale = [1.0 + a[0].abs(), 1.0 + a[1].abs()];
+    let limit = [1e-15 * scale[0], 1e-15 * scale[1]];
+    let mut t = [0.0; 2];
+    let mut last = [0.0; 2];
+    let mut active = [true; 2];
+    let mut anchors = [w0.at, w1.at];
+    let mut values = [w0.t, w1.t];
+    for _ in 0..8 {
+        if active[0] && active[1] {
+            let xv = F2(x);
+            let uv = xv / tv;
+            let dv = uv - F2(anchors);
+            let n0 = dv.0[0].abs() < 0.01;
+            let n1 = dv.0[1].abs() < 0.01;
+            let next = if n0 && n1 {
+                PairWarm::anchored_pair(F2(values), dv)
+            } else if !n0 && !n1 && !cfg!(feature = "count") {
+                let fresh = crate::fast::tanh_lanes(uv.0);
+                anchors = uv.0;
+                values = fresh;
+                F2(fresh)
+            } else {
+                let v0 = if n0 {
+                    PairWarm::anchored(values[0], dv.0[0])
+                } else {
+                    let v = if !cfg!(feature = "count") {
+                        crate::fast::tanh(uv.0[0])
+                    } else {
+                        crate::ulp::tanh_in_tick(uv.0[0])
+                    };
+                    anchors[0] = uv.0[0];
+                    values[0] = v;
+                    v
+                };
+                let v1 = if n1 {
+                    PairWarm::anchored(values[1], dv.0[1])
+                } else {
+                    let v = if !cfg!(feature = "count") {
+                        crate::fast::tanh(uv.0[1])
+                    } else {
+                        crate::ulp::tanh_in_tick(uv.0[1])
+                    };
+                    anchors[1] = uv.0[1];
+                    values[1] = v;
+                    v
+                };
+                F2([v0, v1])
+            };
+            let dx = (xv + bv * next - av) / (one + bv * (one - next * next) / tv);
+            let nx = xv - dx;
+            t = next.0;
+            last = dx.0;
+            x = nx.0;
+            if last[0].abs() <= limit[0] {
+                active[0] = false;
+            }
+            if last[1].abs() <= limit[1] {
+                active[1] = false;
+            }
+            if !active[0] && !active[1] {
+                break;
+            }
+        } else {
+            let i = usize::from(active[1]);
+            let ui = x[i] / two_vt[i];
+            let di = ui - anchors[i];
+            let next = if di.abs() < 0.01 {
+                PairWarm::anchored(values[i], di)
+            } else {
+                let v = if !cfg!(feature = "count") {
+                    crate::fast::tanh(ui)
+                } else {
+                    crate::ulp::tanh_in_tick(ui)
+                };
+                anchors[i] = ui;
+                values[i] = v;
+                v
+            };
+            let dx = (x[i] + b[i] * next - a[i]) / (1.0 + b[i] * (1.0 - next * next) / two_vt[i]);
+            t[i] = next;
+            last[i] = dx;
+            x[i] -= dx;
+            if dx.abs() <= limit[i] {
+                break;
+            }
+        }
+    }
+    if last[0].abs() > limit[0] {
+        crate::unconverged::note(crate::unconverged::Solver::DegeneratedPair);
+    }
+    if last[1].abs() > limit[1] {
+        crate::unconverged::note(crate::unconverged::Solver::DegeneratedPair);
+    }
+    w0.at = anchors[0];
+    w0.t = values[0];
+    w0.z = x[0];
+    w1.at = anchors[1];
+    w1.t = values[1];
+    w1.z = x[1];
+    if last[0].abs() <= 1e-12 * scale[0] && last[1].abs() <= 1e-12 * scale[1] {
+        let tv_t = F2(t);
+        let lv = F2(last);
+        let t_out = tv_t - (one - tv_t * tv_t) * lv / tv;
+        let s = (one - t_out * t_out) / tv;
+        let sl = s / (one + bv * s);
+        return (t_out.0, sl.0);
+    }
+    let t0 = if last[0].abs() <= 1e-12 * scale[0] {
+        t[0] - (1.0 - t[0] * t[0]) * last[0] / two_vt[0]
+    } else {
+        w0.tanh_with(x[0] / two_vt[0], true)
+    };
+    let t1 = if last[1].abs() <= 1e-12 * scale[1] {
+        t[1] - (1.0 - t[1] * t[1]) * last[1] / two_vt[1]
+    } else {
+        w1.tanh_with(x[1] / two_vt[1], true)
+    };
+    let t_out = F2([t0, t1]);
+    let s = (one - t_out * t_out) / tv;
+    let sl = s / (one + bv * s);
+    (t_out.0, sl.0)
 }
 
 #[cfg(test)]
@@ -293,6 +614,75 @@ mod ladder_tests {
                 assert_eq!(values[lane].to_bits(), value.to_bits(), "value {i}:{lane}");
                 assert_eq!(slopes[lane].to_bits(), slope.to_bits(), "slope {i}:{lane}");
                 assert_eq!(paired[lane + 1], scalar[lane], "warm start {i}:{lane}");
+            }
+        }
+    }
+
+    #[test]
+    fn exact_sqrt_matches_libm_bits() {
+        let edges = [
+            0.0,
+            -0.0,
+            f64::from_bits(1),
+            f64::MIN_POSITIVE,
+            1e-30,
+            0.5,
+            1.0,
+            2.0,
+            1e30,
+            f64::MAX,
+            f64::INFINITY,
+            -1.0,
+            f64::NEG_INFINITY,
+            f64::NAN,
+        ];
+        for x in edges {
+            let a = super::exact_sqrt(x);
+            let b = libm::sqrt(x);
+            if a.is_nan() && b.is_nan() {
+                continue;
+            }
+            assert_eq!(a.to_bits(), b.to_bits(), "x={x:e}");
+        }
+        for i in 1..10_000u64 {
+            let x = (i as f64) * 0.123456789;
+            assert_eq!(super::exact_sqrt(x).to_bits(), libm::sqrt(x).to_bits());
+        }
+    }
+
+    #[test]
+    fn degenerated_warm_pair_matches_scalar_bits() {
+        for fast in [false, true] {
+            let _fast = crate::ulp::FastScope::new(fast);
+            let mut p0 = PairWarm::COLD;
+            let mut p1 = PairWarm::COLD;
+            let mut s0 = PairWarm::COLD;
+            let mut s1 = PairWarm::COLD;
+            for i in 0..512 {
+                let phase = f64::from(i) * 0.041;
+                let a = [
+                    if i % 19 == 0 {
+                        -0.0
+                    } else {
+                        0.09 * libm::sin(phase)
+                    },
+                    if i % 11 < 3 {
+                        -0.21
+                    } else {
+                        0.04 * libm::cos(phase * 1.9)
+                    },
+                ];
+                let b = [0.008, 0.032];
+                let tv = [0.051, if i < 200 { 0.052 } else { 0.058 }];
+                let (pv, ps) = super::degenerated_warm_pair(a, b, tv, &mut p0, &mut p1);
+                let (sv0, ss0) = degenerated_warm(a[0], b[0], tv[0], &mut s0);
+                let (sv1, ss1) = degenerated_warm(a[1], b[1], tv[1], &mut s1);
+                assert_eq!(pv[0].to_bits(), sv0.to_bits(), "fast={fast} v0 {i}");
+                assert_eq!(pv[1].to_bits(), sv1.to_bits(), "fast={fast} v1 {i}");
+                assert_eq!(ps[0].to_bits(), ss0.to_bits(), "fast={fast} s0 {i}");
+                assert_eq!(ps[1].to_bits(), ss1.to_bits(), "fast={fast} s1 {i}");
+                assert_eq!(p0, s0, "fast={fast} w0 {i}");
+                assert_eq!(p1, s1, "fast={fast} w1 {i}");
             }
         }
     }
@@ -365,22 +755,34 @@ pub fn series_junction_from(
     law: impl Fn(f64) -> (f64, f64),
     guess: f64,
 ) -> (f64, f64) {
+    let (vj, i, _) = series_junction_from_d(v, r, law, guess);
+    (vj, i)
+}
+
+/// [`series_junction_from`] returning `(vj, i, di)` from the final junction evaluation
+/// so callers needing the junction conductance avoid re-evaluating `law(vj)`.
+#[inline]
+pub(crate) fn series_junction_from_d(
+    v: f64,
+    r: f64,
+    law: impl Fn(f64) -> (f64, f64),
+    guess: f64,
+) -> (f64, f64, f64) {
     if r <= 0.0 {
-        return (v, law(v).0);
+        let (i, di) = law(v);
+        return (v, i, di);
     }
     // The root of g(vj) = vj + r I(vj) - v lies between min(v, 0) and max(v, 0).
     let (mut lo, mut hi) = if v >= 0.0 { (0.0, v) } else { (v, 0.0) };
-    let g = |vj: f64| {
-        let (i, di) = law(vj);
-        (vj + r * i - v, 1.0 + r * di)
-    };
     let mut vj = guess.clamp(lo, hi);
     let mut dx_old = hi - lo;
     for _ in 0..200 {
-        let (gv, dg) = g(vj);
+        let (i, di) = law(vj);
+        let gv = vj + r * i - v;
         if gv == 0.0 {
-            return (vj, law(vj).0);
+            return (vj, i, di);
         }
+        let dg = 1.0 + r * di;
         if gv > 0.0 {
             hi = vj;
         } else {
@@ -399,11 +801,13 @@ pub fn series_junction_from(
         };
         dx_old = dx;
         if dx.abs() < 1e-13 || hi - lo < 1e-13 {
-            return (vj, law(vj).0);
+            let (i, di) = law(vj);
+            return (vj, i, di);
         }
     }
     crate::unconverged::note(crate::unconverged::Solver::SeriesJunction);
-    (vj, law(vj).0)
+    let (i, di) = law(vj);
+    (vj, i, di)
 }
 
 /// A junction's depletion capacitance at a forward voltage `v` (SPICE's law, linear above
@@ -507,12 +911,13 @@ impl BjtAt {
     /// The base-emitter junction's current law in the forward active region (the base
     /// current at a base-emitter voltage, Vbc far negative): for [`series_junction`].
     pub fn base_law(&self) -> impl Fn(f64) -> (f64, f64) + '_ {
+        let is_bf = self.is / self.bf;
+        let ne_vt = self.ne * self.vt;
         move |v: f64| {
-            let e = crate::ulp::exp((v / self.vt).min(80.0));
-            let e2 = crate::ulp::exp((v / (self.ne * self.vt)).min(80.0));
+            let [e, e2] = crate::ulp::exp_lanes([(v / self.vt).min(80.0), (v / ne_vt).min(80.0)]);
             (
-                self.is / self.bf * (e - 1.0) + self.ise * (e2 - 1.0),
-                self.is / self.bf * e / self.vt + self.ise * e2 / (self.ne * self.vt),
+                is_bf * (e - 1.0) + self.ise * (e2 - 1.0),
+                is_bf * e / self.vt + self.ise * e2 / ne_vt,
             )
         }
     }
@@ -523,19 +928,42 @@ impl BjtAt {
     /// I_f = Ic qb that is (2 qb / q1 - 1)^2 = 1 + 4 Ic qb / IKF, whose root is
     /// qb = q1 (1 + q1 Ic / IKF): solved in closed form (performance: six fixed-point
     /// passes gave the same to rounding at the ladder's currents, within 1e-12 at 1 mA).
-    fn transport(&self, ic: f64, vbc: f64, vaf: f64) -> (f64, f64) {
-        let q1 = 1.0 / (1.0 - vbc / vaf);
+    #[inline(always)]
+    fn transport_q1(&self, ic: f64, q1: f64) -> (f64, f64) {
         let ic = ic.max(1e-30);
         let qb = q1 * (1.0 + q1 * ic / self.ikf);
         (ic * qb, qb)
+    }
+
+    fn transport(&self, ic: f64, vbc: f64, vaf: f64) -> (f64, f64) {
+        self.transport_q1(ic, 1.0 / (1.0 - vbc / vaf))
     }
 
     /// Base current for a collector current in the forward active region, with the
     /// base-collector voltage for the Early effect:
     /// Ib = I_f / BF + ISE e^(Vbe/(NE Vt)).
     pub fn base_current(&self, ic: f64, vbc: f64, vaf: f64) -> f64 {
-        let (i_f, _) = self.transport(ic, vbc, vaf);
+        self.base_current_q1(ic, 1.0 / (1.0 - vbc / vaf))
+    }
+
+    #[inline(always)]
+    pub(crate) fn base_current_q1(&self, ic: f64, q1: f64) -> f64 {
+        let (i_f, _) = self.transport_q1(ic, q1);
         i_f / self.bf + self.leakage(i_f)
+    }
+
+    /// Base current, its slope against Ic, and the high-injection gm factor from one
+    /// transport, leakage, and square-root evaluation at a precomputed Early factor `q1`.
+    #[inline(always)]
+    pub(crate) fn bias_metrics_q1(&self, ic: f64, q1: f64) -> (f64, f64, f64) {
+        let (i_f, qb) = self.transport_q1(ic, q1);
+        let ib_ise = self.leakage(i_f);
+        let ib0 = i_f / self.bf + ib_ise;
+        let dqb = q1 / (self.ikf * exact_sqrt(1.0 + 4.0 * i_f / self.ikf));
+        let t_slope = qb / (1.0 - ic.max(1e-30) * dqb);
+        let slope = (1.0 / self.bf + ib_ise / (self.ne * i_f)) * t_slope;
+        let gm = 1.0 - i_f * dqb / qb;
+        (ib0, slope, gm)
     }
 
     #[inline]
@@ -564,7 +992,7 @@ impl BjtAt {
     /// dI_f / dIc.
     fn transport_slope(&self, ic: f64, i_f: f64, qb: f64, vbc: f64, vaf: f64) -> f64 {
         let q1 = 1.0 / (1.0 - vbc / vaf);
-        let dqb = q1 / (self.ikf * libm::sqrt(1.0 + 4.0 * i_f / self.ikf));
+        let dqb = q1 / (self.ikf * exact_sqrt(1.0 + 4.0 * i_f / self.ikf));
         qb / (1.0 - ic.max(1e-30) * dqb)
     }
 
@@ -580,7 +1008,7 @@ impl BjtAt {
     pub fn gm_factor(&self, ic: f64, vbc: f64, vaf: f64) -> f64 {
         let (i_f, qb) = self.transport(ic, vbc, vaf);
         let q1 = 1.0 / (1.0 - vbc / vaf);
-        let dqb = q1 / (self.ikf * libm::sqrt(1.0 + 4.0 * i_f / self.ikf));
+        let dqb = q1 / (self.ikf * exact_sqrt(1.0 + 4.0 * i_f / self.ikf));
         1.0 - i_f * dqb / qb
     }
 
@@ -589,13 +1017,42 @@ impl BjtAt {
     /// with NF = NR = 1, ISC = 0, VAR and IKR infinite, as ngspice's BJT model computes
     /// them (bjtload.c).
     pub fn currents(&self, vbe: f64, vbc: f64, vaf: f64) -> (f64, f64) {
-        let i_f = self.is * crate::ulp::expm1(vbe / self.vt);
-        let i_r = self.is * crate::ulp::expm1(vbc / self.vt);
+        let xf = vbe / self.vt;
+        let xr = vbc / self.vt;
+        let xe = vbe / (self.ne * self.vt);
+        let (em1f, em1r, em1e) = if !cfg!(feature = "count") && crate::ulp::fast_enabled() {
+            if xr <= -38.0 && xf > -38.0 && xf.abs() >= 0.5 && xe > -38.0 && xe.abs() >= 0.5 {
+                let [ef, ee] = crate::fast::exp_lanes([xf, xe]);
+                (ef - 1.0, -1.0, ee - 1.0)
+            } else if xf > -38.0
+                && xf.abs() >= 0.5
+                && xr > -38.0
+                && xr.abs() >= 0.5
+                && xe > -38.0
+                && xe.abs() >= 0.5
+            {
+                let [ef, er, ee] = crate::fast::exp_lanes([xf, xr, xe]);
+                (ef - 1.0, er - 1.0, ee - 1.0)
+            } else {
+                (
+                    crate::fast::expm1(xf),
+                    crate::fast::expm1(xr),
+                    crate::fast::expm1(xe),
+                )
+            }
+        } else {
+            (
+                crate::ulp::expm1(xf),
+                crate::ulp::expm1(xr),
+                crate::ulp::expm1(xe),
+            )
+        };
+        let i_f = self.is * em1f;
+        let i_r = self.is * em1r;
         let q1 = 1.0 / (1.0 - vbc / vaf);
         let q2 = i_f / self.ikf;
-        let qb = 0.5 * q1 * (1.0 + libm::sqrt((1.0 + 4.0 * q2).max(0.0)));
-        let ib =
-            i_f / self.bf + self.ise * crate::ulp::expm1(vbe / (self.ne * self.vt)) + i_r / self.br;
+        let qb = 0.5 * q1 * (1.0 + exact_sqrt((1.0 + 4.0 * q2).max(0.0)));
+        let ib = i_f / self.bf + self.ise * em1e + i_r / self.br;
         let ic = (i_f - i_r) / qb - i_r / self.br;
         (ic, ib)
     }
@@ -613,18 +1070,21 @@ impl BjtAt {
                 (e, e - 1.0)
             }
         };
-        let (xf, xr) = ((vbe / self.vt).min(80.0), (vbc / self.vt).min(80.0));
-        let xe = (vbe / (self.ne * self.vt)).min(80.0);
+        let xfr = F2([vbe, vbc]) / F2::splat(self.vt);
+        let (xf, xr) = (xfr.0[0].min(80.0), xfr.0[1].min(80.0));
+        let ne_vt = self.ne * self.vt;
+        let xe = (vbe / ne_vt).min(80.0);
         let [ef, er, ee] = crate::ulp::exp_lanes([xf, xr, xe]);
         let (ef, em1f) = exp_expm1(xf, ef);
-        let i_f = self.is * em1f;
-        let di_f = self.is * ef / self.vt;
         let (er, em1r) = exp_expm1(xr, er);
-        let i_r = self.is * em1r;
-        let di_r = self.is * er / self.vt;
+        let (ee, em1e) = exp_expm1(xe, ee);
+        let i_fr = F2::splat(self.is) * F2([em1f, em1r]);
+        let di_fr = F2::splat(self.is) * F2([ef, er]) / F2::splat(self.vt);
+        let (i_f, i_r) = (i_fr.0[0], i_fr.0[1]);
+        let (di_f, di_r) = (di_fr.0[0], di_fr.0[1]);
         let q1 = 1.0 / (1.0 - vbc / vaf);
         let dq1 = q1 * q1 / vaf;
-        let sq = libm::sqrt((1.0 + 4.0 * i_f / self.ikf).max(0.0));
+        let sq = exact_sqrt((1.0 + 4.0 * i_f / self.ikf).max(0.0));
         let qb = 0.5 * q1 * (1.0 + sq);
         let dqb_f = if sq > 0.0 {
             q1 * di_f / (self.ikf * sq)
@@ -632,17 +1092,17 @@ impl BjtAt {
             0.0
         };
         let dqb_r = 0.5 * (1.0 + sq) * dq1;
-        let (ee, em1e) = exp_expm1(xe, ee);
-        let ib = i_f / self.bf + self.ise * em1e + i_r / self.br;
-        let dib = [
-            di_f / self.bf + self.ise * ee / (self.ne * self.vt),
-            di_r / self.br,
-        ];
+        let bf_q = F2([i_f, di_f]) / F2::splat(self.bf);
+        let br_q = F2([i_r, di_r]) / F2::splat(self.br);
+        let ib = bf_q.0[0] + self.ise * em1e + br_q.0[0];
+        let dib = [bf_q.0[1] + self.ise * ee / ne_vt, br_q.0[1]];
         let net = i_f - i_r;
-        let ic = net / qb - i_r / self.br;
+        let di_qb = F2([di_f, di_r]) / F2::splat(qb);
+        let net_dqb = F2::splat(net) * F2([dqb_f, dqb_r]) / F2::splat(qb * qb);
+        let ic = net / qb - br_q.0[0];
         let dic = [
-            di_f / qb - net * dqb_f / (qb * qb),
-            -di_r / qb - net * dqb_r / (qb * qb) - di_r / self.br,
+            di_qb.0[0] - net_dqb.0[0],
+            -di_qb.0[1] - net_dqb.0[1] - br_q.0[1],
         ];
         Currents {
             ic,
@@ -743,33 +1203,111 @@ pub fn solve_tail_pair(
     let re = tp.re + qt.re;
     let rc = tp.r_collector + qt.rc;
     let rep = qp.re + tp.r_emitter;
+    // Pair base-collector voltage is constant across iterations of this solve.
+    let xr_p = (tp.pair_vbc / mp.vt).min(80.0);
+    let er_p = crate::ulp::exp(xr_p);
+    let em1r_p = if xr_p.abs() < 0.5 {
+        crate::ulp::expm1(xr_p)
+    } else {
+        er_p - 1.0
+    };
+    let i_r_p = mp.is * em1r_p;
+    let q1_p = 1.0 / (1.0 - tp.pair_vbc / qp.vaf);
+    let ir_br_p = i_r_p / mp.br;
+    let ne_vt_t = mt.ne * mt.vt;
+    let ne_vt_p = mp.ne * mp.vt;
+    let p_vb_ve = p * (tp.vb0 - tp.ve0);
     // The residuals, their Jacobian, the tail's currents and the pair's emitter node.
     let eval = |x: [f64; 3]| {
-        let t = mt.currents_d(x[0], x[1], qt.vaf);
-        let q = mp.currents_d(x[2], tp.pair_vbc, qp.vaf);
-        let ieh = q.ic + q.ib;
-        let dieh = q.dic[0] + q.dib[0];
-        let e = tp.mid - p * (x[2] + qp.rb * q.ib + rep * ieh);
+        let exp_expm1 = |arg: f64, e: f64| {
+            if arg.abs() < 0.5 {
+                (e, crate::ulp::expm1(arg))
+            } else {
+                (e, e - 1.0)
+            }
+        };
+        let xfr_t = F2([x[0], x[1]]) / F2::splat(mt.vt);
+        let xf_t = xfr_t.0[0].min(80.0);
+        let xr_t = xfr_t.0[1].min(80.0);
+        let xe_t = (x[0] / ne_vt_t).min(80.0);
+        let xf_p = (x[2] / mp.vt).min(80.0);
+        let xe_p = (x[2] / ne_vt_p).min(80.0);
+        let [ef_t, er_t, ee_t, ef_p, ee_p] = crate::ulp::exp_lanes([xf_t, xr_t, xe_t, xf_p, xe_p]);
+        // Tail and pair transistor currents and derivatives.
+        let (ef_t, em1f_t) = exp_expm1(xf_t, ef_t);
+        let (er_t, em1r_t) = exp_expm1(xr_t, er_t);
+        let (ee_t, em1e_t) = exp_expm1(xe_t, ee_t);
+        let (ef_p, em1f_p) = exp_expm1(xf_p, ef_p);
+        let (ee_p, em1e_p) = exp_expm1(xe_p, ee_p);
+        let i_f_t = mt.is * em1f_t;
+        let i_r_t = mt.is * em1r_t;
+        let i_f_p = mp.is * em1f_p;
+        let di_fr_t = F2::splat(mt.is) * F2([ef_t, er_t]) / F2::splat(mt.vt);
+        let (di_f_t, di_r_t) = (di_fr_t.0[0], di_fr_t.0[1]);
+        let di_f_p = mp.is * ef_p / mp.vt;
+        let q1_t = 1.0 / (1.0 - x[1] / qt.vaf);
+        let dq1_t = q1_t * q1_t / qt.vaf;
+        let sq = F2([
+            (1.0 + 4.0 * i_f_t / mt.ikf).max(0.0),
+            (1.0 + 4.0 * i_f_p / mp.ikf).max(0.0),
+        ])
+        .sqrt_nonneg();
+        let (sq_t, sq_p) = (sq.0[0], sq.0[1]);
+        let qb_tp = F2::splat(0.5) * F2([q1_t, q1_p]) * (F2::splat(1.0) + sq);
+        let (qb_t, qb_p) = (qb_tp.0[0], qb_tp.0[1]);
+        let dqb_f_t = if sq_t > 0.0 {
+            q1_t * di_f_t / (mt.ikf * sq_t)
+        } else {
+            0.0
+        };
+        let dqb_r_t = 0.5 * (1.0 + sq_t) * dq1_t;
+        let bf_t = F2([i_f_t, di_f_t]) / F2::splat(mt.bf);
+        let br_t = F2([i_r_t, di_r_t]) / F2::splat(mt.br);
+        let t_ib = bf_t.0[0] + mt.ise * em1e_t + br_t.0[0];
+        let t_dib = [bf_t.0[1] + mt.ise * ee_t / ne_vt_t, br_t.0[1]];
+        let net_t = i_f_t - i_r_t;
+        let di_qb_t = F2([di_f_t, di_r_t]) / F2::splat(qb_t);
+        let net_dqb_t = F2::splat(net_t) * F2([dqb_f_t, dqb_r_t]) / F2::splat(qb_t * qb_t);
+        let t_ic = net_t / qb_t - br_t.0[0];
+        let t_dic = [
+            di_qb_t.0[0] - net_dqb_t.0[0],
+            -di_qb_t.0[1] - net_dqb_t.0[1] - br_t.0[1],
+        ];
+        let dqb_f_p = if sq_p > 0.0 {
+            q1_p * di_f_p / (mp.ikf * sq_p)
+        } else {
+            0.0
+        };
+        let bf_p = F2([i_f_p, di_f_p]) / F2::splat(mp.bf);
+        let q_ib = bf_p.0[0] + mp.ise * em1e_p + ir_br_p;
+        let q_dib0 = bf_p.0[1] + mp.ise * ee_p / ne_vt_p;
+        let net_p = i_f_p - i_r_p;
+        let q_ic = net_p / qb_p - ir_br_p;
+        let q_dic0 = di_f_p / qb_p - net_p * dqb_f_p / (qb_p * qb_p);
+
+        let ieh = q_ic + q_ib;
+        let dieh = q_dic0 + q_dib0;
+        let e = tp.mid - p * (x[2] + qp.rb * q_ib + rep * ieh);
         let r = [
-            p * (tp.vb0 - tp.ve0) - rb * t.ib - re * (t.ic + t.ib) - x[0],
-            p * (tp.vb0 - e) - rb * t.ib + rc * t.ic - x[1],
-            (2.0 * ieh - t.ic) * RS,
+            p_vb_ve - rb * t_ib - re * (t_ic + t_ib) - x[0],
+            p * (tp.vb0 - e) - rb * t_ib + rc * t_ic - x[1],
+            (2.0 * ieh - t_ic) * RS,
         ];
         // Each residual's slopes against the tail's two junctions, then the pair's.
         let col = |k: usize| {
             [
-                -rb * t.dib[k] - re * (t.dic[k] + t.dib[k]),
-                -rb * t.dib[k] + rc * t.dic[k],
-                -t.dic[k] * RS,
+                -rb * t_dib[k] - re * (t_dic[k] + t_dib[k]),
+                -rb * t_dib[k] + rc * t_dic[k],
+                -t_dic[k] * RS,
             ]
         };
         let (c0, c1) = (col(0), col(1));
         let j = [
             [c0[0] - 1.0, c1[0], 0.0],
-            [c0[1], c1[1] - 1.0, 1.0 + qp.rb * q.dib[0] + rep * dieh],
+            [c0[1], c1[1] - 1.0, 1.0 + qp.rb * q_dib0 + rep * dieh],
             [c0[2], c1[2], 2.0 * dieh * RS],
         ];
-        (r, j, t.ic, t.ib, e)
+        (r, j, t_ic, t_ib, e)
     };
     let norm = |r: &[f64; 3]| r[0].abs().max(r[1].abs()).max(r[2].abs());
     let vts = [mt.vt, mt.vt, mp.vt];

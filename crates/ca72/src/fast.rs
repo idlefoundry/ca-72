@@ -115,6 +115,25 @@ pub fn tanh(x: f64) -> f64 {
     t.copysign(x)
 }
 
+/// Independent hyperbolic tangents, preserving [`tanh`]'s scalar operation order.
+#[inline(always)]
+pub(crate) fn tanh_lanes<const N: usize>(x: [f64; N]) -> [f64; N] {
+    let a = x.map(f64::abs);
+    if a.iter().all(|&v| (0.02..=20.0).contains(&v)) {
+        let e = exp_lanes(a.map(|v| 2.0 * v));
+        return std::array::from_fn(|i| (1.0 - 2.0 / (e[i] + 1.0)).copysign(x[i]));
+    }
+    if a.iter().all(|&v| v < 0.02) {
+        return std::array::from_fn(|i| {
+            let ai = a[i];
+            let a2 = ai * ai;
+            let t = ai * (1.0 - a2 * (1.0 / 3.0 - a2 * (2.0 / 15.0 - a2 * (17.0 / 315.0))));
+            t.copysign(x[i])
+        });
+    }
+    x.map(tanh)
+}
+
 /// Independent exponentials, each retaining [`exp`]'s scalar operation order.
 #[cfg_attr(feature = "count", allow(dead_code))]
 #[inline(always)]
@@ -390,5 +409,45 @@ mod tests {
         assert!(rel < 2e-14, "tanh: {rel:e}");
         assert_eq!(super::exp(0.0), 1.0);
         assert_eq!(super::tanh(0.0), 0.0);
+    }
+
+    #[test]
+    fn tanh_lanes_match_scalar_bits() {
+        for i in 0..100_000 {
+            let f = (i as f64 * 0.754_877_666_2) % 1.0;
+            let x = -25.0 + 50.0 * f;
+            let mid = [0.05 + f, -0.5 - f, 3.0 * f + 0.1, -12.0 * f - 0.03];
+            assert_eq!(
+                super::tanh_lanes(mid).map(f64::to_bits),
+                mid.map(super::tanh).map(f64::to_bits)
+            );
+            let small = [0.019 * (f - 0.5), -0.01 * f, 0.0, -0.0];
+            assert_eq!(
+                super::tanh_lanes(small).map(f64::to_bits),
+                small.map(super::tanh).map(f64::to_bits)
+            );
+            let mixed = [x, -x * 0.0005, x * 2.0, 0.0];
+            assert_eq!(
+                super::tanh_lanes(mixed).map(f64::to_bits),
+                mixed.map(super::tanh).map(f64::to_bits)
+            );
+        }
+        for x in [
+            0.0,
+            -0.0,
+            0.02,
+            -0.02,
+            20.0,
+            -20.0,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            f64::NAN,
+        ] {
+            let a = [x, x.next_up(), x.next_down(), -x];
+            assert_eq!(
+                super::tanh_lanes(a).map(f64::to_bits),
+                a.map(super::tanh).map(f64::to_bits)
+            );
+        }
     }
 }

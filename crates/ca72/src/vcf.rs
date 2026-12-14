@@ -338,8 +338,9 @@ impl FilterExpo {
 pub struct ExpoTable {
     pub expo: FilterExpo,
     pub celsius: f64,
-    ln_i0: Vec<f64>,
-    ib26: Vec<f64>,
+    /// Precomputed `(value, Catmull-Rom slope)` pairs on the uniform voltage grid.
+    ln_i0: Vec<[f64; 2]>,
+    ib26: Vec<[f64; 2]>,
 }
 
 /// The ladder's bias tables made so far ([`Vcf::prepare`]): one a process for each circuit
@@ -356,6 +357,43 @@ pub const EXPO_V_MIN: f64 = -0.8;
 pub const EXPO_V_STEP: f64 = 0.001;
 pub const EXPO_POINTS: usize = 1601;
 
+fn pack_hermite(t: &[f64]) -> Vec<[f64; 2]> {
+    let n = t.len();
+    (0..n)
+        .map(|k| {
+            let a = if k == 0 { t[0] } else { t[k - 1] };
+            let b = if k + 1 >= n { t[n - 1] } else { t[k + 1] };
+            let span = if k == 0 || k + 1 >= n { 1.0 } else { 2.0 };
+            [t[k], (b - a) / span]
+        })
+        .collect()
+}
+
+/// Value-only cubic Hermite evaluation from precomputed `(value, slope)` pairs:
+/// bit-identical to `table_hermite(...).0` without computing the derivative polynomial.
+#[inline(always)]
+fn table_hermite_val(pm: &[[f64; 2]], min: f64, step: f64, x: f64) -> f64 {
+    let n = pm.len();
+    let u = (x - min) / step;
+    if u <= 0.0 {
+        let s = (pm[1][0] - pm[0][0]) / step;
+        return pm[0][0] + s * (x - min);
+    }
+    if u >= (n - 1) as f64 {
+        let s = (pm[n - 1][0] - pm[n - 2][0]) / step;
+        return pm[n - 1][0] + s * (x - min - step * (n - 1) as f64);
+    }
+    let i = (u as usize).min(n - 2);
+    let f = u - i as f64;
+    let [p0, m0] = pm[i];
+    let [p1, m1] = pm[i + 1];
+    let (f2, f3) = (f * f, f * f * f);
+    (2.0 * f3 - 3.0 * f2 + 1.0) * p0
+        + (f3 - 2.0 * f2 + f) * m0
+        + (-2.0 * f3 + 3.0 * f2) * p1
+        + (f3 - f2) * m1
+}
+
 impl ExpoTable {
     /// [`ExpoTable::new`], made once a process for each circuit and temperature and shared.
     pub fn shared(expo: FilterExpo, celsius: f64) -> std::sync::Arc<ExpoTable> {
@@ -363,7 +401,7 @@ impl ExpoTable {
     }
 
     pub fn new(expo: FilterExpo, celsius: f64) -> ExpoTable {
-        let (ln_i0, ib26) = (0..EXPO_POINTS)
+        let (ln_i0, ib26): (Vec<f64>, Vec<f64>) = (0..EXPO_POINTS)
             .map(|k| {
                 let (p, ib) = expo.at_node(EXPO_V_MIN + EXPO_V_STEP * k as f64, celsius);
                 (crate::ulp::log(p.i0), ib)
@@ -372,8 +410,8 @@ impl ExpoTable {
         ExpoTable {
             expo,
             celsius,
-            ln_i0,
-            ib26,
+            ln_i0: pack_hermite(&ln_i0),
+            ib26: pack_hermite(&ib26),
         }
     }
 
@@ -388,10 +426,10 @@ impl ExpoTable {
         // The node's voltage: Q26's base current changes it by microvolts; two passes.
         let mut v = i_in / g_node;
         for _ in 0..2 {
-            v = (i_in + table_hermite(&self.ib26, EXPO_V_MIN, EXPO_V_STEP, v).0) / g_node;
+            v = (i_in + table_hermite_val(&self.ib26, EXPO_V_MIN, EXPO_V_STEP, v)) / g_node;
         }
         (
-            crate::ulp::exp(table_hermite(&self.ln_i0, EXPO_V_MIN, EXPO_V_STEP, v).0),
+            crate::ulp::exp(table_hermite_val(&self.ln_i0, EXPO_V_MIN, EXPO_V_STEP, v)),
             v,
         )
     }
@@ -536,12 +574,103 @@ impl LadderBias {
 pub struct LadderAt {
     m: crate::devices::BjtAt,
     c_mu: f64,
+    c_je: JunctionCapacitance,
+    q1: f64,
 }
 
 /// Potato's ladder bias: [`VcfCircuit::bias`] on 1024 points of the tail current's
 /// logarithm from 1e-9 to 1e-2 A, linear between (outside, the bias worked out).
 const BIAS_POINTS: usize = 1024;
 const BIAS_LN: (f64, f64) = (-20.723_265_836_946_41, -4.605_170_185_988_091);
+
+/// Loop-invariant circuit and drive constants hoisted across Newton iterations of one step.
+#[derive(Clone, Copy)]
+struct EvalPre {
+    r_g: f64,
+    r_tot: f64,
+    inv_r_tot: f64,
+    r_b5: f64,
+    inv_r_b5: f64,
+    k_in: f64,
+    r54_seen: f64,
+    b: f64,
+    c_i: f64,
+    c_f: f64,
+    gi: f64,
+    inv_r31: f64,
+    inv_r6: f64,
+    k: [f64; 4],
+    ke: [f64; 4],
+    two_vt_in: f64,
+    two_vt_stage: [f64; 4],
+    g_in: f64,
+    g_stage: [f64; 4],
+}
+
+impl EvalPre {
+    #[inline(always)]
+    fn new(c: &VcfCircuit, d: &Drive) -> EvalPre {
+        let r73b = c.r73 * (1.0 - c.r73_pos);
+        let r_g = c.r73 * c.r73_pos + c.r76;
+        let r_tot = c.r7 + c.r14 + r73b + r_g;
+        let r_b5 = c.r67 * c.r_chain / (c.r67 + c.r_chain);
+        let k_in = 1.0 / (1.0 + d.g_n * c.r54);
+        let r54_seen = c.r54 * d.gain;
+        let bias = &d.bias;
+        let b = bias.b_in * (r54_seen * k_in + r_g * (1.0 - r_g / r_tot)) + bias.v_in;
+        let c_i = d.g_n * c.r54 * bias.b_in * k_in;
+        let c_f = -r_g * bias.b_in / r_tot;
+        let k = [
+            d.p / (2.0 * bias.c_stage[0]),
+            d.p / (2.0 * bias.c_stage[1]),
+            d.p / (2.0 * bias.c_stage[2]),
+            d.p / (2.0 * bias.c_stage[3]),
+        ];
+        let e = bias.e;
+        let ke = [k[0] * e[0], k[1] * e[1], k[2] * e[2], k[3] * e[3]];
+        let two_vt_in = 2.0 * bias.vt_in;
+        let two_vt_stage = [
+            2.0 * bias.vt_stage[0],
+            2.0 * bias.vt_stage[1],
+            2.0 * bias.vt_stage[2],
+            2.0 * bias.vt_stage[3],
+        ];
+        let (g_in, g_stage) = if d.plain {
+            (
+                1.0 / (two_vt_in + b),
+                [
+                    1.0 / (two_vt_stage[0] + bias.v_stage[0]),
+                    1.0 / (two_vt_stage[1] + bias.v_stage[1]),
+                    1.0 / (two_vt_stage[2] + bias.v_stage[2]),
+                    1.0 / (two_vt_stage[3] + bias.v_stage[3]),
+                ],
+            )
+        } else {
+            (0.0, [0.0; 4])
+        };
+        EvalPre {
+            r_g,
+            r_tot,
+            inv_r_tot: 1.0 / r_tot,
+            r_b5,
+            inv_r_b5: 1.0 / r_b5,
+            k_in,
+            r54_seen,
+            b,
+            c_i,
+            c_f,
+            gi: -d.g_n * k_in,
+            inv_r31: 1.0 / c.r31,
+            inv_r6: 1.0 / c.r6,
+            k,
+            ke,
+            two_vt_in,
+            two_vt_stage,
+            g_in,
+            g_stage,
+        }
+    }
+}
 
 impl VcfCircuit {
     /// The ladder's bias for the tail current `i0` at a temperature: each stage passes on
@@ -558,6 +687,8 @@ impl VcfCircuit {
         LadderAt {
             m: q.at(celsius),
             c_mu: junction_capacitance(q.cjc, q.vjc, q.mjc, self.ladder_vbc),
+            c_je: JunctionCapacitance::new(q.cje, q.vje, q.mje),
+            q1: 1.0 / (1.0 - self.ladder_vbc / q.vaf),
         }
     }
 
@@ -565,7 +696,7 @@ impl VcfCircuit {
     /// the same arithmetic, so the same bias to the bit.
     pub fn bias_at(&self, i0: f64, at: &LadderAt) -> LadderBias {
         let m = at.m;
-        let (vbc, vaf) = (self.ladder_vbc, self.ladder.vaf);
+        let q1 = at.q1;
         let mut e = [0.0; 4];
         let mut v_stage = [0.0; 4];
         let mut ie = i0.max(0.0);
@@ -573,7 +704,7 @@ impl VcfCircuit {
             let half = 0.5 * ie;
             let mut ic = half * m.bf / (m.bf + 1.0);
             for _ in 0..3 {
-                ic = half - m.base_current(ic, vbc, vaf);
+                ic = half - m.base_current_q1(ic, q1);
             }
             ie = 2.0 * ic.max(0.0);
             *stage = ie;
@@ -583,13 +714,12 @@ impl VcfCircuit {
         let mut slopes = [0.0; 4];
         let q = &self.ladder;
         let c_mu = at.c_mu;
-        let c_je = JunctionCapacitance::new(q.cje, q.vje, q.mje);
+        let c_je = at.c_je;
         for k in 0..4 {
             let ic = 0.5 * e[k];
-            let slope = m.base_slope(ic, vbc, vaf);
+            let (_, slope, factor) = m.bias_metrics_q1(ic, q1);
             slopes[k] = slope;
             v_stage[k] = (q.re + q.rb * slope / (1.0 + slope)) * e[k];
-            let factor = m.gm_factor(ic, vbc, vaf);
             vt_stage[k] = m.vt / factor;
             let vbe = m.vt * crate::ulp::log(ic.max(1e-30) / m.is);
             let c_pi = c_je.at(vbe) + q.tf * ic * factor / m.vt;
@@ -660,140 +790,181 @@ impl VcfCircuit {
         zs: &mut [PairWarm; 5],
         zero: bool,
     ) -> ([f64; STATES], f64) {
-        let r73b = self.r73 * (1.0 - self.r73_pos);
-        let r_g = self.r73 * self.r73_pos + self.r76;
-        let r_tot = self.r7 + self.r14 + r73b + r_g;
-        let r_b5 = self.r67 * self.r_chain / (self.r67 + self.r_chain);
-        let k_in = 1.0 / (1.0 + d.g_n * self.r54);
-        // (R54 as the input pair sees it: DRIVE's gain on the drop across it.)
-        let r54_seen = self.r54 * d.gain;
+        let pre = EvalPre::new(self, d);
+        self.eval_with(y, d, &pre, jac, zs, zero)
+    }
+
+    #[inline(always)]
+    fn eval_with(
+        &self,
+        y: &[f64; STATES],
+        d: &Drive,
+        pre: &EvalPre,
+        jac: Option<JacobianOut<'_>>,
+        zs: &mut [PairWarm; 5],
+        zero: bool,
+    ) -> ([f64; STATES], f64) {
         let bias = &d.bias;
         let e = bias.e;
         let ((di, ddi), (dib, ddib)) = output_pair(y[W]);
         // Without the input pair's base currents: the bus current and the emphasis current.
-        let i_in0 = (d.i_n - d.g_n * (y[Q27] + y[VB])) * k_in;
-        let i_f0 = (y[NT] - self.r7 * di - y[Q10] - y[VB]) / r_tot;
+        let i_in0 = (d.i_n - d.g_n * (y[Q27] + y[VB])) * pre.k_in;
+        let i_f0 = (y[NT] - self.r7 * di - y[Q10] - y[VB]) / pre.r_tot;
         // The pair's base currents (Q29's +b u, Q30's -b u) drop across R54 and R73/R76
         // and, through them, change the bus and emphasis currents: D = A - B u.
-        let a = r54_seen * i_in0 - r_g * i_f0;
-        let b = bias.b_in * (r54_seen * k_in + r_g * (1.0 - r_g / r_tot)) + bias.v_in;
-        let pair = |x: f64, b: f64, two_vt: f64, z: &mut PairWarm| {
-            if d.plain {
-                plain_pair(x, b, two_vt)
-            } else {
-                degenerated_warm(x, b, two_vt, z)
-            }
+        let a = pre.r54_seen * i_in0 - pre.r_g * i_f0;
+        let (ud, dud) = if d.plain {
+            let u = crate::fast::tanh(a * pre.g_in);
+            (u, (1.0 - u * u) * pre.g_in)
+        } else {
+            degenerated_warm(a, pre.b, pre.two_vt_in, &mut zs[0])
         };
-        let (ud, dud) = pair(a, b, 2.0 * bias.vt_in, &mut zs[0]);
-        let c_i = d.g_n * self.r54 * bias.b_in * k_in;
-        let c_f = -r_g * bias.b_in / r_tot;
-        let i_in = i_in0 + c_i * ud;
-        let i_f = i_f0 + c_f * ud;
-        let (u, du) = if !d.plain && crate::ulp::fast_enabled() {
+        let i_in = i_in0 + pre.c_i * ud;
+        let i_f = i_f0 + pre.c_f * ud;
+        let (u, du) = if d.plain {
+            let gs = pre.g_stage;
+            let u =
+                crate::fast::tanh_lanes([y[0] * gs[0], y[1] * gs[1], y[2] * gs[2], y[3] * gs[3]]);
+            let du = [
+                (1.0 - u[0] * u[0]) * gs[0],
+                (1.0 - u[1] * u[1]) * gs[1],
+                (1.0 - u[2] * u[2]) * gs[2],
+                (1.0 - u[3] * u[3]) * gs[3],
+            ];
+            (u, du)
+        } else if crate::ulp::fast_enabled() {
             crate::devices::degenerated_ladder(
                 [y[0], y[1], y[2], y[3]],
                 bias.v_stage,
-                bias.vt_stage.map(|v| 2.0 * v),
+                pre.two_vt_stage,
                 zs,
             )
         } else {
             let mut u = [0.0; 4];
             let mut du = [0.0; 4];
             for s in 0..4 {
-                (u[s], du[s]) = pair(
-                    y[s],
-                    bias.v_stage[s],
-                    2.0 * bias.vt_stage[s],
-                    &mut zs[s + 1],
-                );
+                (u[s], du[s]) =
+                    degenerated_warm(y[s], bias.v_stage[s], pre.two_vt_stage[s], &mut zs[s + 1]);
             }
             (u, du)
         };
-        let k = [
-            d.p / (2.0 * bias.c_stage[0]),
-            d.p / (2.0 * bias.c_stage[1]),
-            d.p / (2.0 * bias.c_stage[2]),
-            d.p / (2.0 * bias.c_stage[3]),
-        ];
+        use pair::L;
         let load = y[W] / self.r31 + dib;
-        let f3 = k[3] * (e[3] * (u[2] - u[3]) - load);
+        let f3 = pre.k[3] * (e[3] * (u[2] - u[3]) - load);
+        let f56 = L([i_f, -y[NT] / self.r6 - di - i_f]) / L([self.c10, self.c9]);
+        let f78 = L([i_in + i_f - y[VB] / pre.r_b5, i_in]) / L([self.c24, self.c27]);
         let f = [
-            -k[0] * e[0] * (ud + u[0]),
-            k[1] * e[1] * (u[0] - u[1]),
-            k[2] * e[2] * (u[1] - u[2]),
+            -pre.ke[0] * (ud + u[0]),
+            pre.ke[1] * (u[0] - u[1]),
+            pre.ke[2] * (u[1] - u[2]),
             f3,
             f3 - load / self.c5,
-            i_f / self.c10,
-            (-y[NT] / self.r6 - di - i_f) / self.c9,
-            (i_in + i_f - y[VB] / r_b5) / self.c24,
-            i_in / self.c27,
+            f56.0[0],
+            f56.0[1],
+            f78.0[0],
+            f78.0[1],
         ];
         let out = y[NT] - self.r7 * (di + i_f) - self.r3 * di;
         if let Some((j, gout)) = jac {
             if zero {
                 *j = [[0.0; STATES]; STATES];
             }
-            let gi = -d.g_n * k_in;
-            let mut di_in = [0.0; STATES];
-            di_in[Q27] = gi;
-            di_in[VB] = gi;
-            let mut di_f = [0.0; STATES];
-            di_f[NT] = 1.0 / r_tot;
-            di_f[W] = -self.r7 * ddi / r_tot;
-            di_f[Q10] = -1.0 / r_tot;
-            di_f[VB] = -1.0 / r_tot;
-            let mut d_ud = [0.0; STATES];
-            for n in [W, Q10, NT, VB, Q27] {
-                d_ud[n] = dud * (r54_seen * di_in[n] - r_g * di_f[n]);
-            }
-            for n in [W, Q10, NT, VB, Q27] {
-                di_in[n] += c_i * d_ud[n];
-                di_f[n] += c_f * d_ud[n];
-                j[0][n] = -k[0] * e[0] * d_ud[n];
-            }
-            j[0][0] = -k[0] * e[0] * du[0];
-            j[1][0] = k[1] * e[1] * du[0];
-            j[1][1] = -k[1] * e[1] * du[1];
-            j[2][1] = k[2] * e[2] * du[1];
-            j[2][2] = -k[2] * e[2] * du[2];
-            j[3][2] = k[3] * e[3] * du[2];
-            j[3][3] = -k[3] * e[3] * du[3];
-            let load_w = 1.0 / self.r31 + ddib;
-            j[3][W] = -k[3] * load_w;
+            let gi = pre.gi;
+            let inv_r_tot = pre.inv_r_tot;
+            let neg_inv_r_tot = -inv_r_tot;
+            let di_f_w0 = -self.r7 * ddi / pre.r_tot;
+            let r54_gi = pre.r54_seen * gi;
+
+            let d_ud_w = dud * (0.0 - pre.r_g * di_f_w0);
+            let d_ud_q10 = dud * (0.0 - pre.r_g * neg_inv_r_tot);
+            let d_ud_nt = dud * (0.0 - pre.r_g * inv_r_tot);
+            let d_ud_vb = dud * (r54_gi - pre.r_g * neg_inv_r_tot);
+            let d_ud_q27 = dud * (r54_gi - 0.0);
+
+            let di_in_w = 0.0 + pre.c_i * d_ud_w;
+            let di_in_q10 = 0.0 + pre.c_i * d_ud_q10;
+            let di_in_nt = 0.0 + pre.c_i * d_ud_nt;
+            let di_in_vb = gi + pre.c_i * d_ud_vb;
+            let di_in_q27 = gi + pre.c_i * d_ud_q27;
+
+            let di_f_w = di_f_w0 + pre.c_f * d_ud_w;
+            let di_f_q10 = neg_inv_r_tot + pre.c_f * d_ud_q10;
+            let di_f_nt = inv_r_tot + pre.c_f * d_ud_nt;
+            let di_f_vb = neg_inv_r_tot + pre.c_f * d_ud_vb;
+            let di_f_q27 = 0.0 + pre.c_f * d_ud_q27;
+
+            let neg_ke0 = -pre.ke[0];
+            j[0][0] = neg_ke0 * du[0];
+            j[0][W] = neg_ke0 * d_ud_w;
+            j[0][Q10] = neg_ke0 * d_ud_q10;
+            j[0][NT] = neg_ke0 * d_ud_nt;
+            j[0][VB] = neg_ke0 * d_ud_vb;
+            j[0][Q27] = neg_ke0 * d_ud_q27;
+
+            j[1][0] = pre.ke[1] * du[0];
+            j[1][1] = -pre.ke[1] * du[1];
+            j[2][1] = pre.ke[2] * du[1];
+            j[2][2] = -pre.ke[2] * du[2];
+            j[3][2] = pre.ke[3] * du[2];
+            j[3][3] = -pre.ke[3] * du[3];
+            let load_w = pre.inv_r31 + ddib;
+            j[3][W] = -pre.k[3] * load_w;
             j[W][2] = j[3][2];
             j[W][3] = j[3][3];
             j[W][W] = j[3][W] - load_w / self.c5;
-            for n in [W, Q10, NT, VB, Q27] {
-                j[Q10][n] = di_f[n] / self.c10;
-                let d_di = if n == W { ddi } else { 0.0 };
-                let d_nt = if n == NT { 1.0 / self.r6 } else { 0.0 };
-                j[NT][n] = (-d_nt - d_di - di_f[n]) / self.c9;
-                let d_vb = if n == VB { 1.0 / r_b5 } else { 0.0 };
-                j[VB][n] = (di_in[n] + di_f[n] - d_vb) / self.c24;
-                j[Q27][n] = di_in[n] / self.c27;
-            }
+
+            let c10 = L::s(self.c10);
+            let q10_01 = L([di_f_w, di_f_q10]) / c10;
+            let q10_23 = L([di_f_nt, di_f_vb]) / c10;
+            j[Q10][W] = q10_01.0[0];
+            j[Q10][Q10] = q10_01.0[1];
+            j[Q10][NT] = q10_23.0[0];
+            j[Q10][VB] = q10_23.0[1];
+
+            let c9 = L::s(self.c9);
+            let nt_01 = L([-0.0 - ddi - di_f_w, -0.0 - 0.0 - di_f_q10]) / c9;
+            let nt_23 = L([-pre.inv_r6 - 0.0 - di_f_nt, -0.0 - 0.0 - di_f_vb]) / c9;
+            j[NT][W] = nt_01.0[0];
+            j[NT][Q10] = nt_01.0[1];
+            j[NT][NT] = nt_23.0[0];
+            j[NT][VB] = nt_23.0[1];
+
+            let c24 = L::s(self.c24);
+            let vb_01 = L([di_in_w + di_f_w - 0.0, di_in_q10 + di_f_q10 - 0.0]) / c24;
+            let vb_23 = L([di_in_nt + di_f_nt - 0.0, di_in_vb + di_f_vb - pre.inv_r_b5]) / c24;
+            j[VB][W] = vb_01.0[0];
+            j[VB][Q10] = vb_01.0[1];
+            j[VB][NT] = vb_23.0[0];
+            j[VB][VB] = vb_23.0[1];
+
+            let c27 = L::s(self.c27);
+            let q27_01 = L([di_in_w, di_in_q10]) / c27;
+            let q27_23 = L([di_in_nt, di_in_vb]) / c27;
+            j[Q27][W] = q27_01.0[0];
+            j[Q27][Q10] = q27_01.0[1];
+            j[Q27][NT] = q27_23.0[0];
+            j[Q27][VB] = q27_23.0[1];
+
+            let col4_a = L([di_f_q27, -0.0 - 0.0 - di_f_q27]) / L([self.c10, self.c9]);
+            let col4_b = L([di_in_q27 + di_f_q27 - 0.0, di_in_q27]) / L([self.c24, self.c27]);
+            j[Q10][Q27] = col4_a.0[0];
+            j[NT][Q27] = col4_a.0[1];
+            j[VB][Q27] = col4_b.0[0];
+            j[Q27][Q27] = col4_b.0[1];
+
             if let Some(g) = gout {
                 if zero {
                     *g = [0.0; STATES];
                 }
-                for n in [W, Q10, NT, VB, Q27] {
-                    g[n] = -self.r7 * di_f[n];
-                }
-                g[NT] += 1.0;
-                g[W] -= (self.r7 + self.r3) * ddi;
+                g[W] = -self.r7 * di_f_w - (self.r7 + self.r3) * ddi;
+                g[Q10] = -self.r7 * di_f_q10;
+                g[NT] = -self.r7 * di_f_nt + 1.0;
+                g[VB] = -self.r7 * di_f_vb;
+                g[Q27] = -self.r7 * di_f_q27;
             }
         }
         (f, out)
     }
-}
-
-/// A pair's tanh and its slope with its series drop `b` folded into its thermal voltage,
-/// tanh(x / (2Vt + b)): the drop's own curvature left out (Potato). The drops are a
-/// small part of 2Vt. Its tanh is Potato's ([`crate::fast::tanh`]).
-fn plain_pair(x: f64, b: f64, two_vt: f64) -> (f64, f64) {
-    let g = 1.0 / (two_vt + b);
-    let u = crate::fast::tanh(x * g);
-    (u, (1.0 - u * u) * g)
 }
 
 /// Solves (I - hh J) x = r for the loop's Jacobian `j` by its structure
@@ -813,7 +984,8 @@ fn solve_loop<const RECIP: bool>(
     let a21 = a(2, 1);
     let a32 = a(3, 2);
     if RECIP {
-        let (i11, i22, i33) = (1.0 / a11, 1.0 / a22, 1.0 / a33);
+        let i12 = pair::L::s(1.0) / pair::L([a11, a22]);
+        let (i11, i22, i33) = (i12.0[0], i12.0[1], 1.0 / a33);
         (p1, q1) = (r[1] * i11, -a(1, 0) * i11);
         (p2, q2) = ((r[2] - a21 * p1) * i22, -a21 * q1 * i22);
         (p3, q3, s3) = ((r[3] - a32 * p2) * i33, -a32 * q2 * i33, -a(3, W) * i33);
@@ -953,6 +1125,403 @@ fn diagonal<T: Pivot>(mut m: [[T; 5]; 5], mut r: [T; 5]) -> Option<[T; 5]> {
     back::<1, _>(&m, &mut r, i1);
     back::<0, _>(&m, &mut r, i0);
     ok.then_some(r)
+}
+
+/// Output of one voice in a paired Newton step: `(derivatives, output, step, converged)`.
+type PairStepOut = ([f64; STATES], f64, [f64; STATES], bool);
+
+/// Two-voice paired evaluation and Newton step in `pair::L` lanes: executes each voice's
+/// exact scalar operations in paired SSE2 registers and feeds `pair::solve5` directly without
+/// scattering and re-gathering the Jacobian.
+#[inline]
+#[allow(clippy::too_many_arguments)]
+fn eval_and_solve_pair(
+    a: &mut Vcf,
+    da: &Drive,
+    pre_a: &EvalPre,
+    ya: &[f64; STATES],
+    y0a: &[f64; STATES],
+    fa_old: &[f64; STATES],
+    ha: f64,
+    b: &mut Vcf,
+    db: &Drive,
+    pre_b: &EvalPre,
+    yb: &[f64; STATES],
+    y0b: &[f64; STATES],
+    fb_old: &[f64; STATES],
+    hb: f64,
+    last_potato: bool,
+) -> (PairStepOut, PairStepOut) {
+    use pair::L;
+    let ca = &a.circuit;
+    let cb = &b.circuit;
+    let ((di_a, ddi_a), (dib_a, ddib_a)) = output_pair(ya[W]);
+    let ((di_b, ddi_b), (dib_b, ddib_b)) = output_pair(yb[W]);
+    let di = L([di_a, di_b]);
+    let ddi = L([ddi_a, ddi_b]);
+    let dib = L([dib_a, dib_b]);
+    let ddib = L([ddib_a, ddib_b]);
+
+    let yw = L([ya[W], yb[W]]);
+    let yq10 = L([ya[Q10], yb[Q10]]);
+    let ynt = L([ya[NT], yb[NT]]);
+    let yvb = L([ya[VB], yb[VB]]);
+    let yq27 = L([ya[Q27], yb[Q27]]);
+
+    let r7 = L([ca.r7, cb.r7]);
+    let r3 = L([ca.r3, cb.r3]);
+    let r_tot = L([pre_a.r_tot, pre_b.r_tot]);
+    let inv_r_tot = L([pre_a.inv_r_tot, pre_b.inv_r_tot]);
+    let neg_inv_r_tot = -inv_r_tot;
+    let r_g = L([pre_a.r_g, pre_b.r_g]);
+    let k_in = L([pre_a.k_in, pre_b.k_in]);
+    let r54_seen = L([pre_a.r54_seen, pre_b.r54_seen]);
+    let c_i = L([pre_a.c_i, pre_b.c_i]);
+    let c_f = L([pre_a.c_f, pre_b.c_f]);
+    let gi = L([pre_a.gi, pre_b.gi]);
+
+    let i_in0 = (L([da.i_n, db.i_n]) - L([da.g_n, db.g_n]) * (yq27 + yvb)) * k_in;
+    let i_f0 = (ynt - r7 * di - yq10 - yvb) / r_tot;
+    let a_in = r54_seen * i_in0 - r_g * i_f0;
+
+    let (ud, dud, u, du) = if da.plain {
+        let g_in = L([pre_a.g_in, pre_b.g_in]);
+        let ud = L(crate::fast::tanh_lanes((a_in * g_in).0));
+        let dud = (L::s(1.0) - ud * ud) * g_in;
+        let ga = pre_a.g_stage;
+        let gb = pre_b.g_stage;
+        let ua =
+            crate::fast::tanh_lanes([ya[0] * ga[0], ya[1] * ga[1], ya[2] * ga[2], ya[3] * ga[3]]);
+        let ub =
+            crate::fast::tanh_lanes([yb[0] * gb[0], yb[1] * gb[1], yb[2] * gb[2], yb[3] * gb[3]]);
+        let u = [
+            L([ua[0], ub[0]]),
+            L([ua[1], ub[1]]),
+            L([ua[2], ub[2]]),
+            L([ua[3], ub[3]]),
+        ];
+        let one = L::s(1.0);
+        let du = [
+            (one - u[0] * u[0]) * L([ga[0], gb[0]]),
+            (one - u[1] * u[1]) * L([ga[1], gb[1]]),
+            (one - u[2] * u[2]) * L([ga[2], gb[2]]),
+            (one - u[3] * u[3]) * L([ga[3], gb[3]]),
+        ];
+        (ud, dud, u, du)
+    } else {
+        let (ud_arr, dud_arr) = crate::devices::degenerated_warm_pair(
+            a_in.0,
+            [pre_a.b, pre_b.b],
+            [pre_a.two_vt_in, pre_b.two_vt_in],
+            &mut a.zs[0],
+            &mut b.zs[0],
+        );
+        let (ua, dua, ub, dub) = if crate::ulp::fast_enabled() {
+            let (ua, dua) = crate::devices::degenerated_ladder(
+                [ya[0], ya[1], ya[2], ya[3]],
+                da.bias.v_stage,
+                pre_a.two_vt_stage,
+                &mut a.zs,
+            );
+            let (ub, dub) = crate::devices::degenerated_ladder(
+                [yb[0], yb[1], yb[2], yb[3]],
+                db.bias.v_stage,
+                pre_b.two_vt_stage,
+                &mut b.zs,
+            );
+            (ua, dua, ub, dub)
+        } else {
+            let mut ua = [0.0; 4];
+            let mut dua = [0.0; 4];
+            let mut ub = [0.0; 4];
+            let mut dub = [0.0; 4];
+            for s in 0..4 {
+                (ua[s], dua[s]) = degenerated_warm(
+                    ya[s],
+                    da.bias.v_stage[s],
+                    pre_a.two_vt_stage[s],
+                    &mut a.zs[s + 1],
+                );
+                (ub[s], dub[s]) = degenerated_warm(
+                    yb[s],
+                    db.bias.v_stage[s],
+                    pre_b.two_vt_stage[s],
+                    &mut b.zs[s + 1],
+                );
+            }
+            (ua, dua, ub, dub)
+        };
+        let u = [
+            L([ua[0], ub[0]]),
+            L([ua[1], ub[1]]),
+            L([ua[2], ub[2]]),
+            L([ua[3], ub[3]]),
+        ];
+        let du = [
+            L([dua[0], dub[0]]),
+            L([dua[1], dub[1]]),
+            L([dua[2], dub[2]]),
+            L([dua[3], dub[3]]),
+        ];
+        (L(ud_arr), L(dud_arr), u, du)
+    };
+
+    let i_in = i_in0 + c_i * ud;
+    let i_f = i_f0 + c_f * ud;
+
+    let ke0 = L([pre_a.ke[0], pre_b.ke[0]]);
+    let ke1 = L([pre_a.ke[1], pre_b.ke[1]]);
+    let ke2 = L([pre_a.ke[2], pre_b.ke[2]]);
+    let ke3 = L([pre_a.ke[3], pre_b.ke[3]]);
+    let k3 = L([pre_a.k[3], pre_b.k[3]]);
+    let e3 = L([da.bias.e[3], db.bias.e[3]]);
+    let c5 = L([ca.c5, cb.c5]);
+    let c10 = L([ca.c10, cb.c10]);
+    let c9 = L([ca.c9, cb.c9]);
+    let c24 = L([ca.c24, cb.c24]);
+    let c27 = L([ca.c27, cb.c27]);
+
+    let load = yw / L([ca.r31, cb.r31]) + dib;
+    let f3 = k3 * (e3 * (u[2] - u[3]) - load);
+    let fy = [
+        -ke0 * (ud + u[0]),
+        ke1 * (u[0] - u[1]),
+        ke2 * (u[1] - u[2]),
+        f3,
+        f3 - load / c5,
+        i_f / c10,
+        (-ynt / L([ca.r6, cb.r6]) - di - i_f) / c9,
+        (i_in + i_f - yvb / L([pre_a.r_b5, pre_b.r_b5])) / c24,
+        i_in / c27,
+    ];
+    let out = ynt - r7 * (di + i_f) - r3 * di;
+
+    // Jacobian entries in paired lanes.
+    let zero = L::s(0.0);
+    let neg_zero = L::s(-0.0);
+    let di_f_w0 = -r7 * ddi / r_tot;
+    let r54_gi = r54_seen * gi;
+
+    let d_ud_w = dud * (zero - r_g * di_f_w0);
+    let d_ud_q10 = dud * (zero - r_g * neg_inv_r_tot);
+    let d_ud_nt = dud * (zero - r_g * inv_r_tot);
+    let d_ud_vb = dud * (r54_gi - r_g * neg_inv_r_tot);
+    let d_ud_q27 = dud * (r54_gi - zero);
+
+    let di_in_w = zero + c_i * d_ud_w;
+    let di_in_q10 = zero + c_i * d_ud_q10;
+    let di_in_nt = zero + c_i * d_ud_nt;
+    let di_in_vb = gi + c_i * d_ud_vb;
+    let di_in_q27 = gi + c_i * d_ud_q27;
+
+    let di_f_w = di_f_w0 + c_f * d_ud_w;
+    let di_f_q10 = neg_inv_r_tot + c_f * d_ud_q10;
+    let di_f_nt = inv_r_tot + c_f * d_ud_nt;
+    let di_f_vb = neg_inv_r_tot + c_f * d_ud_vb;
+    let di_f_q27 = zero + c_f * d_ud_q27;
+
+    let neg_ke0 = -ke0;
+    let j00 = neg_ke0 * du[0];
+    let j0_in = [
+        neg_ke0 * d_ud_w,
+        neg_ke0 * d_ud_q10,
+        neg_ke0 * d_ud_nt,
+        neg_ke0 * d_ud_vb,
+        neg_ke0 * d_ud_q27,
+    ];
+    let j10 = ke1 * du[0];
+    let j11 = -ke1 * du[1];
+    let j21 = ke2 * du[1];
+    let j22 = -ke2 * du[2];
+    let j32 = ke3 * du[2];
+    let j33 = -ke3 * du[3];
+    let load_w = L([pre_a.inv_r31, pre_b.inv_r31]) + ddib;
+    let j3w = -k3 * load_w;
+    let jww = j3w - load_w / c5;
+
+    let j_q10 = [
+        di_f_w / c10,
+        di_f_q10 / c10,
+        di_f_nt / c10,
+        di_f_vb / c10,
+        di_f_q27 / c10,
+    ];
+    let inv_r6 = L([pre_a.inv_r6, pre_b.inv_r6]);
+    let j_nt = [
+        (neg_zero - ddi - di_f_w) / c9,
+        (neg_zero - zero - di_f_q10) / c9,
+        (-inv_r6 - zero - di_f_nt) / c9,
+        (neg_zero - zero - di_f_vb) / c9,
+        (neg_zero - zero - di_f_q27) / c9,
+    ];
+    let inv_r_b5 = L([pre_a.inv_r_b5, pre_b.inv_r_b5]);
+    let j_vb = [
+        (di_in_w + di_f_w - zero) / c24,
+        (di_in_q10 + di_f_q10 - zero) / c24,
+        (di_in_nt + di_f_nt - zero) / c24,
+        (di_in_vb + di_f_vb - inv_r_b5) / c24,
+        (di_in_q27 + di_f_q27 - zero) / c24,
+    ];
+    let j_q27 = [
+        di_in_w / c27,
+        di_in_q10 / c27,
+        di_in_nt / c27,
+        di_in_vb / c27,
+        di_in_q27 / c27,
+    ];
+
+    let gout_l = [
+        -r7 * di_f_w - (r7 + r3) * ddi,
+        -r7 * di_f_q10,
+        -r7 * di_f_nt + L::s(1.0),
+        -r7 * di_f_vb,
+        -r7 * di_f_q27,
+    ];
+
+    // Residuals and direct paired solve (no scatter-gather from `a.jac`/`b.jac`).
+    let hh = L([0.5 * ha, 0.5 * hb]);
+    let mut r = [zero; STATES];
+    for i in 0..STATES {
+        r[i] = L([ya[i], yb[i]]) - L([y0a[i], y0b[i]]) - hh * (L([fa_old[i], fb_old[i]]) + fy[i]);
+    }
+    let one = L::s(1.0);
+    let a11 = one - hh * j11;
+    let a22 = one - hh * j22;
+    let a33 = one - hh * j33;
+    let a10 = zero - hh * j10;
+    let a21 = zero - hh * j21;
+    let a32 = zero - hh * j32;
+    let a3w = zero - hh * j3w;
+    let (i11, i22, i33) = (one / a11, one / a22, one / a33);
+    let (p1, q1) = (r[1] * i11, -a10 * i11);
+    let (p2, q2) = ((r[2] - a21 * p1) * i22, -a21 * q1 * i22);
+    let (p3, q3, s3) = ((r[3] - a32 * p2) * i33, -a32 * q2 * i33, -a3w * i33);
+    let (aw2, aw3) = (a32, zero - hh * j33);
+    let aww = one - hh * jww;
+    let dw = aww + aw3 * s3;
+    let iw = one / dw;
+    let (pw, qw) = (
+        (r[W] - aw2 * p2 - aw3 * p3) * iw,
+        -(aw2 * q2 + aw3 * q3) * iw,
+    );
+    let a0w = zero - hh * j0_in[0];
+    let mut m = [[zero; 5]; 5];
+    let mut bv = [zero; 5];
+    m[0][0] = (one - hh * j00) + a0w * qw;
+    bv[0] = r[0] - a0w * pw;
+    for c in 0..4 {
+        m[0][c + 1] = zero - hh * j0_in[c + 1];
+    }
+    let in_rows = [j_q10, j_nt, j_vb, j_q27];
+    let in_r = [r[Q10], r[NT], r[VB], r[Q27]];
+    for row in 0..4 {
+        let akw = zero - hh * in_rows[row][0];
+        m[row + 1][0] = akw * qw;
+        bv[row + 1] = in_r[row] - akw * pw;
+        for c in 0..4 {
+            let diag = if row == c { one } else { zero };
+            m[row + 1][c + 1] = diag - hh * in_rows[row][c + 1];
+        }
+    }
+    let u_sol = pair::solve5(m, bv);
+    let x0 = u_sol[0];
+    let xw = pw + qw * x0;
+    let x1 = p1 + q1 * x0;
+    let x2 = p2 + q2 * x0;
+    let x3 = p3 + q3 * x0 + s3 * xw;
+
+    let dya = [
+        x0.0[0],
+        x1.0[0],
+        x2.0[0],
+        x3.0[0],
+        xw.0[0],
+        u_sol[1].0[0],
+        u_sol[2].0[0],
+        u_sol[3].0[0],
+        u_sol[4].0[0],
+    ];
+    let dyb = [
+        x0.0[1],
+        x1.0[1],
+        x2.0[1],
+        x3.0[1],
+        xw.0[1],
+        u_sol[1].0[1],
+        u_sol[2].0[1],
+        u_sol[3].0[1],
+        u_sol[4].0[1],
+    ];
+
+    let mut big_a = 0.0f64;
+    let mut big_b = 0.0f64;
+    for i in 0..STATES {
+        big_a = big_a.max(dya[i].abs());
+        big_b = big_b.max(dyb[i].abs());
+    }
+    let write_a = big_a < a.tol || last_potato;
+    let write_b = big_b < b.tol || last_potato;
+    const COLS: [usize; 5] = [W, Q10, NT, VB, Q27];
+    if write_a {
+        a.jac[0][0] = j00.0[0];
+        a.jac[0][W] = j0_in[0].0[0];
+        a.jac[0][Q10] = j0_in[1].0[0];
+        a.jac[0][NT] = j0_in[2].0[0];
+        a.jac[0][VB] = j0_in[3].0[0];
+        a.jac[0][Q27] = j0_in[4].0[0];
+        a.jac[1][0] = j10.0[0];
+        a.jac[1][1] = j11.0[0];
+        a.jac[2][1] = j21.0[0];
+        a.jac[2][2] = j22.0[0];
+        a.jac[3][2] = j32.0[0];
+        a.jac[3][3] = j33.0[0];
+        a.jac[3][W] = j3w.0[0];
+        a.jac[W][2] = j32.0[0];
+        a.jac[W][3] = j33.0[0];
+        a.jac[W][W] = jww.0[0];
+        for (ci, &col) in COLS.iter().enumerate() {
+            a.jac[Q10][col] = j_q10[ci].0[0];
+            a.jac[NT][col] = j_nt[ci].0[0];
+            a.jac[VB][col] = j_vb[ci].0[0];
+            a.jac[Q27][col] = j_q27[ci].0[0];
+            a.gout[col] = gout_l[ci].0[0];
+        }
+    }
+    if write_b {
+        b.jac[0][0] = j00.0[1];
+        b.jac[0][W] = j0_in[0].0[1];
+        b.jac[0][Q10] = j0_in[1].0[1];
+        b.jac[0][NT] = j0_in[2].0[1];
+        b.jac[0][VB] = j0_in[3].0[1];
+        b.jac[0][Q27] = j0_in[4].0[1];
+        b.jac[1][0] = j10.0[1];
+        b.jac[1][1] = j11.0[1];
+        b.jac[2][1] = j21.0[1];
+        b.jac[2][2] = j22.0[1];
+        b.jac[3][2] = j32.0[1];
+        b.jac[3][3] = j33.0[1];
+        b.jac[3][W] = j3w.0[1];
+        b.jac[W][2] = j32.0[1];
+        b.jac[W][3] = j33.0[1];
+        b.jac[W][W] = jww.0[1];
+        for (ci, &col) in COLS.iter().enumerate() {
+            b.jac[Q10][col] = j_q10[ci].0[1];
+            b.jac[NT][col] = j_nt[ci].0[1];
+            b.jac[VB][col] = j_vb[ci].0[1];
+            b.jac[Q27][col] = j_q27[ci].0[1];
+            b.gout[col] = gout_l[ci].0[1];
+        }
+    }
+
+    let fya = [
+        fy[0].0[0], fy[1].0[0], fy[2].0[0], fy[3].0[0], fy[4].0[0], fy[5].0[0], fy[6].0[0],
+        fy[7].0[0], fy[8].0[0],
+    ];
+    let fyb = [
+        fy[0].0[1], fy[1].0[1], fy[2].0[1], fy[3].0[1], fy[4].0[1], fy[5].0[1], fy[6].0[1],
+        fy[7].0[1], fy[8].0[1],
+    ];
+    ((fya, out.0[0], dya, write_a), (fyb, out.0[1], dyb, write_b))
 }
 
 /// Two voices' loop eliminations at once ([`solve_loop`] with reciprocals, HI's), each voice
@@ -1715,9 +2284,13 @@ impl Vcf {
         laps.lap(Part::FilterResample);
         let mut out = 0.0;
         let mut iters = 0;
+        let mut d = self.drive(ns[0] + *i_fed, gs[0].max(0.0), i0);
+        laps.lap(Part::FilterBias);
         for k in 0..self.oversample {
             let i_n = ns[k] + *i_fed;
-            let v = self.step(i_n, gs[k].max(0.0), i0, &mut iters, &mut laps);
+            d.i_n = i_n;
+            d.g_n = gs[k].max(0.0);
+            let v = self.step_drive(&d, &mut iters, &mut laps);
             let v = self.filter_mode(i_n, v);
             if let Some(o) = self.down.push(v) {
                 out = o;
@@ -1743,8 +2316,12 @@ impl Vcf {
         laps.lap(Part::FilterResample);
         let mut out = 0.0;
         let mut iters = 0;
+        let mut d = self.drive(ns[0], gs[0].max(0.0), i0);
+        laps.lap(Part::FilterBias);
         for k in 0..self.oversample {
-            let v = self.step(ns[k], gs[k].max(0.0), i0, &mut iters, &mut laps);
+            d.i_n = ns[k];
+            d.g_n = gs[k].max(0.0);
+            let v = self.step_drive(&d, &mut iters, &mut laps);
             let v = self.filter_mode(ns[k], v);
             if let Some(xs) = xs.as_deref_mut() {
                 xs[k] = v;
@@ -2011,22 +2588,14 @@ impl Vcf {
     }
 
     /// One trapezoidal step of the whole loop, solved by Newton's method.
-    fn step(
-        &mut self,
-        i_n: f64,
-        g_n: f64,
-        i0: f64,
-        iters: &mut usize,
-        laps: &mut crate::prof::Laps,
-    ) -> f64 {
-        let d = self.drive(i_n, g_n, i0);
-        laps.lap(Part::FilterBias);
+    fn step_drive(&mut self, d: &Drive, iters: &mut usize, laps: &mut crate::prof::Laps) -> f64 {
         let c = self.circuit;
+        let pre = EvalPre::new(&c, d);
         let h = self.h;
         let y0 = self.y;
         let f_old = match self.f_prev {
             Some(f) => f,
-            None => c.eval_from(&y0, &d, None, &mut self.zs).0,
+            None => c.eval_with(&y0, d, &pre, None, &mut self.zs, true).0,
         };
         let mut y = y0;
         for i in 0..STATES {
@@ -2038,9 +2607,10 @@ impl Vcf {
         let iterations = if self.potato { 2 } else { 20 };
         for it in 0..iterations {
             *iters += 1;
-            let (fy, out) = c.eval_sparse(
+            let (fy, out) = c.eval_with(
                 &y,
-                &d,
+                d,
+                &pre,
                 Some((&mut self.jac, Some(&mut self.gout))),
                 &mut self.zs,
                 false,
@@ -2084,7 +2654,7 @@ impl Vcf {
                 }
                 (f, o)
             }
-            None => c.eval_from(&y, &d, None, &mut self.zs),
+            None => c.eval_with(&y, d, &pre, None, &mut self.zs, true),
         };
         self.f_prev = Some(f_new);
         laps.lap(Part::FilterSolve);
@@ -2119,14 +2689,20 @@ impl Vcf {
                 b.tick_oversampled(xb.0, xb.1, xb.2, xsb),
             );
         }
-        let (nsa, gsa) = a.resampled(xa.0, xa.1);
-        let (nsb, gsb) = b.resampled(xb.0, xb.1);
+        let mut nsa = [0.0f64; 8];
+        let mut nsb = [0.0f64; 8];
+        Interpolator::push_pair(&mut a.up_n, &mut b.up_n, xa.0, xb.0, &mut nsa, &mut nsb);
+        let mut gsa = [0.0f64; 8];
+        let mut gsb = [0.0f64; 8];
+        a.conductance(xa.1, &mut gsa);
+        b.conductance(xb.1, &mut gsb);
         let (mut oa, mut ob) = (0.0, 0.0);
         let (mut ia, mut ib) = (0, 0);
         // The bias and prewarping depend only on the host-rate control
         // current. Only the mixer's current and load run at the inner rate.
         let mut da = a.drive(nsa[0], gsa[0].max(0.0), xa.2);
         let mut db = b.drive(nsb[0], gsb[0].max(0.0), xb.2);
+        let pair_down = !a.split_output && !b.split_output;
         for k in 0..a.oversample {
             da.i_n = nsa[k];
             da.g_n = gsa[k].max(0.0);
@@ -2134,47 +2710,33 @@ impl Vcf {
             db.g_n = gsb[k].max(0.0);
             let (va, vb) = Vcf::step_pair((a, &da, &mut ia), (b, &db, &mut ib));
             let va = a.filter_mode(nsa[k], va);
-            xsa[k] = va;
-            if let Some(o) = if a.split_output {
-                None
-            } else {
-                a.down.push(va)
-            } {
-                oa = o;
-            }
             let vb = b.filter_mode(nsb[k], vb);
+            xsa[k] = va;
             xsb[k] = vb;
-            if let Some(o) = if b.split_output {
-                None
+            if pair_down {
+                let (o_a, o_b) = Decimator::push_pair(&mut a.down, &mut b.down, va, vb);
+                if let Some(o) = o_a {
+                    oa = o;
+                }
+                if let Some(o) = o_b {
+                    ob = o;
+                }
             } else {
-                b.down.push(vb)
-            } {
-                ob = o;
+                if !a.split_output
+                    && let Some(o) = a.down.push(va)
+                {
+                    oa = o;
+                }
+                if !b.split_output
+                    && let Some(o) = b.down.push(vb)
+                {
+                    ob = o;
+                }
             }
         }
         a.last_iterations = ia;
         b.last_iterations = ib;
         (oa, ob)
-    }
-
-    /// [`Vcf::tick`]'s resampling of the bus current and conductance to the loop's rate.
-    fn resampled(&mut self, i_bus: f64, g_bus: f64) -> ([f64; 8], [f64; 8]) {
-        let mut ns = [0.0f64; 8];
-        let mut gs = [0.0f64; 8];
-        self.up_n.push(i_bus, &mut ns);
-        let (g, n, held) = self.g_held;
-        if g_bus.to_bits() == g.to_bits() && n >= G_HOLD {
-            gs = held;
-        } else {
-            self.up_g.push(g_bus, &mut gs);
-            let n = if g_bus.to_bits() == g.to_bits() {
-                n + 1
-            } else {
-                0
-            };
-            self.g_held = (g_bus, n, gs);
-        }
-        (ns, gs)
     }
 
     /// [`Vcf::step`] for a pair. Each filter uses its own convergence test and iteration count.
@@ -2184,14 +2746,24 @@ impl Vcf {
     ) -> (f64, f64) {
         type Done = Option<([f64; STATES], f64, [f64; STATES])>;
         let (ha, hb) = (a.h, b.h);
+        let pre_a = EvalPre::new(&a.circuit, da);
+        let pre_b = EvalPre::new(&b.circuit, db);
         let (y0a, y0b) = (a.y, b.y);
         let fa_old = match a.f_prev {
             Some(f) => f,
-            None => a.circuit.eval_from(&y0a, da, None, &mut a.zs).0,
+            None => {
+                a.circuit
+                    .eval_with(&y0a, da, &pre_a, None, &mut a.zs, true)
+                    .0
+            }
         };
         let fb_old = match b.f_prev {
             Some(f) => f,
-            None => b.circuit.eval_from(&y0b, db, None, &mut b.zs).0,
+            None => {
+                b.circuit
+                    .eval_with(&y0b, db, &pre_b, None, &mut b.zs, true)
+                    .0
+            }
         };
         let (mut ya, mut yb) = (y0a, y0b);
         for i in 0..STATES {
@@ -2203,18 +2775,56 @@ impl Vcf {
         let (mut done_a, mut done_b): (Done, Done) = (None, None);
         let iterations = if a.potato { 2 } else { 20 };
         for it in 0..iterations {
-            // Each filter still iterating: its loop evaluated and its residual.
+            if done_a.is_none() && done_b.is_none() {
+                *ia += 1;
+                *ib += 1;
+                let last_potato = a.potato && it + 1 == iterations;
+                let ((fya, outa, dya, fin_a), (fyb, outb, dyb, fin_b)) = eval_and_solve_pair(
+                    a,
+                    da,
+                    &pre_a,
+                    &ya,
+                    &y0a,
+                    &fa_old,
+                    ha,
+                    b,
+                    db,
+                    &pre_b,
+                    &yb,
+                    &y0b,
+                    &fb_old,
+                    hb,
+                    last_potato,
+                );
+                for i in 0..STATES {
+                    ya[i] -= dya[i];
+                    yb[i] -= dyb[i];
+                }
+                if fin_a {
+                    done_a = Some((fya, outa, dya));
+                }
+                if fin_b {
+                    done_b = Some((fyb, outb, dyb));
+                }
+                if done_a.is_some() && done_b.is_some() {
+                    break;
+                }
+                continue;
+            }
+            // One voice already converged; finish the remaining one scalar.
             let res = |v: &mut Vcf,
                        d: &Drive,
+                       pre: &EvalPre,
                        y: &[f64; STATES],
                        y0: &[f64; STATES],
                        f_old: &[f64; STATES],
                        h: f64,
                        n: &mut usize| {
                 *n += 1;
-                let (fy, out) = v.circuit.eval_sparse(
+                let (fy, out) = v.circuit.eval_with(
                     y,
                     d,
+                    pre,
                     Some((&mut v.jac, Some(&mut v.gout))),
                     &mut v.zs,
                     false,
@@ -2227,10 +2837,10 @@ impl Vcf {
             };
             let ra = done_a
                 .is_none()
-                .then(|| res(a, da, &ya, &y0a, &fa_old, ha, ia));
+                .then(|| res(a, da, &pre_a, &ya, &y0a, &fa_old, ha, ia));
             let rb = done_b
                 .is_none()
-                .then(|| res(b, db, &yb, &y0b, &fb_old, hb, ib));
+                .then(|| res(b, db, &pre_b, &yb, &y0b, &fb_old, hb, ib));
             let (dya, dyb) = match (&ra, &rb) {
                 (Some(x), Some(z)) => {
                     let [p, q] =
@@ -2641,5 +3251,62 @@ mod pair_tests {
             100.0 * (1.0 - a / s),
             100.0 * (1.0 - b / s)
         );
+    }
+
+    #[test]
+    fn step_pair_matches_independent_voices_bits() {
+        for q in [
+            crate::voice::Quality::Potato,
+            crate::voice::Quality::HighFidelity,
+        ] {
+            let _fast = crate::ulp::FastScope::new(true);
+            let mut pa = Vcf::new(48_000.0, 4);
+            pa.circuit = crate::filter_cal::CALIBRATED.circuit();
+            pa.prepare(4);
+            pa.set_quality(q);
+            let mut pb = pa.clone();
+            pb.circuit.r14 = 35e3;
+            pa.circuit.r14 = 4e3;
+            let mut sa = pa.clone();
+            let mut sb = pb.clone();
+            for k in 0..256 {
+                let t = k as f64 / 48_000.0;
+                let ia = if k == 20 {
+                    -0.0
+                } else {
+                    25e-6 * (2.0 * ((t * 130.0) % 1.0) - 1.0)
+                };
+                let ib = if k == 35 {
+                    0.0
+                } else {
+                    40e-6 * libm::sin(2.0 * core::f64::consts::PI * 310.0 * t)
+                };
+                let i0a = 2e-5 * libm::exp(2.0 * libm::sin(t * 7.0));
+                let i0b = 8e-5 * libm::exp(-1.5 * libm::cos(t * 11.0));
+                let (mut xpa, mut xpb) = ([0.0; 8], [0.0; 8]);
+                let (mut xsa, mut xsb) = ([0.0; 8], [0.0; 8]);
+                let (oa, ob) = Vcf::tick_pair_oversampled(
+                    &mut pa,
+                    &mut pb,
+                    (ia, 3e-5, i0a),
+                    (ib, 4e-5, i0b),
+                    (&mut xpa, &mut xpb),
+                );
+                let ea = sa.tick_oversampled(ia, 3e-5, i0a, &mut xsa);
+                let eb = sb.tick_oversampled(ib, 4e-5, i0b, &mut xsb);
+                assert_eq!(oa.to_bits(), ea.to_bits(), "q={q:?} oa k={k}");
+                assert_eq!(ob.to_bits(), eb.to_bits(), "q={q:?} ob k={k}");
+                assert_eq!(
+                    xpa.map(f64::to_bits),
+                    xsa.map(f64::to_bits),
+                    "q={q:?} xa k={k}"
+                );
+                assert_eq!(
+                    xpb.map(f64::to_bits),
+                    xsb.map(f64::to_bits),
+                    "q={q:?} xb k={k}"
+                );
+            }
+        }
     }
 }

@@ -26,7 +26,7 @@
 //! the circuit's equations, solved every sample. The +9.3 V rail is ideal at its resting
 //! value (its decoupling is not modelled; docs/circuit/assumptions.md).
 
-use crate::devices::{Bjt, BjtAt, Diode, DiodeAt, series_junction_from};
+use crate::devices::{Bjt, BjtAt, Diode, DiodeAt, series_junction_from, series_junction_from_d};
 use crate::prof::Part;
 use crate::vcf::TIS93;
 
@@ -573,8 +573,8 @@ fn grounded_npn(
     mut x: [f64; 2],
     (vb, r, vc): (f64, f64, f64),
     tol: f64,
+    crit: f64,
 ) -> ([f64; 2], f64, f64) {
-    let crit = crate::mna::vcrit(m.vt, m.is);
     let rb = r + q.rb;
     let mut converged = false;
     for _ in 0..60 {
@@ -614,10 +614,85 @@ fn grounded_npn(
     (x, ic, ib)
 }
 
+/// Solve a grounded NPN and return its currents and slopes against `(Vb, Vc)` from one
+/// final `currents_d` evaluation when the fast path matches `currents` bit-for-bit.
+#[inline]
+fn grounded_npn_with_slopes(
+    m: &BjtAt,
+    q: &Bjt,
+    mut x: [f64; 2],
+    (vb, r, vc): (f64, f64, f64),
+    tol: f64,
+    crit: f64,
+) -> ([f64; 2], f64, f64, [f64; 2], [f64; 2]) {
+    let rb = r + q.rb;
+    let mut converged = false;
+    for _ in 0..60 {
+        let d = m.currents_d(x[0], x[1], q.vaf);
+        let vbi = vb - rb * d.ib;
+        let res = [
+            vbi - q.re * (d.ic + d.ib) - x[0],
+            vbi - (vc - q.rc * d.ic) - x[1],
+        ];
+        let j = [
+            [
+                -rb * d.dib[0] - q.re * (d.dic[0] + d.dib[0]) - 1.0,
+                -rb * d.dib[1] - q.re * (d.dic[1] + d.dib[1]),
+            ],
+            [
+                -rb * d.dib[0] + q.rc * d.dic[0],
+                -rb * d.dib[1] + q.rc * d.dic[1] - 1.0,
+            ],
+        ];
+        let det = j[0][0] * j[1][1] - j[0][1] * j[1][0];
+        let dx = [
+            (res[0] * j[1][1] - res[1] * j[0][1]) / det,
+            (j[0][0] * res[1] - j[1][0] * res[0]) / det,
+        ];
+        let to = |k: usize| crate::mna::pnjlim(x[k] - dx[k], x[k], m.vt, crit) - x[k];
+        let step = [to(0), to(1)];
+        x = [x[0] + step[0], x[1] + step[1]];
+        if step[0].abs() < tol && step[1].abs() < tol {
+            converged = true;
+            break;
+        }
+    }
+    if !converged {
+        crate::unconverged::note(crate::unconverged::Solver::ContourTransistor);
+    }
+    let d = m.currents_d(x[0], x[1], q.vaf);
+    let (ic, ib) = if !cfg!(any(feature = "count", feature = "twins"))
+        && crate::ulp::fast_enabled()
+        && x[0] < 80.0 * m.vt
+        && x[1] < 80.0 * m.vt
+        && x[0] < 80.0 * m.ne * m.vt
+    {
+        (d.ic, d.ib)
+    } else {
+        m.currents(x[0], x[1], q.vaf)
+    };
+    let j00 = -rb * d.dib[0] - q.re * (d.dic[0] + d.dib[0]) - 1.0;
+    let j01 = -rb * d.dib[1] - q.re * (d.dic[1] + d.dib[1]);
+    let j10 = -rb * d.dib[0] + q.rc * d.dic[0];
+    let j11 = -rb * d.dib[1] + q.rc * d.dic[1] - 1.0;
+    let det = j00 * j11 - j01 * j10;
+    let x_vb = [-(j11 - j01) / det, -(j00 - j10) / det];
+    let x_vc = [-j01 / det, j00 / det];
+    let along = |g: [f64; 2], dx: [f64; 2]| g[0] * dx[0] + g[1] * dx[1];
+    (
+        x,
+        ic,
+        ib,
+        [along(d.dic, x_vb), along(d.dic, x_vc)],
+        [along(d.dib, x_vb), along(d.dib, x_vc)],
+    )
+}
+
 /// The currents' slopes against the base's source voltage and the collector voltage at a
 /// [`grounded_npn`] solution `x`: the junctions move by -J^-1 times the residual's slope
 /// against each (performance: for the trigger's roots). Returns
 /// ([dIc/dVb, dIc/dVc], [dIb/dVb, dIb/dVc]).
+#[cfg(debug_assertions)]
 fn grounded_npn_slopes(m: &BjtAt, q: &Bjt, x: [f64; 2], r: f64) -> ([f64; 2], [f64; 2]) {
     let rb = r + q.rb;
     let d = m.currents_d(x[0], x[1], q.vaf);
@@ -894,14 +969,24 @@ impl Contours {
         // every region (in saturation its collector junction takes base current too, which
         // drains C7 faster), so C7 and the line are solved together: two passes.
         let vb4 = npn.vt * crate::ulp::log(0.5e-3 / npn.is);
+        let crit_npn = crate::mna::vcrit(npn.vt, npn.is);
+        let crit_q12 = if q12d.vt == npn.vt && q12d.is == npn.is {
+            crit_npn
+        } else {
+            crate::mna::vcrit(q12d.vt, q12d.is)
+        };
         let track = self.track;
         let j_feed = self.j_feed.map(std::cell::Cell::new);
-        let feed_at =
-            |rst: f64, r: f64, j: f64| series_junction_from(rst - vb4, r + c.ge.rs, ge, j);
+        let feed_at_d =
+            |rst: f64, r: f64, j: f64| series_junction_from_d(rst - vb4, r + c.ge.rs, ge, j);
+        let feed_at = |rst: f64, r: f64, j: f64| {
+            let (jf, i, _) = feed_at_d(rst, r, j);
+            (jf, i)
+        };
         let j12b = std::cell::Cell::new(self.j12b);
         let base12 = q12d.base_law();
-        let q12_base = |r: f64| {
-            let s = series_junction_from(r, c.r19 + c.q12.rb, &base12, j12b.get());
+        let q12_base_d = |r: f64| {
+            let s = series_junction_from_d(r, c.r19 + c.q12.rb, &base12, j12b.get());
             if track {
                 j12b.set(s.0);
             }
@@ -911,7 +996,13 @@ impl Contours {
         // (Each solve of Q20 and Q12 starts from the last one's, not the last tick's.)
         let x20 = std::cell::Cell::new(self.x20);
         let q20 = |v7: f64, rst: f64| {
-            let s = grounded_npn(&npn, &c.npn, x20.get(), (v7, c.r55, rst), tol);
+            let s = grounded_npn(&npn, &c.npn, x20.get(), (v7, c.r55, rst), tol, crit_npn);
+            x20.set(s.0);
+            s
+        };
+        let q20_slopes = |v7: f64, rst: f64| {
+            let s =
+                grounded_npn_with_slopes(&npn, &c.npn, x20.get(), (v7, c.r55, rst), tol, crit_npn);
             x20.set(s.0);
             s
         };
@@ -930,50 +1021,66 @@ impl Contours {
         // from anywhere to convergence: the warm-started solves they use are held to 0.2 V
         // down and 2 Vt up a step, which does not reach a bracket's far end in its steps
         // (the finders never evaluate there).
-        let solved =
-            |vb: f64, r: f64, vc: f64| grounded_npn(&npn, &c.npn, [0.7, 0.6], (vb, r, vc), 1e-12);
+        #[cfg(debug_assertions)]
+        let solved = |vb: f64, r: f64, vc: f64| {
+            grounded_npn(&npn, &c.npn, [0.7, 0.6], (vb, r, vc), 1e-12, crit_npn)
+        };
         for _ in 0..passes {
             let r_now = rst;
             // Rising: C7's current falls as it charges.
-            let g7_by = |v: f64, (x, _, ib): ([f64; 2], f64, f64)| {
-                let (vj, i) = series_junction_from(kb - v, c.r60 + c.ge.rs, ge, j10);
-                let di = -through(ge(vj).1, c.r60 + c.ge.rs);
-                let (_, dib) = grounded_npn_slopes(&npn, &c.npn, x, c.r55);
+            let g7_eval = |v: f64, ib: f64, dib0: f64| {
+                let (_, i, g_ge) = series_junction_from_d(kb - v, c.r60 + c.ge.rs, ge, j10);
+                let di = -through(g_ge, c.r60 + c.ge.rs);
                 let f7 = (i - ib) / c.c7;
-                let df7 = (di - dib[0]) / c.c7;
+                let df7 = (di - dib0) / c.c7;
                 (v - v0 - 0.5 * h * (f_old + f7), 1.0 - 0.5 * h * df7)
             };
-            let g7 = |v: f64| g7_by(v, q20(v, r_now));
-            debug_assert!(g7_by(v0 - 20.0, solved(v0 - 20.0, c.r55, r_now)).0 < 0.0);
+            let g7 = |v: f64| {
+                let (_, _, ib, _, dib) = q20_slopes(v, r_now);
+                g7_eval(v, ib, dib[0])
+            };
+            #[cfg(debug_assertions)]
+            {
+                let (x, _, ib) = solved(v0 - 20.0, c.r55, r_now);
+                let (_, dib) = grounded_npn_slopes(&npn, &c.npn, x, c.r55);
+                debug_assert!(g7_eval(v0 - 20.0, ib, dib[0]).0 < 0.0);
+            }
             v7 = root_slope(g7, v0 - 20.0, v0 + 20.0, v0 + h * f_old, true, tol);
             let v_now = v7;
-            let f_rst_by = |r: f64, (x, ic20, _): ([f64; 2], f64, f64)| {
-                let (dic20, _) = grounded_npn_slopes(&npn, &c.npn, x, c.r55);
-                let (j12, ib12) = q12_base(r);
-                let d12 = through(base12(j12).1, c.r19 + c.q12.rb);
+            let f_rst_eval = |r: f64, ic20: f64, dic20_1: f64| {
+                let (_, ib12, g12) = q12_base_d(r);
+                let d12 = through(g12, c.r19 + c.q12.rb);
                 let (s_trig, d_trig) = if panel.s_trig {
                     (r / c.r49, 1.0 / c.r49)
                 } else {
                     (0.0, 0.0)
                 };
                 let mut f = (c.p93 - r) / c.r37 - ic20 - ib12 - s_trig;
-                let mut df = -1.0 / c.r37 - dic20[1] - d12 - d_trig;
+                let mut df = -1.0 / c.r37 - dic20_1 - d12 - d_trig;
                 for (k, r_reset) in [c.filter.r_reset, c.loudness.r_reset]
                     .into_iter()
                     .enumerate()
                 {
-                    let (jf, i) = feed_at(r, r_reset, j_feed[k].get());
+                    let (jf, i, gf) = feed_at_d(r, r_reset, j_feed[k].get());
                     if track {
                         j_feed[k].set(jf);
                     }
                     f -= i;
-                    df -= through(ge(jf).1, r_reset + c.ge.rs);
+                    df -= through(gf, r_reset + c.ge.rs);
                 }
                 (f, df)
             };
-            let f_rst = |r: f64| f_rst_by(r, q20(v_now, r));
+            let f_rst = |r: f64| {
+                let (_, ic20, _, dic20, _) = q20_slopes(v_now, r);
+                f_rst_eval(r, ic20, dic20[1])
+            };
             // Falling: every current the line feeds grows with it.
-            debug_assert!(f_rst_by(0.0, solved(v_now, c.r55, 0.0)).0 >= 0.0);
+            #[cfg(debug_assertions)]
+            {
+                let (x, ic20, _) = solved(v_now, c.r55, 0.0);
+                let (dic20, _) = grounded_npn_slopes(&npn, &c.npn, x, c.r55);
+                debug_assert!(f_rst_eval(0.0, ic20, dic20[1]).0 >= 0.0);
+            }
             rst = root_slope(f_rst, 0.0, c.p93, rst, false, tol);
         }
         if passes > 0 {
@@ -984,7 +1091,7 @@ impl Contours {
             self.v7 = v7;
             self.rst = rst;
             self.j10 = series_junction_from(kb - v7, c.r60 + c.ge.rs, ge, j10).0;
-            self.j12b = q12_base(rst).0;
+            self.j12b = q12_base_d(rst).0;
             self.x20 = q20(v7, rst).0;
         }
         laps.lap(Part::Trigger);
@@ -993,7 +1100,13 @@ impl Contours {
         // CR2 [CR9] and, with DECAY off, their capacitors through CR7 [CR4] and R1401.
         let x12 = std::cell::Cell::new(self.x12);
         let q12 = |vt: f64| {
-            let s = grounded_npn(&q12d, &c.q12, x12.get(), (rst, c.r19, vt), tol);
+            let s = grounded_npn(&q12d, &c.q12, x12.get(), (rst, c.r19, vt), tol, crit_q12);
+            x12.set(s.0);
+            s
+        };
+        let q12_slopes = |vt: f64| {
+            let s =
+                grounded_npn_with_slopes(&q12d, &c.q12, x12.get(), (rst, c.r19, vt), tol, crit_q12);
             x12.set(s.0);
             s
         };
@@ -1045,8 +1158,7 @@ impl Contours {
         };
         // The sections as the tick found them.
         let first = self.sections;
-        let f_vt_by = |vt: f64, (x, ic12, _): ([f64; 2], f64, f64), ss: &[SectionState; 2]| {
-            let (dic12, _) = grounded_npn_slopes(&q12d, &c.q12, x, c.r19);
+        let f_vt_eval = |vt: f64, ic12: f64, dic12_1: f64, ss: &[SectionState; 2]| {
             let (dump, d_dump) = if panel.decay_on {
                 (0.0, 0.0)
             } else {
@@ -1070,7 +1182,7 @@ impl Contours {
             let (i1, g1) = si(ss[1].e7 - vt);
             (
                 (c.p93 - vt) / (c.r32 + c.r23) + i0 + i1 + dump - ic12,
-                -1.0 / (c.r32 + c.r23) - g0 - g1 + d_dump - dic12[1],
+                -1.0 / (c.r32 + c.r23) - g0 - g1 + d_dump - dic12_1,
             )
         };
         // V-trig for the sections at `ss`, from `guess`.
@@ -1080,21 +1192,27 @@ impl Contours {
             // root on a release with SUSTAIN high. Nothing here carries an ampere: no slope
             // there, and the root finder bisects, as for the dump node.)
             let f_vt = |vt: f64| {
-                let (f, slope) = f_vt_by(vt, q12(vt), ss);
+                let (_, ic12, _, dic12, _) = q12_slopes(vt);
+                let (f, slope) = f_vt_eval(vt, ic12, dic12[1], ss);
                 (f, if f.abs() < 1.0 { slope } else { 0.0 })
             };
             root_slope(f_vt, 0.0, c.p93, guess, false, tol)
         };
         let vtrig_old = self.vtrig;
         // Falling: every current into V-trig falls as it rises.
-        debug_assert!(
-            f_vt_by(
-                0.0,
-                grounded_npn(&q12d, &c.q12, [0.7, 0.6], (rst, c.r19, 0.0), 1e-12),
-                &self.sections
-            )
-            .0 >= 0.0
-        );
+        #[cfg(debug_assertions)]
+        {
+            let (x, ic12, _) = grounded_npn(
+                &q12d,
+                &c.q12,
+                [0.7, 0.6],
+                (rst, c.r19, 0.0),
+                1e-12,
+                crit_q12,
+            );
+            let (dic12, _) = grounded_npn_slopes(&q12d, &c.q12, x, c.r19);
+            debug_assert!(f_vt_eval(0.0, ic12, dic12[1], &self.sections).0 >= 0.0);
+        }
         // V-trig and the sections are one system: through CR2 [CR9] (and with DECAY off CR7
         // [CR4]) a falling V-trig draws the capacitors' currents, which hold it up. Solved
         // from the sections' last states and they then stepped from it, a release through
@@ -1205,8 +1323,9 @@ impl Contours {
                     // R10 and Q7's base current (from Q6 through R9) also feed, Q8 holds at its
                     // base divider and CR2 pulls toward V-trig.
                     let r_dec = ctl.decay.max(0.0) + 5.0 + s.esr;
+                    let pnp_base = pnp.base_law();
                     let emitter = |x: f64| {
-                        let (i, d) = pnp.base_law()(x);
+                        let (i, d) = pnp_base(x);
                         (i * (pnp.bf + 1.0), d * (pnp.bf + 1.0))
                     };
                     let (j7, j8) = (std::cell::Cell::new(st.j7), std::cell::Cell::new(st.j8));
@@ -1223,16 +1342,15 @@ impl Contours {
                     // its resistance changes its current by g / (1 + R g) a volt, g its slope at
                     // the solution (performance: finite differences took three residuals).
                     let res = |v: f64, e7: f64| {
-                        let (x7, ib7) = series_junction_from(su.v_e6 - e7, r7, &base, j7.get());
-                        let g7 = base(x7).1;
+                        let (x7, ib7, g7) =
+                            series_junction_from_d(su.v_e6 - e7, r7, &base, j7.get());
                         let (i_b7, d_b7) = if ib7 > 0.0 {
                             (ib7, -g7 / (1.0 + r7 * g7))
                         } else {
                             (0.0, 0.0)
                         };
-                        let (x8, i8) =
-                            series_junction_from(e7 - su.v_th8, su.r_e8, emitter, j8.get());
-                        let g8 = emitter(x8).1;
+                        let (x8, i8, g8) =
+                            series_junction_from_d(e7 - su.v_th8, su.r_e8, emitter, j8.get());
                         if track {
                             j7.set(x7);
                             j8.set(x8);
@@ -1423,7 +1541,8 @@ impl Contours {
             }
             // Newton's step on F: g's slope from V-trig's KCL at g, the sections' sustain
             // nodes (through CR2 [CR9]) moving with V-trig as this pass found.
-            let slope = f_vt_by(g, q12(g), &self.sections).1;
+            let (_, ic12, _, dic12, _) = q12_slopes(g);
+            let slope = f_vt_eval(g, ic12, dic12[1], &self.sections).1;
             let moved: f64 = self
                 .sections
                 .iter()

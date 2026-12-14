@@ -278,19 +278,27 @@ impl PairBias {
     }
 }
 
-fn pair_bias(q: &Bjt, celsius: f64, tail: f64, vbc: f64) -> PairBias {
-    let m = q.at(celsius);
+#[inline(always)]
+fn pair_alpha_ib0(m: &crate::devices::BjtAt, vaf: f64, tail: f64, vbc: f64) -> (f64, f64) {
     let half = 0.5 * tail.max(1e-15);
-    let ib0 = m.base_current(half, vbc, q.vaf);
-    let slope = m.base_slope(half, vbc, q.vaf);
+    let q1 = 1.0 / (1.0 - vbc / vaf);
+    let ib0 = m.base_current_q1(half, q1);
+    (half / (half + ib0), ib0)
+}
+
+#[inline(always)]
+fn pair_bias_at(m: &crate::devices::BjtAt, vaf: f64, tail: f64, vbc: f64) -> PairBias {
+    let half = 0.5 * tail.max(1e-15);
+    let q1 = 1.0 / (1.0 - vbc / vaf);
+    let (ib0, slope, gm) = m.bias_metrics_q1(half, q1);
     PairBias {
         tail,
         alpha: half / (half + ib0),
         ib0,
         b: slope * half,
-        vt: m.vt / m.gm_factor(half, vbc, q.vaf),
+        vt: m.vt / gm,
         vt0: m.vt,
-        q1: 1.0 / (1.0 - vbc / q.vaf),
+        q1,
     }
 }
 
@@ -325,6 +333,70 @@ impl VcaBias {
             draw_nn: l(self.draw_nn, o.draw_nn),
             draw_bb: l(self.draw_bb, o.draw_bb),
             ib1: l(self.ib1, o.ib1),
+        }
+    }
+}
+
+/// Circuit- and step-rate-invariant constants hoisted across oversampled VCA signal substeps.
+#[derive(Clone, Copy)]
+struct VcaSignalPre {
+    k_in: f64,
+    r_p: f64,
+    ra2: f64,
+    rb2: f64,
+    ra3: f64,
+    rb3: f64,
+    r_c8: f64,
+    ra3p: f64,
+    r_out: f64,
+    g_o: f64,
+    a6: f64,
+    c6_num: f64,
+    c6_den: f64,
+    c8_den: f64,
+    a2: f64,
+    c2_num: f64,
+    c2_den: f64,
+}
+
+impl VcaSignalPre {
+    #[inline(always)]
+    fn new(c: &VcaCircuit, h: f64) -> VcaSignalPre {
+        let k_in = c.r34 / (c.r2 + c.r34);
+        let r_p = c.r2 * c.r34 / (c.r2 + c.r34);
+        let ra2 = c.r19 + c.r14 * c.r14_pos;
+        let rb2 = c.r19 + c.r14 * (1.0 - c.r14_pos);
+        let ra3 = c.r18 + c.r12 * c.r12_pos;
+        let rb3 = c.r18 + c.r12 * (1.0 - c.r12_pos);
+        let r_c8 = c.r40 + 0.5 * h / c.c8;
+        let ra3p = ra3 * r_c8 / (ra3 + r_c8);
+        let r_out = c.r77 + c.load;
+        let g_o = 1.0 / c.r29 + 1.0 / r_out;
+        let a6 = 1.0 / ((c.r2 + c.r34) * c.c6);
+        let c6_num = 1.0 - 0.5 * h * a6;
+        let c6_den = 1.0 + 0.5 * h * a6;
+        let c8_den = c.r40 * c.c8 + 0.5 * h;
+        let a2 = 1.0 / (r_out * c.c2);
+        let c2_num = 1.0 - 0.5 * h * a2;
+        let c2_den = 1.0 + 0.5 * h * a2;
+        VcaSignalPre {
+            k_in,
+            r_p,
+            ra2,
+            rb2,
+            ra3,
+            rb3,
+            r_c8,
+            ra3p,
+            r_out,
+            g_o,
+            a6,
+            c6_num,
+            c6_den,
+            c8_den,
+            a2,
+            c2_num,
+            c2_den,
         }
     }
 }
@@ -513,6 +585,7 @@ impl DriveTable {
     }
 
     /// The entry for the contour `cont`, EXT. LOUDNESS at `ext` if plugged.
+    #[cfg_attr(not(test), allow(dead_code))]
     fn lookup(&self, cont: f64, ext: Option<f64>) -> [f64; ENTRY] {
         match ext {
             None => {
@@ -527,6 +600,48 @@ impl DriveTable {
                     lerp_entry(&r[i], &r[i + 1], t)
                 };
                 lerp_entry(&row(j), &row(j + 1), u)
+            }
+        }
+    }
+
+    /// Fused lookup and first-order chain adjustment into `[f64; DRAWN]` without
+    /// materializing the 74-element interpolated entry on the stack.
+    #[inline]
+    fn eval(&self, cont: f64, ext: Option<f64>, s4: f64, bb: f64) -> [f64; DRAWN] {
+        match ext {
+            None => {
+                let (i, u) = place(cont, CONT_EMPTY);
+                let a = &self.empty[i];
+                let b = &self.empty[i + 1];
+                let s4_0 = a[DRAWN] + (b[DRAWN] - a[DRAWN]) * u;
+                let bb_0 = a[DRAWN + 1] + (b[DRAWN + 1] - a[DRAWN + 1]) * u;
+                let ds4 = s4 - s4_0;
+                let dbb = bb - bb_0;
+                std::array::from_fn(|k| {
+                    let base = a[k] + (b[k] - a[k]) * u;
+                    let gs4 = a[DRAWN + 2 + k] + (b[DRAWN + 2 + k] - a[DRAWN + 2 + k]) * u;
+                    let gbb =
+                        a[2 * DRAWN + 2 + k] + (b[2 * DRAWN + 2 + k] - a[2 * DRAWN + 2 + k]) * u;
+                    base + gs4 * ds4 + gbb * dbb
+                })
+            }
+            Some(x) => {
+                let (i, t) = place(cont, CONT_PLUGGED);
+                let (j, u) = place(x, EXT_PLUGGED);
+                let r0 = &self.plugged[j * CONT_PLUGGED.2..];
+                let r1 = &self.plugged[(j + 1) * CONT_PLUGGED.2..];
+                let (a0, b0) = (&r0[i], &r0[i + 1]);
+                let (a1, b1) = (&r1[i], &r1[i + 1]);
+                let at = |k: usize| {
+                    let v0 = a0[k] + (b0[k] - a0[k]) * t;
+                    let v1 = a1[k] + (b1[k] - a1[k]) * t;
+                    v0 + (v1 - v0) * u
+                };
+                let ds4 = s4 - at(DRAWN);
+                let dbb = bb - at(DRAWN + 1);
+                std::array::from_fn(|k| {
+                    at(k) + at(DRAWN + 2 + k) * ds4 + at(2 * DRAWN + 2 + k) * dbb
+                })
             }
         }
     }
@@ -712,6 +827,12 @@ impl Vca {
         let ra3 = c.r18 + c.r12 * c.r12_pos;
         let rb3 = c.r18 + c.r12 * (1.0 - c.r12_pos);
         let mut vbc = self.vbc;
+        let r_e18 = 1.0 / (1.0 / c.r37 + 1.0 / c.r43);
+        let ve0_18 = r_e18 * c.vn / c.r43;
+        let v_th = c.ext * c.r51 / (c.r_j3 + c.r51);
+        let r_th = c.r_j3 * c.r51 / (c.r_j3 + c.r51);
+        let r_e21 = 1.0 / (1.0 / c.r42 + 1.0 / c.r44);
+        let ve0_21 = r_e21 * c.vn / c.r44;
         // Passes over the tails until they agree to 1e-12 of their currents: each tail is
         // solved with its pair's drop at its own current (the strong coupling, which where
         // EXT. LOUDNESS overdrives Q21 made passes over a drop taken from the last pass swing
@@ -722,27 +843,26 @@ impl Vca {
         while last_move > 1e-12 && passes < MAX_PASSES {
             passes += 1;
             let before = (b.i_a, b.i_b, b.i_c);
-            let p1 = pair_bias(&tis, self.celsius, b.i_a, vbc[0]);
-            let p2 = pair_bias(&tis, self.celsius, b.i_b, vbc[1]);
-            let p3 = pair_bias(&pnp, self.celsius, b.i_c, vbc[2]);
+            let (p1_alpha, p1_ib0) = pair_alpha_ib0(&m_tis, tis.vaf, b.i_a, vbc[0]);
+            let (p2_alpha, p2_ib0) = pair_alpha_ib0(&m_tis, tis.vaf, b.i_b, vbc[1]);
+            let (p3_alpha, p3_ib0) = pair_alpha_ib0(&m_pnp, pnp.vaf, b.i_c, vbc[2]);
             // The middle nodes from the chain's current, which its states set.
-            b.draw_nn = p1.alpha * b.i_a + 2.0 * p2.ib0;
-            b.draw_nm = p2.alpha * b.i_b - 2.0 * p3.ib0;
-            b.draw_bb = 2.0 * p1.ib0;
+            b.draw_nn = p1_alpha * b.i_a + 2.0 * p2_ib0;
+            b.draw_nm = p2_alpha * b.i_b - 2.0 * p3_ib0;
+            b.draw_bb = 2.0 * p1_ib0;
             let j = (nl - bb + (c.r13 + c.r22) * b.draw_nm + c.r22 * b.draw_nn) / r_mid;
             b.nm = nl - c.r11 * j;
             b.nn = b.nm - c.r13 * (j - b.draw_nm);
             // Q18: its collector through R35 under the first pair's emitters (Q15's base
             // on bb), solved with the pair.
             // (An emitter to ground through R37 and to -10 V through R43: its Thevenin.)
-            let r_e18 = 1.0 / (1.0 / c.r37 + 1.0 / c.r43);
             let tp = TailPair {
                 tail: (&m_tis, &tis),
                 pair: (&m_tis, &tis),
                 pnp: false,
                 vb0: cont,
                 rb: c.r59,
-                ve0: r_e18 * c.vn / c.r43,
+                ve0: ve0_18,
                 re: r_e18,
                 mid: bb,
                 pair_vbc: vbc[0],
@@ -755,16 +875,13 @@ impl Vca {
             self.e1_drop = (bb - e1, 0.5 * b.i_a.max(1e-15));
             // Q21: base on J3's divider, collector through R33 under the second pair's
             // emitters (on the first pair's collectors), solved with the pair.
-            let v_th = c.ext * c.r51 / (c.r_j3 + c.r51);
-            let r_th = c.r_j3 * c.r51 / (c.r_j3 + c.r51);
-            let v_c16 = b.nn - ra2 * (p1.alpha * 0.5 * b.i_a + p2.ib0);
-            let v_c15 = b.nn - rb2 * (p1.alpha * 0.5 * b.i_a + p2.ib0);
+            let v_c16 = b.nn - ra2 * (p1_alpha * 0.5 * b.i_a + p2_ib0);
+            let v_c15 = b.nn - rb2 * (p1_alpha * 0.5 * b.i_a + p2_ib0);
             let mid2 = 0.5 * (v_c16 + v_c15);
-            let r_e21 = 1.0 / (1.0 / c.r42 + 1.0 / c.r44);
             let tp = TailPair {
                 vb0: v_th,
                 rb: r_th,
-                ve0: r_e21 * c.vn / c.r44,
+                ve0: ve0_21,
                 re: r_e21,
                 mid: mid2,
                 pair_vbc: vbc[1],
@@ -777,8 +894,8 @@ impl Vca {
             self.e2_drop = (mid2 - e2, 0.5 * b.i_b.max(1e-15));
             // Q1 (PNP): base on nl, emitter through R9 from +10 V, collector straight under
             // the output pair's emitters (R8 in each), solved with the pair.
-            let v_c14 = b.nm - ra3 * (p2.alpha * 0.5 * b.i_b - p3.ib0);
-            let v_c13 = b.nm - rb3 * (p2.alpha * 0.5 * b.i_b - p3.ib0);
+            let v_c14 = b.nm - ra3 * (p2_alpha * 0.5 * b.i_b - p3_ib0);
+            let v_c13 = b.nm - rb3 * (p2_alpha * 0.5 * b.i_b - p3_ib0);
             let tp = TailPair {
                 tail: (&m_pnp, &pnp),
                 pair: (&m_pnp, &pnp),
@@ -800,7 +917,7 @@ impl Vca {
             // The pairs' base-collector voltages (a PNP's collector-base) at rest: Q16 on
             // bb under R19; Q14 on Q16's collector under R18; Q17 on Q13's collector over
             // R29.
-            vbc = [bb - v_c16, v_c16 - v_c14, c.r29 * p3.alpha * half_c - v_c13];
+            vbc = [bb - v_c16, v_c16 - v_c14, c.r29 * p3_alpha * half_c - v_c13];
             let scale = b.i_a.abs() + b.i_b.abs() + b.i_c.abs() + 1e-15;
             last_move =
                 ((b.i_a - before.0).abs() + (b.i_b - before.1).abs() + (b.i_c - before.2).abs())
@@ -813,9 +930,9 @@ impl Vca {
         self.vbc = vbc;
         self.bias = b;
         self.pairs = [
-            pair_bias(&tis, self.celsius, b.i_a, vbc[0]),
-            pair_bias(&tis, self.celsius, b.i_b, vbc[1]),
-            pair_bias(&pnp, self.celsius, b.i_c, vbc[2]),
+            pair_bias_at(&m_tis, tis.vaf, b.i_a, vbc[0]),
+            pair_bias_at(&m_tis, tis.vaf, b.i_b, vbc[1]),
+            pair_bias_at(&m_pnp, pnp.vaf, b.i_c, vbc[2]),
         ];
 
         // Forward transport is a function of Ic * q1 (BjtAt::transport).
@@ -913,23 +1030,42 @@ impl Vca {
     /// The signal path for an input `v_in` (from rest) with C6 and C8 at `q6`, `q8`; or,
     /// with `w`, the first pair driven directly (Q16's base `w` above bb, no R34).
     fn path(&self, d: &VcaDrive, v_in: f64, q6: f64, q8: f64, q2: f64, w: Option<f64>) -> Path {
+        let pre = VcaSignalPre::new(&self.circuit, self.h);
+        let mut warm = self.warm.get();
+        let out =
+            self.path_inner::<true>(d, &pre, v_in, q6, q8, q2, w, &mut warm, self.out_warm.get());
+        self.warm.set(warm);
+        out
+    }
+
+    #[inline(always)]
+    #[allow(clippy::too_many_arguments)]
+    fn path_inner<const PROBE: bool>(
+        &self,
+        d: &VcaDrive,
+        pre: &VcaSignalPre,
+        v_in: f64,
+        q6: f64,
+        q8: f64,
+        q2: f64,
+        w: Option<f64>,
+        warm: &mut [PairWarm; 3],
+        out_warm: Option<f64>,
+    ) -> Path {
         let c = self.circuit;
         let b = d;
         let [p1, p2, p3] = d.pairs;
         let (tis, pnp) = (c.pair, c.out);
         // First pair: Q16's base through R34 (and R2 through C6), Q15's on bb.
-        let k_in = c.r34 / (c.r2 + c.r34);
-        let r_p = c.r2 * c.r34 / (c.r2 + c.r34);
         // C6's far side follows the input; its near side is bb's (which moves) plus w.
         let (a1, r_src) = match w {
             Some(w) => (w, 0.0),
             None => (
-                k_in * (v_in - q6 - (d.bb - self.bb_rest)) - r_p * p1.ib0,
-                r_p,
+                pre.k_in * (v_in - q6 - (d.bb - self.bb_rest)) - pre.r_p * p1.ib0,
+                pre.r_p,
             ),
         };
         let b1 = r_src * p1.b + 2.0 * tis.rb * p1.b + tis.re * b.i_a;
-        let mut warm = self.warm.get();
         let tol = if self.split_signal && self.plain_signal {
             1e-5
         } else if self.plain_signal {
@@ -942,16 +1078,14 @@ impl Vca {
         let ic15 = p1.alpha * 0.5 * b.i_a * (1.0 - u1);
         let ib16 = p1.ib0 + p1.b * u1;
         // Second pair on the first's collectors (R19 + R14's part, R23 + the rest).
-        let ra2 = c.r19 + c.r14 * c.r14_pos;
-        let rb2 = c.r19 + c.r14 * (1.0 - c.r14_pos);
+        let (ra2, rb2) = (pre.ra2, pre.rb2);
         let a2 = -ra2 * ic16 + rb2 * ic15 - (ra2 - rb2) * p2.ib0;
         let b2 = (ra2 + rb2) * p2.b + 2.0 * tis.rb * p2.b + tis.re * b.i_b;
         let (u2, _) = degenerated_warm_to(a2, b2, 2.0 * p2.vt, &mut warm[1], tol);
         let ic14 = p2.alpha * 0.5 * b.i_b * (1.0 + u2);
         let ic13 = p2.alpha * 0.5 * b.i_b * (1.0 - u2);
         // Output pair (PNP) on the second's collectors; Q14's also loaded by R40 and C8.
-        let ra3 = c.r18 + c.r12 * c.r12_pos;
-        let rb3 = c.r18 + c.r12 * (1.0 - c.r12_pos);
+        let (ra3, rb3) = (pre.ra3, pre.rb3);
         // C8's trapezoidal companion is its history voltage in series
         // with h/(2 C8). Include that resistance here so Q14 sees this
         // step's voltage even when EXT. LOUDNESS is moving at audio rate.
@@ -959,11 +1093,8 @@ impl Vca {
         let (ra3p, v14_open) = if w.is_some() {
             (ra3, b.nm - ra3 * ic14)
         } else {
-            let r = c.r40 + 0.5 * self.h / c.c8;
-            (
-                ra3 * r / (ra3 + r),
-                (r * (b.nm - ra3 * ic14) + ra3 * q8) / (r + ra3),
-            )
+            let r = pre.r_c8;
+            (pre.ra3p, (r * (b.nm - ra3 * ic14) + ra3 * q8) / (r + ra3))
         };
         let a3 = v14_open - b.nm + rb3 * ic13 + (ra3p - rb3) * p3.ib0;
         // High injection adds Vt log((1 + h(1+u))/(1 + h(1-u))) for
@@ -977,14 +1108,14 @@ impl Vca {
         // The output node: R29, and R77 and the load through C2. Each output transistor's
         // collector voltage sets its base charge (Early effect), which shifts the pair's
         // split: the emitter currents divide as e^(dVeb / Vt) qb12 / qb17.
-        let r_out = c.r77 + c.load;
-        let g_o = 1.0 / c.r29 + 1.0 / r_out;
+        let r_out = pre.r_out;
+        let g_o = pre.g_o;
         let v_c13 = b.nm - rb3 * (ic13 - p3.ib0);
         let v_c14_rest = v14_open + ra3p * p3.ib0;
         let half_c = 0.5 * b.i_c;
         let (mut o17, mut v_c12) = (c.r29 * p3.alpha * half_c, c.r30 * p3.alpha * half_c);
         let mut u3 = 0.0;
-        if let (true, Some(u_w), None) = (self.plain_signal, self.out_warm.get(), w) {
+        if let (true, Some(u_w), None) = (self.plain_signal, out_warm, w) {
             // Potato: the loop is a fixed point in the pair's split u = G(u) (the Early
             // effect shifts it by delta(u); about 0.02 of a change comes back a pass), so
             // Newton steps on it from the last sample's split, the slope worked out with
@@ -1021,20 +1152,24 @@ impl Vca {
                 v_c12 = c.r30 * ic12;
             }
         }
-        self.warm.set(warm);
         let ib12 = p3.ib0 - p3.b * u3;
-        let ib17 = p3.ib0 + p3.b * u3;
         let v_c14 = v14_open + ra3p * ib12;
-        let w1 = a1 + r_src * (p1.ib0 - ib16);
-        let ib14 = p2.ib0 + p2.b * u2;
-        let ib13 = p2.ib0 - p2.b * u2;
-        let d1 = -ra2 * (ic16 + ib14) + rb2 * (ic15 + ib13);
-        let d2 = v_c14 - (b.nm - rb3 * (ic13 - ib17));
+        let stages = if PROBE {
+            let ib17 = p3.ib0 + p3.b * u3;
+            let w1 = a1 + r_src * (p1.ib0 - ib16);
+            let ib14 = p2.ib0 + p2.b * u2;
+            let ib13 = p2.ib0 - p2.b * u2;
+            let d1 = -ra2 * (ic16 + ib14) + rb2 * (ic15 + ib13);
+            let d2 = v_c14 - (b.nm - rb3 * (ic13 - ib17));
+            [w1, d1, d2]
+        } else {
+            [0.0; 3]
+        };
         Path {
             o17,
             v_c14,
             ib16,
-            stages: [w1, d1, d2],
+            stages,
             out: u3,
         }
     }
@@ -1106,14 +1241,21 @@ impl Vca {
             // its own bb kept (the thump at attacks). Back in another mode the bias is solved
             // again at once.
             let plugged = (self.circuit.r_j3 == 0.0).then_some(self.circuit.ext);
-            let t = t.lookup(cont, plugged);
-            // Taken from the settled chain to the chain as it is.
-            let (ds4, dbb) = (self.s4 - t[DRAWN], self.bb - t[DRAWN + 1]);
-            let e: [f64; DRAWN] =
-                std::array::from_fn(|k| t[k] + t[DRAWN + 2 + k] * ds4 + t[2 * DRAWN + 2 + k] * dbb);
-            let mut x = [0.0; VcaDrive::LEN];
-            x.copy_from_slice(&e[..VcaDrive::LEN]);
-            let mut d = VcaDrive::from_array(&x);
+            let e = t.eval(cont, plugged, self.s4, self.bb);
+            let mut d = VcaDrive {
+                i_a: e[0],
+                i_b: e[1],
+                i_c: e[2],
+                nm: e[3],
+                bb: self.bb,
+                pairs: std::array::from_fn(|k| PairDrive {
+                    alpha: e[5 + 5 * k],
+                    ib0: e[6 + 5 * k],
+                    b: e[7 + 5 * k],
+                    vt: e[8 + 5 * k],
+                    vt0: e[9 + 5 * k],
+                }),
+            };
             d.bb = self.bb;
             let k = VcaDrive::LEN;
             (
@@ -1181,23 +1323,48 @@ impl Vca {
     /// bias `d` ([`Vca::control`]'s): the second half of [`Vca::tick`]. The main output's
     /// voltage out.
     pub fn signal(&mut self, v_in: f64, d: &VcaDrive) -> f64 {
+        let pre = VcaSignalPre::new(&self.circuit, self.h);
+        let mut warm = *self.warm.get_mut();
+        let mut out_warm = *self.out_warm.get_mut();
+        let main = self.signal_pre(v_in, d, &pre, &mut warm, &mut out_warm);
+        *self.warm.get_mut() = warm;
+        *self.out_warm.get_mut() = out_warm;
+        main
+    }
+
+    #[inline(always)]
+    fn signal_pre(
+        &mut self,
+        v_in: f64,
+        d: &VcaDrive,
+        pre: &VcaSignalPre,
+        warm: &mut [PairWarm; 3],
+        out_warm: &mut Option<f64>,
+    ) -> f64 {
         let c = self.circuit;
         let h = self.h;
-        let path = self.path(d, v_in, self.q6, self.q8 + self.a440, self.q2, None);
-        self.out_warm.set(self.plain_signal.then_some(path.out));
+        let path = self.path_inner::<false>(
+            d,
+            pre,
+            v_in,
+            self.q6,
+            self.q8 + self.a440,
+            self.q2,
+            None,
+            warm,
+            *out_warm,
+        );
+        *out_warm = self.plain_signal.then_some(path.out);
         // C6: dq6/dt = (v_in - (bb - bb at rest) - q6 + R34 ib16) / ((R2 + R34) C6).
-        let a6 = 1.0 / ((c.r2 + c.r34) * c.c6);
-        let drive6 = (v_in - (d.bb - self.bb_rest) + c.r34 * path.ib16) * a6;
-        self.q6 = (self.q6 * (1.0 - 0.5 * h * a6) + h * drive6) / (1.0 + 0.5 * h * a6);
+        let drive6 = (v_in - (d.bb - self.bb_rest) + c.r34 * path.ib16) * pre.a6;
+        self.q6 = (self.q6 * pre.c6_num + h * drive6) / pre.c6_den;
         // C8's next history voltage is q8 + h I8 / C8. I8 flows
         // through R40 and the companion resistance used in path.
-        self.q8 += h * (path.v_c14 - self.q8 - self.a440) / (c.r40 * c.c8 + 0.5 * h);
+        self.q8 += h * (path.v_c14 - self.q8 - self.a440) / pre.c8_den;
         // C2 and the load.
-        let r_out = c.r77 + c.load;
-        let a2 = 1.0 / (r_out * c.c2);
-        let main = c.load * (path.o17 - self.q2) / r_out;
+        let main = c.load * (path.o17 - self.q2) / pre.r_out;
         // (C2's update below uses o17 with this step's q2: its time constant is 110 ms.)
-        self.q2 = (self.q2 * (1.0 - 0.5 * h * a2) + h * path.o17 * a2) / (1.0 + 0.5 * h * a2);
+        self.q2 = (self.q2 * pre.c2_num + h * path.o17 * pre.a2) / pre.c2_den;
         main
     }
 
@@ -1331,13 +1498,49 @@ impl OversampledVca {
     /// its rest), on the bias `d`.
     pub fn signal(&mut self, xs: &[f64], d: &VcaDrive) -> f64 {
         let ramp = self.start(d);
+        let [from, to] = ramp;
+        let pre = VcaSignalPre::new(&self.vca.circuit, self.vca.h);
+        let mut warm = *self.vca.warm.get_mut();
+        let mut out_warm = *self.vca.out_warm.get_mut();
+        let factor = self.factor;
+        let inv_factor = factor as f64;
         let mut out = 0.0;
-        for (k, &x) in xs[..self.factor].iter().enumerate() {
-            if let (_, Some(o)) = self.step(&ramp, k, x) {
+        for (k, &x) in xs[..factor].iter().enumerate() {
+            let t = (k + 1) as f64 / inv_factor;
+            let dk =
+                VcaDrive::from_array(&std::array::from_fn(|i| from[i] + t * (to[i] - from[i])));
+            let y = self.vca.signal_pre(x, &dk, &pre, &mut warm, &mut out_warm);
+            if let Some(o) = self.down.push(y) {
                 out = o;
             }
         }
+        *self.vca.warm.get_mut() = warm;
+        *self.vca.out_warm.get_mut() = out_warm;
         out
+    }
+
+    /// Two-step raw solve for HI's split 2x path, hoisting circuit constants and warm starts.
+    #[inline]
+    pub(crate) fn raw_two(
+        &mut self,
+        ramp: &[[f64; VcaDrive::LEN]; 2],
+        x0: f64,
+        x1: f64,
+    ) -> [f64; 2] {
+        let [from, to] = ramp;
+        let pre = VcaSignalPre::new(&self.vca.circuit, self.vca.h);
+        let mut warm = *self.vca.warm.get_mut();
+        let mut out_warm = *self.vca.out_warm.get_mut();
+        self.vca.split_signal = self.factor == 2;
+        let t0 = 1.0 / self.factor as f64;
+        let d0 = VcaDrive::from_array(&std::array::from_fn(|i| from[i] + t0 * (to[i] - from[i])));
+        let y0 = self.vca.signal_pre(x0, &d0, &pre, &mut warm, &mut out_warm);
+        let t1 = 2.0 / self.factor as f64;
+        let d1 = VcaDrive::from_array(&std::array::from_fn(|i| from[i] + t1 * (to[i] - from[i])));
+        let y1 = self.vca.signal_pre(x1, &d1, &pre, &mut warm, &mut out_warm);
+        *self.vca.warm.get_mut() = warm;
+        *self.vca.out_warm.get_mut() = out_warm;
+        [y0, y1]
     }
 
     /// [`OversampledVca::signal`] a step at a time (FEEDBACK's loop, decisions.md

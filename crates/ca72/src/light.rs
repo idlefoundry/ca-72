@@ -532,25 +532,36 @@ fn around(t: &BlepTables, p: f32, at: f32, inv: f32, corner: bool) -> f32 {
     if q < 0.0 {
         q += 1.0;
     }
+    let x0 = q * inv;
+    let x1 = (q - 1.0) * inv;
+    if x0 >= REACH && x1 <= -REACH {
+        return 0.0;
+    }
     let mut sum = 0.0;
     // The edges passed (x >= 0), then those to come.
-    let mut k = 0.0;
-    loop {
-        let x = (q + k) * inv;
-        if x >= REACH {
-            break;
+    if x0 < REACH {
+        sum += value(x0);
+        let mut k = 1.0;
+        loop {
+            let x = (q + k) * inv;
+            if x >= REACH {
+                break;
+            }
+            sum += value(x);
+            k += 1.0;
         }
-        sum += value(x);
-        k += 1.0;
     }
-    let mut k = -1.0;
-    loop {
-        let x = (q + k) * inv;
-        if x <= -REACH {
-            break;
+    if x1 > -REACH {
+        sum += value(x1);
+        let mut k = -2.0;
+        loop {
+            let x = (q + k) * inv;
+            if x <= -REACH {
+                break;
+            }
+            sum += value(x);
+            k -= 1.0;
         }
-        sum += value(x);
-        k -= 1.0;
     }
     sum
 }
@@ -786,24 +797,36 @@ fn around_fillet(t: &BlepTables, p: f32, at: f32, inv: f32, width: f32) -> f32 {
     if q < 0.0 {
         q += 1.0;
     }
-    let mut sum = 0.0;
-    let mut k = 0.0;
-    loop {
-        let x = (q + k) * inv;
-        if x >= reach + w {
-            break;
-        }
-        sum += t.fillet(f64::from(x), f64::from(w)) as f32;
-        k += 1.0;
+    let reach_w = reach + w;
+    let x0 = q * inv;
+    let x1 = (q - 1.0) * inv;
+    if x0 >= reach_w && x1 <= -reach {
+        return 0.0;
     }
-    let mut k = -1.0;
-    loop {
-        let x = (q + k) * inv;
-        if x <= -reach {
-            break;
+    let mut sum = 0.0;
+    if x0 < reach_w {
+        sum += t.fillet(f64::from(x0), f64::from(w)) as f32;
+        let mut k = 1.0;
+        loop {
+            let x = (q + k) * inv;
+            if x >= reach_w {
+                break;
+            }
+            sum += t.fillet(f64::from(x), f64::from(w)) as f32;
+            k += 1.0;
         }
-        sum += t.fillet(f64::from(x), f64::from(w)) as f32;
-        k -= 1.0;
+    }
+    if x1 > -reach {
+        sum += t.fillet(f64::from(x1), f64::from(w)) as f32;
+        let mut k = -2.0;
+        loop {
+            let x = (q + k) * inv;
+            if x <= -reach {
+                break;
+            }
+            sum += t.fillet(f64::from(x), f64::from(w)) as f32;
+            k -= 1.0;
+        }
     }
     sum
 }
@@ -1175,6 +1198,7 @@ impl Ladder {
         // Its residual is monotone (slope >= 1). Newton normally takes a few steps;
         // the pair's limits bracket the root if a step crosses its knee.
         let q = k * g4;
+        let q_ti = q * top * inv;
         let v = x - k * rest + bias;
         let (mut lo, mut hi) = (-top - rest_bias, top - rest_bias);
         let mut converged = false;
@@ -1198,7 +1222,7 @@ impl Ladder {
                 let d = (a2 - 9.0) / (a2 + 3.0);
                 d * d / 9.0
             };
-            let next = y - r / (1.0 + q * top * inv * slope);
+            let next = y - r / (1.0 + q_ti * slope);
             y = if next >= lo && next <= hi {
                 next
             } else {
@@ -1541,7 +1565,8 @@ pub struct Light {
     /// decisions.md R-LATENCY), these samples late (filter, loudness).
     late_past: [(f64, f64); LATE_PAST],
     late_at: usize,
-    late: (f64, f64),
+    late_f: (usize, f64),
+    late_l: (usize, f64),
     /// The filter contour as it reaches the ladder, V.
     filter_volts: f64,
     /// Oscillator 1's resets (its phase's wraps), a probe: the latest's time in samples and
@@ -1968,6 +1993,10 @@ impl Light {
         let filter_delay = to_ladder + filter_down.delay();
         let at = |s: f64| (s * rate).round() as u32;
         let law = ContourLaw::new(Panel::default().filter_contour, true, 0, rate);
+        let late_f_raw = (to_ladder - (CONTROL_EVERY - 1) as f64).max(0.0);
+        let late_l_raw = (crate::voice::latency(crate::voice::Quality::NoCompromises)
+            - crate::voice::LINE_UP.1 as f64)
+            .max(0.0);
         let mut l = Light {
             rate,
             panel: Panel::default(),
@@ -2039,12 +2068,8 @@ impl Light {
             // resampler's delay, less the control step's: the ladder's coefficients follow it
             // a step late); the loudness contour reaching the VCA when ULTRA's does once the
             // output is lined up (`voice::LINE_UP`): 46.75 samples.
-            late: (
-                (to_ladder - (CONTROL_EVERY - 1) as f64).max(0.0),
-                (crate::voice::latency(crate::voice::Quality::NoCompromises)
-                    - crate::voice::LINE_UP.1 as f64)
-                    .max(0.0),
-            ),
+            late_f: (late_f_raw as usize, late_f_raw.fract()),
+            late_l: (late_l_raw as usize, late_l_raw.fract()),
             filter_volts: 0.0,
             resets: (0.0, 0),
             samples: 0,
@@ -2105,15 +2130,14 @@ impl Light {
     fn late_contours(&mut self, filter: f64, loud: f64) -> f64 {
         self.late_at = (self.late_at + 1) % LATE_PAST;
         self.late_past[self.late_at] = (filter, loud);
-        let at = |late: f64| {
-            let (whole, part) = (late as usize, late.fract());
-            let k = |k: usize| self.late_past[(self.late_at + LATE_PAST - k) % LATE_PAST];
-            (k(whole), k(whole + 1), part)
-        };
-        let (f0, f1, part) = at(self.late.0);
-        self.filter_volts = f0.0 + (f1.0 - f0.0) * part;
-        let (l0, l1, part) = at(self.late.1);
-        l0.1 + (l1.1 - l0.1) * part
+        let (wf, pf) = self.late_f;
+        let f0 = self.late_past[(self.late_at + LATE_PAST - wf) % LATE_PAST].0;
+        let f1 = self.late_past[(self.late_at + LATE_PAST - (wf + 1)) % LATE_PAST].0;
+        self.filter_volts = f0 + (f1 - f0) * pf;
+        let (wl, pl) = self.late_l;
+        let l0 = self.late_past[(self.late_at + LATE_PAST - wl) % LATE_PAST].1;
+        let l1 = self.late_past[(self.late_at + LATE_PAST - (wl + 1)) % LATE_PAST].1;
+        l0 + (l1 - l0) * pl
     }
 
     /// Oscillator `n`'s latest reset while timed (decisions.md R-OSC-TIMED), how long before
@@ -2184,39 +2208,114 @@ impl Light {
         self.shape_now
     }
 
-    /// The panel: what it sets is worked out again if it changed (some microseconds: not for
-    /// every sample).
+    /// The panel: what it sets is worked out again only for the controls that changed.
     pub fn set_panel(&mut self, p: &Panel) {
-        if self.set_for_panel && *p == self.panel {
-            return;
+        #[inline(always)]
+        fn same_f(a: f64, b: f64) -> bool {
+            a.to_bits() == b.to_bits()
+        }
+        #[inline(always)]
+        fn same_contour(a: ContourKnobs, b: ContourKnobs) -> bool {
+            same_f(a.attack, b.attack) && same_f(a.decay, b.decay) && same_f(a.sustain, b.sustain)
+        }
+        #[inline(always)]
+        fn same_shape(a: crate::voice::Shape, b: crate::voice::Shape) -> bool {
+            a.continuous == b.continuous
+                && same_f(a.at, b.at)
+                && a.modulated == b.modulated
+                && a.direction == b.direction
+        }
+        #[inline(always)]
+        fn same_osc(a: crate::voice::OscPanel, b: crate::voice::OscPanel) -> bool {
+            a.range == b.range
+                && a.waveform == b.waveform
+                && a.on == b.on
+                && same_f(a.volume, b.volume)
+                && same_f(a.freq, b.freq)
+        }
+
+        let init = !self.set_for_panel;
+        let prev = self.panel;
+        if !init && *p == prev {
+            // Confirm no signed-zero difference on fields that are compared via `==`.
+            let exact = same_f(p.cutoff, prev.cutoff)
+                && same_f(p.emphasis, prev.emphasis)
+                && same_f(p.contour_amount, prev.contour_amount)
+                && same_f(p.glide, prev.glide)
+                && same_f(p.noise_volume, prev.noise_volume)
+                && same_f(p.mod_mix, prev.mod_mix)
+                && same_f(p.pitch_wheel, prev.pitch_wheel)
+                && same_f(p.mod_wheel, prev.mod_wheel)
+                && same_f(p.ext_volume, prev.ext_volume)
+                && same_f(p.tune, prev.tune)
+                && same_contour(p.filter_contour, prev.filter_contour)
+                && same_contour(p.loudness_contour, prev.loudness_contour)
+                && (0..3).all(|o| {
+                    same_osc(p.osc[o], prev.osc[o]) && same_shape(p.shape[o], prev.shape[o])
+                });
+            if exact {
+                return;
+            }
         }
         self.set_for_panel = true;
         self.panel = *p;
+
         // FILTER MODE and FILTER POLES: a change crossfades, once the filter has run
         // (decisions.md R-POLES).
-        let shape = (p.filter_mode, p.filter_poles.clamp(1, 4));
-        if shape != self.shape {
-            self.fade = self.ran.then(|| {
-                let (mut from, left) = self.fade.unwrap_or(([(0.0, self.coupling); 20], 0.0));
-                for (w, _) in &mut from {
-                    *w *= left;
-                }
-                let i = self.shape.0 as usize * 4 + usize::from(self.shape.1 - 1);
-                let (weight, coupling) = &mut from[i];
-                let add = 1.0 - left;
-                let total = *weight + add;
-                if total > 0.0 {
-                    coupling.1 = (coupling.1 * *weight + self.coupling.1 * add) / total;
-                    coupling.2 = (coupling.2 * *weight + self.coupling.2 * add) / total;
-                }
-                *weight = total;
-                (from, 1.0)
-            });
-            self.shape = shape;
+        if init || p.filter_mode != prev.filter_mode || p.filter_poles != prev.filter_poles {
+            let shape = (p.filter_mode, p.filter_poles.clamp(1, 4));
+            if shape != self.shape {
+                self.fade = self.ran.then(|| {
+                    let (mut from, left) = self.fade.unwrap_or(([(0.0, self.coupling); 20], 0.0));
+                    for (w, _) in &mut from {
+                        *w *= left;
+                    }
+                    let i = self.shape.0 as usize * 4 + usize::from(self.shape.1 - 1);
+                    let (weight, coupling) = &mut from[i];
+                    let add = 1.0 - left;
+                    let total = *weight + add;
+                    if total > 0.0 {
+                        coupling.1 = (coupling.1 * *weight + self.coupling.1 * add) / total;
+                        coupling.2 = (coupling.2 * *weight + self.coupling.2 * add) / total;
+                    }
+                    *weight = total;
+                    (from, 1.0)
+                });
+                self.shape = shape;
+            }
         }
+
         // (MOD moves a CONTINUOUS shape only with the wheel forward: R-CONTINUOUS-WAVE.)
-        let depth = light_depth(p.mod_wheel);
+        let wheel_changed = init || !same_f(p.mod_wheel, prev.mod_wheel);
+        let depth = if wheel_changed {
+            let d = light_depth(p.mod_wheel);
+            let r = crate::modulation::mod_wheel_r(p.mod_wheel);
+            self.set.depth = d;
+            if init {
+                self.set.depth_full = light_depth(1.0) as f32;
+            }
+            self.set.offset_depth = laws::OFFSET.0 * r / (r + laws::OFFSET.1);
+            d
+        } else {
+            self.set.depth
+        };
+
+        let tune_changed = init || !same_f(p.tune, prev.tune);
+        let osc3_ctrl_changed = init || p.osc3_control != prev.osc3_control;
+        let mut osc2_changed = false;
         for o in 0..3 {
+            let changed = init
+                || wheel_changed
+                || tune_changed
+                || (o == 2 && osc3_ctrl_changed)
+                || !same_osc(p.osc[o], prev.osc[o])
+                || !same_shape(p.shape[o], prev.shape[o]);
+            if !changed {
+                continue;
+            }
+            if o == 2 {
+                osc2_changed = true;
+            }
             let (wave, shape) = light_shape(o, p, depth);
             self.shape_now[o] = p.shape[o]
                 .continuous
@@ -2249,79 +2348,111 @@ impl Light {
                 0.0
             };
         }
-        self.set.follows = [true, true, p.osc3_control];
-        self.set.noise = if p.noise_on {
-            noise_gain(p.noise_volume, p.noise_pink)
-        } else {
-            0.0
-        };
-        // (The external input works at the output's level; the bus's is that over OUT and
-        // DRIVE through the ladder's passband at EMPHASIS 0.)
-        // (The pair's slope at its offset.)
-        let slope = 1.0 - self.bias * self.bias;
-        let passband = f64::from(laws::OUT * laws::DRIVE * slope)
-            / (1.0 + laws::LOOP[3][0] * laws::LOOP_SCALE);
-        // FILTER MODE HI's direct branch: the open ladder's passband at EMPHASIS 0, as the
-        // circuit's is the same at every cutoff (vcf.rs's `MODE_RT`).
-        self.direct = laws::MODE_GAIN * laws::DRIVE * slope
-            / (1.0 + (laws::LOOP[9][0] * laws::LOOP_SCALE) as f32);
-        self.set.ext = if p.ext_on {
-            (1.0 / passband) as f32
-        } else {
-            0.0
-        };
-        let t = ext_taper(p.ext_volume);
-        self.set.ext_gain = laws::EXT_GAIN * t / (1.0 + laws::EXT_LOAD * t * (1.0 - t));
-        self.set.cutoff = knob_current(p.cutoff.clamp(0.0, 1.0));
-        self.set.tracking = match (p.keyboard_control_1, p.keyboard_control_2) {
-            (false, false) => 0.0,
-            (true, false) => laws::KEYBOARD_CONTROL[0],
-            (false, true) => laws::KEYBOARD_CONTROL[1],
-            (true, true) => laws::KEYBOARD_CONTROL[2],
-        };
-        self.set.contour = contour_current(p.contour_amount);
-        (self.set.emphasis, self.set.corner) = emphasis_law(p.emphasis);
-        // (The wheel as the drawing's would set its resistance.)
-        let r = crate::modulation::mod_wheel_r(p.mod_wheel);
-        self.set.depth = depth;
-        self.set.depth_full = light_depth(1.0) as f32;
-        self.set.offset_depth = laws::OFFSET.0 * r / (r + laws::OFFSET.1);
-        self.set.mix = p.mod_mix.clamp(0.0, 1.0) as f32;
+        if osc3_ctrl_changed {
+            self.set.follows = [true, true, p.osc3_control];
+        }
+        if init
+            || p.noise_on != prev.noise_on
+            || p.noise_pink != prev.noise_pink
+            || !same_f(p.noise_volume, prev.noise_volume)
+        {
+            self.set.noise = if p.noise_on {
+                noise_gain(p.noise_volume, p.noise_pink)
+            } else {
+                0.0
+            };
+        }
+        if init || p.ext_on != prev.ext_on {
+            // (The external input works at the output's level; the bus's is that over OUT and
+            // DRIVE through the ladder's passband at EMPHASIS 0.)
+            let slope = 1.0 - self.bias * self.bias;
+            if init {
+                // FILTER MODE HI's direct branch: the open ladder's passband at EMPHASIS 0, as the
+                // circuit's is the same at every cutoff (vcf.rs's `MODE_RT`).
+                self.direct = laws::MODE_GAIN * laws::DRIVE * slope
+                    / (1.0 + (laws::LOOP[9][0] * laws::LOOP_SCALE) as f32);
+            }
+            let passband = f64::from(laws::OUT * laws::DRIVE * slope)
+                / (1.0 + laws::LOOP[3][0] * laws::LOOP_SCALE);
+            self.set.ext = if p.ext_on {
+                (1.0 / passband) as f32
+            } else {
+                0.0
+            };
+        }
+        if init || !same_f(p.ext_volume, prev.ext_volume) {
+            let t = ext_taper(p.ext_volume);
+            self.set.ext_gain = laws::EXT_GAIN * t / (1.0 + laws::EXT_LOAD * t * (1.0 - t));
+        }
+        if init || !same_f(p.cutoff, prev.cutoff) {
+            self.set.cutoff = knob_current(p.cutoff.clamp(0.0, 1.0));
+        }
+        if init
+            || p.keyboard_control_1 != prev.keyboard_control_1
+            || p.keyboard_control_2 != prev.keyboard_control_2
+        {
+            self.set.tracking = match (p.keyboard_control_1, p.keyboard_control_2) {
+                (false, false) => 0.0,
+                (true, false) => laws::KEYBOARD_CONTROL[0],
+                (false, true) => laws::KEYBOARD_CONTROL[1],
+                (true, true) => laws::KEYBOARD_CONTROL[2],
+            };
+        }
+        if init || !same_f(p.contour_amount, prev.contour_amount) {
+            self.set.contour = contour_current(p.contour_amount);
+        }
+        if init || !same_f(p.emphasis, prev.emphasis) {
+            (self.set.emphasis, self.set.corner) = emphasis_law(p.emphasis);
+        }
+        if init || !same_f(p.mod_mix, prev.mod_mix) {
+            self.set.mix = p.mod_mix.clamp(0.0, 1.0) as f32;
+        }
         self.set.osc_mod = p.osc_mod;
         self.set.filter_mod = p.filter_mod;
-        let w3 = self.osc[2].wave;
-        self.set.swing = 1.0 / self.osc[2].peak();
-        let (kind, duty) = match w3 {
-            Waveform::Triangle => (0, None),
-            Waveform::ReverseSawtooth | Waveform::SharkTooth => (1, None),
-            Waveform::Sawtooth => (2, None),
-            Waveform::Square | Waveform::WideRectangle | Waveform::NarrowRectangle => {
-                (3, Some(self.osc[2].duty))
-            }
-        };
         self.set.shape_mod = std::array::from_fn(|o| p.shape_mod_on(o));
-        self.set.swing_bias = duty.map_or(0.0, |d| 2.0 * d - 1.0);
-        self.set.mod_swing = laws::MOD_SWING[kind] as f32;
-        self.set.mod_centre = laws::MOD_CENTRE[kind] as f32;
-        // (GLIDE off, the hold's own 330 ohm: at once.)
-        let ohms = glide_r(p.glide, p.glide_on) + 330.0;
-        let rate = if p.glide_long {
-            laws::GLIDE_RATE / 5.0
-        } else {
-            laws::GLIDE_RATE
-        };
-        let farads = if p.glide_long {
-            laws::GLIDE_FARADS * 5.0
-        } else {
-            laws::GLIDE_FARADS
-        };
-        let step = rate / ohms * CONTROL_EVERY as f64 / self.rate;
-        self.set.glide = (step, step * laws::GLIDE_FALLING);
-        self.set.beyond = (-(CONTROL_EVERY as f64 / self.rate) / (ohms * farads)).exp();
-        self.set.contours = [
-            ContourLaw::new(p.filter_contour, p.decay, 0, self.rate),
-            ContourLaw::new(p.loudness_contour, p.decay, 1, self.rate),
-        ];
+        if osc2_changed {
+            let w3 = self.osc[2].wave;
+            self.set.swing = 1.0 / self.osc[2].peak();
+            let (kind, duty) = match w3 {
+                Waveform::Triangle => (0, None),
+                Waveform::ReverseSawtooth | Waveform::SharkTooth => (1, None),
+                Waveform::Sawtooth => (2, None),
+                Waveform::Square | Waveform::WideRectangle | Waveform::NarrowRectangle => {
+                    (3, Some(self.osc[2].duty))
+                }
+            };
+            self.set.swing_bias = duty.map_or(0.0, |d| 2.0 * d - 1.0);
+            self.set.mod_swing = laws::MOD_SWING[kind] as f32;
+            self.set.mod_centre = laws::MOD_CENTRE[kind] as f32;
+        }
+        if init
+            || p.glide_on != prev.glide_on
+            || p.glide_long != prev.glide_long
+            || !same_f(p.glide, prev.glide)
+        {
+            // (GLIDE off, the hold's own 330 ohm: at once.)
+            let ohms = glide_r(p.glide, p.glide_on) + 330.0;
+            let rate = if p.glide_long {
+                laws::GLIDE_RATE / 5.0
+            } else {
+                laws::GLIDE_RATE
+            };
+            let farads = if p.glide_long {
+                laws::GLIDE_FARADS * 5.0
+            } else {
+                laws::GLIDE_FARADS
+            };
+            let step = rate / ohms * CONTROL_EVERY as f64 / self.rate;
+            self.set.glide = (step, step * laws::GLIDE_FALLING);
+            self.set.beyond = (-(CONTROL_EVERY as f64 / self.rate) / (ohms * farads)).exp();
+        }
+        if init || p.decay != prev.decay || !same_contour(p.filter_contour, prev.filter_contour) {
+            self.set.contours[0] = ContourLaw::new(p.filter_contour, p.decay, 0, self.rate);
+        }
+        if init || p.decay != prev.decay || !same_contour(p.loudness_contour, prev.loudness_contour)
+        {
+            self.set.contours[1] = ContourLaw::new(p.loudness_contour, p.decay, 1, self.rate);
+        }
     }
 
     /// ENTROPY's offsets for the samples that follow: each oscillator's cents, the cutoff's
@@ -2947,6 +3078,94 @@ impl Light {
                 k += more_k;
                 filtered = self.ladder_step(*input as f32, g, k).unwrap_or(filtered);
             }
+        } else if self.fade.is_none() && self.shape == (FilterMode::Lo, crate::vcf::POLES) {
+            // Invariant ladder parameters hoisted across all 8 oversampled steps, keeping
+            // stage states and output coupling in registers before decimation.
+            let g_c = g.clamp(0.0, 0.999);
+            let h = 1.0 - g_c;
+            let g2 = g_c * g_c;
+            let g4 = g2 * g2;
+            let q = k * g4;
+            let denom = 1.0 + q;
+            let (top, inv, rest_bias) = self.limit;
+            let top_is_one = top == 1.0;
+            let lo_init = -top - rest_bias;
+            let hi_init = top - rest_bias;
+            let q_ti = q * top * inv;
+            let drive_scale = laws::DRIVE * self.drive;
+            let pass = self.pass;
+            let (a_c, mut x0_c, mut y0_c) = self.coupling;
+            let mut s = self.ladder.s;
+            self.mode.1 = 0.0;
+            self.mode.2 = 0.0;
+            let mut ys = [0.0f64; FILTER_OVERSAMPLE];
+            let mut last_taps = [0.0f32; 5];
+            for (idx, &input) in inputs.iter().enumerate() {
+                let x = drive_scale * (input as f32);
+                let rest = h * (g_c * (g_c * (g_c * s[0] + s[1]) + s[2]) + s[3]);
+                let y4 = (g4 * x + rest) / denom;
+                let u = x - k * y4 + laws::BIAS;
+                let mut y = if top_is_one {
+                    tanh(u)
+                } else {
+                    top * tanh(u * inv)
+                } - rest_bias;
+                let v = x - k * rest + laws::BIAS;
+                let (mut lo, mut hi) = (lo_init, hi_init);
+                let mut converged = false;
+                for _ in 0..24 {
+                    let a = (v - q * y) * inv;
+                    let t = tanh(a);
+                    let r = y - (top * t - rest_bias);
+                    if r.abs() < 1e-6 {
+                        converged = true;
+                        break;
+                    }
+                    if r < 0.0 {
+                        lo = y;
+                    } else {
+                        hi = y;
+                    }
+                    let slope = if a.abs() >= 3.0 {
+                        0.0
+                    } else {
+                        let a2 = a * a;
+                        let d = (a2 - 9.0) / (a2 + 3.0);
+                        d * d / 9.0
+                    };
+                    let next = y - r / (1.0 + q_ti * slope);
+                    y = if next >= lo && next <= hi {
+                        next
+                    } else {
+                        (lo + hi) * 0.5
+                    };
+                }
+                if !converged {
+                    crate::unconverged::note(crate::unconverged::Solver::FilterLoop);
+                }
+                let v0 = (y - s[0]) * g_c;
+                let o0 = v0 + s[0];
+                s[0] = o0 + v0;
+                let v1 = (o0 - s[1]) * g_c;
+                let o1 = v1 + s[1];
+                s[1] = o1 + v1;
+                let v2 = (o1 - s[2]) * g_c;
+                let o2 = v2 + s[2];
+                s[2] = o2 + v2;
+                let v3 = (o2 - s[3]) * g_c;
+                let o3 = v3 + s[3];
+                s[3] = o3 + v3;
+                last_taps = [y, o0, o1, o2, o3];
+                let yc = o3 * pass;
+                let lo_c = a_c * (y0_c + yc - x0_c);
+                x0_c = yc;
+                y0_c = lo_c;
+                ys[idx] = f64::from(lo_c);
+            }
+            self.ladder.s = s;
+            self.ladder.taps = last_taps;
+            self.coupling = (a_c, x0_c, y0_c);
+            filtered = self.filter_down.push_8(&ys);
         } else {
             // (Their ramp is nothing: g and k stand, as the plain ladder's sums can use.)
             for input in &inputs {
@@ -4006,5 +4225,82 @@ mod tests {
         let (before, most, early, late) = run(true);
         assert!(most > before + 2.0, "{before} V, then {most} V");
         assert_eq!((early, late), (57.0, 64.0));
+    }
+
+    #[test]
+    fn incremental_set_panel_matches_full_recompute_bits() {
+        let mut inc = Light::new(48_000.0);
+        let mut full = Light::new(48_000.0);
+        let mut p = Panel::default();
+        inc.set_panel(&p);
+        full.set_panel(&p);
+        inc.note(60, true);
+        full.note(60, true);
+        for step in 0..320 {
+            match step {
+                10 => p.cutoff = -0.0,
+                11 => p.cutoff = 0.0,
+                20 => p.cutoff = 0.62,
+                40 => p.emphasis = 0.78,
+                60 => {
+                    p.filter_mode = FilterMode::Band;
+                    p.filter_poles = 3;
+                }
+                80 => p.mod_wheel = 0.55,
+                100 => {
+                    p.osc[0].volume = 0.7;
+                    p.osc[1].freq = 0.35;
+                    p.osc[2].waveform = Waveform::ReverseSawtooth;
+                }
+                120 => {
+                    p.osc_mod = true;
+                    p.filter_mod = true;
+                    p.osc3_control = false;
+                }
+                140 => {
+                    p.shape[0].continuous = true;
+                    p.shape[0].at = 0.4;
+                    p.shape[0].modulated = true;
+                }
+                160 => {
+                    p.filter_contour.attack = 0.2;
+                    p.filter_contour.decay = 0.5;
+                    p.filter_contour.sustain = 0.6;
+                    p.loudness_contour.decay = 0.4;
+                    p.decay = false;
+                }
+                180 => {
+                    p.noise_on = true;
+                    p.noise_pink = true;
+                    p.noise_volume = 0.35;
+                    p.ext_on = true;
+                    p.ext_volume = 0.4;
+                }
+                200 => {
+                    p.glide_on = true;
+                    p.glide = 0.3;
+                    p.tune = 0.25;
+                    p.keyboard_control_1 = true;
+                    p.keyboard_control_2 = true;
+                }
+                220 => {
+                    inc.note(67, true);
+                    full.note(67, true);
+                }
+                260 => {
+                    p.filter_mode = FilterMode::Lo;
+                    p.filter_poles = 4;
+                    p.contour_amount = 0.8;
+                }
+                _ => {}
+            }
+            inc.set_panel(&p);
+            full.set_for_panel = false;
+            full.set_panel(&p);
+            let ext = if step % 3 == 0 { 0.05 } else { 0.0 };
+            let a = inc.tick(ext);
+            let b = full.tick(ext);
+            assert_eq!(a.to_bits(), b.to_bits(), "step {step}");
+        }
     }
 }
