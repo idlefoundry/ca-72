@@ -418,7 +418,7 @@ impl Halfband {
             }
             acc + taps[m] * w[m]
         } else {
-            taps.iter().zip(w).map(|(&t, &x)| t * x).sum()
+            taps.iter().zip(w).fold(0.0, |acc, (&t, &x)| acc + t * x)
         }
     }
 
@@ -1154,6 +1154,25 @@ fn stages_len(factor: usize) -> u32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dense_halfband_accumulates_negative_zeros_to_positive_zero() {
+        for len in [3, 5, 23, 47, 79, 139] {
+            let mut filter = Halfband::new(len, 10.06);
+            let taps = &filter.taps.taps;
+            // Make every product -0.0, including those with negative taps.
+            let window: Vec<_> = taps.iter().map(|&t| 0.0_f64.copysign(-t)).collect();
+            let pair = Halfband::sum_two_dense(taps, &window, &window);
+
+            // The filter window holds the newest sample first.
+            let mut out = 0.0;
+            for &x in window.iter().rev() {
+                out = filter.filter(x);
+            }
+            assert_eq!(out.to_bits(), 0.0_f64.to_bits(), "len={len}");
+            assert_eq!(pair.map(f64::to_bits), [out.to_bits(); 2], "len={len}");
+        }
+    }
 
     #[test]
     fn interpolation_matches_explicit_zero_stuffing_to_the_bit() {
