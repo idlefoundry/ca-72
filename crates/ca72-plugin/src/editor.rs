@@ -2833,12 +2833,7 @@ impl Editing {
     /// down from under the rail, over the lower page.
     fn lower_depth(&self) -> f64 {
         if self.lower.which == Lower::Fx {
-            let depth = self.fx_scene.depth();
-            if self.renderer.look().id == ca72_panel::look::REALISTIC {
-                lower_ui::hardware_depth(depth)
-            } else {
-                depth
-            }
+            lower_ui::plate_depth(self.renderer.skin(), self.fx_scene.depth())
         } else {
             self.lower.which.depth()
         }
@@ -4251,7 +4246,7 @@ impl Editing {
     /// button, and an agent's).
     fn panic(&mut self) {
         #[cfg(feature = "standalone-production")]
-        if let Some(app) = plugin_kit_standalone::AppHandle::current() {
+        if let Some(app) = crate::standalone_settings::current_app() {
             let token = self.playing.panic_standalone();
             let accepted = app.panic_tagged(token);
             debug_assert!(
@@ -5685,12 +5680,9 @@ impl Editing {
             if lower && let Some([x0, y0, x1, y1]) = lower_damage {
                 // (Its rows the drawing's; the frame's begin at the panel's top.)
                 let top = lower_ui::top_px(self.renderer.scale()) - self.renderer.top_px();
-                let extra = if which == Lower::Fx
-                    && self.renderer.look().id == ca72_panel::look::REALISTIC
-                {
-                    ((lower_ui::hardware_depth(fx_ui::PIN_DEPTH) - fx_ui::PIN_DEPTH)
-                        * self.renderer.scale())
-                    .ceil() as i32
+                let extra = if which == Lower::Fx {
+                    let deep = lower_ui::plate_depth(self.renderer.skin(), fx_ui::PIN_DEPTH);
+                    ((deep - fx_ui::PIN_DEPTH) * self.renderer.scale()).ceil() as i32
                 } else {
                     0
                 };
@@ -9527,7 +9519,7 @@ mod tests {
         }
         // SETTINGS and AUDIO & MIDI need the standalone's host: one without devices.
         let directory = tempfile::tempdir().expect("a state folder");
-        let mut runtime = plugin_kit_standalone::spawn(
+        let runtime = plugin_kit_standalone::spawn(
             Box::new(NoAudio),
             None,
             plugin_kit_standalone::AppOptions {
@@ -9540,7 +9532,7 @@ mod tests {
         runtime
             .wait_ready(Duration::from_secs(2))
             .expect("the host ready");
-        plugin_kit_standalone::AppHandle::install_current(&runtime.handle());
+        let mut host = crate::standalone_settings::TestHost::install(runtime);
         let mut e = fresh(stood::no_rtkit);
         e.realtime.since = Some(Instant::now() - REALTIME_NOTICE);
         let key = on_strip(&e, strip_at(StripTarget::Bar(BarTarget::Settings)));
@@ -9573,7 +9565,7 @@ mod tests {
                 .review(read());
             save(&mut e, name);
         }
-        let _ = runtime.shutdown();
+        let _ = host.runtime.shutdown();
     }
 
     /// A processor that plays nothing, for a standalone host without devices.
@@ -12508,6 +12500,21 @@ mod tests {
         e.draw();
         e.draw();
         assert!(e.lower.settled());
+    }
+
+    #[test]
+    fn the_fx_drawer_foot_follows_a_packs_base_skin() {
+        let (mut e, _) = editing_effects();
+        let mut pack = Look::realistic();
+        pack.id = "custom-finish".into();
+        e.draw_in(pack);
+        e.fit(1.0, 1554, 1554);
+        lower_open(&mut e, Rail::Effects, BarTarget::Fx);
+        assert_eq!(e.fx_scene.depth(), fx_ui::PIN_DEPTH);
+        let scale = e.renderer.scale();
+        let frame = e.fx.as_ref().unwrap().frame();
+        assert_eq!(frame.height(), (e.lower_depth() * scale).ceil() as u32);
+        assert!(e.in_lower((lower_ui::LEFT + 1., lower_ui::TOP + e.lower_depth() - 1.)));
     }
 
     #[test]

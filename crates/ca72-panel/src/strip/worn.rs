@@ -6,6 +6,7 @@
 //! changes; a readout drawn again only when what it reads does; the drops of the voices'
 //! display each frame while they move (as the CA-74's, its R36), and then only their window.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::fmt;
 use std::time::Instant;
@@ -229,7 +230,7 @@ pub struct StripRenderer {
     base: Option<Pixmap>,
     lighting: Lighting,
     /// A Cycles cap for the live lit state, with the unlit hardware already in the base.
-    cycles_tab: Option<Pixmap>,
+    cycles_tab: Option<Cow<'static, Pixmap>>,
     live_cycles: bool,
     keybed: Option<crate::panel3d::realistic::Keybed>,
     rail_key_h: f64,
@@ -330,7 +331,7 @@ impl StripRenderer {
     /// The lit tab uses the same geometry as the underlay's unlit tabs.
     pub fn with_cycles_hardware(scale: f64, lit_tab: Pixmap, rail_key_h: f64) -> Self {
         let mut strip = Self::new(scale);
-        strip.cycles_tab = Some(lit_tab);
+        strip.cycles_tab = Some(Cow::Owned(lit_tab));
         strip.rail_key_h = rail_key_h;
         strip
     }
@@ -338,15 +339,12 @@ impl StripRenderer {
     /// Built-in plates are separate from preview renders, which supply
     /// their own unlit rail and keyboard underneath the strip.
     pub fn for_look(scale: f64, look: &crate::look::Look) -> Self {
-        let mut strip = if look.id == crate::look::REALISTIC {
-            let lit = Pixmap::decode_png(include_bytes!("../../assets/cycles3d/live/tab-lit.png"))
-                .expect("lit tab");
-            let mut strip = Self::with_cycles_hardware(scale, lit, super::CYCLES_KEY_H);
+        let mut strip = Self::new(scale);
+        if look.id == crate::look::REALISTIC {
+            strip.cycles_tab = Some(Cow::Borrowed(crate::panel3d::realistic::lit_tab()));
+            strip.rail_key_h = super::CYCLES_KEY_H;
             strip.live_cycles = true;
-            strip
-        } else {
-            Self::new(scale)
-        };
+        }
         strip.set_look(look);
         strip
     }
@@ -837,7 +835,7 @@ impl StripRenderer {
         if self.lit_tab.is_none() {
             let px = |v: f64| (v * s).round().max(1.0) as u32;
             self.lit_tab = Some(plugin_kit_materials::resample(
-                self.cycles_tab.as_ref().unwrap_or(&self.lighting.lit),
+                self.cycles_tab.as_deref().unwrap_or(&self.lighting.lit),
                 px(TAB.0),
                 px(TAB.1),
             ));
@@ -2496,7 +2494,20 @@ mod tests {
                 );
                 sc.keyboard.as_mut().unwrap().held[note / 64] = 1 << (note % 64);
                 assert!(parts.render_at(&sc, &under, None, now));
-                assert!(parts.frame().data() != rest.data(), "press {note}");
+                // A change at the edge alone leaves a held note unreadable.
+                let x = ((x0 + x1) * 0.5 * scale) as u32;
+                let y = ((y1 - 100. - PANEL_H) * scale) as u32;
+                let before = rest.pixel(x, y).unwrap().red();
+                let after = parts.frame().pixel(x, y).unwrap().red();
+                let contrast = if crate::keyboard::black(physical + offset as u8) {
+                    22
+                } else {
+                    50
+                };
+                assert!(
+                    before.abs_diff(after) >= contrast,
+                    "press {note}: {before} to {after}"
+                );
                 sc.keyboard.as_mut().unwrap().held = [0, 0];
                 assert!(parts.render_at(&sc, &under, None, now));
                 assert!(parts.frame().data() == rest.data(), "release {note}");

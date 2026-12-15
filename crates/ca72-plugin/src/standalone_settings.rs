@@ -14,12 +14,62 @@ use plugin_kit_standalone::{
 
 static REQUESTED: AtomicBool = AtomicBool::new(false);
 
+/// The host registry stores a weak handle. Tests install it only while
+/// holding HOST, with the runtime dropped before the lock is released.
+#[cfg(test)]
+static HOST: Mutex<()> = Mutex::new(());
+
+#[cfg(test)]
+thread_local! {
+    static OWNS_HOST: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+#[cfg(test)]
+pub(crate) struct TestHost {
+    pub(crate) runtime: plugin_kit_standalone::HostRuntime,
+    _lock: std::sync::MutexGuard<'static, ()>,
+}
+
+#[cfg(test)]
+impl TestHost {
+    pub(crate) fn install(runtime: plugin_kit_standalone::HostRuntime) -> Self {
+        let lock = HOST
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        AppHandle::install_current(&runtime.handle());
+        OWNS_HOST.set(true);
+        Self {
+            runtime,
+            _lock: lock,
+        }
+    }
+}
+
+#[cfg(test)]
+impl Drop for TestHost {
+    fn drop(&mut self) {
+        OWNS_HOST.set(false);
+        REQUESTED.store(false, Ordering::Release);
+    }
+}
+
+/// All editor paths, including menu construction and per-frame alert polling,
+/// must see the same host. Never borrow another test's host or consume its alerts.
+pub(crate) fn current_app() -> Option<Arc<AppHandle>> {
+    #[cfg(test)]
+    if !OWNS_HOST.get() {
+        let _lock = HOST.try_lock().ok()?;
+        return AppHandle::current();
+    }
+    AppHandle::current()
+}
+
 pub fn available() -> bool {
     #[cfg(test)]
     if AS_STANDALONE.get() {
         return true;
     }
-    AppHandle::current().is_some()
+    current_app().is_some()
 }
 
 #[cfg(test)]
@@ -29,13 +79,13 @@ thread_local! {
     pub(crate) static AS_STANDALONE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 pub fn request_open() {
-    if available() {
+    if current_app().is_some() {
         REQUESTED.store(true, Ordering::Release);
     }
 }
 pub fn take_requested() -> Option<Dialog> {
+    let app = current_app()?;
     let requested = REQUESTED.swap(false, Ordering::AcqRel);
-    let app = AppHandle::current()?;
     static ALERTS: OnceLock<Mutex<Alerts>> = OnceLock::new();
     let mut alerts = ALERTS
         .get_or_init(|| Mutex::new(Alerts::default()))
@@ -1712,7 +1762,7 @@ mod tests {
         let directory = tempfile::tempdir().expect("test state folder");
         std::fs::write(directory.path().join("session.json"), "{broken")
             .expect("invalid session fixture");
-        let mut runtime = plugin_kit_standalone::spawn(
+        let runtime = plugin_kit_standalone::spawn(
             Box::new(Noop),
             None,
             AppOptions {
@@ -1723,7 +1773,18 @@ mod tests {
         )
         .expect("test host without devices");
         runtime.wait_ready(Duration::from_secs(2)).expect("ready");
-        AppHandle::install_current(&runtime.handle());
+        let mut host = TestHost::install(runtime);
+        let runtime = &mut host.runtime;
+        assert!(available());
+        std::thread::spawn(|| {
+            assert!(!available(), "parallel menus must stay in plug-in mode");
+            assert!(
+                take_requested().is_none(),
+                "only the host may read its warning"
+            );
+        })
+        .join()
+        .expect("parallel editor");
         assert!(
             take_requested().is_some(),
             "a malformed session must be visible without opening settings manually"

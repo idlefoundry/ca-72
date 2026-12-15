@@ -83,11 +83,14 @@ pub(crate) fn rail(dst: &mut Pixmap, rail: Rail, scale: f64) {
 
 /// The preset drawer shares the rail's glass, engraved caps and lighting.
 pub fn preset_drawer(scale: f64) -> crate::presets::DrawerRenderer {
-    crate::presets::DrawerRenderer::with_cycles_plate(
+    crate::presets::DrawerRenderer::with_plate(
         scale,
-        Pixmap::decode_png(include_bytes!("../../assets/cycles3d/live/presets.png"))
-            .expect("preset hardware"),
+        Some(std::borrow::Cow::Borrowed(picture!("live/presets"))),
     )
+}
+
+pub(crate) fn lit_tab() -> &'static Pixmap {
+    picture!("live/tab-lit")
 }
 
 pub(crate) fn satin() -> &'static Pixmap {
@@ -249,6 +252,67 @@ pub(crate) fn light(dst: &mut Pixmap, scale: f64, scene: &Scene, [x0, y0, x1, y1
     });
 }
 
+fn keys() -> &'static Pixmap {
+    picture!("live/keys")
+}
+
+/// The travel atlas stores only differences from rest. Reconstruct each face
+/// before scaling so its grain survives the change in lighting. The physical
+/// key shapes stay fixed even at the limits of MIDI transposition.
+fn shade_key(patch: &mut Pixmap, left: u32, top: u32, index: usize) {
+    use crate::keyboard::{AREA, Scene, rect, white_shape};
+    let root = Scene::default().root;
+    let note = root + index as u8;
+    let [x0, y0, x1, y1] = rect(root, note).expect("physical key");
+    let shape = white_shape(root, note);
+    let rest = keys();
+    let dx = (AREA[2] - AREA[0]) / f64::from(rest.width());
+    let dy = (AREA[3] - AREA[1]) / f64::from(rest.height());
+    let stride = patch.width() as usize;
+    for (row, pixels) in patch.data_mut().chunks_exact_mut(4 * stride).enumerate() {
+        let y = AREA[1] + (f64::from(top) + row as f64 + 0.5) * dy;
+        let (l, r) = match shape {
+            Some(s) if y < s[2][1] => (s[0][0], s[1][0]),
+            _ => (x0, x1),
+        };
+        let travel = ((y - y0) / (y1 - y0)).clamp(0., 1.);
+        let start = ((top as usize + row) * rest.width() as usize + left as usize) * 4;
+        for (col, pixel) in pixels.chunks_exact_mut(4).enumerate() {
+            let x = AREA[0] + (f64::from(left) + col as f64 + 0.5) * dx;
+            if !(l..r).contains(&x) || !(y0..y1).contains(&y) {
+                // A travel crop can overlap a neighbour held in the same chord.
+                pixel.fill(0);
+                continue;
+            }
+            if pixel[3] == 0 {
+                let i = start + 4 * col;
+                pixel.copy_from_slice(&rest.data()[i..i + 4]);
+            }
+            let edge = (x - l).min(r - x);
+            if shape.is_some() {
+                // The front sinks farther than the hinge. Occlusion deepens
+                // along the exposed side walls and under the rounded lip.
+                let side = (1. - edge / (4. + 7. * travel)).max(0.);
+                let lip = (1. - (y1 - y) / 10.).max(0.);
+                let gain = 0.77 - 0.16 * travel - 0.25 * side * side - 0.28 * lip;
+                for (c, warmth) in pixel.iter_mut().zip([1., 0.97, 0.93]) {
+                    *c = (f64::from(*c) * gain * warmth).round() as u8;
+                }
+            } else {
+                // Tilting the glossy black face brings the studio light
+                // into view. Keep its bevel and steep front facet dark.
+                let bevel = (edge / 5.).min(1.);
+                let front = ((y1 - y - 17.) / 7.).clamp(0., 1.);
+                let across = (x - l) / (r - l);
+                let light = (38. + 46. * travel - 12. * across) * bevel * front;
+                for c in &mut pixel[..3] {
+                    *c = (f64::from(*c) * 0.78 + light).round() as u8;
+                }
+            }
+        }
+    }
+}
+
 /// The rest position and the individual pressed-key patches share the
 /// editor's keyboard coordinates. Accidentals sit above naturals in chords.
 pub(crate) struct Keybed {
@@ -266,7 +330,7 @@ impl Keybed {
         let (x, y) = (px(l), px(t) - px(art::PANEL_H));
         let (w, h) = ((px(r) - x) as u32, (px(b) - px(t)) as u32);
         let mut rest = Pixmap::new(w, h).expect("keyboard at window scale");
-        plate(&mut rest, picture!("live/keys"), 0, h);
+        plate(&mut rest, keys(), 0, h);
         Self {
             rest,
             // Decode alongside the keybed so a first note never decodes a PNG.
@@ -313,7 +377,8 @@ impl Keybed {
                         b - t,
                     )
                     .expect("nonempty key");
-                    let patch = atlas.clone_rect(rect).expect("key within travel atlas");
+                    let mut patch = atlas.clone_rect(rect).expect("key within travel atlas");
+                    shade_key(&mut patch, l, t, i);
                     let left = (f64::from(l) * sx).round() as i32;
                     let top = (f64::from(t) * sy).round() as i32;
                     let width = (f64::from(r) * sx).round() as i32 - left;

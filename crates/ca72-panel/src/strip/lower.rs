@@ -58,8 +58,8 @@ pub(super) fn lettered() -> usvg::Options<'static> {
 
 /// Finish the deep FX drawer between rows. The standard foot crosses
 /// the skirts and lower ticks of the GLOBAL dials behind the drawer.
-pub const fn hardware_depth(depth: f64) -> f64 {
-    if depth == super::fx::PIN_DEPTH {
+pub const fn plate_depth(skin: Skin, depth: f64) -> f64 {
+    if matches!(skin, Skin::Worn) && depth == super::fx::PIN_DEPTH {
         super::ROWS[1] - TOP + 98.
     } else {
         depth
@@ -69,11 +69,7 @@ pub const fn hardware_depth(depth: f64) -> f64 {
 /// The plate `depth` deep at `s`: the face, and its edges (the rail's shadow across its top, its
 /// left edge lit, its foot in shade).
 pub(super) fn plate(s: f64, skin: Skin, depth: f64, options: &usvg::Options<'_>) -> Pixmap {
-    let depth = if skin == Skin::Worn {
-        hardware_depth(depth)
-    } else {
-        depth
-    };
+    let depth = plate_depth(skin, depth);
     let (w, h) = size_at(s, depth);
     let mut plate = Pixmap::new(w, h).expect("a frame of at least a pixel");
     let (x0, x1) = ((LEFT * s).round(), (RIGHT * s).round());
