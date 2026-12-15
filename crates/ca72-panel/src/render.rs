@@ -840,8 +840,7 @@ impl Renderer {
     fn prepare_strip(&mut self) {
         self.strip_frames.clear();
         if self.look.finish() == Some(crate::Finish::Works) {
-            let image = Pixmap::decode_png(include_bytes!("../assets/drawers/rollers.png"))
-                .expect("roller atlas");
+            let image = crate::finish::drawer_png!("rollers");
             let (w, h) = (image.width() / 11, image.height() / 3);
             let px = |v: f64| (v * self.scale).round().max(1.) as u32;
             let frames: Arc<Vec<Pixmap>> = Arc::new(
@@ -1717,13 +1716,9 @@ impl Renderer {
                 art::Hardware::Dial(angle, alternate) => {
                     // This mounting and its cast shadow stay still while
                     // the cabinet's original Cycles dial turns above it.
-                    static MOUNT: std::sync::LazyLock<Pixmap> = std::sync::LazyLock::new(|| {
-                        Pixmap::decode_png(include_bytes!("../assets/drawers/mount.png"))
-                            .expect("dial mount")
-                    });
                     plugin_kit_materials::sprite(
                         &mut pixmap,
-                        &MOUNT,
+                        crate::finish::drawer_png!("mount"),
                         s,
                         (ox - x0 / s, oy - y0 / s),
                         (148., 148.),

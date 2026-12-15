@@ -9298,8 +9298,7 @@ mod tests {
         sized(&mut e);
         let p = on_strip(&e, strip_at(StripTarget::Bar(BarTarget::Name)));
         click(&mut e, p);
-        e.browser
-            .slide_began(Instant::now() - crate::presets::SLIDE * 2);
+        e.browser.slide_to(crate::presets::SLIDE);
         e.draw();
         away(&mut e);
         save(&mut e, "presets.png");
@@ -11570,14 +11569,14 @@ mod tests {
         e.draw();
         let p = on_strip(&e, strip_at(StripTarget::Bar(BarTarget::Name)));
         click(&mut e, p);
-        // A moment of the slide short of its end, then its end.
-        e.browser
-            .slide_began(Instant::now() - crate::presets::SLIDE.mul_f64(0.5));
-        e.draw();
-        assert!(e.reveal_shown > 0.0 && e.reveal_shown < 0.99);
-        e.browser
-            .slide_began(Instant::now() - crate::presets::SLIDE * 2);
-        e.draw();
+        e.browser.slide_to(crate::presets::SLIDE / 2);
+        assert!(e.draw());
+        assert!(e.browser.sliding());
+        assert_eq!(e.reveal_shown, 0.75); // Quadratic ease-out at half time.
+        e.browser.slide_to(crate::presets::SLIDE);
+        assert!(e.draw());
+        assert!(!e.browser.sliding());
+        assert_eq!(e.reveal_shown, 1.0);
         e.meters.publish(0.0, (0.5, 0.0), 1);
         e.draw();
         let mut whole = None;
@@ -16675,13 +16674,11 @@ mod tests {
         // Shut: it slides back up (held at the slide's start), the window as it is.
         assert!(key(&mut e, Key::Escape));
         e.follow_drawer();
-        e.browser
-            .slide_began(Instant::now() + Duration::from_secs(3600));
+        e.browser.slide_to(Duration::ZERO);
         e.draw();
         assert!(!e.browser.open && e.browser.sliding());
         assert_eq!(e.window_height(), height_for(1720));
-        e.browser
-            .slide_began(Instant::now() - crate::presets::SLIDE * 2);
+        e.browser.slide_to(crate::presets::SLIDE);
         e.draw();
         let c = e.composed.as_ref().expect("the window's frame");
         assert_ne!(row(c, low), open_row, "the strip again");
@@ -17342,7 +17339,15 @@ mod tests {
             e.fit(2., 1920, 3840);
             for (target, state) in [(BarTarget::Global, "global"), (BarTarget::Keyboard, "keys")] {
                 e.show_lower_page(target);
-                e.playing.press(60);
+                if state == "keys" && name != "marble-run" {
+                    // C3, C♯3, E3, F♯3 and G3, including adjacent naturals and sharps.
+                    e.playing.release_pointer();
+                    e.playing
+                        .notes
+                        .publish([(1 << 48) | (1 << 49) | (1 << 52) | (1 << 54) | (1 << 55), 0]);
+                } else {
+                    e.playing.press(60);
+                }
                 e.draw();
                 assert!(e.scene.glide_long && e.scene.overload > 0.9);
                 assert!(
@@ -17427,12 +17432,10 @@ mod tests {
             save(&mut e, "macro");
             e.toggle_macros();
             e.browser.show(true, &e.params);
-            e.browser
-                .slide_began(Instant::now() - crate::presets::SLIDE * 2);
+            e.browser.slide_to(crate::presets::SLIDE);
             save(&mut e, "presets");
             e.browser.show(false, &e.params);
-            e.browser
-                .slide_began(Instant::now() - crate::presets::SLIDE * 2);
+            e.browser.slide_to(crate::presets::SLIDE);
             e.draw();
             crate::standalone_settings::AS_STANDALONE.set(true);
             e.strip_press(StripTarget::Bar(BarTarget::Settings));

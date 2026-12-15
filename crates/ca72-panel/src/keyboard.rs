@@ -8,6 +8,7 @@ use resvg::{
 
 use crate::{
     Skin, art,
+    finish::drawer_png,
     fonts::{FAMILY, Fonts, Weight},
 };
 
@@ -471,12 +472,11 @@ impl Renderer {
                 s,
                 [left, AREA[1] - art::PANEL_H, width, AREA[3] - AREA[1]],
             );
-            let lens = Pixmap::decode_png(include_bytes!("../assets/drawers/lens.png"))
-                .expect("note lens");
+            let lens = drawer_png!("lens");
             for i in 0..12 {
                 plugin_kit_materials::sprite(
                     &mut self.frame,
-                    &lens,
+                    lens,
                     s,
                     (x(i), centre - art::PANEL_H),
                     (100., 100.),
@@ -717,10 +717,14 @@ impl Renderer {
             let mut body = finish.ink(drawing(scene, &self.fonts, true));
             for note in (scene.root..scene.root + KEYS as u8).filter(|n| n.is_multiple_of(12)) {
                 let [l, _, r, _] = rect(scene.root, note).expect("visible C");
+                let centre = (l + r) / 2.;
+                let p = finish.palette();
                 body.push_str(&format!(
-                    "<text x='{}' y='1760' font-size='15' text-anchor='middle' fill='{}'>{}</text>",
-                    (l + r) / 2.,
-                    finish.palette().ink,
+                    "<rect x='{}' y='1743' width='44' height='23' rx='4' fill='{}'/>\
+                     <text x='{centre}' y='1762' font-size='23' font-family='{FAMILY}' font-weight='600' text-anchor='middle' fill='{}'>{}</text>",
+                    centre - 22.,
+                    p.face,
+                    p.ink,
                     label(note)
                 ));
             }
@@ -874,20 +878,12 @@ impl Keybed {
     fn new(s: f64, from_c: bool) -> Self {
         let px = |v: f64| (v * s).round() as i32;
         let origin = (px(BED[0] - 16.), px(BED[1] - 17. - art::PANEL_H));
-        let load = |bytes: &[u8]| {
-            let p = Pixmap::decode_png(bytes).expect("Cycles keyboard");
-            crate::skin::resample(&p, px(2656.).max(1) as u32, px(640.).max(1) as u32)
-        };
-        let (rest, down): (&[u8], &[u8]) = if from_c {
-            (
-                include_bytes!("../assets/drawers/bed-c.png"),
-                include_bytes!("../assets/drawers/pressed-c.png"),
-            )
+        let load =
+            |p: &Pixmap| crate::skin::resample(p, px(2656.).max(1) as u32, px(640.).max(1) as u32);
+        let (rest, down) = if from_c {
+            (drawer_png!("bed-c"), drawer_png!("pressed-c"))
         } else {
-            (
-                include_bytes!("../assets/drawers/bed.png"),
-                include_bytes!("../assets/drawers/pressed.png"),
-            )
+            (drawer_png!("bed"), drawer_png!("pressed"))
         };
         Self {
             origin,
@@ -901,6 +897,7 @@ impl Keybed {
         let source = if down { &self.down } else { &self.rest };
         let [l, t, r, b] = rect(root, note).expect("visible key");
         let (x, y) = self.origin;
+        let natural = !black(note);
         let src = source.width() as usize;
         let dst = frame.width() as usize;
         let mut copy = |left: f64, top: f64, right: f64, bottom: f64| {
@@ -915,7 +912,12 @@ impl Keybed {
             for j in row(top)..row(bottom) {
                 let from = j * src + a;
                 let to = (y as usize + j) * dst + x as usize + a;
-                frame.pixels_mut()[to..to + n].copy_from_slice(&source.pixels()[from..from + n]);
+                let row = &mut frame.data_mut()[4 * to..4 * (to + n)];
+                row.copy_from_slice(&source.data()[4 * from..4 * (from + n)]);
+                if down {
+                    let depth = (y as f64 + j as f64 + 0.5) / s + art::PANEL_H - t;
+                    Self::shade(row, natural, depth, s);
+                }
             }
         };
         if let Some(shape) = white_shape(root, note) {
@@ -923,6 +925,39 @@ impl Keybed {
             copy(l, NOTCH_Y, r, b);
         } else {
             copy(l, t, r, b);
+        }
+    }
+
+    /// Shade the tilted face only, leaving the felt behind the hinge and
+    /// the gaps between keys alone. Depth and edge distances are panel units.
+    fn shade(row: &mut [u8], natural: bool, depth: f64, scale: f64) {
+        if depth < 13. {
+            return;
+        }
+        let width = row.len() / 4;
+        let height = if natural { WHITE_H } else { BLACK_H };
+        let travel = depth / height;
+        let front = height - depth;
+        for (i, pixel) in row.chunks_exact_mut(4).enumerate() {
+            let edge = (i.min(width - i - 1) as f64 + 0.5) / scale;
+            if natural {
+                // Occlusion increases towards the player, especially under
+                // the rounded lip and along the exposed side walls.
+                let side = (1. - edge / (4. + 6. * travel)).max(0.);
+                let lip = (1. - front / 11.).max(0.);
+                let gain = 0.83 - 0.14 * travel - 0.22 * side * side - 0.32 * lip;
+                for (c, warmth) in pixel.iter_mut().zip([1., 0.97, 0.93]) {
+                    *c = (f64::from(*c) * gain * warmth).round() as u8;
+                }
+            } else {
+                // A broad reflection on the satin top fades at the bevels.
+                // The vertical front stays in shadow.
+                let face = (edge / 6.).min(1.) * ((front - 19.) / 8.).clamp(0., 1.);
+                let light = (42. + 46. * travel - 12. * i as f64 / width as f64) * face;
+                for c in &mut pixel[..3] {
+                    *c = (f64::from(*c) * 0.8 + light).round() as u8;
+                }
+            }
         }
     }
 }
@@ -1137,6 +1172,41 @@ fn pressed_key(source: &Pixmap) -> Pixmap {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cycles_chord_has_contrast_on_both_key_faces() {
+        let s = 1920. / art::W;
+        let mut renderer = Renderer::new(s);
+        let mut scene = Scene::default();
+        let chord = [48, 49, 52, 54, 55];
+        renderer.mechanical(&scene, crate::Finish::Works);
+        let rest = renderer.frame.clone();
+        for note in chord {
+            scene.held[0] |= 1 << note;
+        }
+        renderer.mechanical(&scene, crate::Finish::Works);
+        for note in chord {
+            // Sample the middle of the face, clear of notches and bevels.
+            let [l, t, r, b] = rect(scene.root, note).unwrap();
+            let x = ((l + r) * 0.5 * s) as u32;
+            let y = ((t - art::PANEL_H + (b - t) * 0.8) * s) as u32;
+            let luma = |frame: &Pixmap| {
+                let p = frame.pixel(x, y).unwrap();
+                0.2126 * f64::from(p.red())
+                    + 0.7152 * f64::from(p.green())
+                    + 0.0722 * f64::from(p.blue())
+            };
+            let delta = luma(&renderer.frame) - luma(&rest);
+            assert!(
+                if black(note) {
+                    delta > 30.
+                } else {
+                    delta < -50.
+                },
+                "note {note}: {delta}"
+            );
+        }
+    }
 
     #[test]
     fn cycles_chords_use_the_playable_notches_and_release_cleanly_at_both_limits() {

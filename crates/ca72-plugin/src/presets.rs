@@ -384,6 +384,8 @@ pub struct Browser {
     pub open: bool,
     /// The drawer sliding: when it began, and whether opening.
     slide: Option<(Instant, bool)>,
+    #[cfg(test)]
+    slide_elapsed: Option<Duration>,
     pub bar: BarScene,
     pub drawer: DrawerScene,
     /// The list as filtered, and every preset.
@@ -426,6 +428,8 @@ impl Browser {
             effects: crate::fx_view::installed(),
             open: false,
             slide: None,
+            #[cfg(test)]
+            slide_elapsed: None,
             bar: BarScene::default(),
             drawer: DrawerScene::default(),
             list: Vec::new(),
@@ -457,7 +461,7 @@ impl Browser {
     pub fn reveal(&self) -> f64 {
         match self.slide {
             Some((t0, opening)) => {
-                let k = (t0.elapsed().as_secs_f64() / SLIDE.as_secs_f64()).min(1.0);
+                let k = (self.elapsed_since_start(t0).as_secs_f64() / SLIDE.as_secs_f64()).min(1.0);
                 // Eased out.
                 let k = 1.0 - (1.0 - k) * (1.0 - k);
                 if opening { k } else { 1.0 - k }
@@ -468,15 +472,22 @@ impl Browser {
 
     /// Whether the drawer is moving.
     pub fn sliding(&self) -> bool {
-        self.slide.is_some_and(|(t0, _)| t0.elapsed() < SLIDE)
+        self.slide
+            .is_some_and(|(t0, _)| self.elapsed_since_start(t0) < SLIDE)
     }
 
-    /// The drawer's slide as if begun at `t0` (tests: a moment of it, whatever the load).
-    #[cfg(test)]
-    pub(crate) fn slide_began(&mut self, t0: Instant) {
-        if let Some((_, opening)) = self.slide {
-            self.slide = Some((t0, opening));
+    fn elapsed_since_start(&self, start: Instant) -> Duration {
+        #[cfg(test)]
+        if let Some(elapsed) = self.slide_elapsed {
+            return elapsed;
         }
+        start.elapsed()
+    }
+
+    /// Freeze all reads of this slide's clock, including the end check in tick.
+    #[cfg(test)]
+    pub(crate) fn slide_to(&mut self, elapsed: Duration) {
+        self.slide_elapsed = Some(elapsed);
     }
 
     /// The library read again (once; unparsed when its folder has not changed), then the
@@ -621,7 +632,10 @@ impl Browser {
         if self.open && self.read.is_none_or(|t| t.elapsed() > REREAD) {
             self.reread(p);
         }
-        if self.slide.is_some_and(|(t0, _)| t0.elapsed() >= SLIDE) {
+        if self
+            .slide
+            .is_some_and(|(t0, _)| self.elapsed_since_start(t0) >= SLIDE)
+        {
             self.slide = None;
         }
         let current = Self::current(p);
@@ -721,6 +735,10 @@ impl Browser {
         }
         self.open = on;
         self.slide = Some((Instant::now(), on));
+        #[cfg(test)]
+        {
+            self.slide_elapsed = None;
+        }
         if on {
             self.reread(p);
             self.drawer.focus = Some(FieldId::Search);

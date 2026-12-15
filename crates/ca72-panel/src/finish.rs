@@ -4,6 +4,18 @@
 use crate::{Look, orrery::studio::Instrument, strip::Lamp, svg::colour};
 use plugin_kit_materials::Lighting;
 
+// One immutable source per asset. Only scaled copies belong to a window.
+macro_rules! drawer_png {
+    ($name:expr) => {{
+        static SOURCE: std::sync::OnceLock<crate::Pixmap> = std::sync::OnceLock::new();
+        SOURCE.get_or_init(|| {
+            crate::Pixmap::decode_png(include_bytes!(concat!("../assets/drawers/", $name, ".png")))
+                .expect(concat!("drawer image: ", $name))
+        })
+    }};
+}
+pub(crate) use drawer_png;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Finish {
     Brass,
@@ -104,18 +116,8 @@ impl Finish {
         macro_rules! pair {
             ($name:literal) => {
                 Lighting {
-                    unlit: crate::Pixmap::decode_png(include_bytes!(concat!(
-                        "../assets/drawers/",
-                        $name,
-                        "-off.png"
-                    )))
-                    .expect("raised key"),
-                    lit: crate::Pixmap::decode_png(include_bytes!(concat!(
-                        "../assets/drawers/",
-                        $name,
-                        "-on.png"
-                    )))
-                    .expect("lit key"),
+                    unlit: drawer_png!(concat!($name, "-off")).clone(),
+                    lit: drawer_png!(concat!($name, "-on")).clone(),
                 }
             };
         }
@@ -176,13 +178,12 @@ impl Finish {
     /// Draw a Cycles plate without stretching the mounting screws or edge
     /// bevels. Only the enamel between the corner blocks changes aspect.
     pub(crate) fn plate(self, target: &mut crate::Pixmap, s: f64, rect: [f64; 4]) {
-        let source: &[u8] = match self {
-            Works => include_bytes!("../assets/drawers/works.png"),
-            Brass => include_bytes!("../assets/drawers/brass.png"),
-            Marble => include_bytes!("../assets/drawers/marble.png"),
-            Ligne => include_bytes!("../assets/drawers/ligne.png"),
+        let plate = match self {
+            Works => drawer_png!("works"),
+            Brass => drawer_png!("brass"),
+            Marble => drawer_png!("marble"),
+            Ligne => drawer_png!("ligne"),
         };
-        let plate = crate::Pixmap::decode_png(source).expect("cabinet material");
         let [x, y, w, h] = rect;
         let px = |v: f64| (v * s).round().max(0.) as usize;
         let (l, t) = (px(x), px(y));
@@ -192,7 +193,7 @@ impl Finish {
             return;
         }
         let side = px(512.).max(4);
-        let plate = crate::skin::resample(&plate, side as u32, side as u32);
+        let plate = crate::skin::resample(plate, side as u32, side as u32);
         let sample = |at: usize, length: usize| {
             let edge = px(40.).min(length / 2);
             if at < edge {
@@ -229,8 +230,7 @@ impl Finish {
             );
         }
         if matches!(self, Brass | Works) {
-            let jack = crate::Pixmap::decode_png(include_bytes!("../assets/drawers/socket.png"))
-                .expect("recessed jack");
+            let jack = drawer_png!("socket");
             let (x, y) = strip::LEFT_HAND;
             for row in art::LH_ROWS
                 .into_iter()
@@ -239,7 +239,7 @@ impl Finish {
             {
                 plugin_kit_materials::sprite(
                     frame,
-                    &jack,
+                    jack,
                     scale,
                     (x + art::LH_JACK, y + row - top),
                     (72., 72.),
