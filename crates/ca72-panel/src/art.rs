@@ -237,11 +237,11 @@ const GRIP_CORNER: (f64, f64) = (W - 36.0, H - 14.0);
 const GLYPH: f64 = 0.75;
 const TRIANGLE: &str = "M -11 7 L 0 -7 L 11 7";
 const SHARK: &str = "M -11 7 L 3 -7 L 3 0 L 11 7";
-const REVERSE: &str = "M -10 7 V -7 L 10 7";
+pub(crate) const REVERSE: &str = "M -10 7 V -7 L 10 7";
 const SAWTOOTH: &str = "M -10 7 L 10 -7 V 7";
 /// Oscillator 3's second place in CONTINUOUS (decisions.md R-CONTINUOUS-WAVE): the shark tooth
 /// turned back, as its reverse sawtooth is the sawtooth turned back.
-const REVERSE_SHARK: &str = "M -11 7 L -3 0 L -3 -7 L 11 7";
+pub(crate) const REVERSE_SHARK: &str = "M -11 7 L -3 0 L -3 -7 L 11 7";
 /// Oscillator 3's legends in CONTINUOUS: its reverse shark tooth, then its reverse sawtooth.
 const WAVES3_CONTINUOUS: [&str; 6] = [TRIANGLE, REVERSE_SHARK, REVERSE, SQUARE, WIDE, NARROW];
 const SQUARE: &str = "M -12 7 V -7 H 0 V 7 H 12";
@@ -424,7 +424,7 @@ fn numbered(ticks: &[(f64, Option<i32>)], labels: &[&'static str]) -> DialMarks 
 }
 
 /// The timed dial's numbered values: by their place among its eighteen (R-OSC-TIMED).
-const TIMED_NUMBERS: [(usize, &str); 8] = [
+pub(crate) const TIMED_NUMBERS: [(usize, &str); 8] = [
     (0, "4×"),
     (1, "2×"),
     (2, "1"),
@@ -1185,13 +1185,6 @@ pub(crate) fn mechanical_background(
     let finish = look.finish().expect("mechanical look");
     let top = crate::strip::lower::TOP;
     let mut s = Svg(String::new(), layout.lettering);
-    if look.instrument().is_none() {
-        s.0.push_str(&finish.plate(0., PANEL_H, W, crate::strip::RAIL));
-    }
-    for (l, r, _) in crate::strip::SECTIONS {
-        let right = if r == W - 28. { W } else { r };
-        s.0.push_str(&finish.plate(l, top, right - l, H - top + 1.));
-    }
     let has = |id| {
         arrangement
             .controls
@@ -1199,7 +1192,7 @@ pub(crate) fn mechanical_background(
             .any(|c| c.place == Place::Column && c.param == id)
     };
     if has("pitch_wheel") {
-        column(&mut s, Ink::All);
+        column(&mut s, Ink::Print);
     } else {
         if has("retrigger") {
             let (x, y) = crate::strip::LEFT_HAND;
@@ -1215,9 +1208,6 @@ pub(crate) fn mechanical_background(
                     layout.lettering.number(),
                 );
             }
-            put!(s, "<g transform='translate({LH_JACK} {LH_VELOCITY})'>");
-            jack(&mut s, crate::strip::velocity::JACK_R, true);
-            s.0.push_str("</g>");
             let (vx, vy) = crate::strip::velocity::legend_at();
             legend(&mut s, vx, vy, "VELOCITY");
             s.0.push_str("</g>");

@@ -353,10 +353,11 @@ impl StripRenderer {
                 unlit: widened(&unlit, TAB.0 / TAB.1),
                 lit: widened(&lit, TAB.0 / TAB.1),
             },
+            _ if let Some(f) = self.finish => f.caps(),
             (tab, _) => edge_eased(plugin_kit_materials::lighting(
                 tab.as_ref().unwrap_or(&button),
                 TAB.0 / TAB.1,
-                self.finish.map_or(AMBER, crate::Finish::tint),
+                AMBER,
             )),
         };
         self.own_lit = self.finish.is_some() || pack("tab-lit").is_some();
@@ -861,10 +862,10 @@ impl StripRenderer {
                     N(light)
                 );
                 if self.finish == Some(crate::Finish::Brass) {
-                    o.0 = o.0.replace("#b0702b", "#ffda77");
+                    o.0 = o.0.replace("#b0702b", "#efb041");
                     put!(
                         o,
-                        "<rect x='{}' y='{}' width='{}' height='5' rx='2' fill='#ffdc78'/>",
+                        "<rect x='{}' y='{}' width='{}' height='5' rx='2' stroke='#273442' stroke-width='3' fill='#ffdc78'/>",
                         N(x - width * 0.28),
                         N(super::RAIL_Y - PANEL_H + 19.),
                         N(width * 0.56)

@@ -2189,7 +2189,7 @@ fn make_still(scale: f64, pictures: &Pictures, dress: &Dress) -> Pixmap {
     );
     tile_reflected(&mut still, &face, ((320.0 * s).round() as i64, 0));
     if let Some(f) = dress.finish {
-        svg_over(&options, &mut still, s, &f.plate(0., 0., W, DRAWER_H));
+        f.plate(&mut still, s, [0., 0., W, DRAWER_H]);
     } else {
         svg_over(&options, &mut still, s, &plate_svg());
     }

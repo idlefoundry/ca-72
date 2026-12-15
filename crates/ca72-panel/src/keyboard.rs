@@ -273,6 +273,7 @@ pub struct Renderer {
     glass: Pixmap,
     frame: Pixmap,
     shown: Option<Scene>,
+    bed: Option<Keybed>,
     materials: Option<Materials>,
     white: Option<Pixmap>,
     black: Option<Pixmap>,
@@ -320,6 +321,7 @@ impl Renderer {
             glass: Pixmap::decode_png(crate::skin::GLASS).expect("preset display glass"),
             frame: crate::strip::blank(scale).expect("a strip frame"),
             shown: None,
+            bed: None,
             materials: None,
             white: None,
             black: None,
@@ -365,6 +367,7 @@ impl Renderer {
             font_family: FAMILY.into(),
             ..Default::default()
         };
+        self.bed = None;
         (self.materials, self.white, self.black) = (None, None, None);
         (self.white_pressed, self.black_pressed) = (None, None);
         (self.base, self.shown) = (None, None);
@@ -376,6 +379,7 @@ impl Renderer {
             self.frame = crate::strip::blank(scale).expect("a strip frame");
             self.shown = None;
             self.base = None;
+            self.bed = None;
             self.white = None;
             self.black = None;
             self.white_pressed = None;
@@ -400,7 +404,7 @@ impl Renderer {
         let mut still = scene.clone();
         still.held = [0; 2];
         if self.base.as_ref().is_none_or(|(was, _)| *was != still) {
-            let mut body = finish.plate(left, AREA[1], width, AREA[3] - AREA[1]);
+            let mut body = String::new();
             let mut text = |x: f64, y: f64, size: f64, ink: &str, t: &str| {
                 body.push_str(&format!("<text x='{x}' y='{y}' font-size='{size}' font-weight='600' letter-spacing='2' text-anchor='middle' fill='{ink}'>{t}</text>"));
             };
@@ -460,11 +464,24 @@ impl Renderer {
                     p.edge
                 ));
             }
-            for i in 0..12 {
-                body.push_str(&format!("<g transform='translate({} {centre})'><circle r='47' fill='url(#lip)' stroke='{}' stroke-width='2'/><circle r='38' fill='{}'/><circle r='28' fill='{}' opacity='.24'/><ellipse cy='-14' rx='16' ry='8' fill='white' opacity='.28'/></g>",x(i),p.bezel,p.bezel,p.accent));
-            }
             self.frame.fill(resvg::tiny_skia::Color::TRANSPARENT);
             let s = self.scale;
+            finish.plate(
+                &mut self.frame,
+                s,
+                [left, AREA[1] - art::PANEL_H, width, AREA[3] - AREA[1]],
+            );
+            let lens = Pixmap::decode_png(include_bytes!("../assets/drawers/lens.png"))
+                .expect("note lens");
+            for i in 0..12 {
+                plugin_kit_materials::sprite(
+                    &mut self.frame,
+                    &lens,
+                    s,
+                    (x(i), centre - art::PANEL_H),
+                    (100., 100.),
+                );
+            }
             let (w, h) = (self.frame.width(), self.frame.height());
             let doc = art::document(
                 [0., art::PANEL_H, f64::from(w) / s, f64::from(h) / s],
@@ -528,6 +545,10 @@ impl Renderer {
                 self.monitor(scene, depth);
                 self.shown = Some(scene.clone());
             }
+        } else if let Some(finish) = self.dressing.finish {
+            if self.shown.as_ref() != Some(scene) {
+                self.mechanical(scene, finish);
+            }
         } else if self.shown.as_ref() != Some(scene) {
             let mut still = scene.clone();
             still.held = [0, 0];
@@ -564,7 +585,8 @@ impl Renderer {
                         }
                     }
                 }
-                let body = crate::finish::ink(self.dressing.finish, drawing(&still, &self.fonts));
+                let body =
+                    crate::finish::ink(self.dressing.finish, drawing(&still, &self.fonts, false));
                 let document = art::document(
                     [
                         0.0,
@@ -594,8 +616,10 @@ impl Renderer {
             } else {
                 self.frame.fill(resvg::tiny_skia::Color::TRANSPARENT);
                 {
-                    let body =
-                        crate::finish::ink(self.dressing.finish, drawing(scene, &self.fonts));
+                    let body = crate::finish::ink(
+                        self.dressing.finish,
+                        drawing(scene, &self.fonts, false),
+                    );
                     let document = art::document(
                         [
                             0.0,
@@ -652,6 +676,83 @@ impl Renderer {
                 }
             }
         }
+    }
+
+    fn mechanical(&mut self, scene: &Scene, finish: crate::Finish) {
+        let s = self.scale;
+        let mut still = scene.clone();
+        still.held = [0; 2];
+        let rebuild = self
+            .base
+            .as_ref()
+            .is_none_or(|(previous, _)| previous != &still);
+        let from_c = scene.root.is_multiple_of(12);
+        if self.bed.as_ref().is_some_and(|b| b.from_c != from_c) {
+            self.bed = None;
+        }
+        let bed = self.bed.get_or_insert_with(|| Keybed::new(s, from_c));
+        if rebuild {
+            let frame = &mut self.frame;
+            frame.fill(resvg::tiny_skia::Color::TRANSPARENT);
+            finish.plate(
+                frame,
+                s,
+                [
+                    AREA[0],
+                    AREA[1] - art::PANEL_H,
+                    AREA[2] - AREA[0],
+                    AREA[3] - AREA[1],
+                ],
+            );
+            let cap = finish.caps().unlit;
+            for (x, w, _, _) in OCTAVE_BUTTONS {
+                plugin_kit_materials::sprite(
+                    frame,
+                    &cap,
+                    s,
+                    (x, HEADER - art::PANEL_H),
+                    (w, BUTTON_H),
+                );
+            }
+            let mut body = finish.ink(drawing(scene, &self.fonts, true));
+            for note in (scene.root..scene.root + KEYS as u8).filter(|n| n.is_multiple_of(12)) {
+                let [l, _, r, _] = rect(scene.root, note).expect("visible C");
+                body.push_str(&format!(
+                    "<text x='{}' y='1760' font-size='15' text-anchor='middle' fill='{}'>{}</text>",
+                    (l + r) / 2.,
+                    finish.palette().ink,
+                    label(note)
+                ));
+            }
+            let doc = art::document(
+                [
+                    0.,
+                    art::PANEL_H,
+                    f64::from(frame.width()) / s,
+                    f64::from(frame.height()) / s,
+                ],
+                frame.width(),
+                frame.height(),
+                &body,
+            );
+            let tree = usvg::Tree::from_str(&doc, &self.options).expect("octave header");
+            resvg::render(&tree, Transform::identity(), &mut frame.as_mut());
+            crate::render::put(frame, &bed.rest, bed.origin, 1.);
+            self.range_display(scene);
+            self.base = Some((still, self.frame.clone()));
+        }
+        let bed = self.bed.as_ref().expect("loaded keybed");
+        for offset in 0..KEYS as u8 {
+            let note = scene.root + offset;
+            let held = |sc: &Scene| sc.held[usize::from(note) / 64] & (1 << (note % 64)) != 0;
+            let down = held(scene);
+            if (rebuild && down)
+                || (!rebuild && self.shown.as_ref().is_some_and(|prev| held(prev) != down))
+            {
+                bed.key(&mut self.frame, s, scene.root, note, down);
+            }
+        }
+        self.shown = Some(scene.clone());
     }
 
     fn range_display(&mut self, scene: &Scene) {
@@ -759,7 +860,74 @@ impl Renderer {
     }
 }
 
-fn drawing(scene: &Scene, fonts: &Fonts) -> String {
+/// All three passes see the entire keyboard, so the cast shadow on each
+/// natural follows the offset of the adjacent sharp. Copy only the changed
+/// key's stem and head. The two masks never share pixels, even in a chord.
+struct Keybed {
+    origin: (i32, i32),
+    rest: Pixmap,
+    down: Pixmap,
+    from_c: bool,
+}
+
+impl Keybed {
+    fn new(s: f64, from_c: bool) -> Self {
+        let px = |v: f64| (v * s).round() as i32;
+        let origin = (px(BED[0] - 16.), px(BED[1] - 17. - art::PANEL_H));
+        let load = |bytes: &[u8]| {
+            let p = Pixmap::decode_png(bytes).expect("Cycles keyboard");
+            crate::skin::resample(&p, px(2656.).max(1) as u32, px(640.).max(1) as u32)
+        };
+        let (rest, down): (&[u8], &[u8]) = if from_c {
+            (
+                include_bytes!("../assets/drawers/bed-c.png"),
+                include_bytes!("../assets/drawers/pressed-c.png"),
+            )
+        } else {
+            (
+                include_bytes!("../assets/drawers/bed.png"),
+                include_bytes!("../assets/drawers/pressed.png"),
+            )
+        };
+        Self {
+            origin,
+            rest: load(rest),
+            down: load(down),
+            from_c,
+        }
+    }
+
+    fn key(&self, frame: &mut Pixmap, s: f64, root: u8, note: u8, down: bool) {
+        let source = if down { &self.down } else { &self.rest };
+        let [l, t, r, b] = rect(root, note).expect("visible key");
+        let (x, y) = self.origin;
+        let src = source.width() as usize;
+        let dst = frame.width() as usize;
+        let mut copy = |left: f64, top: f64, right: f64, bottom: f64| {
+            let col =
+                |v: f64| ((v * s).round() as i32 - x).clamp(0, source.width() as i32) as usize;
+            let row = |v: f64| {
+                (((v - art::PANEL_H) * s).round() as i32 - y).clamp(0, source.height() as i32)
+                    as usize
+            };
+            let a = col(left);
+            let n = col(right) - a;
+            for j in row(top)..row(bottom) {
+                let from = j * src + a;
+                let to = (y as usize + j) * dst + x as usize + a;
+                frame.pixels_mut()[to..to + n].copy_from_slice(&source.pixels()[from..from + n]);
+            }
+        };
+        if let Some(shape) = white_shape(root, note) {
+            copy(shape[0][0], t, shape[1][0], NOTCH_Y);
+            copy(l, NOTCH_Y, r, b);
+        } else {
+            copy(l, t, r, b);
+        }
+    }
+}
+
+fn drawing(scene: &Scene, fonts: &Fonts, mechanical: bool) -> String {
     let mut out = String::from(
         "<defs><linearGradient id='keyface' x2='0' y2='1'><stop stop-color='#252523'/><stop offset='1' stop-color='#181918'/></linearGradient><linearGradient id='ivory' x2='.2' y2='1'><stop stop-color='#ccc8b6'/><stop offset='.2' stop-color='#e1dcc8'/><stop offset='1' stop-color='#c9c2af'/></linearGradient><linearGradient id='blackkey' x2='1' y2='1'><stop stop-color='#434441'/><stop offset='.3' stop-color='#242623'/><stop offset='1' stop-color='#101210'/></linearGradient><linearGradient id='keycap' x2='0' y2='1'><stop stop-color='#514e47'/><stop offset='.35' stop-color='#393833'/><stop offset='1' stop-color='#242522'/></linearGradient></defs>",
     );
@@ -775,7 +943,7 @@ fn drawing(scene: &Scene, fonts: &Fonts) -> String {
         AREA[1],
         AREA[2] - AREA[0],
         AREA[3] - AREA[1],
-        if scene.skin == Skin::Worn {
+        if mechanical || scene.skin == Skin::Worn {
             "none"
         } else {
             "url(#keyboard-wood)"
@@ -783,14 +951,14 @@ fn drawing(scene: &Scene, fonts: &Fonts) -> String {
         crate::strip::CV,
     );
     for (x, w, label, target) in OCTAVE_BUTTONS {
-        let fill = if scene.skin == Skin::Worn {
+        let fill = if mechanical || scene.skin == Skin::Worn {
             "none"
         } else {
             "url(#keycap)"
         };
         let stroke = if scene.hover == Some(target) {
             "#858174"
-        } else if scene.skin == Skin::Worn {
+        } else if mechanical || scene.skin == Skin::Worn {
             "none"
         } else {
             "#1a1917"
@@ -798,19 +966,19 @@ fn drawing(scene: &Scene, fonts: &Fonts) -> String {
         out += &format!(
             "<rect x='{}' y='{button_y}' width='{w}' height='{BUTTON_H}' fill='{fill}' fill-opacity='{}' rx='7' stroke='{stroke}' stroke-width='5'/><text x='{x}' y='{}' font-size='20' font-weight='700' text-anchor='middle' fill='{}'>{label}</text>",
             x - w / 2.0,
-            if scene.skin == Skin::Worn {
+            if mechanical || scene.skin == Skin::Worn {
                 "0.28"
             } else {
                 "1"
             },
             fonts.baseline_for_centre(label, 20.0, Weight::Bold, HEADER),
-            "#d9d2c0"
+            if mechanical { "#172330" } else { "#d9d2c0" }
         );
     }
     out += &format!(
         "<rect x='402' y='{KEYBED_TOP}' width='2648' height='632' fill='#0c100e' rx='7' stroke='#241d15' stroke-width='6'/>"
     );
-    if scene.skin == Skin::Drawn {
+    if !mechanical && scene.skin == Skin::Drawn {
         for dark in [false, true] {
             for relative in 0..KEYS {
                 let note = scene.root + relative as u8;
@@ -971,6 +1139,36 @@ mod tests {
     use super::*;
 
     #[test]
+    fn cycles_chords_use_the_playable_notches_and_release_cleanly_at_both_limits() {
+        let s = 1001. / art::W;
+        let mut r = Renderer::new(s);
+        let finish = crate::Finish::Works;
+        for root in [41, 0, 84, 5] {
+            let mut scene = Scene {
+                root,
+                skin: Skin::Drawn,
+                ..Default::default()
+            };
+            r.mechanical(&scene, finish);
+            let rest = r.frame.clone();
+            for note in root..root + KEYS as u8 {
+                scene.held[usize::from(note) / 64] |= 1 << (note % 64);
+                let before = r.frame.clone();
+                r.mechanical(&scene, finish);
+                assert!(before.data() != r.frame.data(), "key {note}");
+            }
+            for note in (root..root + KEYS as u8).rev() {
+                scene.held[usize::from(note) / 64] &= !(1 << (note % 64));
+                r.mechanical(&scene, finish);
+            }
+            assert!(
+                rest.data() == r.frame.data(),
+                "root {root} left stale pixels"
+            );
+        }
+    }
+
+    #[test]
     fn typing_octave_indicator_is_redrawn_when_its_root_changes() {
         let was = Scene {
             standalone: true,
@@ -983,8 +1181,8 @@ mod tests {
         };
         assert_eq!(damage(Some(&was), Some(&now)), vec![AREA]);
         let fonts = Fonts::new();
-        assert!(drawing(&was, &fonts).contains("A = C3 · Z / X OCTAVE"));
-        assert!(drawing(&now, &fonts).contains("A = C4 · Z / X OCTAVE"));
+        assert!(drawing(&was, &fonts, false).contains("A = C3 · Z / X OCTAVE"));
+        assert!(drawing(&now, &fonts, false).contains("A = C4 · Z / X OCTAVE"));
     }
 
     #[test]

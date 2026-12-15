@@ -161,7 +161,7 @@ impl Movement {
             super::super::SHEETS
                 .iter()
                 .copied()
-                .filter(|(name, _)| matches!(*name, "wheel" | "toggle" | "rocker"))
+                .filter(|(name, _)| matches!(*name, "toggle" | "rocker"))
                 .map(|(name, bytes)| {
                     let src = Pixmap::decode_png(bytes).expect("performance control");
                     (name, raster::Atlas::new(name, &src, self.scale))

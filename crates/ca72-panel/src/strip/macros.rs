@@ -671,13 +671,9 @@ pub fn silkscreen(lettering: Lettering, times: &str) -> String {
 fn make_still(of: &StillOf, options: &usvg::Options<'_>) -> Option<Pixmap> {
     let mut plate = of.face.clone();
     if let Some(f) = of.finish {
-        let metal = f.plate(
-            0.,
-            0.,
-            f64::from(plate.width()) / of.s,
-            f64::from(plate.height()) / of.s,
-        );
-        svg_on(options, &mut plate, of.s, &metal);
+        let w = f64::from(plate.width()) / of.s;
+        let h = f64::from(plate.height()) / of.s;
+        f.plate(&mut plate, of.s, [0., 0., w, h]);
     }
     let (s, r) = (of.s, of.rect);
     let (ox, oy) = (f64::from(r[0]) / s, of.top + f64::from(r[1]) / s);

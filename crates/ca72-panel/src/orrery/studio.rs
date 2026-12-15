@@ -1,5 +1,6 @@
 //! Orthographic instruments. The exporter measures everything, including hits,
 //! in native face pixels. Only this boundary converts to drawing coordinates.
+pub(crate) mod indicators;
 mod motion;
 mod paint;
 

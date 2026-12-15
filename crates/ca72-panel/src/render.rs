@@ -17,7 +17,7 @@ use crate::controls::{CONTROLS, Kind, Mark, feedback_silent};
 use crate::fonts::{FAMILY, Fonts};
 use crate::learn::{self, Menu, Note};
 use crate::look::Look;
-use crate::orrery::studio;
+use crate::orrery::studio::{self, indicators};
 use crate::skin::{Part, Pictures, Skin};
 use crate::ultra::Glow;
 
@@ -355,13 +355,19 @@ fn copy_scene_into(dst: &mut Scene, src: &Scene) {
 /// Rasterize the fixed SVG artwork once per scale, like the upper sheets.
 struct StripFrames {
     index: usize,
-    frames: Vec<(i32, i32, Pixmap)>,
+    origin: (i32, i32),
+    frames: Arc<Vec<Pixmap>>,
 }
 
 impl StripFrames {
     fn sample(&self, s: &Scene) -> (i32, i32, Pixmap) {
+        let (x, y) = self.origin;
         let Some(c) = CONTROLS.get(self.index) else {
-            return self.frames[s.velocity_lit.min(self.frames.len() - 1)].clone();
+            return (
+                x,
+                y,
+                self.frames[s.velocity_lit.min(self.frames.len() - 1)].clone(),
+            );
         };
         let pitch = c.param == "pitch_wheel";
         let v = art::wheel_shown(
@@ -370,8 +376,8 @@ impl StripFrames {
             if pitch { s.midi.0 } else { s.midi.1 },
         );
         let f = v.clamp(0., 1.) * (self.frames.len() - 1) as f64;
-        let (x, y, a) = &self.frames[f.floor() as usize];
-        let (_, _, b) = &self.frames[f.ceil() as usize];
+        let a = &self.frames[f.floor() as usize];
+        let b = &self.frames[f.ceil() as usize];
         let mut out = Pixmap::new(a.width(), a.height()).expect("strip roller");
         crate::orrery::raster::dissolve(
             out.data_mut().as_chunks_mut::<4>().0,
@@ -379,7 +385,7 @@ impl StripFrames {
             b.data().as_chunks::<4>().0,
             (f.fract() * 256.).round() as u64,
         );
-        (*x, *y, out)
+        (x, y, out)
     }
 }
 
@@ -833,39 +839,58 @@ impl Renderer {
 
     fn prepare_strip(&mut self) {
         self.strip_frames.clear();
-        for id in ["pitch_wheel", "mod_wheel"] {
-            let index = crate::controls::index(id).expect("wheel");
-            let c = self.arrangement.controls[index];
-            if c.place == crate::controls::Place::Panel {
-                continue;
-            }
-
-            let frames = (0..=48)
-                .map(|n| {
-                    self.render_layer(&Layer {
-                        origin: c.centre(),
-                        bounds: [-70., -141., 70., 141.],
-                        hardware: Some(art::Hardware::Wheel(f64::from(n) / 48.)),
-                        ..Default::default()
+        if self.look.finish() == Some(crate::Finish::Works) {
+            let image = Pixmap::decode_png(include_bytes!("../assets/drawers/rollers.png"))
+                .expect("roller atlas");
+            let (w, h) = (image.width() / 11, image.height() / 3);
+            let px = |v: f64| (v * self.scale).round().max(1.) as u32;
+            let frames: Arc<Vec<Pixmap>> = Arc::new(
+                (0..33)
+                    .map(|n| {
+                        let rect = resvg::tiny_skia::IntRect::from_xywh(
+                            ((n % 11) * w) as i32,
+                            ((n / 11) * h) as i32,
+                            w,
+                            h,
+                        )
+                        .expect("roller cell");
+                        crate::skin::resample(
+                            &image.clone_rect(rect).expect("roller"),
+                            px(120.),
+                            px(272.),
+                        )
                     })
-                    .expect("wheel pixels")
-                })
-                .collect();
-            self.strip_frames.push(StripFrames { index, frames });
+                    .collect(),
+            );
+            for id in ["pitch_wheel", "mod_wheel"] {
+                let index = crate::controls::index(id).expect("wheel");
+                let (x, y) = self.arrangement.controls[index].centre();
+                let origin = (px(x - 60.) as i32, px(y - 136.) as i32 - self.top_px());
+                self.strip_frames.push(StripFrames {
+                    index,
+                    origin,
+                    frames: Arc::clone(&frames),
+                });
+            }
         }
         if self.look.cabinet_velocity().is_some() {
             return;
         }
         let colour = crate::strip::velocity::colour(&self.look.colours);
+        let mut origin = (0, 0);
         let frames = (0..=crate::strip::velocity::LAMPS)
             .map(|n| {
-                self.render_layer(&crate::strip::velocity::meter(n, colour))
-                    .expect("velocity pixels")
+                let (x, y, p) = self
+                    .render_layer(&crate::strip::velocity::meter(n, colour))
+                    .expect("velocity pixels");
+                origin = (x, y);
+                p
             })
             .collect();
         self.strip_frames.push(StripFrames {
             index: CONTROLS.len() + FIXED - 1,
-            frames,
+            origin,
+            frames: Arc::new(frames),
         });
     }
 
@@ -919,8 +944,9 @@ impl Renderer {
                 resvg::render(&tree, Transform::identity(), &mut frame.as_mut());
             }
         };
-        if self.look.id == crate::orrery::ID || self.look.instrument().is_some() {
+        if let Some(finish) = self.look.finish() {
             self.background.fill(Color::from_rgba8(22, 24, 25, 255));
+            finish.lower(&mut self.background, self.scale, view[1]);
             svg(
                 &mut self.background,
                 &art::mechanical_background(&self.layout, &self.arrangement, &self.look),
@@ -1477,7 +1503,7 @@ impl Renderer {
         match (
             shape
                 .orb
-                .filter(|_| shape.continuous && self.studio.is_none()),
+                .filter(|_| shape.continuous && self.look.finish().is_none()),
             self.arrangement
                 .controls
                 .iter()
@@ -1620,6 +1646,9 @@ impl Renderer {
                 crate::strip::velocity::colour(&self.look.colours),
             )
         });
+        if self.look.finish().is_some() {
+            indicators::layers(&self.look, scene, &mut out);
+        }
         out.extend(self.floating_layers(scene));
         out
     }
@@ -1686,6 +1715,19 @@ impl Renderer {
         if let Some(hardware) = layer.hardware {
             let cap = match hardware {
                 art::Hardware::Dial(angle, alternate) => {
+                    // This mounting and its cast shadow stay still while
+                    // the cabinet's original Cycles dial turns above it.
+                    static MOUNT: std::sync::LazyLock<Pixmap> = std::sync::LazyLock::new(|| {
+                        Pixmap::decode_png(include_bytes!("../assets/drawers/mount.png"))
+                            .expect("dial mount")
+                    });
+                    plugin_kit_materials::sprite(
+                        &mut pixmap,
+                        &MOUNT,
+                        s,
+                        (ox - x0 / s, oy - y0 / s),
+                        (148., 148.),
+                    );
                     let diameter = 104. * s;
                     if let Some(m) = &self.movement {
                         m.dial(angle, diameter)
@@ -1923,11 +1965,7 @@ impl Renderer {
             .and_then(|finish| match key.part {
                 Part::RailKey => Some(finish.button()),
                 Part::Key | Part::KeyLit => {
-                    let caps = crate::strip::tinted_caps(
-                        &finish.button(),
-                        art::KEY.0 / art::KEY.1,
-                        finish.tint(),
-                    );
+                    let caps = finish.caps();
                     Some(if key.part == Part::KeyLit {
                         caps.lit
                     } else {
@@ -2117,6 +2155,16 @@ impl Renderer {
                     &art::glide_long_print(&self.layout, &self.arrangement),
                 )
             });
+        }
+        if self.look.finish().is_some()
+            && let Some(previous) = &self.shown
+        {
+            let pilots = |s| indicators::pilots(&self.look, s, self.scale);
+            for (old, new) in pilots(previous).zip(pilots(scene)) {
+                if old != new {
+                    self.rects_scratch.push(new.rect());
+                }
+            }
         }
         let mut changed = !self.rects_scratch.is_empty();
         // Where the layers changed, as they were and as they are; and a dial's print that
@@ -2399,6 +2447,11 @@ impl Renderer {
             if let Some(m) = &self.movement {
                 m.restore(&mut self.frame, &self.background, clip);
                 m.composite(&mut self.frame, clip);
+            }
+            if let Some(scene) = &self.shown {
+                for lamp in indicators::pilots(&self.look, scene, self.scale) {
+                    lamp.paint(&mut self.frame, clip);
+                }
             }
             for slot in &self.slots {
                 if let Some((x, y, p)) = &slot.pixels {

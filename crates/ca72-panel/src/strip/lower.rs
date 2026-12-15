@@ -81,7 +81,7 @@ pub(super) fn plate(
             Transform::from_scale(k, k).post_translate((520.0 * s) as f32, (-90.0 * s) as f32),
         );
     } else if let Some(f) = finish {
-        svg_over(options, &mut plate, s, &f.plate(LEFT, 0., W - LEFT, depth));
+        f.plate(&mut plate, s, [LEFT, 0., W - LEFT, depth]);
     } else {
         let mut o = Svg::default();
         put!(
@@ -177,11 +177,14 @@ pub(super) fn cast(s: f64, options: &usvg::Options<'_>) -> Pixmap {
 
 /// The tabs' caps, `tab` in size, lit from inside and unlit, as the strip's.
 pub(super) fn tab_lighting(tab: (f64, f64), finish: Option<crate::Finish>) -> Lighting {
+    if let Some(f) = finish {
+        return f.caps();
+    }
     let button = Pixmap::decode_png(crate::skin::BUTTON).expect("a built-in picture decodes");
     edge_eased(plugin_kit_materials::lighting(
         &button,
         tab.0 / tab.1,
-        finish.map_or(AMBER, crate::Finish::tint),
+        AMBER,
     ))
 }
 

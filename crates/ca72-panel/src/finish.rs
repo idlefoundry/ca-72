@@ -2,7 +2,7 @@
 //! A finish is part of the still cache key. Switching between two cabinets with
 //! the same base skin must also change the pixels behind the moving parts.
 use crate::{Look, orrery::studio::Instrument, strip::Lamp, svg::colour};
-use plugin_kit_materials::Tint;
+use plugin_kit_materials::Lighting;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Finish {
@@ -41,7 +41,7 @@ impl Look {
             let p = f.palette();
             self.colours.lamp = Some(p.led);
             self.colours.velocity = Some(p.led);
-            self.colours.key_print = Some((255, 245, 218));
+            self.colours.key_print = Some((12, 23, 32));
             self.colours.tab_print = Some((12, 23, 32));
         }
     }
@@ -95,34 +95,35 @@ impl Finish {
     }
 
     pub(crate) fn button(self) -> crate::Pixmap {
-        let cap = crate::Pixmap::decode_png(crate::skin::BUTTON).expect("button cap");
-        let tint = match self {
-            Brass => [1.78, 1.15, 0.50],
-            Marble => [0.53, 0.72, 0.94],
-            Works => [0.61, 0.83, 0.74],
-            Ligne => [0.17, 0.68, 1.27],
-        };
-        crate::skin::tinted(&cap, tint)
+        self.caps().unlit
     }
 
-    pub(crate) fn tint(self) -> Tint {
+    /// Orthographic rockers in their two physical positions. The lit
+    /// key sits deeper in the socket and has an illuminated witness bar.
+    pub(crate) fn caps(self) -> Lighting {
+        macro_rules! pair {
+            ($name:literal) => {
+                Lighting {
+                    unlit: crate::Pixmap::decode_png(include_bytes!(concat!(
+                        "../assets/drawers/",
+                        $name,
+                        "-off.png"
+                    )))
+                    .expect("raised key"),
+                    lit: crate::Pixmap::decode_png(include_bytes!(concat!(
+                        "../assets/drawers/",
+                        $name,
+                        "-on.png"
+                    )))
+                    .expect("lit key"),
+                }
+            };
+        }
         match self {
-            Brass => Tint {
-                unlit: |k| [0.39 * k, 0.23 * k, 0.09 * k],
-                lit: |k| [1.25 * k, 0.82 * k, 0.31 * k],
-            },
-            Works => Tint {
-                unlit: |k| [0.31 * k, 0.18 * k, 0.09 * k],
-                lit: |k| [0.44 * k, 1.02 * k, 0.79 * k],
-            },
-            Marble => Tint {
-                unlit: |k| [0.48 * k, 0.45 * k, 0.39 * k],
-                lit: |k| [1.3 * k, 0.25 * k, 0.08 * k],
-            },
-            Ligne => Tint {
-                unlit: |k| [0.24 * k, 0.38 * k, 0.52 * k],
-                lit: |k| [0.16 * k, 0.76 * k, 1.28 * k],
-            },
+            Brass => pair!("brass"),
+            Marble => pair!("marble"),
+            Works => pair!("works"),
+            Ligne => pair!("ligne"),
         }
     }
 
@@ -172,30 +173,79 @@ impl Finish {
         svg
     }
 
-    /// Recessed plate in a rolled edge. The same light falls on the global
-    /// sections and each replaceable page, including their mounting screws.
-    pub(crate) fn plate(self, x: f64, y: f64, w: f64, h: f64) -> String {
-        let Palette {
-            face,
-            shade,
-            edge,
-            bezel,
-            ..
-        } = self.palette();
-        let mut body = format!(
-            "<g transform='translate({x} {y})'><defs><linearGradient id='enamel' x1='0' y1='0' x2='.45' y2='1'><stop stop-color='{face}'/><stop offset='1' stop-color='{shade}'/></linearGradient><linearGradient id='lip' x2='0' y2='1'><stop stop-color='#fff3cb'/><stop offset='.15' stop-color='{edge}'/><stop offset='.85' stop-color='{edge}'/><stop offset='1' stop-color='{bezel}'/></linearGradient></defs><rect width='{w}' height='{h}' fill='{bezel}'/><rect x='5' y='5' width='{}' height='{}' rx='12' fill='url(#enamel)' stroke='url(#lip)' stroke-width='4'/><rect x='10' y='10' width='{}' height='{}' rx='8' fill='none' stroke='{edge}' stroke-width='1.4'/>",
-            w - 10.,
-            h - 10.,
-            w - 20.,
-            h - 20.
-        );
-        for a in [23., w - 23.] {
-            for b in [23., h - 23.] {
-                body.push_str(&format!("<g transform='translate({a} {b})'><circle r='8' fill='url(#lip)' stroke='{bezel}' stroke-width='1.7'/><path d='M-4 4L4 -4' stroke='{bezel}' stroke-width='2.5'/></g>"));
+    /// Draw a Cycles plate without stretching the mounting screws or edge
+    /// bevels. Only the enamel between the corner blocks changes aspect.
+    pub(crate) fn plate(self, target: &mut crate::Pixmap, s: f64, rect: [f64; 4]) {
+        let source: &[u8] = match self {
+            Works => include_bytes!("../assets/drawers/works.png"),
+            Brass => include_bytes!("../assets/drawers/brass.png"),
+            Marble => include_bytes!("../assets/drawers/marble.png"),
+            Ligne => include_bytes!("../assets/drawers/ligne.png"),
+        };
+        let plate = crate::Pixmap::decode_png(source).expect("cabinet material");
+        let [x, y, w, h] = rect;
+        let px = |v: f64| (v * s).round().max(0.) as usize;
+        let (l, t) = (px(x), px(y));
+        let r = px(x + w).min(target.width() as usize);
+        let b = px(y + h).min(target.height() as usize);
+        if r <= l || b <= t {
+            return;
+        }
+        let side = px(512.).max(4);
+        let plate = crate::skin::resample(&plate, side as u32, side as u32);
+        let sample = |at: usize, length: usize| {
+            let edge = px(40.).min(length / 2);
+            if at < edge {
+                at
+            } else if at >= length - edge {
+                side - (length - at)
+            } else {
+                edge + (at - edge) * (side - 2 * edge) / (length - 2 * edge)
+            }
+        };
+        let columns: Vec<_> = (0..r - l).map(|v| sample(v, r - l)).collect();
+        let stride = target.width() as usize;
+        for row in t..b {
+            let start = side * sample(row - t, b - t);
+            let dst = &mut target.pixels_mut()[row * stride + l..row * stride + r];
+            for (pixel, &col) in dst.iter_mut().zip(&columns) {
+                *pixel = plate.pixels()[start + col];
             }
         }
-        body.push_str("</g>");
-        body
+    }
+
+    pub(crate) fn lower(self, frame: &mut crate::Pixmap, scale: f64, top: f64) {
+        use crate::{art, strip};
+        let y = strip::lower::TOP - top;
+        if self == Brass {
+            self.plate(frame, scale, [0., art::PANEL_H - top, art::W, strip::RAIL]);
+        }
+        for (l, r, _) in strip::SECTIONS {
+            let end = if r == art::W - 28. { art::W } else { r };
+            self.plate(
+                frame,
+                scale,
+                [l, y, end - l, art::H - strip::lower::TOP + 1.],
+            );
+        }
+        if matches!(self, Brass | Works) {
+            let jack = crate::Pixmap::decode_png(include_bytes!("../assets/drawers/socket.png"))
+                .expect("recessed jack");
+            let (x, y) = strip::LEFT_HAND;
+            for row in art::LH_ROWS
+                .into_iter()
+                .filter(|_| self == Works)
+                .chain([art::LH_VELOCITY])
+            {
+                plugin_kit_materials::sprite(
+                    frame,
+                    &jack,
+                    scale,
+                    (x + art::LH_JACK, y + row - top),
+                    (72., 72.),
+                );
+            }
+        }
     }
 }
 

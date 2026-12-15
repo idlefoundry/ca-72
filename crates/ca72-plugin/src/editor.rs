@@ -12319,7 +12319,10 @@ mod tests {
     /// The standalone's editor with a chain for its effects' drawer (`fx_view::fake`): two
     /// effects in it, three to be found.
     fn editing_effects() -> (Editing, Arc<crate::fx_view::fake::Fake>) {
-        let (mut e, _, _) = editing_standalone();
+        effects_for(editing_standalone().0)
+    }
+
+    fn effects_for(mut e: Editing) -> (Editing, Arc<crate::fx_view::fake::Fake>) {
         let fake = crate::fx_view::fake::Fake::with(
             &["Chorus", "Hall Reverb"],
             &["Delay", "Plate", "Flanger"],
@@ -17275,6 +17278,87 @@ mod tests {
         }
     }
 
+    // Exercise the actual parameter -> scene -> composited window path. The
+    // test host records gestures but does not apply them, so seed the patch.
+    fn active_window() -> Editing {
+        use crate::params::{Division, Footage, GlideRange, ShapeModDirection, WaveMode};
+        let mode = || EnumParam::new("Waveform Mode", WaveMode::Continuous);
+        let shape = |at: f32| {
+            FloatParam::new(
+                "Shape",
+                at / art::SHAPE_PLACES as f32,
+                FloatRange::Linear { min: 0., max: 1. },
+            )
+        };
+        let (mut e, _, _) = editing_for_api(
+            Ca72Params {
+                osc1_shape_mode: mode(),
+                osc2_shape_mode: mode(),
+                osc3_shape_mode: mode(),
+                osc1_shape: shape(1.35),
+                osc2_shape: shape(3.8),
+                osc3_shape: shape(5.8),
+                osc1_shape_mod: BoolParam::new("Shape Mod", true),
+                osc2_shape_mod: BoolParam::new("Shape Mod", true),
+                osc3_shape_mod: BoolParam::new("Shape Mod", true),
+                osc2_shape_mod_dir: EnumParam::new("Direction", ShapeModDirection::Anticlockwise),
+                osc3_shape_mod_dir: EnumParam::new("Direction", ShapeModDirection::Both),
+                osc2_range: EnumParam::new("Range", Footage::Lo),
+                osc3_range: EnumParam::new("Range", Footage::Lo),
+                osc2_timed: BoolParam::new("Timed", true),
+                osc3_timed: BoolParam::new("Timed", true),
+                osc3_division: EnumParam::new("Division", Division::EighthDotted),
+                glide_range: EnumParam::new("Range", GlideRange::Long),
+                quality: EnumParam::new("Quality", QualityMode::Ultra),
+                ..Ca72Params::default()
+            },
+            Library::at(std::env::temp_dir().join("ca72-editor-tests-no-library")),
+            PluginApi::Standalone,
+        );
+        e.settings.ultra_note_read = true;
+        e.meters.publish_shapes([Some(2.9), Some(1.45), Some(3.65)]);
+        e.meters.publish(0.96, (0.18, 0.72), 1);
+        e.meters.publish_levels(&[0.75; LEVELS], 0.85);
+        e
+    }
+
+    #[test]
+    #[ignore = "writes active editor review images under CA72_WINDOWS"]
+    fn full_window_active() {
+        let out =
+            std::path::PathBuf::from(std::env::var_os("CA72_WINDOWS").expect("output folder"));
+        std::fs::create_dir_all(&out).unwrap();
+        for (name, look) in [
+            ("brass-orrery", Look::brass_orrery()),
+            ("marble-run", Look::mechanical(Instrument::MarbleRun)),
+            (
+                "pneumatic-works",
+                Look::mechanical(Instrument::PneumaticWorks),
+            ),
+            ("ligne-claire", Look::mechanical(Instrument::LigneClaire)),
+        ] {
+            let mut e = active_window();
+            e.draw_in(look);
+            e.fit(2., 1920, 3840);
+            for (target, state) in [(BarTarget::Global, "global"), (BarTarget::Keyboard, "keys")] {
+                e.show_lower_page(target);
+                e.playing.press(60);
+                e.draw();
+                assert!(e.scene.glide_long && e.scene.overload > 0.9);
+                assert!(
+                    e.scene
+                        .shape
+                        .iter()
+                        .all(|s| s.continuous && s.orb.is_some())
+                );
+                assert_eq!(e.scene.timed_dials(), [true; 2]);
+                window_frame(&mut e)
+                    .save_png(out.join(format!("{name}-active-{state}.png")))
+                    .unwrap();
+            }
+        }
+    }
+
     /// Render through the standalone editor's real composition and resize paths.
     #[cfg(all(target_os = "linux", feature = "standalone-production"))]
     #[test]
@@ -17375,7 +17459,7 @@ mod tests {
             Look::mechanical(Instrument::PneumaticWorks),
             Look::mechanical(Instrument::LigneClaire),
         ] {
-            let (mut e, _fx) = editing_effects();
+            let (mut e, _fx) = effects_for(active_window());
             e.draw_in(look);
             e.fit(1., 1920, 1920);
             for page in [
@@ -17409,6 +17493,11 @@ mod tests {
                     e.meters
                         .output
                         .store((wave * 0.4 + 0.5).to_bits(), Ordering::Relaxed);
+                    let at = f64::from(wave) * 2. + 2.5;
+                    e.meters
+                        .publish_shapes([Some(at), Some(5. - at), Some(at + 0.5)]);
+                    e.meters
+                        .publish(0.5 + wave * 0.45, (wave * 0.25, 0.5 - wave * 0.4), 1);
                     let start = Instant::now();
                     std::hint::black_box(e.draw());
                     if i >= 12 {
@@ -17423,6 +17512,11 @@ mod tests {
                     samples[113],
                     samples[118],
                     samples[119]
+                );
+                assert!(
+                    samples[118] < 1000. / 60.,
+                    "{} {page:?} exceeds the 60 Hz CPU budget at p99",
+                    e.renderer.look().name
                 );
             }
         }
