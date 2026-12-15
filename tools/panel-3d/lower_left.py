@@ -54,7 +54,7 @@ def grip_radius(radius, angle):
     # Broad crowns between rounded valleys, cut across the rim of the molding.
     phase = abs((angle * TEETH / math.tau + 0.5) % 1 - 0.5) * 2
     valley = max(0.0, (phase - 0.46) / 0.54)
-    return radius - 0.00059 * valley * valley * (3 - 2 * valley)
+    return radius - 0.00075 * valley * valley * (3 - 2 * valley)
 
 
 def wheel_body(radius, width, material):
@@ -226,7 +226,7 @@ def build_velocity_lamp(control, unit, mats, at):
 def materials():
     rim, _ = plastic("Wheel_mounting_rim", (0.014, 0.013, 0.012), 0.47, 0.30)
     lining, _ = plastic("Wheel_slot_lining", (0.0045, 0.004, 0.0035), 0.77, 0.18)
-    ivory, _ = plastic("Molded_ivory_wheel", (0.55, 0.48, 0.35), 0.34, 0.31)
+    ivory, _ = plastic("Molded_ivory_wheel", (0.58, 0.51, 0.38), 0.29, 0.36)
     index, _ = plastic("Wheel_black_index", (0.012, 0.011, 0.010), 0.46, 0.22)
     on, emit = plastic("Velocity_amber_on", (0.37, 0.074, 0.005), 0.42, 0.17)
     emit.inputs["Emission Color"].default_value = (0.9, 0.145, 0.01, 1.0)

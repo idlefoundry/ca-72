@@ -1563,6 +1563,17 @@ fn external_packs() -> Vec<Installed> {
     }
 }
 
+fn lower_hardware(scale: f64, look: &Look) -> (StripRenderer, DrawerRenderer) {
+    let strip = StripRenderer::for_look(scale, look);
+    let mut drawer = if look.id == ca72_panel::look::REALISTIC {
+        ca72_panel::panel3d::realistic::preset_drawer(scale)
+    } else {
+        DrawerRenderer::new(scale)
+    };
+    drawer.set_look(look);
+    (strip, drawer)
+}
+
 /// The look the settings choose: the pack chosen, if it is installed and can be used, else the
 /// built-in look (the pack's base, kept with it). A pack missing or refused changes nothing
 /// but the look: the sound, presets, automation and the session are not the look's.
@@ -2025,6 +2036,8 @@ impl Editing {
         } else {
             None
         };
+        let look = chosen_look(&settings, &installed);
+        let (strip, drawer) = lower_hardware(f64::from(physical_width) / art::W, &look);
         let mut editing = Editing {
             context,
             params,
@@ -2032,8 +2045,8 @@ impl Editing {
             dpr,
             width,
             physical_width,
-            renderer: Renderer::printing(
-                chosen_look(&settings, &installed),
+            renderer: Renderer::for_editor(
+                look,
                 settings.lettering,
                 settings.ticks_titles,
                 f64::from(physical_width) / art::W,
@@ -2041,10 +2054,10 @@ impl Editing {
             ),
             installed,
             scene: Scene::default(),
-            strip: StripRenderer::new(f64::from(physical_width) / art::W),
+            strip,
             strip_scene: StripScene::default(),
             last: [0.5; 4],
-            drawer: DrawerRenderer::new(f64::from(physical_width) / art::W),
+            drawer,
             browser: Browser::new(library),
             arp: ArpRenderer::new(
                 f64::from(physical_width) / art::W,
@@ -2233,8 +2246,6 @@ impl Editing {
     /// asleep); it watches the levels, and the voices' peaks held while it was shut are let go.
     fn opened(mut self) -> Self {
         // The window opened at the panel's size last chosen; the look's may differ.
-        self.strip.set_look(self.renderer.look());
-        self.drawer.set_look(self.renderer.look());
         self.dress_drawers();
         self.strip.set_under_top(self.renderer.top_px());
         if self.panel() != chosen_panel() {
@@ -2323,7 +2334,7 @@ impl Editing {
     fn draw_in(&mut self, look: Look) {
         let lettering = self.renderer.lettering();
         let before = self.panel();
-        let renderer = Renderer::printing(
+        let renderer = Renderer::for_editor(
             look,
             lettering,
             self.settings.ticks_titles,
@@ -2339,11 +2350,15 @@ impl Editing {
             choose_panel(self.panel());
             self.resizing_window = true;
         }
-        self.strip.set_look(self.renderer.look());
-        self.drawer.set_look(self.renderer.look());
+        self.replace_hardware();
         self.dress_drawers();
         self.strip.set_under_top(self.renderer.top_px());
         self.composed = None;
+    }
+
+    fn replace_hardware(&mut self) {
+        (self.strip, self.drawer) = lower_hardware(self.renderer.scale(), self.renderer.look());
+        self.strip.set_rail(self.rail);
     }
 
     /// The drawers dropped from the rail (the arpeggiator's, the effects' and the expression's)
@@ -2370,7 +2385,7 @@ impl Editing {
         } else {
             let base = Look::of(self.renderer.look().base);
             let lettering = self.renderer.lettering();
-            self.renderer = Renderer::printing(
+            self.renderer = Renderer::for_editor(
                 base,
                 lettering,
                 self.settings.ticks_titles,
@@ -2378,8 +2393,7 @@ impl Editing {
                 self.dpr,
             );
             choose_panel(self.panel());
-            self.strip.set_look(self.renderer.look());
-            self.drawer.set_look(self.renderer.look());
+            self.replace_hardware();
             self.dress_drawers();
         }
         self.strip.set_under_top(self.renderer.top_px());
@@ -2416,7 +2430,7 @@ impl Editing {
         self.keep_settings(Change::Lettering(lettering));
         if self.renderer.lettering() != lettering {
             let look = self.renderer.look().clone();
-            self.renderer = Renderer::printing(
+            self.renderer = Renderer::for_editor(
                 look,
                 lettering,
                 self.settings.ticks_titles,
@@ -2442,7 +2456,7 @@ impl Editing {
             let look = self.renderer.look().clone();
             let lettering = self.renderer.lettering();
             self.renderer =
-                Renderer::printing(look, lettering, print, self.renderer.scale(), self.dpr);
+                Renderer::for_editor(look, lettering, print, self.renderer.scale(), self.dpr);
             self.composed = None;
         }
     }
@@ -2719,12 +2733,19 @@ impl Editing {
         }
     }
 
+    fn piano_velocity(&self, note: u8, y: f64) -> u8 {
+        let base = self.strip.keybed_root(self.playing.root);
+        velocity::key_velocity(base, base + (note - self.playing.root), y)
+    }
+
     fn piano_hit(&self, x: f64, y: f64) -> Option<(keyboard::Target, f64)> {
         if let Some(FaceAction::Piano(key, depth)) = self.face_action(x, y) {
             return Some((key, depth));
         }
         if self.keyboard_shown() {
-            keyboard::hit(self.playing.root, x, y).map(|key| (key, y))
+            self.strip
+                .keyboard_hit(self.playing.root, x, y)
+                .map(|key| (key, y))
         } else {
             None
         }
@@ -2812,7 +2833,12 @@ impl Editing {
     /// down from under the rail, over the lower page.
     fn lower_depth(&self) -> f64 {
         if self.lower.which == Lower::Fx {
-            self.fx_scene.depth()
+            let depth = self.fx_scene.depth();
+            if self.renderer.look().id == ca72_panel::look::REALISTIC {
+                lower_ui::hardware_depth(depth)
+            } else {
+                depth
+            }
         } else {
             self.lower.which.depth()
         }
@@ -3054,7 +3080,7 @@ impl Editing {
         if let Some(FaceAction::Rail(t)) = self.face_action(x, y) {
             return Some(t);
         }
-        match strip::hit(self.rail, x, y) {
+        match self.strip.hit(x, y) {
             Some(StripTarget::Bar(t)) => Some(t),
             _ => None,
         }
@@ -3796,7 +3822,7 @@ impl Editing {
                 Typed::Strip(r) => {
                     !self.in_arp((x, y))
                         && !self.in_mpe((x, y))
-                        && matches!(strip::hit(self.rail, x, y), Some(StripTarget::Switch(t) | StripTarget::Readout(t)) if t == r)
+                        && matches!(self.strip.hit(x, y), Some(StripTarget::Switch(t) | StripTarget::Readout(t)) if t == r)
                 }
                 Typed::Arp(i) => {
                     self.in_arp((x, y)) && arp_ui::hit(x, y) == Some(ArpTarget::Readout(i))
@@ -4078,7 +4104,7 @@ impl Editing {
         if let Some((target, y)) = self.piano_hit(x, y) {
             match target {
                 keyboard::Target::Note(note) => {
-                    let v = velocity::key_velocity(self.playing.root, note, y);
+                    let v = self.piano_velocity(note, y);
                     self.playing.press_at(note, v);
                 }
                 keyboard::Target::Down | keyboard::Target::Up => {
@@ -4134,7 +4160,7 @@ impl Editing {
             self.strip_press(StripTarget::Bar(t));
             return;
         }
-        if let Some(t) = strip::hit(self.rail, x, y) {
+        if let Some(t) = self.strip.hit(x, y) {
             self.strip_press(t);
             return;
         }
@@ -4337,7 +4363,7 @@ impl Editing {
             self.open_tempo_menu((x, y));
             return;
         }
-        if let Some(t) = strip::hit(self.rail, x, y) {
+        if let Some(t) = self.strip.hit(x, y) {
             // A tab's menu (the strip's knobs' are the panel's), above it.
             match t.control() {
                 Some(c) => {
@@ -4429,7 +4455,7 @@ impl Editing {
         if self.playing.dragging() {
             match self.piano_hit(x, y) {
                 Some((keyboard::Target::Note(note), y)) => {
-                    let v = velocity::key_velocity(self.playing.root, note, y);
+                    let v = self.piano_velocity(note, y);
                     self.playing.drag_at(Some(note), v);
                 }
                 _ => self.playing.drag(None),
@@ -4462,7 +4488,7 @@ impl Editing {
             && !self.fx_view.pressing()
             && !self.learning.over_menu(self.renderer.fonts(), (x, y))
         {
-            keyboard::hit(self.playing.root, x, y)
+            self.strip.keyboard_hit(self.playing.root, x, y)
         } else {
             None
         };
@@ -4554,7 +4580,7 @@ impl Editing {
             let on_strip = if over_drawer.is_some() {
                 None
             } else {
-                strip::hit(self.rail, x, y)
+                self.strip.hit(x, y)
             };
             self.browser.bar.hover = match on_strip {
                 Some(StripTarget::Bar(t)) => Some(t),
@@ -4833,7 +4859,7 @@ impl Editing {
                 self.modulating.last = Some(crate::lfo::Source::Lfo(n));
             }
             t
-        } else if strip::hit(self.rail, x, y).is_some() {
+        } else if self.strip.hit(x, y).is_some() {
             return;
         } else {
             self.hit(x, y)
@@ -5659,7 +5685,16 @@ impl Editing {
             if lower && let Some([x0, y0, x1, y1]) = lower_damage {
                 // (Its rows the drawing's; the frame's begin at the panel's top.)
                 let top = lower_ui::top_px(self.renderer.scale()) - self.renderer.top_px();
-                places.push([x0, top + y0, x1, top + y1]);
+                let extra = if which == Lower::Fx
+                    && self.renderer.look().id == ca72_panel::look::REALISTIC
+                {
+                    ((lower_ui::hardware_depth(fx_ui::PIN_DEPTH) - fx_ui::PIN_DEPTH)
+                        * self.renderer.scale())
+                    .ceil() as i32
+                } else {
+                    0
+                };
+                places.push([x0, top + y0, x1, top + y1 + extra]);
             }
             if !self.expanded() {
                 let side = (30.0 * self.renderer.scale()).ceil() as i32;
@@ -5674,6 +5709,7 @@ impl Editing {
         });
         let expanded = self.expanded();
         let lower_top = self.lower_top();
+        let depth = self.lower_depth();
         let scale = self.renderer.scale();
         let page_frame = if expression_shown {
             Some(self.mpe.frame())
@@ -5684,7 +5720,7 @@ impl Editing {
             &mut self.composed,
             &self.renderer,
             self.strip.frame(),
-            lower_top.map(|top| lower_frame(which, top, &self.arp, self.fx.as_ref(), scale)),
+            lower_top.map(|top| lower_frame(which, top, &self.arp, self.fx.as_ref(), scale, depth)),
             (k > 0.0).then(|| (self.drawer.frame(), DRAWER_TOP - (1.0 - k) * DRAWER_H)),
             (
                 page_frame,
@@ -5836,7 +5872,7 @@ fn compose(
                     place[3].min(at + (l.depth * s).round() as i32),
                 ],
             );
-            if lower.as_ref().is_some_and(|l| l.depth == fx_ui::PIN_DEPTH) {
+            if lower.as_ref().is_some_and(|l| l.depth >= fx_ui::PIN_DEPTH) {
                 mods.lay_rings_where(c, [x0, y0, x1, y1], |i| fx_pins::target(i).is_some());
             }
             for &(p, px, py) in &l.under {
@@ -5898,13 +5934,26 @@ fn lower_frame<'a>(
     arp: &'a ArpRenderer,
     fx: Option<&'a FxRenderer>,
     scale: f64,
+    depth: f64,
 ) -> LowerFrame<'a> {
     match (which, fx) {
         (Lower::Fx, Some(fx)) => LowerFrame {
             frame: fx.frame(),
-            depth: fx.depth(),
+            depth,
             top,
-            under: fx.under(),
+            under: fx
+                .under()
+                .into_iter()
+                .map(|(image, x, y)| {
+                    // Follow the metal edge with its shadow. The list is
+                    // anchored to the slot that opened it.
+                    if x == 0 && y == (fx.depth() * scale).round() as i32 {
+                        (image, x, (depth * scale).round() as i32)
+                    } else {
+                        (image, x, y)
+                    }
+                })
+                .collect(),
         },
         _ => LowerFrame {
             frame: arp.frame(),
@@ -11570,6 +11619,7 @@ mod tests {
                 &e.arp,
                 e.fx.as_ref(),
                 e.renderer.scale(),
+                e.lower_depth(),
             )
         })
     }
@@ -12275,6 +12325,150 @@ mod tests {
         open(&mut e);
         menu_item(&mut e, "FROM 0");
         assert_eq!(params.timbre_rest(), TimbreRest::Zero);
+    }
+
+    #[test]
+    fn realistic_uses_the_cycles_rail_only_for_the_builtin_look() {
+        for (mut e, _, _) in [editing(), editing_standalone()] {
+            let x = strip::centre(e.rail, StripTarget::Bar(BarTarget::Global)).0;
+            let y = strip::RAIL_Y;
+            // Both hit maps allow six units beyond the cap.
+            let edge = y + (strip::CYCLES_KEY_H + strip::KEY_H) / 4.0 + 6.0;
+            for skin in [Skin::Worn, Skin::Drawn, Skin::Worn] {
+                e.set_look(skin);
+                e.fit(1.0, 1920, 1920);
+                assert_eq!(e.strip.hit(x, y), Some(StripTarget::Bar(BarTarget::Global)));
+                assert_eq!(e.strip.hit(x, edge).is_none(), skin == Skin::Worn);
+            }
+        }
+    }
+
+    #[test]
+    #[ignore = "measures the live editor's 1920px CPU frame time in release mode"]
+    fn realistic_frame_times() {
+        let (mut e, _) = editing_effects();
+        e.set_look(Skin::Worn);
+        e.fit(1.0, 1920, 1920);
+        let params = Arc::clone(&e.params);
+        let hostless = nih_plug::context::process::TestProcessContext::<crate::Ca72>::new(
+            Arc::clone(&params) as Arc<dyn Params>,
+            48_000.0,
+            ProcessMode::Realtime,
+        );
+        let measure = |e: &mut Editing, page: &str| {
+            let mut times = Vec::new();
+            assert_eq!(window_frame(e).width(), 1920);
+            for n in 0..200 {
+                hostless.automate(params.cutoff.as_ptr(), (n % 100) as f32 / 100.);
+                hostless.automate(params.emphasis.as_ptr(), ((n * 3) % 100) as f32 / 100.);
+                let start = Instant::now();
+                assert!(e.draw(), "automation must repaint the editor");
+                if n >= 20 {
+                    times.push(start.elapsed().as_secs_f64() * 1000.);
+                }
+            }
+            times.sort_by(f64::total_cmp);
+            let mean = times.iter().sum::<f64>() / times.len() as f64;
+            let p95 = times[times.len() * 95 / 100 - 1];
+            eprintln!(
+                "{page} n={} mean={mean:.3}ms p95={p95:.3}ms max={:.3}ms",
+                times.len(),
+                times[times.len() - 1]
+            );
+            assert!(p95 < 1000. / 60.);
+        };
+        e.draw();
+        for (key, name) in [
+            (BarTarget::Global, "global"),
+            (BarTarget::Keyboard, "keys"),
+            (BarTarget::Lfo, "lfo"),
+            (BarTarget::Mpe, "exp"),
+            (BarTarget::Global, ""),
+            (BarTarget::Macro, "macros"),
+        ] {
+            e.strip_press(StripTarget::Bar(key));
+            if !name.is_empty() {
+                measure(&mut e, name);
+            }
+        }
+        e.strip_press(StripTarget::Bar(BarTarget::Macro));
+        for (key, name) in [(BarTarget::Arp, "arp"), (BarTarget::Fx, "fx")] {
+            lower_open(&mut e, Rail::Effects, key);
+            measure(&mut e, name);
+        }
+        e.strip_press(StripTarget::Bar(BarTarget::Fx));
+        e.lower.slide = Some((Instant::now() - crate::presets::SLIDE * 2, false));
+        e.draw();
+        e.strip_press(StripTarget::Bar(BarTarget::Settings));
+        measure(&mut e, "settings");
+        e.learning.close_menu();
+        e.strip_press(StripTarget::Bar(BarTarget::Name));
+        e.browser
+            .slide_began(Instant::now() - crate::presets::SLIDE * 2);
+        measure(&mut e, "presets");
+        e.strip_press(StripTarget::Bar(BarTarget::Name));
+        e.browser
+            .slide_began(Instant::now() - crate::presets::SLIDE * 2);
+        e.draw();
+        e.toggle_panel();
+        assert!(!e.expanded());
+        measure(&mut e, "collapsed");
+    }
+
+    #[test]
+    #[ignore = "writes the full editor review frames"]
+    fn realistic_review_frames() {
+        let dir = std::path::PathBuf::from(std::env::var_os("CA72_REVIEW").expect("output path"));
+        std::fs::create_dir_all(&dir).unwrap();
+        let save = |e: &mut Editing, name: &str| {
+            go(e, Point { x: 0.0, y: 0.0 });
+            e.draw();
+            let frame = window_frame(e);
+            assert_eq!(frame.width(), 3840);
+            frame.save_png(dir.join(format!("{name}.png"))).unwrap();
+        };
+        let (mut e, _) = editing_effects();
+        e.set_look(Skin::Worn);
+        e.fit(2.0, 1920, 3840);
+        e.draw();
+        for (key, name) in [
+            (BarTarget::Global, "global"),
+            (BarTarget::Keyboard, "keys"),
+            (BarTarget::Lfo, "lfo"),
+            (BarTarget::Mpe, "exp"),
+            (BarTarget::Global, ""),
+            (BarTarget::Macro, "macros"),
+        ] {
+            e.strip_press(StripTarget::Bar(key));
+            if !name.is_empty() {
+                save(&mut e, name);
+            }
+        }
+        e.strip_press(StripTarget::Bar(BarTarget::Macro));
+        for (key, name) in [(BarTarget::Arp, "arp"), (BarTarget::Fx, "fx")] {
+            lower_open(&mut e, Rail::Effects, key);
+            save(&mut e, name);
+        }
+        let (mut e, _, _) = editing();
+        e.set_look(Skin::Worn);
+        e.fit(2.0, 1920, 3840);
+        e.draw();
+        e.strip_press(StripTarget::Bar(BarTarget::Global));
+        save(&mut e, "plugin");
+        e.strip_press(StripTarget::Bar(BarTarget::Settings));
+        save(&mut e, "settings");
+        e.learning.close_menu();
+        e.strip_press(StripTarget::Bar(BarTarget::Name));
+        e.browser
+            .slide_began(Instant::now() - crate::presets::SLIDE * 2);
+        save(&mut e, "presets");
+        e.strip_press(StripTarget::Bar(BarTarget::Name));
+        e.browser
+            .slide_began(Instant::now() - crate::presets::SLIDE * 2);
+        e.draw();
+        e.toggle_panel();
+        assert!(!e.expanded());
+        save(&mut e, "collapsed");
     }
 
     /// The standalone's editor with a chain for its effects' drawer (`fx_view::fake`): two

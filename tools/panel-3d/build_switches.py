@@ -106,7 +106,7 @@ def rocker_paddle_profile(length, height):
     # around that pivot, so the raised end can expose its full flank.
     radius = length / 2 - 0.00020
     nose_angle = math.radians(24)
-    corner = 0.00027
+    corner = 0.00050
     nose_x = radius * math.cos(nose_angle)
     nose_z = radius * math.sin(nose_angle)
     deck = height * 0.235
@@ -118,7 +118,7 @@ def rocker_paddle_profile(length, height):
     wing_start, wing_end = samples[-1][0], nose_x - 2 * corner
     for fraction in (0.25, 0.5, 0.75, 1.0):
         x = wing_start + (wing_end - wing_start) * fraction
-        crown = 0.00012 * math.sin(math.pi * fraction)
+        crown = 0.00028 * math.sin(math.pi * fraction)
         samples.append((x, deck + slope * x + crown))
     samples.extend((
         (nose_x - 0.66 * corner, nose_z - 0.60 * corner * slope),
@@ -142,11 +142,11 @@ def build_rocker_actuator(dim, material, *, vertical):
     across = (-1, -0.987, -0.973, -0.952, -0.928, 0, 0.928, 0.952, 0.973, 0.987, 1)
 
     def point(x, z, v):
-        edge = max(0.0, (abs(v) - 0.95) / 0.05)
+        edge = max(0.0, (abs(v) - 0.915) / 0.085)
         end = min(1.0, abs(x) / (length / 2)) ** 10
-        long = x * (1.0 - edge ** 1.7 * end * 0.009)
+        long = x * (1.0 - edge ** 1.7 * end * 0.023)
         wide = v * (half_width - 0.000085 * end - 0.00012 * max(0.0, -z) / 0.002)
-        high = z - 0.00022 * edge ** 1.7
+        high = z - 0.00038 * edge ** 1.7 + 0.00011 * v * v
         return (-wide, long, high) if vertical else (long, wide, high)
 
     # Loft the closed paddle section over its width, then close the sidewalls.

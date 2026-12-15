@@ -56,20 +56,34 @@ pub(super) fn lettered() -> usvg::Options<'static> {
     }
 }
 
+/// Finish the deep FX drawer between rows. The standard foot crosses
+/// the skirts and lower ticks of the GLOBAL dials behind the drawer.
+pub const fn hardware_depth(depth: f64) -> f64 {
+    if depth == super::fx::PIN_DEPTH {
+        super::ROWS[1] - TOP + 98.
+    } else {
+        depth
+    }
+}
+
 /// The plate `depth` deep at `s`: the face, and its edges (the rail's shadow across its top, its
 /// left edge lit, its foot in shade).
 pub(super) fn plate(s: f64, skin: Skin, depth: f64, options: &usvg::Options<'_>) -> Pixmap {
+    let depth = if skin == Skin::Worn {
+        hardware_depth(depth)
+    } else {
+        depth
+    };
     let (w, h) = size_at(s, depth);
     let mut plate = Pixmap::new(w, h).expect("a frame of at least a pixel");
     let (x0, x1) = ((LEFT * s).round(), (RIGHT * s).round());
-    // The face: the worn skin's picture, 640 units across, mirrored tile to tile, from another
-    // place than the strip's under it; the drawn skin's black.
+    // Match the cabinet finish without baking any labels or controls into the drawer.
     if skin == Skin::Worn {
-        let face = crate::skin::face_picture();
+        let face = crate::panel3d::realistic::satin();
         let k = (640.0 * s) as f32 / face.width() as f32;
         crate::render::fill(
             &mut plate,
-            &face,
+            face,
             (x0, 0.0, x1 - x0, f64::from(h)),
             None,
             Transform::from_scale(k, k).post_translate((520.0 * s) as f32, (-90.0 * s) as f32),

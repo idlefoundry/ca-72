@@ -7,7 +7,7 @@ import bpy
 
 # Linear RGB, roughness, metallic, and dielectric specular IOR level.
 SURFACES = {
-    "Faceplate_PBR": ((0.0065, 0.0065, 0.007), 0.60, 0.0, 0.38),
+    "Faceplate_PBR": ((0.0065, 0.0065, 0.007), 0.55, 0.19, 0.34),
     "Walnut_Horiz": ((0.10, 0.062, 0.039), 0.54, 0.0, 0.23),
     "Walnut_Vert": ((0.10, 0.062, 0.039), 0.54, 0.0, 0.23),
     "Aluminum_Trim": ((0.23, 0.225, 0.212), 0.37, 0.88, 0.50),
@@ -42,9 +42,9 @@ GLASS = {
 }
 
 TEXTURED = {
-    "Faceplate_PBR": ("panel", 0.000157, 0.76, 1.0),
-    "Walnut_Horiz": ("walnut", 0.000075, 0.58, 0.245),
-    "Walnut_Vert": ("walnut", 0.000075, 0.58, 0.245),
+    "Faceplate_PBR": ("panel", 0.000093, 0.52, 1.0),
+    "Walnut_Horiz": ("walnut", 0.000085, 0.65, 0.285),
+    "Walnut_Vert": ("walnut", 0.000085, 0.65, 0.285),
     "Plate_Face": ("plate", 0.000012, 0.30, 1.0),
 }
 

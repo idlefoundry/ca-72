@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export CA-72's native 4K (3840x1135) 0-degree flat-orthographic Blender Cycles sprite pack.
 
-Uses Cycles with OptiX, falling back to CUDA and then CPU,
+Uses Cycles with OptiX, CUDA or Metal, falling back to CPU,
 AgX / AgX - Medium High Contrast, exposure = -0.30, and an identical high broad KeySoftbox
 studio rig across `face-3d.png` and every moving sprite atlas.
 
@@ -440,19 +440,19 @@ class PackExporter:
         # 3. Classic Minimoog colored rockers (native horizontal & vertical orientations!)
         # Calibrated against the cerulean and orange rockers in the 1974 close-ups.
         sprites["rocker_horiz_blue"] = self.render_rocker_atlas(
-            "rocker_horiz", "#3a7eb5", "right", 208, 128, (96, 56), (112 * u, 54 * u), "rocker-horiz-blue-atlas.png"
+            "rocker_horiz", "#236fae", "right", 208, 128, (96, 56), (112 * u, 54 * u), "rocker-horiz-blue-atlas.png"
         )
         sprites["rocker_horiz_red"] = self.render_rocker_atlas(
-            "rocker_horiz", "#f05d0c", "right", 208, 128, (96, 56), (112 * u, 54 * u), "rocker-horiz-red-atlas.png"
+            "rocker_horiz", "#e05314", "right", 208, 128, (96, 56), (112 * u, 54 * u), "rocker-horiz-red-atlas.png"
         )
         sprites["rocker_horiz_ivory"] = self.render_rocker_atlas(
-            "rocker_horiz", "#dcd3ba", "right", 208, 128, (96, 56), (112 * u, 54 * u), "rocker-horiz-ivory-atlas.png"
+            "rocker_horiz", "#eee4cb", "right", 208, 128, (96, 56), (112 * u, 54 * u), "rocker-horiz-ivory-atlas.png"
         )
         sprites["rocker_vert_red"] = self.render_rocker_atlas(
-            "rocker_vert", "#f05d0c", "top", 136, 208, (60, 96), (56 * u, 116 * u), "rocker-vert-red-atlas.png"
+            "rocker_vert", "#c83319", "top", 136, 208, (60, 96), (56 * u, 116 * u), "rocker-vert-red-atlas.png"
         )
         sprites["rocker_vert_blue"] = self.render_rocker_atlas(
-            "rocker_vert", "#3a7eb5", "bottom", 136, 208, (60, 96), (56 * u, 116 * u), "rocker-vert-blue-atlas.png"
+            "rocker_vert", "#236fae", "bottom", 136, 208, (60, 96), (56 * u, 116 * u), "rocker-vert-blue-atlas.png"
         )
         sprites["rocker_power"] = self.render_rocker_atlas(
             "rocker_power", None, "top", 120, 216, (52, 100), (48 * u, 124 * u), "rocker-power-atlas.png"

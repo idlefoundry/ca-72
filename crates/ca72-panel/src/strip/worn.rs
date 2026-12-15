@@ -230,6 +230,8 @@ pub struct StripRenderer {
     lighting: Lighting,
     /// A Cycles cap for the live lit state, with the unlit hardware already in the base.
     cycles_tab: Option<Pixmap>,
+    live_cycles: bool,
+    keybed: Option<crate::panel3d::realistic::Keybed>,
     rail_key_h: f64,
     glass: Pixmap,
     button: Pixmap,
@@ -301,6 +303,8 @@ impl StripRenderer {
                 AMBER,
             )),
             cycles_tab: None,
+            live_cycles: false,
+            keybed: None,
             rail_key_h: KEY_HEIGHT,
             glass: png(GLASS),
             button,
@@ -331,9 +335,71 @@ impl StripRenderer {
         strip
     }
 
+    /// Built-in plates are separate from preview renders, which supply
+    /// their own unlit rail and keyboard underneath the strip.
+    pub fn for_look(scale: f64, look: &crate::look::Look) -> Self {
+        let mut strip = if look.id == crate::look::REALISTIC {
+            let lit = Pixmap::decode_png(include_bytes!("../../assets/cycles3d/live/tab-lit.png"))
+                .expect("lit tab");
+            let mut strip = Self::with_cycles_hardware(scale, lit, super::CYCLES_KEY_H);
+            strip.live_cycles = true;
+            strip
+        } else {
+            Self::new(scale)
+        };
+        strip.set_look(look);
+        strip
+    }
+
     /// Resolve a pointer with the same dimensions used to draw the rail's illumination.
     pub fn hit(&self, x: f64, y: f64) -> Option<StripTarget> {
         super::hit_with_key_height(self.rail, x, y, self.rail_key_h)
+    }
+
+    /// At the MIDI limits the first note clamps to C. The physical keybed
+    /// still starts on F, so use its untransposed geometry for every finger.
+    pub fn keybed_root(&self, root: u8) -> u8 {
+        if self.live_cycles {
+            crate::keyboard::Scene::default().root
+        } else {
+            root
+        }
+    }
+
+    pub fn keyboard_hit(&self, root: u8, x: f64, y: f64) -> Option<crate::keyboard::Target> {
+        use crate::keyboard::{Target, hit};
+        let base = self.keybed_root(root);
+        match hit(base, x, y)? {
+            Target::Note(n) => Some(Target::Note(root + (n - base))),
+            other => Some(other),
+        }
+    }
+
+    fn key_damage(
+        &self,
+        was: Option<&crate::keyboard::Scene>,
+        now: Option<&crate::keyboard::Scene>,
+    ) -> Vec<[f64; 4]> {
+        use crate::keyboard::{Scene, damage};
+        if self.live_cycles
+            && let (Some(a), Some(b)) = (was, now)
+            && a.root == b.root
+        {
+            // Move only the held bits into physical key order for the damage
+            // calculation. The live screen and MIDI data retain the real root.
+            let physical = |s: &Scene| {
+                let root = self.keybed_root(s.root);
+                let bits = u128::from(s.held[0]) | (u128::from(s.held[1]) << 64);
+                let shifted = (bits >> s.root) << root;
+                Scene {
+                    root,
+                    held: [shifted as u64, (shifted >> 64) as u64],
+                    ..s.clone()
+                }
+            };
+            return damage(Some(&physical(a)), Some(&physical(b)));
+        }
+        damage(was, now)
     }
 
     /// Drawn in `look`'s pictures, colours and typeface for the strip, where it has them
@@ -422,6 +488,7 @@ impl StripRenderer {
         if scale != self.scale {
             self.scale = scale;
             self.keyboard.rescale(scale);
+            self.keybed = None;
             if let Some(f) = blank(scale) {
                 self.frame = f;
             }
@@ -681,8 +748,10 @@ impl StripRenderer {
     /// Where `now` shows something `was` did not (the drops apart: they move by themselves).
     fn changes(&self, was: &StripScene, now: &StripScene) -> Vec<[i32; 4]> {
         let mut out = Vec::new();
-        for r in crate::keyboard::damage(was.keyboard.as_ref(), now.keyboard.as_ref()) {
-            out.push(self.pixels((r[0], r[1], r[2], r[3])));
+        for r in self.key_damage(was.keyboard.as_ref(), now.keyboard.as_ref()) {
+            // Pressed keys also move their shadows on the neighboring keys.
+            let pad = if self.live_cycles { 13. } else { 0. };
+            out.push(self.pixels((r[0] - pad, r[1] - pad * 0.75, r[2] + pad, r[3] + pad)));
         }
         if now.extension() {
             for (b, x, y) in [
@@ -731,6 +800,9 @@ impl StripRenderer {
             parts.push(self.window());
         } else {
             parts.clear();
+        }
+        if self.live_cycles && scene.keyboard.is_some() {
+            parts.push(self.octave_part());
         }
         parts.push(self.name_part());
         parts.push(self.signs_part(scene));
@@ -816,7 +888,14 @@ impl StripRenderer {
         // The preset's name, its star and arrow (dots); MIDI Learn's ring round the control it
         // waits for; the favourite's key; the pointer's part.
         if meets(self.name_part(), r) {
-            name(&mut self.frame, s, self.rail, &scene.bar, &self.lamp);
+            name(
+                &mut self.frame,
+                s,
+                self.rail,
+                &scene.bar,
+                &self.lamp,
+                self.live_cycles,
+            );
         }
         if meets(self.signs_part(scene), r) {
             let mut o = Svg::default();
@@ -824,7 +903,7 @@ impl StripRenderer {
                 ring(&mut o, c);
             }
             star_key(&mut o, self.rail, scene.bar.favorite, &self.key_print);
-            hovered(&mut o, self.rail, scene.hover);
+            hovered(&mut o, self.rail, self.rail_key_h, scene.hover);
             svg_over(&self.options, &mut self.frame, s, &o.0);
         }
         // The print over the caps.
@@ -871,8 +950,71 @@ impl StripRenderer {
             svg_over(&self.options, &mut self.frame, s, &o.0);
         }
         if let Some(keyboard) = &scene.keyboard {
-            self.keyboard.over(&mut self.frame, keyboard, r);
+            if self.live_cycles {
+                self.keybed
+                    .get_or_insert_with(|| crate::panel3d::realistic::Keybed::new(s))
+                    .over(&mut self.frame, keyboard, r);
+                if meets(r, self.octave_part()) {
+                    self.octave(keyboard);
+                }
+            } else {
+                self.keyboard.over(&mut self.frame, keyboard, r);
+            }
         }
+    }
+
+    fn octave_part(&self) -> [i32; 4] {
+        let [left, top, right, _] = crate::keyboard::AREA;
+        self.pixels((
+            left,
+            top,
+            right,
+            crate::keyboard::HEADER + crate::keyboard::BUTTON_H / 2. + 3.,
+        ))
+    }
+
+    fn octave(&mut self, scene: &crate::keyboard::Scene) {
+        use crate::keyboard::{BUTTON_H, HEADER, OCTAVE_BUTTONS, RANGE_WINDOW, label};
+        let (x, y, w, h) = RANGE_WINDOW;
+        let text = format!(
+            "{} - {}",
+            label(scene.root),
+            label(scene.root.saturating_add(43).min(127))
+        );
+        screen_text(
+            &mut self.frame,
+            self.scale,
+            (x, y - PANEL_H, w, h),
+            &text,
+            &self.lamp,
+        );
+        let mut ink = Svg::default();
+        for (x, w, label, target) in OCTAVE_BUTTONS {
+            if scene.hover == Some(target) {
+                put!(
+                    ink,
+                    "<rect x='{}' y='{}' width='{w}' height='{BUTTON_H}' fill='none' stroke='#dad1bc' stroke-width='3'/>",
+                    N(x - w / 2.),
+                    N(HEADER - PANEL_H - BUTTON_H / 2.)
+                );
+            }
+            put!(
+                ink,
+                "<text x='{}' y='{}' font-size='22' font-weight='700' text-anchor='middle' dominant-baseline='central' fill='#eee8da'>{label}</text>",
+                N(x),
+                N(HEADER - PANEL_H)
+            );
+        }
+        if scene.standalone && scene.typing {
+            put!(
+                ink,
+                "<text x='{}' y='{}' font-size='18' text-anchor='middle' dominant-baseline='central' fill='#eee8da'>A = {} · Z / X OCTAVE</text>",
+                N(super::CI),
+                N(HEADER - PANEL_H),
+                label(scene.typing_root)
+            );
+        }
+        svg_over(&self.options, &mut self.frame, self.scale, &ink.0);
     }
 
     /// What never changes at this scale: the unlit tabs, the keys' caps, the glass of the
@@ -885,7 +1027,9 @@ impl StripRenderer {
         };
         let at = |(x, y): (f64, f64)| (x, y - PANEL_H);
         let (x, y, w, h) = self.rail.name();
-        if self.cycles_tab.is_none() {
+        if self.live_cycles {
+            crate::panel3d::realistic::rail(&mut still, self.rail, s);
+        } else if self.cycles_tab.is_none() {
             // The tabs, unlit, and the charcoal keys.
             for b in Bank::ALL {
                 for i in 0..b.words().len() {
@@ -1230,13 +1374,13 @@ fn star_key(o: &mut Svg, rail: Rail, favorite: bool, print: &str) {
 }
 
 /// The pointer's part, lightened a little.
-fn hovered(o: &mut Svg, rail: Rail, t: Option<StripTarget>) {
+fn hovered(o: &mut Svg, rail: Rail, height: f64, t: Option<StripTarget>) {
     let rect = match t {
         Some(StripTarget::Bar(b)) if b != BarTarget::Name => rail
             .keys()
             .iter()
             .find(|k| k.2 == b)
-            .map(|&(x, w, _)| (x - w / 2.0, super::RAIL_Y - KEY_HEIGHT / 2.0, w, KEY_HEIGHT)),
+            .map(|&(x, w, _)| (x - w / 2.0, super::RAIL_Y - height / 2.0, w, height)),
         Some(StripTarget::Tab(b, i)) => {
             let (x, y) = b.tab(i);
             Some((x - TAB.0 / 2.0, y - TAB.1 / 2.0, TAB.0, TAB.1))
@@ -1476,23 +1620,23 @@ fn name_places(rail: Rail) -> (f64, usize, f64, f64) {
 }
 
 /// How bright the name's display is: dimmer where the preset is not in the library.
-fn name_level(b: &BarScene) -> f64 {
+fn name_level(b: &BarScene, cycles: bool) -> f64 {
     if b.name.is_empty() || !b.found {
-        0.55
+        if cycles { 0.84 } else { 0.55 }
     } else {
         1.0
     }
 }
 
 /// The preset's name in dots ([`font::glyph`]), lit over the unlit dots (the still's).
-fn name(frame: &mut Pixmap, scale: f64, rail: Rail, b: &BarScene, lamp: &Lamp) {
+fn name(frame: &mut Pixmap, scale: f64, rail: Rail, b: &BarScene, lamp: &Lamp, cycles: bool) {
     let (_, places, ..) = name_places(rail);
     let places = if b.preset_fx {
         places.saturating_sub(3)
     } else {
         places
     };
-    let level = name_level(b);
+    let level = name_level(b, cycles);
     let text: String = if b.name.is_empty() {
         "NO PRESET".to_owned()
     } else if b.changed {
@@ -2324,14 +2468,70 @@ mod tests {
     }
 
     #[test]
+    fn realistic_key_travel_and_typing_octave_are_live() {
+        let scale = 0.5;
+        let (w, h) = crate::render::size_at(scale);
+        let under = Pixmap::new(w, h).unwrap();
+        let mut parts = StripRenderer::for_look(scale, &crate::look::Look::realistic());
+        let mut sc = scene(0);
+        sc.bar.keyboard = true;
+        sc.keyboard = Some(crate::keyboard::Scene {
+            standalone: true,
+            ..Default::default()
+        });
+        let now = Instant::now();
+        parts.render_at(&sc, &under, None, now);
+        let physical = crate::keyboard::Scene::default().root;
+        for root in [0, 41, 84] {
+            sc.keyboard.as_mut().unwrap().root = root;
+            parts.render_at(&sc, &under, None, now);
+            let rest = parts.frame().clone();
+            for offset in 0..crate::keyboard::KEYS {
+                let note = usize::from(root) + offset;
+                let [x0, _, x1, y1] =
+                    crate::keyboard::rect(physical, physical + offset as u8).unwrap();
+                assert_eq!(
+                    parts.keyboard_hit(root, (x0 + x1) / 2., y1 - 20.),
+                    Some(crate::keyboard::Target::Note(note as u8))
+                );
+                sc.keyboard.as_mut().unwrap().held[note / 64] = 1 << (note % 64);
+                assert!(parts.render_at(&sc, &under, None, now));
+                assert!(parts.frame().data() != rest.data(), "press {note}");
+                sc.keyboard.as_mut().unwrap().held = [0, 0];
+                assert!(parts.render_at(&sc, &under, None, now));
+                assert!(parts.frame().data() == rest.data(), "release {note}");
+            }
+        }
+        let rest = parts.frame().clone();
+        sc.keyboard.as_mut().unwrap().typing = true;
+        parts.render_at(&sc, &under, None, now);
+        let typing = parts.frame().clone();
+        assert!(typing.data() != rest.data(), "typing hint");
+        sc.keyboard.as_mut().unwrap().typing_root += 12;
+        parts.render_at(&sc, &under, None, now);
+        assert!(parts.frame().data() != typing.data(), "typing octave");
+    }
+
+    #[test]
     fn keyboard_damage_matches_whole_frames_and_stays_in_its_space() {
         for scale in [0.44, 0.87] {
-            for skin in [crate::Skin::Drawn, crate::Skin::Worn] {
+            for (skin, live) in [
+                (crate::Skin::Drawn, false),
+                (crate::Skin::Worn, false),
+                (crate::Skin::Worn, true),
+            ] {
                 let (w, h) = crate::render::size_at(scale);
                 let mut under = Pixmap::new(w, h).expect("frame");
                 under.fill(Color::from_rgba8(40, 36, 30, 255));
-                let mut parts = StripRenderer::new(scale);
-                let mut whole = StripRenderer::new(scale);
+                let renderer = || {
+                    if live {
+                        StripRenderer::for_look(scale, &crate::look::Look::realistic())
+                    } else {
+                        StripRenderer::new(scale)
+                    }
+                };
+                let mut parts = renderer();
+                let mut whole = renderer();
                 whole.whole = true;
                 let mut sc = scene(0);
                 sc.keyboard = Some(crate::keyboard::Scene {
@@ -2375,6 +2575,7 @@ mod tests {
                     // Compare with a fresh keyboard, rather than two caches with the same
                     // repaint history, including black-key presses and releases.
                     whole.keyboard = crate::keyboard::Renderer::new(scale);
+                    whole.keybed = None;
                     whole.render_at(&sc, &under, None, now);
                     if parts.frame().data() != whole.frame().data() {
                         let w = parts.frame().width() as usize;
