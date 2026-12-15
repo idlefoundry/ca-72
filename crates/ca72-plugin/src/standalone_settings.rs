@@ -181,7 +181,7 @@ pub struct Dialog {
 }
 
 impl Dialog {
-    fn new(app: Arc<AppHandle>) -> Self {
+    pub(crate) fn new(app: Arc<AppHandle>) -> Self {
         let snapshot = app.snapshot();
         Self {
             draft: snapshot.config.clone(),
@@ -819,8 +819,16 @@ impl Dialog {
     }
 
     pub fn draw(&self, onto: &mut Pixmap, scale: f64) {
+        self.draw_in(onto, scale, None);
+    }
+
+    pub fn draw_in(&self, onto: &mut Pixmap, scale: f64, finish: Option<ca72_panel::Finish>) {
         let fonts = Fonts::new();
-        let svg = self.svg();
+        let svg = if let Some(f) = finish {
+            f.ink(self.svg_at(f64::from(onto.height()) / scale))
+        } else {
+            self.svg()
+        };
         let options = resvg::usvg::Options {
             fontdb: fonts.database(),
             ..Default::default()
@@ -837,12 +845,15 @@ impl Dialog {
 
     /// Kept public for static visual proof without opening any device/window.
     pub fn svg(&self) -> String {
+        self.svg_at(art::H)
+    }
+
+    fn svg_at(&self, height: f64) -> String {
         let mut svg = format!(
-            r##"<svg xmlns="http://www.w3.org/2000/svg" width="{}" height="{}" viewBox="0 0 {} {}"><rect width="100%" height="100%" fill="#08090b" opacity=".72"/><rect x="{X}" y="{Y}" width="{WIDTH}" height="{HEIGHT}" rx="20" fill="#1f2228" stroke="#4a4640" stroke-width="4"/><g font-family="Jost" fill="#ebe6d8">"##,
+            r##"<svg xmlns="http://www.w3.org/2000/svg" width="{}" height="{height}" viewBox="0 0 {} {height}"><rect width="100%" height="100%" fill="#08090b" opacity=".72"/><g transform="translate(0 {})"><rect x="{X}" y="{Y}" width="{WIDTH}" height="{HEIGHT}" rx="20" fill="#1f2228" stroke="#4a4640" stroke-width="4"/><g font-family="Jost" fill="#ebe6d8">"##,
             art::W,
-            art::H,
             art::W,
-            art::H
+            (height - art::H) / 2.
         );
         text(
             &mut svg,
@@ -1133,7 +1144,7 @@ impl Dialog {
             };
             text(&mut svg, left + 30.0, footer_y, 27.0, footer, "#a6a5a1");
         }
-        svg.push_str("</g></svg>");
+        svg.push_str("</g></g></svg>");
         svg
     }
 }

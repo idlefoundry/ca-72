@@ -346,6 +346,7 @@ type Key = Vec<u64>;
 pub struct LfoRenderer {
     scale: f64,
     skin: Skin,
+    finish: Option<crate::Finish>,
     lettering: Lettering,
     warming: Option<JoinHandle<Still>>,
     still: Option<Arc<Still>>,
@@ -382,6 +383,7 @@ impl LfoRenderer {
         let mut r = LfoRenderer {
             scale,
             skin,
+            finish: None,
             lettering,
             warming: None,
             still: None,
@@ -400,7 +402,7 @@ impl LfoRenderer {
     }
 
     fn look(&self) -> Look {
-        (self.scale.to_bits(), self.skin, self.lettering)
+        (self.scale.to_bits(), self.skin, self.lettering, self.finish)
     }
 
     fn warm(&mut self) {
@@ -421,8 +423,12 @@ impl LfoRenderer {
 
     /// Drawn again in `skin` and `lettering`.
     pub fn set_look(&mut self, skin: Skin, lettering: Lettering) {
-        if (skin, lettering) != (self.skin, self.lettering) {
-            (self.skin, self.lettering) = (skin, lettering);
+        self.set_finish(skin, lettering, None);
+    }
+
+    pub fn set_finish(&mut self, skin: Skin, lettering: Lettering, finish: Option<crate::Finish>) {
+        if (skin, lettering, finish) != (self.skin, self.lettering, self.finish) {
+            (self.skin, self.lettering, self.finish) = (skin, lettering, finish);
             self.forget();
         }
     }
@@ -749,9 +755,10 @@ impl LfoRenderer {
             return Vec::new();
         };
         let lamp = if col.in_use {
-            Lamp::ORANGE
+            crate::finish::lamp(self.finish)
         } else {
-            Lamp::of((120, 70, 30))
+            self.finish
+                .map_or_else(|| Lamp::of((120, 70, 30)), crate::Finish::dim)
         };
         screen_text(
             &mut p,
@@ -822,6 +829,9 @@ impl LfoRenderer {
             let i = lfo_index(n, k);
             let c = CONTROLS[i];
             match k {
+                0 if col.continuous && panel.look().finish().is_some() => {
+                    panel.paint_dial(&c, art::shape_angle(col.shape_at))
+                }
                 0 if col.continuous => panel.paint_layer(&art::selector_turned(
                     &c,
                     art::shape_angle(col.shape_at),
@@ -850,6 +860,7 @@ impl LfoRenderer {
                         worn,
                     );
                     // (MONO's word is a letter longer than MOD's.)
+                    layer.body = crate::finish::ink(self.finish, layer.body);
                     layer.bounds[2] += 20.0;
                     panel.paint_layer(&layer)
                 }
@@ -1253,7 +1264,7 @@ fn glass_over(s: f64, size: (u32, u32), (gw, gh): (f64, f64)) -> Pixmap {
 }
 
 /// What never changes for `look`.
-fn make_still((scale, skin, lettering): Look) -> Still {
+fn make_still((scale, skin, lettering, finish): Look) -> Still {
     let s = f64::from_bits(scale);
     let options = lower::lettered();
     let fonts = Fonts::new();
@@ -1261,8 +1272,13 @@ fn make_still((scale, skin, lettering): Look) -> Still {
     let times = layout.times();
     let top = top_px(s);
     let oy = f64::from(top) / s;
-    let mut plate = lower::plate(s, skin, DEPTH, &options);
-    svg_over(&options, &mut plate, s, &surfaces(oy, skin));
+    let mut plate = lower::plate(s, skin, finish, DEPTH, &options);
+    svg_over(
+        &options,
+        &mut plate,
+        s,
+        &crate::finish::ink(finish, surfaces(oy, skin)),
+    );
     let under = plate.clone();
     let mean = crate::render::face_mean(&under);
     lower::print(
@@ -1270,7 +1286,7 @@ fn make_still((scale, skin, lettering): Look) -> Still {
         s,
         skin,
         &options,
-        &print_svg(oy, lettering, &layout, times),
+        &crate::finish::ink(finish, print_svg(oy, lettering, &layout, times)),
     );
     let glass_picture = Pixmap::decode_png(crate::skin::GLASS).expect("a built-in picture decodes");
     for n in 0..4 {
@@ -1322,14 +1338,14 @@ fn make_still((scale, skin, lettering): Look) -> Still {
                 plate: &plate,
             },
             r,
-            &plain,
-            &printed,
+            &crate::finish::ink(finish, plain),
+            &crate::finish::ink(finish, printed),
         )
     };
     let timed = (0..4).map(|n| part(n, true)).collect();
     let arcs = (0..4).map(|n| part(n, false)).collect();
     Still {
-        look: (scale, skin, lettering),
+        look: (scale, skin, lettering, finish),
         plate,
         timed,
         arcs,
@@ -1739,14 +1755,20 @@ mod tests {
     #[test]
     fn a_timed_rates_part_is_its_whole_print() {
         let (s, skin, lettering) = (0.44_f64, Skin::Worn, Lettering::Standard);
-        let still = make_still((s.to_bits(), skin, lettering));
+        let finish = None;
+        let still = make_still((s.to_bits(), skin, lettering, None));
         let p = still.timed[1].as_ref().expect("a part");
         // The page printed with column 1's RATE timed, whole.
         let options = lower::lettered();
         let layout = Layout::measure_in(&Fonts::new(), lettering, &Arrangement::official());
         let (top, oy) = (top_px(s), f64::from(top_px(s)) / s);
-        let mut plate = lower::plate(s, skin, DEPTH, &options);
-        svg_over(&options, &mut plate, s, &surfaces(oy, skin));
+        let mut plate = lower::plate(s, skin, finish, DEPTH, &options);
+        svg_over(
+            &options,
+            &mut plate,
+            s,
+            &crate::finish::ink(finish, surfaces(oy, skin)),
+        );
         let body = print_svg(oy, lettering, &layout, layout.times()).replace(
             &rate_print(1, false, lettering, oy, layout.times())
                 .trim_start_matches(&format!("<g transform='translate(0 {})'>", N(-oy)))

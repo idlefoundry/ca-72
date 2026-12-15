@@ -6,8 +6,42 @@ impl Pack {
     fn decode(&'static self) -> Arc<Decoded> {
         self.cache.get(|| {
             std::thread::scope(|scope| {
-                let face =
-                    scope.spawn(|| Arc::new(Pixmap::decode_png(self.plate).expect("Cycles plate")));
+                let face = scope.spawn(|| {
+                    let mut plate = Pixmap::decode_png(self.plate).expect("Cycles plate");
+                    // The source plates show a selected page. Return that
+                    // cap to rest before compositing the live selection.
+                    for part in &self.manifest.controls {
+                        let [x, y] = part.pos;
+                        if !(part.id == "rail.panel" || part.id == "rail.keys") {
+                            continue;
+                        }
+                        let [w, h] = part.size;
+                        let stride = plate.width() as usize;
+                        for row in (y - h / 2.) as usize..(y + h / 2.).ceil() as usize {
+                            for col in (x - w / 2.) as usize..(x + w / 2.).ceil() as usize {
+                                let at = (row * stride + col) * 4;
+                                let pixel = &mut plate.data_mut()[at..at + 3];
+                                let [r, g, b] = [pixel[0], pixel[1], pixel[2]];
+                                if r.saturating_sub(b) < 37 {
+                                    continue;
+                                }
+                                if part.id == "rail.keys" {
+                                    pixel.copy_from_slice(&[g / 2, g, b.saturating_add(41)]);
+                                } else if g > 65 {
+                                    // Bronze plate, recessed lettering.
+                                    pixel.copy_from_slice(&[
+                                        g,
+                                        g.saturating_add(6),
+                                        g.saturating_add(9),
+                                    ]);
+                                } else {
+                                    pixel.copy_from_slice(&[g / 4, g / 2, g]);
+                                }
+                            }
+                        }
+                    }
+                    Arc::new(plate)
+                });
                 let sheet = Pixmap::decode_png(self.sheet).expect("Cycles sprites");
                 let frames = self
                     .manifest
@@ -78,6 +112,7 @@ pub(crate) struct Movement {
     instrument: Instrument,
     _originals: Arc<Decoded>,
     images: Arc<Images>,
+    accessories: OnceLock<super::super::Accessories>,
     crew: crew::Crew,
     stage: Stage,
     clock: Clock,
@@ -113,12 +148,77 @@ impl Movement {
             instrument,
             _originals: raw,
             images,
+            accessories: OnceLock::new(),
             crew,
             stage,
             clock,
             shown: Vec::new(),
             scale: s,
         }
+    }
+    pub(crate) fn accessories(&self) -> &super::super::Accessories {
+        self.accessories.get_or_init(|| {
+            super::super::SHEETS
+                .iter()
+                .copied()
+                .filter(|(name, _)| matches!(*name, "wheel" | "toggle" | "rocker"))
+                .map(|(name, bytes)| {
+                    let src = Pixmap::decode_png(bytes).expect("performance control");
+                    (name, raster::Atlas::new(name, &src, self.scale))
+                })
+                .collect()
+        })
+    }
+
+    /// Use the cabinet's original, unscaled cap. The residual turn is
+    /// measured from the rendered witness, just as on the face.
+    pub(crate) fn dial(&self, angle: f64, alternate: bool, diameter: f64) -> Pixmap {
+        let (id, index, turn, width) = match self.instrument {
+            MarbleRun => {
+                let index = ((angle / 6.25 + 24.).round() as usize).min(48);
+                (
+                    if alternate { "red" } else { "blue" },
+                    index,
+                    angle + 150. - index as f64 * 6.25,
+                    168.,
+                )
+            }
+            _ => {
+                let id = if alternate && self.instrument == LigneClaire {
+                    "filter_attack"
+                } else {
+                    "tune"
+                };
+                let part = self
+                    .instrument
+                    .manifest()
+                    .controls
+                    .iter()
+                    .find(|p| p.id == id)
+                    .expect("dial master");
+                (id, 0, angle - part.zero, part.size[0])
+            }
+        };
+        let source = &self._originals.frames[id][index];
+        let side = (diameter * 1.25).ceil().max(1.) as u32;
+        let mut image = Pixmap::new(side, side).expect("dial patch");
+        let turn = raster::Turn::new(
+            source,
+            [f64::from(side) / 2.; 2],
+            turn,
+            0.,
+            diameter / width,
+        );
+        for (y, row) in image
+            .data_mut()
+            .as_chunks_mut::<4>()
+            .0
+            .chunks_mut(side as usize)
+            .enumerate()
+        {
+            turn.row(row, y);
+        }
+        image
     }
     pub(crate) fn restore(&self, frame: &mut Pixmap, bg: &Pixmap, clip: Rect) {
         self.stage.restore(frame, bg, clip);

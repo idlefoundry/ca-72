@@ -42,14 +42,15 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sc.render.engine = "CYCLES"
 pref = bpy.context.preferences.addons["cycles"].preferences
-pref.compute_device_type = "METAL"
+backend = os.environ.get("CYCLES_DEVICE", "METAL")
+pref.compute_device_type = backend
 pref.refresh_devices()
 for gpu in pref.devices:
-    gpu.use = gpu.type == "METAL"
+    gpu.use = gpu.type == backend
 devices = [d.name for d in pref.devices if d.use]
-assert devices, "This scene requires a Metal GPU"
+assert devices, f"This scene requires a {backend} GPU"
 sc.cycles.device = "GPU"
-print("METAL enabled:", devices, flush=True)
+print(backend, "enabled:", devices, flush=True)
 sc.world = bpy.data.worlds.new("Blue hour")
 sc.world.use_nodes = True
 back = sc.world.node_tree.nodes.get("Background")
@@ -537,8 +538,8 @@ for j, (x, y, w, h) in enumerate(S["panels"]):
             holes.append(rr(u, v, ww - 20, hh - 18, 10))
         if t in ("socket", "lamp"):
             holes.append(circle(u, v, ww * 0.38))
-        if t == "slider":
-            holes.append(rr(u, v, ww - 14, hh - 14, 11))
+        if t == "key":
+            holes.append(rr(u, v, 110, 56, 10))
     slab("Countersunk navy plate", rr(x, y, w, h, 32), -23, 0, navy if j == 5 else panel, 0, holes)
     frame(x, y, w + 6, h + 6, 8, -19, 4, brushed, 2.4, 34, "Inlaid band")
     frame(x, y, w - 26, h - 26, 2.6, -2, 0.9, shadow if j == 5 else brass, 0.6, 20)
@@ -548,7 +549,7 @@ for x in [642, 3198]:
     for y in [1132, 1527] if x == 642 else [860, 1226, 1570]:
         beam(x - 479, y, x + 479, y, 8, -1, 2, dark, 1)
         beam(x - 479, y + 3, x + 479, y + 3, 2.2, 0.4, 3, brass, 0.6)
-for x in [469, 1480, 2538, 3569]:
+for x in [550, 825, 1220, 1755, 2600, 3569]:
     beam(x, 2089, x, 2248, 4, -1, 4, brushed, 1.4)
 for k in range(3):
     beam(3604 + k * 22, 2250, 3678, 2176 + k * 22, 7, 0, 6, brushed, 1.8)
@@ -621,7 +622,10 @@ def switch(x, y, on, z):
         rotate(o, x, y, z + 2, (0, 1, 0), -18 if on else 18)
 
     part(0, 91, 44, -10, 14, hub, 5, 6)
-    part(0, 87, 40, 11, 22, satin, 4, 5)
+    part(0, 87, 40, 11, 22, steel if on is None else satin, 4, 5)
+    if on is None:
+        part(0, 33, 5, 22, 25, chrome, 1, 2)
+        return
     for d in (-14, -7, 0, 7, 14):
         part(d, 3.5, 34, 21, 26, brass, 1.1, 1)
     dx = 31 if on else -31
@@ -772,7 +776,7 @@ for key, c in C.items():
     w, h = c["size"]
     kind = c["kind"]
     v = c.get("shown")
-    if kind in ["selector", "knob"]:
+    if kind == "knob" or (kind == "selector" and y < 2040):
         continue
     elif kind == "wheel":
         continue
@@ -789,20 +793,10 @@ for key, c in C.items():
     elif kind == "button":
         block(x, y, w, h, -2, 8, black, 3, 15)
         block(x, y, w - 8, h - 8, 3, 25, engraved, 7, 11)
-    elif kind == "slider":
-        frame(x, y, w, h, 9, -11, 4, brushed, 2.4, 15)
-        block(x, y, w - 14, h - 14, -18, -11, black, 3, 10)
-        beam(x - w / 2 + 16, y, x + w / 2 - 16, y, 8, -9, -2, steel, 3)
-        if key != "analog":
-            continue
-        group("slider")
-        a = x
-        block(a, y, *c["thumb_size"], 0, 21, hub, 6, 9)
-        block(a, y, 68, 77, 18, 30, brushed, 4, 6)
-        for dx in [-22, -15, 15, 22]:
-            block(a + dx, y, 3, 61, 29, 34, brass, 1)
-        block(a, y, 6, 73, 29, 31, dark, 0.8)
-        group("04  |  Readouts")
+    elif kind == "toggle" or kind == "selector":
+        turn(x, y, 34, 48, -2, 5, brushed, 1.6)
+    elif kind == "key":
+        frame(x, y, 144, 84, 8, -4, 6, shadow, 2, 18)
 print("Bench populated", len(bpy.data.objects), time.perf_counter() - begin, flush=True)
 group("05  |  Astronomical movement")
 X, Y = CX, CY
@@ -1121,6 +1115,10 @@ def render(name, x, y, w, h, samples, part=None):
 
 
 render("face-4k", W/2, H/2, W, H, 64)
+if os.environ.get("ONLY") == "console":
+    # The lower board and its cast shadows. Keep the original upper plates.
+    render("console", W/2, H-180, W, 360, 96)
+    raise SystemExit(0)
 for name, side in [("annulus", 1160), ("sun", 672), ("bezel", 560), ("stops", 1200)]:
     render(name, X, Y, side, side, 48, name)
 for j, a in enumerate(anglelist):
@@ -1132,7 +1130,7 @@ for sign, name in [(-1, "index-left"), (1, "index-right")]:
 for j, a in enumerate([-32, 88, 211]):
     name = f"arm-{j}"
     render(name, *pos(387, a), 384, 384, 64, name)
-render("slider", *C["analog"]["pos"], 104, 112, 48, "slider")
+
 
 # Fixed glancing reflection in the watch crystal, independent of the moving parts.
 group("glass")
@@ -1168,6 +1166,7 @@ for key, name, side in [("cutoff", "crown", 384), ("mod_mix", "pot", 240), ("osc
     values = range(-100, 141, 40) if name == "selector" else [i * 6.25 - 150 for i in range(49)]
     animated(name, *c["pos"], side, side, values,
              lambda t: knob(key, dict(c, angle_deg=t)), -25 if key == "cutoff" else 0)
+animated("key", 1900, 2190, 160, 100, [None, False, True], lambda t: switch(1900, 2190, t, 0))
 animated("rocker", 1046, 379, 160, 100, [False, True], lambda t: switch(1046, 379, t, 0))
 animated("wheel", 565, 1804, 208, 336, range(49), lambda t: wheel(565, 1804, 174, 293, t / 48))
 

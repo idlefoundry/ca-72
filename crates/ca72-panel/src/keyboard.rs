@@ -69,6 +69,8 @@ pub const OCTAVE_BUTTONS: [(f64, f64, &str, Target); 2] = [
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Scene {
+    /// Depth occupied by a drawer above the note monitor. None selects playable keys.
+    pub monitor: Option<u16>,
     pub root: u8,
     pub standalone: bool,
     pub typing: bool,
@@ -81,6 +83,7 @@ pub struct Scene {
 impl Default for Scene {
     fn default() -> Self {
         Self {
+            monitor: None,
             root: 41,
             standalone: false,
             typing: false,
@@ -236,6 +239,13 @@ pub fn hit(root: u8, x: f64, y: f64) -> Option<Target> {
 pub fn damage(was: Option<&Scene>, now: Option<&Scene>) -> Vec<[f64; 4]> {
     match (was, now) {
         (None, None) => Vec::new(),
+        (Some(a), Some(b)) if a.monitor.is_some() || b.monitor.is_some() => {
+            if a == b {
+                Vec::new()
+            } else {
+                vec![AREA]
+            }
+        }
         (Some(a), Some(b))
             if a.root == b.root
                 && a.standalone == b.standalone
@@ -277,6 +287,7 @@ pub struct Renderer {
 /// glass, its lamps' colour and a drawing over its case (the built-in ones where it gives none).
 #[derive(Clone, Default)]
 struct Dressing {
+    finish: Option<crate::Finish>,
     wood: Option<Pixmap>,
     /// The case in the face's picture (tiled as the strip's face) rather than wood's.
     face: Option<Pixmap>,
@@ -327,6 +338,7 @@ impl Renderer {
             look.pictures.get(name).and_then(|p| p.picture(size))
         };
         self.dressing = Dressing {
+            finish: look.finish(),
             wood: pack("walnut"),
             face: look.keyboard_face.then(|| {
                 let face = pack("face").unwrap_or_else(crate::skin::face_picture);
@@ -371,6 +383,135 @@ impl Renderer {
         }
     }
 
+    /// A cabinet with its own keybed needs no second set of keys. The same
+    /// monitor fills the space below a short drawer without exposing half a dial.
+    fn monitor(&mut self, scene: &Scene, depth: u16) {
+        use resvg::tiny_skia::Paint;
+        let finish = self.dressing.finish.expect("mechanical note monitor");
+        let p = finish.palette();
+        let top = AREA[1] + f64::from(depth);
+        let height = AREA[3] - top;
+        let left = AREA[0];
+        let width = AREA[2] - left;
+        let mid = left + width / 2.;
+        let centre = top + height * if depth == 0 { 0.32 } else { 0.49 };
+        let dx = (width - 185.) / 12.;
+        let x = |i: usize| mid + (i as f64 - 5.5) * dx;
+        let mut still = scene.clone();
+        still.held = [0; 2];
+        if self.base.as_ref().is_none_or(|(was, _)| *was != still) {
+            let mut body = finish.plate(left, AREA[1], width, AREA[3] - AREA[1]);
+            let mut text = |x: f64, y: f64, size: f64, ink: &str, t: &str| {
+                body.push_str(&format!("<text x='{x}' y='{y}' font-size='{size}' font-weight='600' letter-spacing='2' text-anchor='middle' fill='{ink}'>{t}</text>"));
+            };
+            text(mid, centre - 90., 36., p.ink, "HELD NOTES");
+            for (i, name) in [
+                "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B",
+            ]
+            .iter()
+            .enumerate()
+            {
+                text(x(i), centre + 96., 33., p.ink, name);
+            }
+            if depth == 0 {
+                let y = top + 443.;
+                if scene.standalone {
+                    let mode = if scene.typing {
+                        "TYPING ON"
+                    } else {
+                        "TYPING OFF"
+                    };
+                    text(
+                        mid,
+                        y,
+                        32.,
+                        p.accent,
+                        &format!("{mode}   ·   Z / X   OCTAVE"),
+                    );
+                    for (i, key) in MAPPING.to_ascii_uppercase().chars().enumerate() {
+                        let a = mid + (i as f64 - 8.) * 147.;
+                        text(a, y + 88., 40., p.ink, &key.to_string());
+                        text(
+                            a,
+                            y + 154.,
+                            30.,
+                            p.accent,
+                            &label(scene.typing_root + i as u8),
+                        );
+                    }
+                } else {
+                    text(
+                        mid,
+                        y + 54.,
+                        40.,
+                        p.ink,
+                        &format!(
+                            "{}   –   {}    ·    44 KEYS",
+                            label(scene.root),
+                            label(scene.root + 43)
+                        ),
+                    );
+                }
+                body.push_str(&format!(
+                    "<path d='M{} {}h{}' stroke='{}' stroke-width='3'/>",
+                    left + 120.,
+                    y - 85.,
+                    width - 240.,
+                    p.edge
+                ));
+            }
+            for i in 0..12 {
+                body.push_str(&format!("<g transform='translate({} {centre})'><circle r='47' fill='url(#lip)' stroke='{}' stroke-width='2'/><circle r='38' fill='{}'/><circle r='28' fill='{}' opacity='.24'/><ellipse cy='-14' rx='16' ry='8' fill='white' opacity='.28'/></g>",x(i),p.bezel,p.bezel,p.accent));
+            }
+            self.frame.fill(resvg::tiny_skia::Color::TRANSPARENT);
+            let s = self.scale;
+            let (w, h) = (self.frame.width(), self.frame.height());
+            let doc = art::document(
+                [0., art::PANEL_H, f64::from(w) / s, f64::from(h) / s],
+                w,
+                h,
+                &body,
+            );
+            let tree = usvg::Tree::from_str(&doc, &self.options).expect("note monitor");
+            resvg::render(&tree, Transform::identity(), &mut self.frame.as_mut());
+            self.base = Some((still, self.frame.clone()));
+        }
+        self.frame
+            .data_mut()
+            .copy_from_slice(self.base.as_ref().expect("monitor built").1.data());
+        let (r, g, b) = p.led;
+        let mut paint = Paint::default();
+        let s = self.scale as f32;
+        for i in 0..12 {
+            if !(i..128)
+                .step_by(12)
+                .any(|n| scene.held[n / 64] & (1 << (n % 64)) != 0)
+            {
+                continue;
+            }
+            for (radius, dy, rgba) in [
+                (56., 0., (r, g, b, 46)),
+                (29., 0., (r, g, b, 255)),
+                (10., -9., (255, 255, 255, 180)),
+            ] {
+                paint.set_color_rgba8(rgba.0, rgba.1, rgba.2, rgba.3);
+                let path = PathBuilder::from_circle(
+                    x(i) as f32 * s,
+                    (centre - art::PANEL_H + dy) as f32 * s,
+                    radius * s,
+                )
+                .expect("lamp radius");
+                self.frame.fill_path(
+                    &path,
+                    &paint,
+                    FillRule::Winding,
+                    Transform::identity(),
+                    None,
+                );
+            }
+        }
+    }
+
     pub fn over(&mut self, destination: &mut Pixmap, scene: &Scene, clip: [i32; 4]) {
         if scene.skin == Skin::Worn && self.white.is_none() {
             let dressing = &self.dressing;
@@ -382,7 +523,12 @@ impl Renderer {
             self.white_pressed = self.white.as_ref().map(pressed_key);
             self.black_pressed = self.black.as_ref().map(pressed_key);
         }
-        if self.shown.as_ref() != Some(scene) {
+        if let Some(depth) = scene.monitor {
+            if self.shown.as_ref() != Some(scene) {
+                self.monitor(scene, depth);
+                self.shown = Some(scene.clone());
+            }
+        } else if self.shown.as_ref() != Some(scene) {
             let mut still = scene.clone();
             still.held = [0, 0];
             let rebuilt = self.base.as_ref().is_none_or(|(was, _)| *was != still);
@@ -418,7 +564,7 @@ impl Renderer {
                         }
                     }
                 }
-                let body = drawing(&still, &self.fonts);
+                let body = crate::finish::ink(self.dressing.finish, drawing(&still, &self.fonts));
                 let document = art::document(
                     [
                         0.0,
@@ -448,7 +594,8 @@ impl Renderer {
             } else {
                 self.frame.fill(resvg::tiny_skia::Color::TRANSPARENT);
                 {
-                    let body = drawing(scene, &self.fonts);
+                    let body =
+                        crate::finish::ink(self.dressing.finish, drawing(scene, &self.fonts));
                     let document = art::document(
                         [
                             0.0,

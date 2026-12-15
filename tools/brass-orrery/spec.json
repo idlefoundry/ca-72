@@ -1628,262 +1628,6 @@
       ],
       "shown": "hidden"
     },
-    "analog": {
-      "id": "analog",
-      "label": "ENTROPY",
-      "kind": "slider",
-      "surface": "strip",
-      "param": "entropy",
-      "element": "strip/analog",
-      "states": [
-        "zero",
-        "continuous",
-        "full",
-        "hover",
-        "drag"
-      ],
-      "pos": [
-        1941,
-        2171
-      ],
-      "size": [
-        430,
-        51
-      ],
-      "shown": 0.38,
-      "thumb_size": [
-        72,
-        82
-      ],
-      "travel": 380
-    },
-    "analog_on": {
-      "id": "analog_on",
-      "label": "ENTROPY",
-      "kind": "switch",
-      "surface": "strip",
-      "operates": "analog",
-      "element": "strip/analog_on",
-      "states": [
-        "off",
-        "on",
-        "hover",
-        "pressed"
-      ],
-      "pos": [
-        2430,
-        2171
-      ],
-      "size": [
-        134,
-        74
-      ],
-      "shown": true,
-      "param": "entropy"
-    },
-    "analog_value": {
-      "id": "analog_value",
-      "label": "ENTROPY",
-      "kind": "display",
-      "surface": "strip",
-      "element": "strip/analog_value",
-      "states": [
-        "zero",
-        "percentage"
-      ],
-      "pos": [
-        2256,
-        2171
-      ],
-      "size": [
-        157,
-        87
-      ]
-    },
-    "poly": {
-      "id": "poly",
-      "label": "POLY",
-      "kind": "switch",
-      "surface": "strip",
-      "param": "poly",
-      "element": "strip/poly",
-      "states": [
-        "off",
-        "on",
-        "hover",
-        "pressed"
-      ],
-      "pos": [
-        383,
-        2171
-      ],
-      "size": [
-        134,
-        74
-      ],
-      "shown": true
-    },
-    "realtime_status": {
-      "id": "realtime_status",
-      "label": "4 in real time here (128-sample blocks)",
-      "kind": "display",
-      "surface": "strip",
-      "element": "strip/realtime_status",
-      "states": [
-        "unknown",
-        "fits",
-        "dropout warning"
-      ],
-      "pos": [
-        1230,
-        2171
-      ],
-      "size": [
-        421,
-        82
-      ]
-    },
-    "spread": {
-      "id": "spread",
-      "label": "WIDTH",
-      "kind": "slider",
-      "surface": "strip",
-      "param": "spread",
-      "element": "strip/spread",
-      "states": [
-        "zero",
-        "continuous",
-        "full",
-        "hover",
-        "drag"
-      ],
-      "pos": [
-        2970,
-        2171
-      ],
-      "size": [
-        430,
-        51
-      ],
-      "shown": 0.62,
-      "thumb_size": [
-        72,
-        82
-      ],
-      "travel": 380
-    },
-    "spread_on": {
-      "id": "spread_on",
-      "label": "WIDTH switch",
-      "kind": "switch",
-      "surface": "strip",
-      "operates": "spread",
-      "element": "strip/spread_on",
-      "states": [
-        "off",
-        "on",
-        "hover",
-        "pressed"
-      ],
-      "pos": [
-        3459,
-        2171
-      ],
-      "size": [
-        134,
-        74
-      ],
-      "shown": true,
-      "param": "spread"
-    },
-    "spread_value": {
-      "id": "spread_value",
-      "label": "0 %",
-      "kind": "display",
-      "surface": "strip",
-      "element": "strip/spread_value",
-      "states": [
-        "zero",
-        "percentage"
-      ],
-      "pos": [
-        3285,
-        2171
-      ],
-      "size": [
-        157,
-        87
-      ]
-    },
-    "voice_count": {
-      "id": "voice_count",
-      "label": "4",
-      "kind": "display",
-      "surface": "strip",
-      "param": "voices",
-      "element": "strip/voice_count",
-      "states": [
-        "2",
-        "3",
-        "4",
-        "5",
-        "6",
-        "7",
-        "8",
-        "9",
-        "10"
-      ],
-      "pos": [
-        818,
-        2171
-      ],
-      "size": [
-        114,
-        95
-      ]
-    },
-    "voices_down": {
-      "id": "voices_down",
-      "label": "−",
-      "kind": "button",
-      "surface": "strip",
-      "operates": "voices",
-      "element": "strip/voices_down",
-      "states": [
-        "released",
-        "hover",
-        "pressed"
-      ],
-      "pos": [
-        710,
-        2171
-      ],
-      "size": [
-        89,
-        84
-      ]
-    },
-    "voices_up": {
-      "id": "voices_up",
-      "label": "+",
-      "kind": "button",
-      "surface": "strip",
-      "operates": "voices",
-      "element": "strip/voices_up",
-      "states": [
-        "released",
-        "hover",
-        "pressed"
-      ],
-      "pos": [
-        926,
-        2171
-      ],
-      "size": [
-        89,
-        84
-      ]
-    },
     "decay_on": {
       "id": "decay_on",
       "label": "DECAY",
@@ -2016,6 +1760,250 @@
         302
       ],
       "shown": 0.5
+    },
+    "filter_mode": {
+      "id": "filter_mode",
+      "label": "FILTER MODE",
+      "kind": "selector",
+      "surface": "face",
+      "pos": [
+        370,
+        2180
+      ],
+      "size": [
+        91,
+        91
+      ],
+      "param": "filter_mode",
+      "detents": [
+        {
+          "angle": -60,
+          "state": "LO",
+          "pos": [
+            273,
+            2139
+          ]
+        },
+        {
+          "angle": -20,
+          "state": "BP",
+          "pos": [
+            332,
+            2104
+          ]
+        },
+        {
+          "angle": 20,
+          "state": "HP",
+          "pos": [
+            408,
+            2104
+          ]
+        },
+        {
+          "angle": 60,
+          "state": "NOTCH",
+          "pos": [
+            467,
+            2139
+          ]
+        }
+      ]
+    },
+    "filter_poles": {
+      "id": "filter_poles",
+      "label": "POLES",
+      "kind": "selector",
+      "surface": "face",
+      "pos": [
+        693,
+        2180
+      ],
+      "size": [
+        91,
+        91
+      ],
+      "param": "filter_poles",
+      "detents": [
+        {
+          "angle": -60,
+          "state": "1",
+          "pos": [
+            596,
+            2139
+          ]
+        },
+        {
+          "angle": -20,
+          "state": "2",
+          "pos": [
+            655,
+            2104
+          ]
+        },
+        {
+          "angle": 20,
+          "state": "3",
+          "pos": [
+            731,
+            2104
+          ]
+        },
+        {
+          "angle": 60,
+          "state": "4",
+          "pos": [
+            790,
+            2139
+          ]
+        }
+      ]
+    },
+    "quality": {
+      "id": "quality",
+      "label": "QUALITY",
+      "kind": "toggle",
+      "surface": "face",
+      "pos": [
+        1055,
+        2167
+      ],
+      "size": [
+        96,
+        152
+      ],
+      "param": "quality"
+    },
+    "osc2_timed": {
+      "id": "osc2_timed",
+      "label": "OSC 2 SYNC",
+      "kind": "key",
+      "surface": "face",
+      "pos": [
+        1350,
+        2190
+      ],
+      "size": [
+        154,
+        84
+      ],
+      "param": "osc2_timed"
+    },
+    "osc3_timed": {
+      "id": "osc3_timed",
+      "label": "OSC 3 SYNC",
+      "kind": "key",
+      "surface": "face",
+      "pos": [
+        1610,
+        2190
+      ],
+      "size": [
+        154,
+        84
+      ],
+      "param": "osc3_timed"
+    },
+    "osc1_shape_mod": {
+      "id": "osc1_shape_mod",
+      "label": "OSC 1 MOD",
+      "kind": "key",
+      "surface": "face",
+      "pos": [
+        1900,
+        2190
+      ],
+      "size": [
+        154,
+        84
+      ],
+      "param": "osc1_shape_mod"
+    },
+    "osc2_shape_mod": {
+      "id": "osc2_shape_mod",
+      "label": "OSC 2 MOD",
+      "kind": "key",
+      "surface": "face",
+      "pos": [
+        2160,
+        2190
+      ],
+      "size": [
+        154,
+        84
+      ],
+      "param": "osc2_shape_mod"
+    },
+    "osc3_shape_mod": {
+      "id": "osc3_shape_mod",
+      "label": "OSC 3 MOD",
+      "kind": "key",
+      "surface": "face",
+      "pos": [
+        2420,
+        2190
+      ],
+      "size": [
+        154,
+        84
+      ],
+      "param": "osc3_shape_mod"
+    },
+    "tempo": {
+      "id": "tempo",
+      "label": "BPM",
+      "kind": "display",
+      "surface": "face",
+      "pos": [
+        2940,
+        2167
+      ],
+      "size": [
+        322,
+        100
+      ]
+    },
+    "typing": {
+      "id": "typing",
+      "label": "TYPE",
+      "kind": "button",
+      "surface": "face",
+      "pos": [
+        3171,
+        2167
+      ],
+      "size": [
+        107,
+        78
+      ]
+    },
+    "midi": {
+      "id": "midi",
+      "label": "MIDI",
+      "kind": "button",
+      "surface": "face",
+      "pos": [
+        3295,
+        2167
+      ],
+      "size": [
+        107,
+        78
+      ]
+    },
+    "panic": {
+      "id": "panic",
+      "label": "PANIC",
+      "kind": "button",
+      "surface": "face",
+      "pos": [
+        3419,
+        2167
+      ],
+      "size": [
+        107,
+        78
+      ]
     }
   }
 }

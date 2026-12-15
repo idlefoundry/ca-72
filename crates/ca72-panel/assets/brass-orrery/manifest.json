@@ -536,22 +536,6 @@
       "angles": null,
       "body": null
     },
-    "slider": {
-      "file": "slider.png",
-      "cell": [
-        104,
-        112
-      ],
-      "anchor": [
-        52.0,
-        56.0
-      ],
-      "frames": 1,
-      "cols": 1,
-      "rows": 1,
-      "angles": null,
-      "body": null
-    },
     "power": {
       "file": "power.png",
       "cell": [
@@ -826,6 +810,26 @@
         39,
         0,
         -39
+      ],
+      "body": null
+    },
+    "key": {
+      "file": "key.png",
+      "cell": [
+        160,
+        100
+      ],
+      "anchor": [
+        80.0,
+        50.0
+      ],
+      "frames": 3,
+      "cols": 3,
+      "rows": 1,
+      "angles": [
+        18,
+        18,
+        -18
       ],
       "body": null
     }
@@ -1560,151 +1564,6 @@
       ]
     },
     {
-      "id": "analog",
-      "kind": "slider",
-      "param": "entropy",
-      "pos": [
-        1941,
-        2171
-      ],
-      "size": [
-        430,
-        51
-      ],
-      "travel": 380
-    },
-    {
-      "id": "analog_on",
-      "kind": "switch",
-      "param": "entropy",
-      "pos": [
-        2430,
-        2171
-      ],
-      "size": [
-        134,
-        74
-      ]
-    },
-    {
-      "id": "analog_value",
-      "kind": "display",
-      "param": "",
-      "pos": [
-        2256,
-        2171
-      ],
-      "size": [
-        157,
-        87
-      ]
-    },
-    {
-      "id": "poly",
-      "kind": "switch",
-      "param": "poly",
-      "pos": [
-        383,
-        2171
-      ],
-      "size": [
-        134,
-        74
-      ]
-    },
-    {
-      "id": "realtime_status",
-      "kind": "display",
-      "param": "",
-      "pos": [
-        1230,
-        2171
-      ],
-      "size": [
-        421,
-        82
-      ]
-    },
-    {
-      "id": "spread",
-      "kind": "slider",
-      "param": "spread",
-      "pos": [
-        2970,
-        2171
-      ],
-      "size": [
-        430,
-        51
-      ],
-      "travel": 380
-    },
-    {
-      "id": "spread_on",
-      "kind": "switch",
-      "param": "spread",
-      "pos": [
-        3459,
-        2171
-      ],
-      "size": [
-        134,
-        74
-      ]
-    },
-    {
-      "id": "spread_value",
-      "kind": "display",
-      "param": "",
-      "pos": [
-        3285,
-        2171
-      ],
-      "size": [
-        157,
-        87
-      ]
-    },
-    {
-      "id": "voice_count",
-      "kind": "display",
-      "param": "voices",
-      "pos": [
-        818,
-        2171
-      ],
-      "size": [
-        114,
-        95
-      ]
-    },
-    {
-      "id": "voices_down",
-      "kind": "button",
-      "param": "",
-      "pos": [
-        710,
-        2171
-      ],
-      "size": [
-        89,
-        84
-      ]
-    },
-    {
-      "id": "voices_up",
-      "kind": "button",
-      "param": "",
-      "pos": [
-        926,
-        2171
-      ],
-      "size": [
-        89,
-        84
-      ]
-    },
-    {
       "id": "decay_on",
       "kind": "switch",
       "param": "decay_on",
@@ -1754,6 +1613,198 @@
       "size": [
         183,
         302
+      ]
+    },
+    {
+      "id": "filter_mode",
+      "kind": "selector",
+      "param": "filter_mode",
+      "pos": [
+        370,
+        2180
+      ],
+      "size": [
+        91,
+        91
+      ],
+      "legends": [
+        [
+          273,
+          2139
+        ],
+        [
+          332,
+          2104
+        ],
+        [
+          408,
+          2104
+        ],
+        [
+          467,
+          2139
+        ]
+      ]
+    },
+    {
+      "id": "filter_poles",
+      "kind": "selector",
+      "param": "filter_poles",
+      "pos": [
+        693,
+        2180
+      ],
+      "size": [
+        91,
+        91
+      ],
+      "legends": [
+        [
+          596,
+          2139
+        ],
+        [
+          655,
+          2104
+        ],
+        [
+          731,
+          2104
+        ],
+        [
+          790,
+          2139
+        ]
+      ]
+    },
+    {
+      "id": "quality",
+      "kind": "toggle",
+      "param": "quality",
+      "pos": [
+        1055,
+        2167
+      ],
+      "size": [
+        96,
+        152
+      ]
+    },
+    {
+      "id": "osc2_timed",
+      "kind": "key",
+      "param": "osc2_timed",
+      "pos": [
+        1350,
+        2190
+      ],
+      "size": [
+        154,
+        84
+      ]
+    },
+    {
+      "id": "osc3_timed",
+      "kind": "key",
+      "param": "osc3_timed",
+      "pos": [
+        1610,
+        2190
+      ],
+      "size": [
+        154,
+        84
+      ]
+    },
+    {
+      "id": "osc1_shape_mod",
+      "kind": "key",
+      "param": "osc1_shape_mod",
+      "pos": [
+        1900,
+        2190
+      ],
+      "size": [
+        154,
+        84
+      ]
+    },
+    {
+      "id": "osc2_shape_mod",
+      "kind": "key",
+      "param": "osc2_shape_mod",
+      "pos": [
+        2160,
+        2190
+      ],
+      "size": [
+        154,
+        84
+      ]
+    },
+    {
+      "id": "osc3_shape_mod",
+      "kind": "key",
+      "param": "osc3_shape_mod",
+      "pos": [
+        2420,
+        2190
+      ],
+      "size": [
+        154,
+        84
+      ]
+    },
+    {
+      "id": "tempo",
+      "kind": "display",
+      "param": "",
+      "pos": [
+        2940,
+        2167
+      ],
+      "size": [
+        322,
+        100
+      ]
+    },
+    {
+      "id": "typing",
+      "kind": "button",
+      "param": "",
+      "pos": [
+        3171,
+        2167
+      ],
+      "size": [
+        107,
+        78
+      ]
+    },
+    {
+      "id": "midi",
+      "kind": "button",
+      "param": "",
+      "pos": [
+        3295,
+        2167
+      ],
+      "size": [
+        107,
+        78
+      ]
+    },
+    {
+      "id": "panic",
+      "kind": "button",
+      "param": "",
+      "pos": [
+        3419,
+        2167
+      ],
+      "size": [
+        107,
+        78
       ]
     }
   ]

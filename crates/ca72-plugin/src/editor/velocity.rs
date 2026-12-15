@@ -22,12 +22,25 @@ impl Editing {
     /// Whether the left hand's VELOCITY shows: the window's lower part, the wheels (not the
     /// macros) in its left area.
     pub(super) fn velocity_shows(&self) -> bool {
-        self.expanded() && !self.macros_show()
+        self.renderer.look().cabinet_velocity().is_some()
+            || (self.expanded() && !self.macros_show())
+    }
+
+    pub(super) fn velocity_at(&self) -> (f64, f64) {
+        self.renderer
+            .look()
+            .cabinet_velocity()
+            .unwrap_or_else(velocity_ui::jack_at)
+    }
+
+    fn hit_velocity(&self, x: f64, y: f64) -> bool {
+        let (cx, cy) = self.velocity_at();
+        (x - cx).hypot(y - cy) <= velocity_ui::JACK_R + 10.
     }
 
     /// A press on the jack (it showing): an assignment dragged from it. Whether it was the jack's.
     pub(super) fn velocity_press(&mut self, (x, y): (f64, f64)) -> bool {
-        if !self.velocity_shows() || !velocity_ui::hit_jack(x, y) {
+        if !self.velocity_shows() || !self.hit_velocity(x, y) {
             return false;
         }
         self.modulating.last = Some(Source::Velocity);
@@ -45,13 +58,13 @@ impl Editing {
     /// now, not where a hover last left it (a cord dragged off it is no hover).
     pub(super) fn on_velocity_jack(&self) -> bool {
         let (x, y) = self.in_drawing(self.pointer);
-        self.velocity_shows() && velocity_ui::hit_jack(x, y)
+        self.velocity_shows() && self.hit_velocity(x, y)
     }
 
     /// The jack's right-click menu: REMOVE ALL ASSIGNMENTS, then a head for each knob it
     /// modulates with DEPTH… and REMOVE. Whether the press was the jack's.
     pub(super) fn velocity_menu(&mut self, (x, y): (f64, f64)) -> bool {
-        if !self.velocity_shows() || !velocity_ui::hit_jack(x, y) {
+        if !self.velocity_shows() || !self.hit_velocity(x, y) {
             return false;
         }
         let s = Source::Velocity;
@@ -114,7 +127,7 @@ impl Editing {
         } else {
             format!("VELOCITY MODULATES {}", a.join(" \u{b7} "))
         };
-        let (x, y) = velocity_ui::jack_at();
+        let (x, y) = self.velocity_at();
         let size = self.renderer.text_size();
         let w = self
             .renderer

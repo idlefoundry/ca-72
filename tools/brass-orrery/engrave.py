@@ -30,7 +30,8 @@ fonts = [
 
 @functools.lru_cache(None)
 def font(face, size):
-    return ImageFont.truetype(fonts[face], round(size * Q))
+    path = fonts[face] if Path(fonts[face]).exists() else fonts[2]
+    return ImageFont.truetype(path, round(size * Q))
 
 
 def p(x, y, r, a):
@@ -122,7 +123,10 @@ for id, c in C.items():
                 line([(u + dx - 13, v + dy) for dx, dy in pattern], 3)
             else:
                 text(d["state"].replace("′", "'"), u, v, 25, 1, 0, 0.3)
-        text(label, x, y + (125 if y == 379 else 106), 30, 1)
+        if id in ("filter_mode", "filter_poles"):
+            text(label, x, y + 60, 25, 1, 2)
+        else:
+            text(label, x, y + (125 if y == 379 else 106), 30, 1)
     if c["kind"] == "knob" and id != "cutoff":
         for n in range(31):
             a = -140 + n * 280 / 30
@@ -147,10 +151,6 @@ for id, c in C.items():
             text("PINK", x + 128, y, 26)
         elif id == "power":
             text("POWER", x, y + 68, 27)
-        elif id == "poly":
-            text("POLY", 233, y, 32, 1, 2, 2)
-        elif id.endswith("_on") and id.startswith(("spread", "analog")):
-            text("ON", x, y - 67, 24, 2, 2)
         elif id in ("decay_on", "glide_on"):
             text(label, x, y + 77, 30)
         elif id.startswith("keyboard") or id == "filter_mod":
@@ -165,14 +165,14 @@ for id, c in C.items():
         text(label, x, 1894, 30)
     if id == "overload":
         text("OVERLOAD", 446, y, 29)
-    if c["kind"] == "slider":
-        text(label, x - 336, y, 31, 1, 2)
-        for n in range(21):
-            xx = x - 190 + 19 * n
-            line([(xx, y - 36), (xx, y - 36 - (17 if n % 5 == 0 else 8))], 2.6, 2)
+    if c["kind"] == "key":
+        text(label, x, y - 82, 29, 1, 2)
+    if id == "quality":
+        text(label, x - 136, y, 28, 1, 2)
+        for i, state in enumerate(["ULTRA", "HI", "LO"]):
+            text(state, x + 96, y + 56 * (i - 1), 26, 2, 2)
     if c["kind"] == "button":
-        text(label, x, y, 45, 3, 2, 0)
-text("VOICES", 560, 2171, 28, 1, 2)
+        text(label, x, y, 24, 3, 2, 0)
 text("CA-72", 1334, 1934, 58, 3, 1, 3)
 text("BRASS ORRERY", 1920, 1949, 72, 3, 1, 6)
 text("IDLE  FOUNDRY", 1920, 1896, 22, 3, 0, 6)

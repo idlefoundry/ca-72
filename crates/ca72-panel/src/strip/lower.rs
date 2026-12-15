@@ -44,7 +44,7 @@ pub(super) fn size_at(scale: f64, depth: f64) -> (u32, u32) {
 }
 
 /// What a drawer's still is made for: the scale, the skin and the lettering.
-pub(super) type Look = (u64, Skin, Lettering);
+pub(super) type Look = (u64, Skin, Lettering, Option<crate::Finish>);
 
 /// The lettering's options for what a drawer prints (its fonts loaded).
 pub(super) fn lettered() -> usvg::Options<'static> {
@@ -58,7 +58,13 @@ pub(super) fn lettered() -> usvg::Options<'static> {
 
 /// The plate `depth` deep at `s`: the face, and its edges (the rail's shadow across its top, its
 /// left edge lit, its foot in shade).
-pub(super) fn plate(s: f64, skin: Skin, depth: f64, options: &usvg::Options<'_>) -> Pixmap {
+pub(super) fn plate(
+    s: f64,
+    skin: Skin,
+    finish: Option<crate::Finish>,
+    depth: f64,
+    options: &usvg::Options<'_>,
+) -> Pixmap {
     let (w, h) = size_at(s, depth);
     let mut plate = Pixmap::new(w, h).expect("a frame of at least a pixel");
     let (x0, x1) = ((LEFT * s).round(), (RIGHT * s).round());
@@ -74,6 +80,8 @@ pub(super) fn plate(s: f64, skin: Skin, depth: f64, options: &usvg::Options<'_>)
             None,
             Transform::from_scale(k, k).post_translate((520.0 * s) as f32, (-90.0 * s) as f32),
         );
+    } else if let Some(f) = finish {
+        svg_over(options, &mut plate, s, &f.plate(LEFT, 0., W - LEFT, depth));
     } else {
         let mut o = Svg::default();
         put!(
@@ -168,12 +176,12 @@ pub(super) fn cast(s: f64, options: &usvg::Options<'_>) -> Pixmap {
 }
 
 /// The tabs' caps, `tab` in size, lit from inside and unlit, as the strip's.
-pub(super) fn tab_lighting(tab: (f64, f64)) -> Lighting {
+pub(super) fn tab_lighting(tab: (f64, f64), finish: Option<crate::Finish>) -> Lighting {
     let button = Pixmap::decode_png(crate::skin::BUTTON).expect("a built-in picture decodes");
     edge_eased(plugin_kit_materials::lighting(
         &button,
         tab.0 / tab.1,
-        AMBER,
+        finish.map_or(AMBER, crate::Finish::tint),
     ))
 }
 
@@ -247,6 +255,7 @@ impl LitTabs {
         s: f64,
         at: (f64, f64),
         oy: f64,
+        finish: Option<crate::Finish>,
     ) {
         if self.cap.is_none() {
             let px = |v: f64| (v * s).round().max(1.0) as u32;
@@ -257,7 +266,8 @@ impl LitTabs {
             ));
         }
         let local = (at.0, at.1 - oy);
-        if !self.glows.iter().any(|(g, _)| *g == at)
+        if finish.is_none()
+            && !self.glows.iter().any(|(g, _)| *g == at)
             && let Some(g) = Glow::new(s, local, self.tab, AMBER_LIGHT)
         {
             self.glows.push((at, g));

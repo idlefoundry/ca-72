@@ -149,16 +149,18 @@ impl Look {
         Self::built_in(REALISTIC, "REALISTIC", Skin::Worn)
     }
 
-    /// Embedded mechanical face with the existing CLASSIC strip and drawers.
+    /// Embedded mechanical face and matching lower panels.
     pub fn brass_orrery() -> Look {
         let mut look = Self::built_in(crate::orrery::ID, "BRASS ORRERY", Skin::Drawn);
         look.arrangement = crate::orrery::arrangement();
+        look.dress();
         look
     }
 
     pub fn mechanical(face: crate::orrery::studio::Instrument) -> Look {
         let mut look = Self::built_in(face.id(), face.name(), Skin::Drawn);
         look.arrangement = face.arrangement();
+        look.dress();
         look
     }
 

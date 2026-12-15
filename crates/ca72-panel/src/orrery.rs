@@ -18,8 +18,6 @@ use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
 pub const ID: &str = "com.idlefoundry.ca72.brass-orrery";
-pub const RAIL: f64 = 180.0;
-const AUX_Y: f64 = art::PANEL_H - RAIL * 0.5;
 
 #[derive(Deserialize)]
 struct Face {
@@ -59,8 +57,6 @@ struct Part {
     size: [f64; 2],
     #[serde(default)]
     legends: Vec<[f64; 2]>,
-    #[serde(default)]
-    travel: f64,
 }
 #[derive(Deserialize)]
 struct Cell {
@@ -106,7 +102,7 @@ fn units() -> f64 {
 fn panel() -> art::Panel {
     art::Panel {
         wood: 0.,
-        face: book().face.size[1] * units() + RAIL,
+        face: book().face.size[1] * units(),
     }
 }
 
@@ -122,8 +118,7 @@ fn part(id: &str) -> &'static Part {
         .expect("face control")
 }
 
-/// The remaining current CA-72 controls sit below the 2026 study. The strip
-/// stays at its usual drawing coordinates, including its own wheel controls.
+/// Move the controls themselves so hit testing, rings, tips and live art agree.
 pub(crate) fn arrangement() -> Arc<Arrangement> {
     let mut a = (*Arrangement::official()).clone();
     a.panel = panel();
@@ -139,76 +134,18 @@ pub(crate) fn arrangement() -> Arc<Arrangement> {
     a.power = xy("power");
     a.lamp = xy("power_lamp");
     a.overload = xy("overload");
-    a.plate = (
-        art::W - 2360. - art::PLATE_W,
-        AUX_Y - art::PLATE_H / 2. - art::TOP,
-    );
+    let (x, y) = xy("tempo");
+    a.plate = (art::W - x - art::PLATE_W / 2., y - art::PLATE_H / 2.);
     for c in &mut a.controls {
-        if c.place != Place::Panel {
-            continue;
-        }
         if let Some(p) = book().controls.iter().find(|p| p.param == c.param) {
+            c.place = Place::Panel;
             (c.x, c.y) = xy(&p.id);
-        } else {
-            c.x = match c.param {
-                "filter_mode" => 170.,
-                "filter_poles" => 415.,
-                "quality" => 665.,
-                "osc2_timed" => 1000.,
-                "osc3_timed" => 1240.,
-                "osc1_shape_mod" => 1580.,
-                "osc2_shape_mod" => 1820.,
-                "osc3_shape_mod" => 2060.,
-                _ => continue,
-            };
-            c.y = AUX_Y + 12. - art::TOP;
         }
     }
     Arc::new(a)
 }
 
-/// Extra legends for controls added to the synth after the study.
-pub(crate) fn rail() -> String {
-    let mut svg = format!(
-        "<rect y='{}' width='{}' height='{RAIL}' fill='#102436'/>",
-        art::PANEL_H - RAIL,
-        art::W
-    );
-    for (x, y, text) in [
-        (170., 67., "FILTER MODE"),
-        (415., 67., "POLES"),
-        (684., -60., "QUALITY"),
-        (755., -25., "ULTRA"),
-        (755., 12., "HI"),
-        (755., 49., "LO"),
-        (1000., -44., "OSC 2 SYNC"),
-        (1240., -44., "OSC 3 SYNC"),
-        (1580., -44., "OSC 1 MOD"),
-        (1820., -44., "OSC 2 MOD"),
-        (2060., -44., "OSC 3 MOD"),
-    ] {
-        svg.push_str(&format!("<text x='{x}' y='{}' fill='#ffdda5' font-size='25' font-weight='bold' text-anchor='middle'>{text}</text>",AUX_Y+y+8.));
-    }
-    for x in [550, 865, 1405, 2240] {
-        svg.push_str(&format!(
-            "<path d='M{x} {} v124' stroke='#b38c4f' stroke-width='2'/>",
-            AUX_Y - 62.
-        ));
-    }
-    svg
-}
-
-/// The extra controls on the wooden instrument duplicate existing strip actions.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub enum Action {
-    Control(Target),
-    Mode,
-    Voices(i32),
-    Amount(bool),
-    Slider(usize, f64),
-}
-
-pub fn hit(x: f64, y: f64) -> Option<Action> {
+pub fn hit(x: f64, y: f64) -> Option<Target> {
     let (x, y) = (x / units(), (y - panel().top()) / units());
     for p in &book().controls {
         let [cx, cy] = p.pos;
@@ -220,32 +157,37 @@ pub fn hit(x: f64, y: f64) -> Option<Action> {
                 .iter()
                 .position(|[u, v]| (x - u).abs() <= 20. && (y - v).abs() <= 18.)
         {
-            return Some(Action::Control(Target::Legend(i, n)));
+            // Four-way selectors occupy the middle four of six detents.
+            return Some(Target::Legend(i, n + usize::from(p.legends.len() == 4)));
         }
         let inside = match p.kind.as_str() {
             "knob" | "selector" => dx.hypot(dy) <= p.size[0] / 2. + 5.,
-            "slider" => dx.abs() <= p.size[0] / 2. + 12. && dy.abs() <= 44.,
+            "toggle" => (dx.abs() <= 48. || (55. ..=147.).contains(&dx)) && dy.abs() <= 76.,
             _ => dx.abs() <= p.size[0] / 2. && dy.abs() <= p.size[1] / 2.,
         };
         if !inside {
             continue;
         }
         return Some(match p.id.as_str() {
-            "power" => Action::Control(Target::Power),
-            "poly" => Action::Mode,
-            "voices_down" => Action::Voices(-1),
-            "voices_up" => Action::Voices(1),
-            "analog_on" | "spread_on" => Action::Amount(p.id == "analog_on"),
-            "analog" | "spread" => Action::Slider(index?, (0.5 + dx / p.travel).clamp(0., 1.)),
-            "resize" => Action::Control(Target::Grip),
-            _ => Action::Control(Target::Control(index?)),
+            "power" => Target::Power,
+            "resize" => Target::Grip,
+            _ => Target::Control(index?),
         });
     }
     None
 }
 
-pub fn slider_travel() -> f64 {
-    part("analog").travel * units()
+/// The steel rocker stays seated while its oscillator cannot use this key.
+pub(super) fn inert(scene: &Scene, id: &str) -> bool {
+    use crate::render::{MOD_KEYS, TIMED_KEYS};
+    TIMED_KEYS
+        .iter()
+        .position(|&k| k == id)
+        .is_some_and(|i| scene.timed[i].inert)
+        || MOD_KEYS
+            .iter()
+            .position(|&k| k == id)
+            .is_some_and(|i| !scene.shape[i].continuous)
 }
 
 fn val(scene: &Scene, id: &str) -> f64 {
@@ -302,6 +244,29 @@ impl Clock {
 }
 
 /// The face and its sheets at one scale: read-only, shared with the crew.
+pub(crate) type Accessories = BTreeMap<&'static str, raster::Atlas>;
+
+pub(crate) fn accessory(atlas: &Accessories, part: art::Hardware, s: f64) -> Pixmap {
+    let (name, value, w, h) = match part {
+        art::Hardware::Rocker(on) => ("rocker", f64::from(on), 104., 65.),
+        art::Hardware::Priority(v) => ("toggle", v, 52., 88.),
+        art::Hardware::Wheel(v) => ("wheel", v, 130., 280.),
+        art::Hardware::Dial(..) => unreachable!("dial has its own atlas"),
+    };
+    let px = |v: f64| (v * s).round().max(1.) as u32;
+    let cap = skin::resample(&atlas[name].frame(value, false), px(w), px(h));
+    if name != "toggle" {
+        return cap;
+    }
+    // PRIORITY is the three-position lever mounted across the panel.
+    let mut rotated = Pixmap::new(cap.height(), cap.width()).expect("horizontal switch");
+    for (i, p) in cap.pixels().iter().enumerate() {
+        let (x, y) = (i % cap.width() as usize, i / cap.width() as usize);
+        rotated.pixels_mut()[(x + 1) * cap.height() as usize - y - 1] = *p;
+    }
+    rotated
+}
+
 struct Sheets {
     _originals: Arc<Originals>,
     clean: Pixmap,
@@ -437,7 +402,7 @@ static SHEETS: [(&str, &[u8]); 28] = sheets!(
     "selector",
     "wheel",
     "rocker",
-    "slider",
+    "key",
     "power",
     "toggle",
 );
@@ -569,7 +534,7 @@ impl Movement {
         self.clock.step(scene, input, now);
         let state = (self.clock.sun, self.clock.orbit);
         let mut changes = Vec::new();
-        self.controls(scene, input, &mut changes);
+        self.controls(scene, &mut changes);
         if self.shown.replace(state) == Some(state) {
             return changes;
         }
@@ -691,7 +656,22 @@ impl Stamp {
 }
 
 impl Movement {
+    pub(crate) fn accessories(&self) -> &Accessories {
+        &self.sheets.sprites
+    }
+    pub(crate) fn dial(&self, angle: f64, diameter: f64) -> Pixmap {
+        let atlas = &self.sheets.sprites["pot"];
+        let frame = atlas.frame((angle / 300. + 0.5).clamp(0., 1.), true);
+        atlas.fit(frame, diameter * 240. / 178.)
+    }
+
     fn pixels(&self, stamp: Stamp) -> Pixmap {
+        if stamp.name == "pilot" {
+            let atlas = &self.sheets.sprites["power"];
+            let lens = atlas.fit(atlas.frame(0., false), stamp.width * self.scale);
+            let gain = stamp.value as f32;
+            return skin::tinted(&lens, [gain, gain, gain]);
+        }
         if stamp.name == "overload" {
             let dim = (160. * self.scale).round() as i32;
             let [x, y] = stamp
@@ -760,7 +740,7 @@ impl Movement {
         out
     }
 
-    fn controls(&mut self, scene: &Scene, input: Input, damage: &mut Vec<[i32; 4]>) {
+    fn controls(&mut self, scene: &Scene, damage: &mut Vec<[i32; 4]>) {
         let mut i = 0;
         let mut place = |stamp: Stamp| {
             if let Some((old, p)) = self.cache.get(i) {
@@ -780,7 +760,7 @@ impl Movement {
             i += 1;
         };
         for p in &book().controls {
-            let mut at = p.pos;
+            let at = p.pos;
             let mut smooth = false;
             let (name, width, value) = match p.kind.as_str() {
                 "knob" => {
@@ -816,18 +796,24 @@ impl Movement {
                     ("selector", p.size[0] * (208. / 154.), value)
                 }
                 "switch" => {
-                    let on = match p.id.as_str() {
-                        "power" => scene.power,
-                        "poly" => input.mode == 1,
-                        "analog_on" | "spread_on" => val(scene, &p.param) > 0.,
-                        _ => val(scene, &p.param) >= 0.5,
+                    let on = if p.id == "power" {
+                        scene.power
+                    } else {
+                        val(scene, &p.param) >= 0.5
                     };
                     ("rocker", 160., f64::from(on))
                 }
-                "slider" => {
-                    at[0] += (val(scene, &p.param) - 0.5) * p.travel;
-                    ("slider", 104., 0.)
+                "key" => {
+                    let value = if inert(scene, &p.param) {
+                        0.
+                    } else if val(scene, &p.param) >= 0.5 {
+                        1.
+                    } else {
+                        0.5
+                    };
+                    ("key", 160., value)
                 }
+                "toggle" => ("toggle", 90., val(scene, &p.param)),
                 "wheel" => {
                     let pitch = p.param == "pitch_wheel";
                     let midi = if pitch { scene.midi.0 } else { scene.midi.1 };
@@ -836,6 +822,39 @@ impl Movement {
                         208.,
                         art::wheel_shown(pitch, val(scene, &p.param), midi),
                     )
+                }
+                "button" => {
+                    // A small copy of the cabinet's faceted Cycles pilot jewel.
+                    let (key, on) = match p.id.as_str() {
+                        "typing" => (
+                            art::TempoKey::Typing,
+                            scene.tempo_keys.is_some_and(|t| t.typing),
+                        ),
+                        "midi" => (
+                            art::TempoKey::Midi,
+                            scene.tempo_keys.is_some_and(|t| t.midi),
+                        ),
+                        _ => (
+                            art::TempoKey::Panic,
+                            scene.tempo_keys.is_some_and(|t| t.panic),
+                        ),
+                    };
+                    let hover = scene.tempo_keys.is_some_and(|t| t.hover == Some(key));
+                    let value = if on {
+                        1.
+                    } else if hover {
+                        0.65
+                    } else {
+                        0.26
+                    };
+                    place(Stamp {
+                        name: "pilot",
+                        at: [at[0], at[1] + 60.],
+                        width: 36.,
+                        value,
+                        smooth: false,
+                    });
+                    continue;
                 }
                 "lamp" if p.id == "overload" => ("overload", 160., scene.overload),
                 "lamp" => ("power", 144., f64::from(scene.power)),
@@ -856,13 +875,6 @@ impl Movement {
             value: 0.,
             smooth: false,
         });
-        place(Stamp {
-            name: "toggle",
-            at: [665. / units(), (AUX_Y + 12. - panel().top()) / units()],
-            width: 92.,
-            value: val(scene, "quality"),
-            smooth: false,
-        });
     }
 
     pub(crate) fn composite(&self, patch: &mut Pixmap, [x0, y0, x1, y1]: [i32; 4]) {
@@ -876,37 +888,6 @@ impl Movement {
             }
         }
     }
-}
-
-pub(crate) fn displays(scene: &Scene, input: Input) -> [art::Layer; 4] {
-    let text = |id: &str, t: String, size: f64| {
-        let p = part(id);
-        let [w, h] = p.size.map(|x| x * units() / 2.);
-        art::Layer {
-            origin: centre(p.pos),
-            bounds: [-w, -h, w, h],
-            body: format!(
-                "<text text-anchor='middle' y='{}' font-size='{size}' fill='#ffe4ac' font-weight='bold'>{t}</text>",
-                size * 0.35
-            ),
-            ..Default::default()
-        }
-    };
-    let percent = |id: &str| format!("{} %", (100. * val(scene, id)).round());
-    [
-        text(
-            "voice_count",
-            format!("{}", 2 + (8. * val(scene, "voices")).round() as u32),
-            36.,
-        ),
-        text(
-            "realtime_status",
-            ["MONO", "POLY", "UNISON"][input.mode.min(2)].into(),
-            26.,
-        ),
-        text("analog_value", percent("entropy"), 25.),
-        text("spread_value", percent("spread"), 25.),
-    ]
 }
 
 impl Stage {
@@ -939,6 +920,128 @@ mod tests {
     use super::*;
     use crate::{Lettering, Look, Renderer};
     use std::time::Duration;
+
+    /// Combine the cabinet inventory with the rendered accessory positions.
+    /// A duplicate within the face, a shadow column control, or a dropped
+    /// parameter must all fail, even when the default preset cannot use it.
+    pub(super) fn check_homes(a: &Arrangement, face: impl Iterator<Item = &'static str>) {
+        use crate::{fonts::Fonts, interact};
+        let layout = art::Layout::measure(&Fonts::new());
+        let mut homes = std::collections::BTreeSet::new();
+        for name in face {
+            let i = controls::index(name).expect("cabinet parameter");
+            assert_eq!(
+                a.controls[i].place,
+                Place::Panel,
+                "{name} still in the lower panel"
+            );
+            assert!(homes.insert(name), "duplicate cabinet parameter {name}");
+        }
+        for (i, c) in a.controls.iter().enumerate() {
+            let (x, y) = c.centre();
+            let target = match c.place {
+                Place::Panel => continue,
+                Place::Column | Place::Strip => interact::hit(&layout, a, x, y),
+                Place::Arp | Place::Mpe => interact::hit_drawer(c.place, x, y),
+                Place::Lfo => interact::hit_lfo(&layout, x, y),
+                Place::Macro => interact::hit_macro(x, y),
+            };
+            assert_eq!(target, Some(Target::Control(i)), "orphaned {}", c.param);
+            assert!(homes.insert(c.param), "duplicate accessory {}", c.param);
+        }
+        for c in controls::CONTROLS {
+            assert!(homes.contains(c.param), "missing {}", c.param);
+        }
+    }
+
+    #[test]
+    fn brass_has_one_home_per_parameter_and_no_orphaned_legends() {
+        let a = arrangement();
+        let params = book()
+            .controls
+            .iter()
+            .filter(|p| controls::index(&p.param).is_some());
+        check_homes(&a, params.clone().map(|p| p.param.as_str()));
+        for p in params {
+            let i = controls::index(&p.param).unwrap();
+            let (x, y) = a.controls[i].centre();
+            assert_eq!(hit(x, y), Some(Target::Control(i)), "{}", p.param);
+            for (n, &pos) in p.legends.iter().enumerate() {
+                let (x, y) = centre(pos);
+                assert_eq!(
+                    hit(x, y),
+                    Some(Target::Legend(i, n + usize::from(p.legends.len() == 4))),
+                    "{}",
+                    p.param
+                );
+            }
+        }
+        for (id, k) in ["typing", "midi", "panic"]
+            .into_iter()
+            .zip(art::TempoKey::ALL)
+        {
+            let (x, y) = centre(part(id).pos);
+            assert_eq!(art::tempo_key_hit(&a, x, y), Some(k));
+        }
+        let (x, y) = centre(part("tempo").pos);
+        assert!(art::tempo_hit(&a, x, y));
+    }
+
+    #[test]
+    fn every_console_legend_has_a_visible_device_in_each_state() {
+        use crate::render::{MOD_KEYS, TIMED_KEYS};
+        let mut renderer = Renderer::with_pack(
+            Look::brass_orrery(),
+            Lettering::Standard,
+            1280. / art::W,
+            1.,
+        );
+        let mut scene = Scene::default();
+        let now = Instant::now();
+        let names = TIMED_KEYS
+            .into_iter()
+            .chain(MOD_KEYS)
+            .chain(["quality", "filter_mode", "filter_poles"])
+            .collect::<Vec<_>>();
+        let mut last = Vec::new();
+        for step in 0..3 {
+            for key in &mut scene.timed {
+                key.inert = step == 0;
+            }
+            for shape in &mut scene.shape {
+                shape.continuous = step != 0;
+            }
+            for (n, &id) in names.iter().enumerate() {
+                scene.values[controls::index(id).unwrap()] = if n < 5 {
+                    f64::from(step == 2)
+                } else {
+                    [0.2, 0.4, 0.8][step]
+                };
+            }
+            assert!(renderer.render_at(&scene, Input::default(), now));
+            let mut cells = Vec::new();
+            for (n, &id) in names.iter().enumerate() {
+                let [x, y] = part(id).pos.map(|v| (v / 3.).round() as i32);
+                let r = resvg::tiny_skia::IntRect::from_xywh(x - 14, y - 11, 28, 22).unwrap();
+                let tile = renderer.frame().clone_rect(r).unwrap();
+                let range = tile.pixels().iter().map(|p| p.red());
+                assert!(
+                    range
+                        .clone()
+                        .max()
+                        .unwrap()
+                        .saturating_sub(range.min().unwrap())
+                        > 40,
+                    "blank {id}, state {step}"
+                );
+                if step != 0 {
+                    assert_ne!(&tile, &last[n], "{id} stuck at state {step}");
+                }
+                cells.push(tile);
+            }
+            last = cells;
+        }
+    }
 
     #[test]
     fn both_pitch_contacts_keep_a_tooth_opposite_a_space() {

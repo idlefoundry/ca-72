@@ -272,6 +272,7 @@ struct Still {
 pub struct MpeRenderer {
     scale: f64,
     skin: Skin,
+    finish: Option<crate::Finish>,
     lettering: Lettering,
     options: usvg::Options<'static>,
     warming: Option<JoinHandle<Still>>,
@@ -299,6 +300,7 @@ impl MpeRenderer {
         let mut r = MpeRenderer {
             scale,
             skin,
+            finish: None,
             lettering,
             // (What it draws as it goes, the readouts' segments and the screen's dots, has no
             // lettering: no fonts loaded for it as the editor opens.)
@@ -316,7 +318,7 @@ impl MpeRenderer {
     }
 
     fn look(&self) -> Look {
-        (self.scale.to_bits(), self.skin, self.lettering)
+        (self.scale.to_bits(), self.skin, self.lettering, self.finish)
     }
 
     fn warm(&mut self) {
@@ -337,8 +339,12 @@ impl MpeRenderer {
 
     /// Drawn again in `skin` and `lettering`.
     pub fn set_look(&mut self, skin: Skin, lettering: Lettering) {
-        if (skin, lettering) != (self.skin, self.lettering) {
-            (self.skin, self.lettering) = (skin, lettering);
+        self.set_finish(skin, lettering, None);
+    }
+
+    pub fn set_finish(&mut self, skin: Skin, lettering: Lettering, finish: Option<crate::Finish>) {
+        if (skin, lettering, finish) != (self.skin, self.lettering, self.finish) {
+            (self.skin, self.lettering, self.finish) = (skin, lettering, finish);
             self.forget();
         }
     }
@@ -513,11 +519,11 @@ impl MpeRenderer {
                 s,
                 (x, y - oy, w, h),
                 scene.input.text(),
-                &Lamp::ORANGE,
+                &crate::finish::lamp(self.finish),
             );
         }
         // The velocity's row: LAST NOTE, MODULATES and the RESPONSE screen's curve.
-        let on = Lamp::ORANGE;
+        let on = crate::finish::lamp(self.finish);
         if meets(self.screen_part(LAST), r) {
             let (x, y, w, h) = LAST;
             screen_text(&mut self.frame, s, (x, y - oy, w, h), &scene.last, &on);
@@ -525,7 +531,12 @@ impl MpeRenderer {
         if meets(self.screen_part(MODULATES), r) {
             let (x, y, w, h) = MODULATES;
             let (text, lit) = &scene.modulates;
-            let lamp = if *lit { on } else { Lamp::of(VELOCITY_DIM) };
+            let lamp = if *lit {
+                on
+            } else {
+                self.finish
+                    .map_or_else(|| Lamp::of(VELOCITY_DIM), crate::Finish::dim)
+            };
             screen_text(&mut self.frame, s, (x, y - oy, w, h), text, &lamp);
         }
         if meets(self.screen_part(RESPONSE), r) {
@@ -533,7 +544,7 @@ impl MpeRenderer {
                 &self.options,
                 &mut self.frame,
                 s,
-                &response_svg(&scene.response, oy),
+                &response_svg_in(&scene.response, oy, on.on),
             );
         }
         // The readouts.
@@ -555,7 +566,7 @@ impl MpeRenderer {
                     CELLS,
                     text,
                     *lit,
-                    &Lamp::ORANGE,
+                    &crate::finish::lamp(self.finish),
                 );
             }
             if let Some(d) = &self.readouts[i] {
@@ -575,14 +586,25 @@ impl MpeRenderer {
 
 /// What never changes for `look`: the plate, the print worn into it, the bezels and glass, the
 /// knobs' shadows; the shadow below.
-fn make_still((scale, skin, lettering): Look) -> Still {
+fn make_still((scale, skin, lettering, finish): Look) -> Still {
     let s = f64::from_bits(scale);
     let png = |b: &[u8]| Pixmap::decode_png(b).expect("a built-in picture decodes");
     let options = lower::lettered();
     let oy = f64::from(top_px(s)) / s;
-    let mut plate = lower::plate(s, skin, DEPTH, &options);
-    svg_over(&options, &mut plate, s, &surfaces(oy, skin));
-    lower::print(&mut plate, s, skin, &options, &print_svg(oy, lettering));
+    let mut plate = lower::plate(s, skin, finish, DEPTH, &options);
+    svg_over(
+        &options,
+        &mut plate,
+        s,
+        &crate::finish::ink(finish, surfaces(oy, skin)),
+    );
+    lower::print(
+        &mut plate,
+        s,
+        skin,
+        &options,
+        &crate::finish::ink(finish, print_svg(oy, lettering)),
+    );
     let glass_picture = png(crate::skin::GLASS);
     for i in 0..UNIT_COUNT {
         let (x, y, rw, rh) = readout(i);
@@ -595,7 +617,7 @@ fn make_still((scale, skin, lettering): Look) -> Still {
     glass(&mut plate, &glass_picture, s, (x, y - oy, w, h), 12.0);
     lower::lamp(&mut plate, s, skin, (0, top_px(s)));
     Still {
-        look: (scale, skin, lettering),
+        look: (scale, skin, lettering, finish),
         plate,
     }
 }
@@ -761,10 +783,13 @@ fn print_svg(oy: f64, lettering: Lettering) -> String {
 /// graticule, FLOOR's line, the curve glowing in the velocity's colour, and the latest note's
 /// place on it.
 pub fn response_svg(r: &Response, oy: f64) -> String {
+    response_svg_in(r, oy, VELOCITY_LAMP)
+}
+fn response_svg_in(r: &Response, oy: f64, colour: (u8, u8, u8)) -> String {
     let (x, y, w, h) = RESPONSE;
     let (pad, y) = (18.0, y - oy);
     let (x0, x1, y0, y1) = (x + pad, x + w - pad, y + h - pad, y + pad);
-    let (cr, cg, cb) = VELOCITY_LAMP;
+    let (cr, cg, cb) = colour;
     let c = format!("#{cr:02x}{cg:02x}{cb:02x}");
     let mut s = Svg::default();
     put!(

@@ -82,6 +82,30 @@ def atlas(name, cols, angles, body=None):
         (raw / f"{name}.{i}.png").unlink()
 
 
+for key, c in controls.items():
+    if c["kind"] in ("socket", "tooltip", "badge"):
+        continue
+    part = dict(id=key, kind=c["kind"], param=c.get("param", ""), pos=c["pos"], size=c["size"])
+    if "detents" in c:
+        part["legends"] = [d["pos"] for d in c["detents"]]
+    parts.append(part)
+
+
+# A console rebuild reuses the upper cabinet, case and movement at native
+# resolution. The join lies in the unbroken lacquer between deck castings.
+if os.environ.get("ONLY") == "console":
+    path = dest / "manifest.json"
+    manifest = json.loads(path.read_text())
+    sprites = manifest["sprites"]
+    atlas("key", 3, [18, 18, -18])
+    manifest["controls"] = parts
+    face = Image.open(dest / "face-4k.png").convert("RGB")
+    face.paste(load("console").crop((115, 0, 3725, 245)), (115, 2040))
+    face.save(dest / "face-4k.png", compress_level=8)
+    path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+    raise SystemExit(0)
+
+
 def gear(name, teeth, pivot, phase, direction, inner, mesh):
     save(name, load(name))
     gears.append(dict(sprite=name, pivot=pivot, teeth=teeth, pitch=teeth * module / 2,
@@ -126,23 +150,15 @@ for i, (a, r) in enumerate([(-32, 441), (88, 436), (211, 422)]):
     save(name, Image.alpha_composite(shade, arm))
     arms.append(dict(sprite=name, pivot=[cx, cy], centre=pos(387, a),
                      phase=a, bearing=271, orbit=r, ratio=1))
-for name in ["glass", "bezel", "stops", "slider", "power"]:
+for name in ["glass", "bezel", "stops", "power"]:
     save(name, load(name))
 for name, body in [("crown", 147), ("pot", 89)]:
     atlas(name, 7, [i*6.25-150 for i in range(49)], body)
 atlas("selector", 3, [-100, -60, -20, 20, 60, 100, 140], 77)
 atlas("wheel", 7, [(i/48-0.5)*220 for i in range(49)])
+atlas("key", 3, [18, 18, -18])
 atlas("rocker", 2, [18, -18])
 atlas("toggle", 3, [39, 0, -39])
-for key, c in controls.items():
-    if c["kind"] in ("socket", "tooltip", "badge"):
-        continue
-    part = dict(id=key, kind=c["kind"], param=c.get("param", ""), pos=c["pos"], size=c["size"])
-    if "detents" in c:
-        part["legends"] = [d["pos"] for d in c["detents"]]
-    if "travel" in c:
-        part["travel"] = c["travel"]
-    parts.append(part)
 face = load("face-4k").convert("RGB")
 face.save(dest / "face-4k.png", compress_level=8)
 manifest = dict(
