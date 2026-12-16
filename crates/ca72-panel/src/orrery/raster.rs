@@ -3,7 +3,7 @@
 use super::{Pixmap, book, panel3d, skin};
 use resvg::tiny_skia::IntRect;
 
-pub(super) struct Atlas {
+pub(crate) struct Atlas {
     pub pix: Pixmap,
     pub spec: panel3d::SpriteSpec,
     zoom: f64,
@@ -22,14 +22,7 @@ impl Atlas {
         } else if c.frames > 1
             || matches!(
                 name,
-                "bezel"
-                    | "glass"
-                    | "stops"
-                    | "bed"
-                    | "power"
-                    | "slider"
-                    | "fork-left"
-                    | "fork-right"
+                "bezel" | "glass" | "stops" | "bed" | "power" | "fork-left" | "fork-right"
             )
         {
             scale
@@ -84,7 +77,7 @@ impl Atlas {
             zoom: scale / r,
         }
     }
-    pub fn fixed(&self, [x, y]: [f64; 2]) -> Fixed<'_> {
+    pub(super) fn fixed(&self, [x, y]: [f64; 2]) -> Fixed<'_> {
         let (w, h) = (self.pix.width(), self.pix.height());
         Fixed {
             src: self.pix.data().as_chunks::<4>().0,
@@ -94,7 +87,7 @@ impl Atlas {
             y: (y - f64::from(h) * 0.5).round() as usize,
         }
     }
-    pub fn turn(&self, pivot: [f64; 2], angle: f64, inner: f64) -> Turn<'_> {
+    pub(super) fn turn(&self, pivot: [f64; 2], angle: f64, inner: f64) -> Turn<'_> {
         Turn::new(&self.pix, pivot, angle, inner, self.zoom)
     }
     /// A discrete cell, or a smooth knob frame drawn here on one thread.

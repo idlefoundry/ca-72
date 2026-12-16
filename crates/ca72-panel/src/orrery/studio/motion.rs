@@ -232,14 +232,14 @@ impl Part {
         let mut p = Pose::new(self.sheet.as_deref().unwrap_or(name), self.pos);
         match self.kind {
             Kind::Dial => {
-                let v = if let Some(i) = crate::render::WAVEFORMS.iter().position(|&id| id == name)
+                let angle = if let Some(i) =
+                    crate::render::WAVEFORMS.iter().position(|&id| id == name)
                     && s.shape[i].continuous
                 {
-                    s.shape[i].at / 5.
+                    indicators::continuous_angle(self.span, s.shape[i].at)
                 } else {
-                    val(s, name)
+                    ((val(s, name) - 0.5) * self.span).clamp(-150., 150.)
                 };
-                let angle = ((v - 0.5) * self.span).clamp(-150., 150.);
                 if self.sheet.is_some() {
                     // Use the closest lit pose, then rotate only the residual
                     // fraction of a step. The witness never jumps a frame.
@@ -258,6 +258,8 @@ impl Part {
             Kind::Switch => {
                 let value = if name == "power" {
                     f64::from(s.power)
+                } else if super::super::inert(s, name) {
+                    0.
                 } else {
                     val(s, name)
                 };
@@ -275,6 +277,7 @@ impl Part {
             Kind::Lamp => {
                 p.frame = match name {
                     "power_lamp" => f64::from(s.power),
+                    "quality_indicator" if s.opening.hidden || !s.power => 0.,
                     "quality_indicator" => val(s, "quality"),
                     "overload" => s.overload.clamp(0., 1.),
                     _ => f64::from(
@@ -331,5 +334,49 @@ impl Rail {
         let (a, p) = self.points[i - 1];
         let (b, q) = self.points[i];
         [0, 1].map(|k| p[k] + (q[k] - p[k]) * (d - a) / (b - a))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn continuous_witness_matches_the_engraved_sweep_including_the_last_step() {
+        for face in Instrument::ALL {
+            for (n, id) in crate::render::WAVEFORMS.into_iter().enumerate() {
+                let p = face
+                    .manifest()
+                    .controls
+                    .iter()
+                    .find(|p| p.id == id)
+                    .expect("waveform");
+                let mut scene = Scene::default();
+                scene.shape[n].continuous = true;
+                for at in [
+                    0.,
+                    1.,
+                    2.5,
+                    art::SHAPE_PLACES / 2.,
+                    5.,
+                    5.7,
+                    art::SHAPE_PLACES,
+                ] {
+                    scene.shape[n].at = at;
+                    let pose = p.pose(&scene).expect("dial");
+                    let zero = if p.sheet.is_some() {
+                        pose.frame * 6.25 - 150.
+                    } else {
+                        p.zero
+                    };
+                    let witness = zero + pose.turn.expect("rotating pointer");
+                    let target = -p.span / 2. + p.span * at / art::SHAPE_PLACES;
+                    assert!(
+                        (witness - target).abs() < 1e-8,
+                        "{face:?} {id} {at}: {witness}"
+                    );
+                }
+            }
+        }
     }
 }

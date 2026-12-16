@@ -332,7 +332,12 @@ impl Playing {
     }
 
     pub fn scene(&self, skin: ca72_panel::Skin) -> Option<Scene> {
-        self.visible.then(|| Scene {
+        self.visible.then(|| self.keyboard_scene(skin, None))
+    }
+
+    pub fn keyboard_scene(&self, skin: ca72_panel::Skin, monitor: Option<u16>) -> Scene {
+        Scene {
+            monitor,
             root: self.root,
             standalone: self.standalone,
             typing: self.standalone && self.typing,
@@ -342,7 +347,7 @@ impl Playing {
                 .hover
                 .filter(|t| !matches!(t, keyboard::Target::Note(_) | keyboard::Target::Back)),
             skin,
-        })
+        }
     }
 }
 

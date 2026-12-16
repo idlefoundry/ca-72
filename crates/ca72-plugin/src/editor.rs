@@ -228,6 +228,13 @@ fn fitted_width_in(screen: Option<(f64, f64)>, panel: art::Panel) -> u32 {
         if least <= w && least / aspect <= h {
             clamp_width(fit)
         } else {
+            // Rounding width, then height, can put a tall window a pixel
+            // above the requested share. Check the actual host dimensions.
+            let fit = if f64::from(height_with(fit, panel)) > (h * SCREEN_SHARE).round() {
+                fit.saturating_sub(1)
+            } else {
+                fit
+            };
             fit.clamp(MIN_FIT_WIDTH, MIN_WIDTH)
         }
     })
@@ -1355,7 +1362,6 @@ impl Editor for Ca72Editor {
 /// A control being dragged.
 #[derive(Debug)]
 struct Drag {
-    slider: bool,
     control: usize,
     /// Where the pointer pressed (logical pixels), and what it pressed.
     from: (f64, f64),
@@ -2361,16 +2367,17 @@ impl Editing {
         self.strip.set_rail(self.rail);
     }
 
-    /// The drawers dropped from the rail (the arpeggiator's, the effects' and the expression's)
-    /// drawn in the look's base skin and lettering: a pack's look dresses none (decisions.md
-    /// R-SKIN-PACKS), so they draw its base's built-in artwork.
+    /// The finish also invalidates cached artwork between cabinets sharing a base.
     fn dress_drawers(&mut self) {
         let (skin, lettering) = (self.renderer.skin(), self.renderer.lettering());
-        self.arp.set_look(skin, lettering);
-        self.mpe.set_look(skin, lettering);
-        self.lfo.set_look(skin, lettering);
+        self.arp
+            .set_finish(skin, lettering, self.renderer.look().finish());
+        self.mpe
+            .set_finish(skin, lettering, self.renderer.look().finish());
+        self.lfo
+            .set_finish(skin, lettering, self.renderer.look().finish());
         if let Some(fx) = &mut self.fx {
-            fx.set_look(skin, lettering);
+            fx.set_finish(skin, lettering, self.renderer.look().finish());
         }
     }
 
@@ -2715,7 +2722,10 @@ impl Editing {
     }
 
     fn tempo_hit(&self, x: f64, y: f64) -> bool {
-        if self.renderer.look().instrument().is_some() {
+        if matches!(
+            self.renderer.look().instrument(),
+            Some(Instrument::MarbleRun | Instrument::PneumaticWorks)
+        ) {
             self.face_action(x, y) == Some(FaceAction::Tempo)
         } else {
             art::tempo_hit(self.renderer.arrangement(), x, y)
@@ -2723,7 +2733,10 @@ impl Editing {
     }
 
     fn tempo_key_hit(&self, x: f64, y: f64) -> Option<art::TempoKey> {
-        if self.renderer.look().instrument().is_some() {
+        if matches!(
+            self.renderer.look().instrument(),
+            Some(Instrument::MarbleRun | Instrument::PneumaticWorks)
+        ) {
             match self.face_action(x, y) {
                 Some(FaceAction::TempoKey(key)) => Some(key),
                 _ => None,
@@ -2742,6 +2755,13 @@ impl Editing {
         if let Some(FaceAction::Piano(key, depth)) = self.face_action(x, y) {
             return Some((key, depth));
         }
+        if self.covers_page() {
+            return None;
+        }
+        if self.keyboard_shown() && self.renderer.look().instrument() == Some(Instrument::MarbleRun)
+        {
+            return keyboard::inside(x, y).then_some((keyboard::Target::Back, y));
+        }
         if self.keyboard_shown() {
             self.strip
                 .keyboard_hit(self.playing.root, x, y)
@@ -2759,28 +2779,25 @@ impl Editing {
             if !(self.renderer.top()..bottom).contains(&y) {
                 return None;
             }
-            if x >= art::W - COMPACT_GRIP && y >= bottom - COMPACT_GRIP {
+            if self.renderer.look().id != ca72_panel::orrery::ID
+                && x >= art::W - COMPACT_GRIP
+                && y >= bottom - COMPACT_GRIP
+            {
                 return Some(Target::Grip);
             }
             if y >= DRAWER_TOP {
                 return None;
             }
         }
-        if y < art::PANEL_H && self.renderer.look().instrument().is_some() {
+        let look = self.renderer.look();
+        if look.instrument().is_some() && y < DRAWER_TOP {
             return match self.face_action(x, y) {
                 Some(FaceAction::Target(t)) => Some(t),
                 _ => None,
             };
         }
-        if self.renderer.look().id == ca72_panel::orrery::ID
-            && y < art::PANEL_H - ca72_panel::orrery::RAIL
-        {
-            use ca72_panel::orrery::Action;
-            return match ca72_panel::orrery::hit(x, y) {
-                Some(Action::Control(t)) => Some(t),
-                Some(Action::Slider(i, _)) => Some(Target::Control(i)),
-                _ => None,
-            };
+        if look.id == ca72_panel::orrery::ID && y < art::PANEL_H {
+            return ca72_panel::orrery::hit(x, y);
         }
         // (The macros' knobs while they show, in the wheels' place: decisions.md R-MACROS.)
         if self.macros_show()
@@ -2791,6 +2808,7 @@ impl Editing {
         // (A control off the panel is not there to find.)
         interact::hit(self.renderer.layout(), self.renderer.arrangement(), x, y)
             .filter(|t| !matches!(t, Target::Control(i) if self.off_panel(*i)))
+            .filter(|t| *t != Target::Grip || look.id != ca72_panel::orrery::ID)
     }
 
     /// Whether control `i` is off the panel now: a TIMED key away from its RANGE's LO
@@ -2799,10 +2817,14 @@ impl Editing {
     /// neither drawn nor found by the pointer (no press, wheel, tip or menu), nor ringed while
     /// MIDI Learn learns it from the list.
     fn off_panel(&self, i: usize) -> bool {
-        CONTROLS.get(i).is_some_and(|c| {
-            let at = |keys: &[&str]| keys.iter().position(|k| *k == c.param);
-            // (The LFO page's while it does not show: R-LFO.)
-            (c.place == DrawerPlace::Lfo && !self.page_shows())
+        self.renderer
+            .arrangement()
+            .controls
+            .get(i)
+            .is_some_and(|c| {
+                let at = |keys: &[&str]| keys.iter().position(|k| *k == c.param);
+                // (The LFO page's while it does not show: R-LFO.)
+                (c.place == DrawerPlace::Lfo && !self.page_shows())
                 // (The wheels and their switches while the macros show in their place, and the
                 // macros while they do not: R-MACROS.)
                 || (c.place == DrawerPlace::Column && self.macros_show())
@@ -2810,7 +2832,7 @@ impl Editing {
                 || at(&ca72_panel::render::TIMED_KEYS)
                     .is_some_and(|k| timed_inert(&self.params, k + 1))
                 || at(&ca72_panel::render::MOD_KEYS).is_some_and(|n| !self.params.continuous(n))
-        })
+            })
     }
 
     /// The drawer's top now (drawing units) and where it is cut off, while it shows: dropping
@@ -2829,8 +2851,11 @@ impl Editing {
         (y >= from && y < to).then_some((x, y - top))
     }
 
-    /// The drawer dropped from the rail: its top now (drawing units), while it shows, dropping
-    /// down from under the rail, over the lower page.
+    /// The held-note display fills the remainder of a short mechanical drawer.
+    fn covers_page(&self) -> bool {
+        self.renderer.look().finish().is_some() && self.lower_top().is_some()
+    }
+
     fn lower_depth(&self) -> f64 {
         if self.lower.which == Lower::Fx {
             lower_ui::plate_depth(self.renderer.skin(), self.fx_scene.depth())
@@ -2839,6 +2864,8 @@ impl Editing {
         }
     }
 
+    /// The drawer dropped from the rail: its top now (drawing units), while it shows, dropping
+    /// down from under the rail, over the lower page.
     fn lower_top(&self) -> Option<f64> {
         let k = self.lower.reveal();
         (k > 0.0 && self.expanded()).then_some(lower_ui::TOP - (1.0 - k) * self.lower_depth())
@@ -2850,7 +2877,7 @@ impl Editing {
         self.lower_top().is_some_and(|top| {
             let plate = (lower_ui::LEFT..lower_ui::RIGHT).contains(&x)
                 && y >= DRAWER_TOP
-                && y < top + self.lower_depth();
+                && (y < top + self.lower_depth() || self.renderer.look().finish().is_some());
             let list = self.lower.which == Lower::Fx
                 && self.lower.settled()
                 && self
@@ -3070,12 +3097,27 @@ impl Editing {
         self.params.editor_resizing.finish(self.resize_view());
     }
 
+    fn strip_hit(&self, x: f64, y: f64) -> Option<StripTarget> {
+        if self.renderer.look().instrument().is_some() && y < DRAWER_TOP {
+            return match self.face_action(x, y) {
+                Some(FaceAction::Rail(t)) => Some(StripTarget::Bar(t)),
+                _ => None,
+            };
+        }
+        self.strip.hit(x, y)
+    }
+
+    fn rail_centre(&self, key: BarTarget) -> (f64, f64) {
+        self.renderer
+            .look()
+            .instrument()
+            .and_then(|face| face.rail_centre(key))
+            .unwrap_or_else(|| strip::centre(self.rail, StripTarget::Bar(key)))
+    }
+
     /// The rail's part under the pointer (the drawing's units), if it is over one.
     fn on_rail(&self, (x, y): (f64, f64)) -> Option<BarTarget> {
-        if let Some(FaceAction::Rail(t)) = self.face_action(x, y) {
-            return Some(t);
-        }
-        match self.strip.hit(x, y) {
+        match self.strip_hit(x, y) {
             Some(StripTarget::Bar(t)) => Some(t),
             _ => None,
         }
@@ -3747,7 +3789,12 @@ impl Editing {
             }
             StripTarget::Bar(
                 t @ (BarTarget::Global | BarTarget::Keyboard | BarTarget::Lfo | BarTarget::Mpe),
-            ) => self.show_lower_page(t),
+            ) => {
+                if self.covers_page() {
+                    self.lower.shut();
+                }
+                self.show_lower_page(t);
+            }
             StripTarget::Bar(BarTarget::Macro) => self.toggle_macros(),
             // The settings' key: its menu, dropping down from under it to its left.
             StripTarget::Bar(BarTarget::Settings) => {
@@ -3780,7 +3827,14 @@ impl Editing {
             return;
         }
         #[cfg(feature = "standalone-production")]
-        if let Some(dialog) = &mut self.standalone_dialog {
+        if self.standalone_dialog.is_some() {
+            let y = if self.renderer.look().finish().is_some() {
+                y - self.renderer.top()
+                    - (f64::from(self.physical_height()) / self.renderer.scale() - art::H) / 2.
+            } else {
+                y
+            };
+            let dialog = self.standalone_dialog.as_mut().expect("open dialog");
             if dialog.press(x, y) {
                 self.standalone_dialog = None;
             }
@@ -3798,6 +3852,7 @@ impl Editing {
             && let Some(
                 key @ (BarTarget::Global | BarTarget::Keyboard | BarTarget::Lfo | BarTarget::Mpe),
             ) = self.on_rail((x, y))
+            && !self.covers_page()
             && key == self.lower_page()
         {
             return;
@@ -3817,7 +3872,7 @@ impl Editing {
                 Typed::Strip(r) => {
                     !self.in_arp((x, y))
                         && !self.in_mpe((x, y))
-                        && matches!(self.strip.hit(x, y), Some(StripTarget::Switch(t) | StripTarget::Readout(t)) if t == r)
+                        && matches!(self.strip_hit(x, y), Some(StripTarget::Switch(t) | StripTarget::Readout(t)) if t == r)
                 }
                 Typed::Arp(i) => {
                     self.in_arp((x, y)) && arp_ui::hit(x, y) == Some(ArpTarget::Readout(i))
@@ -4112,50 +4167,7 @@ impl Editing {
             self.strip_scene.hover = None;
             return;
         }
-        if self.renderer.look().id == ca72_panel::orrery::ID
-            && let Some(action) = ca72_panel::orrery::hit(x, y)
-        {
-            use ca72_panel::orrery::Action;
-            match action {
-                Action::Control(t) => self.press_target(t, modifiers),
-                Action::Mode => self.strip_press(StripTarget::Tab(
-                    Bank::Mode,
-                    usize::from(!self.params.poly.value() || self.params.unison.value()),
-                )),
-                Action::Voices(step) => {
-                    if let Some(i) = ca72_panel::controls::index("voices")
-                        && self.operable(i)
-                    {
-                        self.set_once(i, (self.value_of(i) + f64::from(step) / 8.).clamp(0., 1.));
-                    }
-                }
-                Action::Amount(entropy) => {
-                    let r = if entropy {
-                        Readout::Entropy
-                    } else {
-                        Readout::Width
-                    };
-                    self.switch_amount(r, self.amount(r).0.unmodulated_normalized_value() <= 0.);
-                }
-                Action::Slider(i, value) => {
-                    self.press_target(Target::Control(i), modifiers);
-                    if let Some(d) = &mut self.drag {
-                        d.slider = true;
-                        d.base = value;
-                        d.value = value;
-                        if let Some(p) = self.operated(i) {
-                            p.set(&self.setter(), value as f32)
-                        }
-                    }
-                }
-            }
-            return;
-        }
-        if let Some(FaceAction::Rail(t)) = self.face_action(x, y) {
-            self.strip_press(StripTarget::Bar(t));
-            return;
-        }
-        if let Some(t) = self.strip.hit(x, y) {
+        if let Some(t) = self.strip_hit(x, y) {
             self.strip_press(t);
             return;
         }
@@ -4224,7 +4236,6 @@ impl Editing {
                     p.begin(&self.setter());
                 }
                 self.drag = Some(Drag {
-                    slider: false,
                     control: i,
                     from: self.pointer,
                     pressed: target,
@@ -4358,7 +4369,7 @@ impl Editing {
             self.open_tempo_menu((x, y));
             return;
         }
-        if let Some(t) = self.strip.hit(x, y) {
+        if let Some(t) = self.strip_hit(x, y) {
             // A tab's menu (the strip's knobs' are the panel's), above it.
             match t.control() {
                 Some(c) => {
@@ -4483,7 +4494,7 @@ impl Editing {
             && !self.fx_view.pressing()
             && !self.learning.over_menu(self.renderer.fonts(), (x, y))
         {
-            self.strip.keyboard_hit(self.playing.root, x, y)
+            self.piano_hit(x, y).map(|(target, _)| target)
         } else {
             None
         };
@@ -4575,7 +4586,7 @@ impl Editing {
             let on_strip = if over_drawer.is_some() {
                 None
             } else {
-                self.strip.hit(x, y)
+                self.strip_hit(x, y)
             };
             self.browser.bar.hover = match on_strip {
                 Some(StripTarget::Bar(t)) => Some(t),
@@ -4607,10 +4618,7 @@ impl Editing {
             d.fine = fine;
         }
         let (dx, dy) = (pointer.0 - d.at.0, pointer.1 - d.at.1);
-        let moved_to = if d.slider {
-            let travel = ca72_panel::orrery::slider_travel() * self.renderer.scale() / self.dpr;
-            Some((d.base + dx / travel * if d.fine { 0.1 } else { 1. }).clamp(0., 1.))
-        } else if dragged_variable {
+        let moved_to = if dragged_variable {
             Some(interact::continuous_drag(d.base, dx, dy, d.fine))
         } else {
             interact::drag(&kind, d.base, dx, dy, d.fine)
@@ -4854,7 +4862,7 @@ impl Editing {
                 self.modulating.last = Some(crate::lfo::Source::Lfo(n));
             }
             t
-        } else if self.strip.hit(x, y).is_some() {
+        } else if self.strip_hit(x, y).is_some() {
             return;
         } else {
             self.hit(x, y)
@@ -5070,7 +5078,11 @@ impl Editing {
             std::mem::take(&mut self.strip_scene),
         );
         // (The LFO page in the keyboard's place while it shows: decisions.md R-LFO.)
-        self.strip_scene.keyboard = if self.keyboard_shown() {
+        self.strip_scene.keyboard = if self.keyboard_shown()
+            && self.renderer.look().instrument() == Some(Instrument::MarbleRun)
+        {
+            Some(self.playing.keyboard_scene(self.renderer.skin(), Some(0)))
+        } else if self.keyboard_shown() {
             self.playing.scene(self.renderer.skin())
         } else {
             None
@@ -5084,6 +5096,12 @@ impl Editing {
         self.fx_view.poll(Instant::now());
         self.browser.bar.fx = self.fx_view.active();
         self.fx_scene = self.fx_scene_now();
+        if self.covers_page() {
+            self.strip_scene.keyboard = Some(
+                self.playing
+                    .keyboard_scene(self.renderer.skin(), Some(self.lower_depth() as u16)),
+            );
+        }
         self.learning.fx_pins = self.fx_view.pins().to_vec();
         self.arp_scene = arp_scene(
             &self.params,
@@ -5280,6 +5298,7 @@ impl Editing {
         let (px, py) = self.in_drawing(self.pointer);
         let (nx, ny, nw, nh) = self.rail.name();
         if self.browser.bar.preset_fx
+            && self.renderer.look().instrument().is_none()
             && (nx + nw - 140.0..nx + nw - 52.0).contains(&px)
             && (ny..ny + nh).contains(&py)
         {
@@ -5294,13 +5313,18 @@ impl Editing {
         {
             let text = match key {
                 BarTarget::Global => Some("GLOBAL: VOICES, STEREO AND OUTPUT"),
+                BarTarget::Keyboard
+                    if self.renderer.look().instrument() == Some(Instrument::MarbleRun) =>
+                {
+                    Some("KEYS: HELD NOTES AND TYPING GUIDE")
+                }
                 BarTarget::Keyboard => Some("KEYS: PLAYABLE PIANO"),
                 BarTarget::Lfo => Some("LFO: FOUR LFOS \u{b7} DRAG OUT TO A KNOB"),
                 BarTarget::Mpe => Some("EXP: PRESSURE, TIMBRE AND VELOCITY"),
                 _ => None,
             };
             if let Some(text) = text {
-                let (x, y) = strip::centre(self.rail, StripTarget::Bar(key));
+                let (x, y) = self.rail_centre(key);
                 return Some((text.into(), x, y - strip::KEY_H / 2.0 - 12.0));
             }
         }
@@ -5483,6 +5507,7 @@ impl Editing {
         {
             self.end_scroll();
         }
+        self.lower.tick();
         self.update_scene();
         self.browser.tick(&self.params);
         self.update.tick();
@@ -5529,6 +5554,7 @@ impl Editing {
                 .tempo()
                 .unwrap_or(f64::from(self.settings.tempo));
             live.preset.clone_from(&self.browser.bar.name);
+            live.bar.clone_from(&self.browser.bar);
             live.root = self.playing.root;
             if instrument == Some(Instrument::MarbleRun) {
                 live.held = self.playing.held();
@@ -5592,13 +5618,12 @@ impl Editing {
         // The drawer dropped from the rail over the lower page while it shows: the arpeggiator's
         // (decisions.md R-ARP; its knobs drawn as the panel's renderer draws controls) or the
         // effects' (R-FX-DRAWER).
-        self.lower.tick();
         let which = self.lower.which;
         let lower_k = self.lower_top().map_or(0.0, |_| self.lower.reveal());
         let lower_moved = (lower_k, which) != self.lower_shown;
         let lower = lower_k > 0.0
             && (match (which, &mut self.fx) {
-                (Lower::Fx, Some(fx)) => fx.render(&self.fx_scene),
+                (Lower::Fx, Some(fx)) => fx.render_in(&self.fx_scene, Some(&mut self.renderer)),
                 _ => self.arp.render(&self.arp_scene, &mut self.renderer),
             } || self.lower.sliding()
                 || lower_moved);
@@ -5703,7 +5728,9 @@ impl Editing {
         let lower_top = self.lower_top();
         let depth = self.lower_depth();
         let scale = self.renderer.scale();
-        let page_frame = if expression_shown {
+        let page_frame = if self.covers_page() {
+            None
+        } else if expression_shown {
             Some(self.mpe.frame())
         } else {
             page_shown.then(|| self.lfo.frame())
@@ -5727,7 +5754,7 @@ impl Editing {
         if let Some(dialog) = &self.standalone_dialog
             && let Some(frame) = &mut self.composed
         {
-            dialog.draw(frame, self.renderer.scale());
+            dialog.draw_in(frame, self.renderer.scale(), self.renderer.look().finish());
         }
         if let Some(notes) = &mut self.whats_new
             && let Some(frame) = &mut self.composed
@@ -5829,11 +5856,20 @@ fn compose(
     let rail = (DRAWER_TOP * s).round() as i32 - origin;
     let (left, right) = (
         (lower_ui::LEFT * s).round() as i32,
-        (lower_ui::RIGHT * s).round() as i32,
+        if renderer.look().finish().is_some() {
+            width as i32
+        } else {
+            (lower_ui::RIGHT * s).round() as i32
+        },
     );
     for &[x0, y0, x1, y1] in places {
         paste(c, frame, 0, [x0, y0, x1, y1]);
-        paste(c, strip, top, [x0, y0, x1, y1]);
+        let start = if renderer.look().instrument().is_some() {
+            rail
+        } else {
+            top
+        };
+        paste(c, strip, top, [x0, y0.max(start), x1, y1]);
         // The macros in the left area, over the wheels (decisions.md R-MACROS).
         if let Some((m, r)) = macros {
             paste_at(
@@ -5892,11 +5928,13 @@ fn compose(
             c.data_mut()[y * stride..(y + 1) * stride].copy_from_slice(&last);
         }
     }
-    if !expanded {
+    if !expanded && renderer.look().id != ca72_panel::orrery::ID {
         let side = (COMPACT_GRIP * s).ceil() as i32;
         let grip = [all[2] - side, all[3] - side, all[2], all[3]];
         paste(c, frame, 0, grip);
-        paste(c, strip, top, grip);
+        if renderer.look().instrument().is_none() {
+            paste(c, strip, top, grip);
+        }
         ca72_panel::render::compact_grip(c, s);
     }
     if places == [all] && renderer.floating() {
@@ -9301,8 +9339,7 @@ mod tests {
         sized(&mut e);
         let p = on_strip(&e, strip_at(StripTarget::Bar(BarTarget::Name)));
         click(&mut e, p);
-        e.browser
-            .slide_began(Instant::now() - crate::presets::SLIDE * 2);
+        e.browser.slide_to(crate::presets::SLIDE);
         e.draw();
         away(&mut e);
         save(&mut e, "presets.png");
@@ -10654,7 +10691,8 @@ mod tests {
             ("pitch_wheel", 312., 1804.),
             ("mod_wheel", 565., 1804.),
             ("filter_mod", 2878., 754.),
-            ("entropy", 1941., 2171.),
+            ("filter_mode", 370., 2180.),
+            ("quality", 1055., 2167.),
         ] {
             assert_eq!(
                 e.hit(x * unit, y * unit + e.renderer.arrangement().panel.top()),
@@ -11572,14 +11610,14 @@ mod tests {
         e.draw();
         let p = on_strip(&e, strip_at(StripTarget::Bar(BarTarget::Name)));
         click(&mut e, p);
-        // A moment of the slide short of its end, then its end.
-        e.browser
-            .slide_began(Instant::now() - crate::presets::SLIDE.mul_f64(0.5));
-        e.draw();
-        assert!(e.reveal_shown > 0.0 && e.reveal_shown < 0.99);
-        e.browser
-            .slide_began(Instant::now() - crate::presets::SLIDE * 2);
-        e.draw();
+        e.browser.slide_to(crate::presets::SLIDE / 2);
+        assert!(e.draw());
+        assert!(e.browser.sliding());
+        assert_eq!(e.reveal_shown, 0.75); // Quadratic ease-out at half time.
+        e.browser.slide_to(crate::presets::SLIDE);
+        assert!(e.draw());
+        assert!(!e.browser.sliding());
+        assert_eq!(e.reveal_shown, 1.0);
         e.meters.publish(0.0, (0.5, 0.0), 1);
         e.draw();
         let mut whole = None;
@@ -12395,12 +12433,10 @@ mod tests {
         measure(&mut e, "settings");
         e.learning.close_menu();
         e.strip_press(StripTarget::Bar(BarTarget::Name));
-        e.browser
-            .slide_began(Instant::now() - crate::presets::SLIDE * 2);
+        e.browser.slide_to(crate::presets::SLIDE);
         measure(&mut e, "presets");
         e.strip_press(StripTarget::Bar(BarTarget::Name));
-        e.browser
-            .slide_began(Instant::now() - crate::presets::SLIDE * 2);
+        e.browser.slide_to(crate::presets::SLIDE);
         e.draw();
         e.toggle_panel();
         assert!(!e.expanded());
@@ -12451,12 +12487,10 @@ mod tests {
         save(&mut e, "settings");
         e.learning.close_menu();
         e.strip_press(StripTarget::Bar(BarTarget::Name));
-        e.browser
-            .slide_began(Instant::now() - crate::presets::SLIDE * 2);
+        e.browser.slide_to(crate::presets::SLIDE);
         save(&mut e, "presets");
         e.strip_press(StripTarget::Bar(BarTarget::Name));
-        e.browser
-            .slide_began(Instant::now() - crate::presets::SLIDE * 2);
+        e.browser.slide_to(crate::presets::SLIDE);
         e.draw();
         e.toggle_panel();
         assert!(!e.expanded());
@@ -12466,7 +12500,10 @@ mod tests {
     /// The standalone's editor with a chain for its effects' drawer (`fx_view::fake`): two
     /// effects in it, three to be found.
     fn editing_effects() -> (Editing, Arc<crate::fx_view::fake::Fake>) {
-        let (mut e, _, _) = editing_standalone();
+        effects_for(editing_standalone().0)
+    }
+
+    fn effects_for(mut e: Editing) -> (Editing, Arc<crate::fx_view::fake::Fake>) {
         let fake = crate::fx_view::fake::Fake::with(
             &["Chorus", "Hall Reverb"],
             &["Delay", "Plate", "Flanger"],
@@ -14776,7 +14813,7 @@ mod tests {
     fn a_tall_look_opens_within_a_768_pixel_screen() {
         let orrery = Look::brass_orrery().arrangement.panel;
         assert!(height_with(MIN_WIDTH, orrery) > 768, "the case this guards");
-        for screen in [(1366.0, 768.0), (1024.0, 768.0), (1280.0, 800.0)] {
+        for screen in [(1366.0, 768.0), (1024.0, 768.0)] {
             let w = fitted_width_in(Some(screen), orrery);
             assert!((MIN_FIT_WIDTH..MIN_WIDTH).contains(&w), "{screen:?}: {w}");
             assert!(f64::from(w) <= screen.0 * SCREEN_SHARE + 0.5);
@@ -14786,14 +14823,16 @@ mod tests {
                 "{screen:?}: {tall}"
             );
         }
-        assert_eq!(fitted_width_in(Some((1366.0, 768.0)), orrery), 642);
+        assert_eq!(fitted_width_in(Some((1366.0, 768.0)), orrery), 683);
         // Tiny screens keep a usable floor; the official panel at 768 is as before.
         assert_eq!(fitted_width_in(Some((800.0, 480.0)), orrery), MIN_FIT_WIDTH);
         assert_eq!(
             fitted_width_in(Some((1366.0, 768.0)), art::Panel::OFFICIAL),
             1076
         );
-        // The minimum fits on a 1080-pixel screen: the grip's minimum still holds there.
+        // With the console inside the frame, even 800 pixels now fits the grip minimum.
+        assert!(height_with(MIN_WIDTH, orrery) <= 800);
+        assert_eq!(fitted_width_in(Some((1280.0, 800.0)), orrery), MIN_WIDTH);
         assert!(fitted_width_in(Some((1920.0, 1080.0)), orrery) >= MIN_WIDTH);
     }
 
@@ -16832,13 +16871,11 @@ mod tests {
         // Shut: it slides back up (held at the slide's start), the window as it is.
         assert!(key(&mut e, Key::Escape));
         e.follow_drawer();
-        e.browser
-            .slide_began(Instant::now() + Duration::from_secs(3600));
+        e.browser.slide_to(Duration::ZERO);
         e.draw();
         assert!(!e.browser.open && e.browser.sliding());
         assert_eq!(e.window_height(), height_for(1720));
-        e.browser
-            .slide_began(Instant::now() - crate::presets::SLIDE * 2);
+        e.browser.slide_to(crate::presets::SLIDE);
         e.draw();
         let c = e.composed.as_ref().expect("the window's frame");
         assert_ne!(row(c, low), open_row, "the strip again");
@@ -17361,6 +17398,326 @@ mod tests {
                 window_frame(&mut e)
                     .save_png(out.join(format!("voices-{look}-{state}.png")))
                     .unwrap();
+            }
+        }
+    }
+
+    #[test]
+    fn each_mechanical_page_key_reopens_the_collapsed_window() {
+        for look in [
+            Look::brass_orrery(),
+            Look::mechanical(Instrument::MarbleRun),
+            Look::mechanical(Instrument::PneumaticWorks),
+            Look::mechanical(Instrument::LigneClaire),
+        ] {
+            let (mut e, _fx) = editing_effects();
+            e.draw_in(look);
+            let press = |e: &mut Editing, key| {
+                let (x, y) = e.rail_centre(key);
+                let point = at(e, (x, y - e.renderer.top()));
+                assert!(point.y > 0. && point.y < f64::from(e.window_height()));
+                assert_eq!(e.on_rail((x, y)), Some(key));
+                click(e, point);
+            };
+            for key in [
+                BarTarget::Global,
+                BarTarget::Keyboard,
+                BarTarget::Lfo,
+                BarTarget::Arp,
+                BarTarget::Fx,
+                BarTarget::Mpe,
+                BarTarget::Macro,
+            ] {
+                press(&mut e, BarTarget::Panel);
+                assert!(!e.expanded(), "{}", e.renderer.look().name);
+                press(&mut e, key);
+                assert!(e.expanded(), "{} {key:?}", e.renderer.look().name);
+                match key {
+                    BarTarget::Arp => assert!(e.lower.is_open(Lower::Arp)),
+                    BarTarget::Fx => assert!(e.lower.is_open(Lower::Fx)),
+                    BarTarget::Macro => assert!(e.macros_show()),
+                    _ => assert_eq!(e.lower_page(), key),
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn marble_has_one_playable_keyboard_and_drawers_block_the_page_below() {
+        let (mut e, _fx) = editing_effects();
+        e.draw_in(Look::mechanical(Instrument::MarbleRun));
+        e.show_lower_page(BarTarget::Keyboard);
+        e.draw();
+        assert_eq!(e.strip_scene.keyboard.as_ref().unwrap().monitor, Some(0));
+        assert_eq!(
+            e.piano_hit(keyboard::UP_X, keyboard::HEADER),
+            Some((keyboard::Target::Back, keyboard::HEADER))
+        );
+        let k = art::W / 3840.;
+        let p = at(&e, (887. * k, 1687. * k));
+        for which in [Lower::Fx, Lower::Arp] {
+            e.toggle_lower(which);
+            e.lower.slide = Some((Instant::now() - crate::presets::SLIDE * 2, true));
+            e.draw();
+            assert!(e.in_lower((1200., art::H - 120.)));
+            assert_eq!(e.piano_hit(1200., art::H - 120.), None);
+            assert!(matches!(
+                e.piano_hit(836. * k, e.panel().top() + 1950. * k),
+                Some((keyboard::Target::Note(42), _))
+            ));
+            click(&mut e, p);
+            e.draw();
+            assert!(!e.covers_page());
+            assert!(e.keyboard_shown());
+        }
+    }
+
+    // Exercise the actual parameter -> scene -> composited window path. The
+    // test host records gestures but does not apply them, so seed the patch.
+    fn active_window() -> Editing {
+        use crate::params::{Division, Footage, GlideRange, ShapeModDirection, WaveMode};
+        let mode = || EnumParam::new("Waveform Mode", WaveMode::Continuous);
+        let shape = |at: f32| {
+            FloatParam::new(
+                "Shape",
+                at / art::SHAPE_PLACES as f32,
+                FloatRange::Linear { min: 0., max: 1. },
+            )
+        };
+        let (mut e, _, _) = editing_for_api(
+            Ca72Params {
+                osc1_shape_mode: mode(),
+                osc2_shape_mode: mode(),
+                osc3_shape_mode: mode(),
+                osc1_shape: shape(1.35),
+                osc2_shape: shape(3.8),
+                osc3_shape: shape(5.8),
+                osc1_shape_mod: BoolParam::new("Shape Mod", true),
+                osc2_shape_mod: BoolParam::new("Shape Mod", true),
+                osc3_shape_mod: BoolParam::new("Shape Mod", true),
+                osc2_shape_mod_dir: EnumParam::new("Direction", ShapeModDirection::Anticlockwise),
+                osc3_shape_mod_dir: EnumParam::new("Direction", ShapeModDirection::Both),
+                osc2_range: EnumParam::new("Range", Footage::Lo),
+                osc3_range: EnumParam::new("Range", Footage::Lo),
+                osc2_timed: BoolParam::new("Timed", true),
+                osc3_timed: BoolParam::new("Timed", true),
+                osc3_division: EnumParam::new("Division", Division::EighthDotted),
+                glide_range: EnumParam::new("Range", GlideRange::Long),
+                quality: EnumParam::new("Quality", QualityMode::Ultra),
+                ..Ca72Params::default()
+            },
+            Library::at(std::env::temp_dir().join("ca72-editor-tests-no-library")),
+            PluginApi::Standalone,
+        );
+        e.settings.ultra_note_read = true;
+        e.meters.publish_shapes([Some(2.9), Some(1.45), Some(3.65)]);
+        e.meters.publish(0.96, (0.18, 0.72), 1);
+        e.meters.publish_levels(&[0.75; LEVELS], 0.85);
+        e
+    }
+
+    #[test]
+    #[ignore = "writes active editor review images under CA72_WINDOWS"]
+    fn full_window_active() {
+        let out =
+            std::path::PathBuf::from(std::env::var_os("CA72_WINDOWS").expect("output folder"));
+        std::fs::create_dir_all(&out).unwrap();
+        for (name, look) in [
+            ("brass-orrery", Look::brass_orrery()),
+            ("marble-run", Look::mechanical(Instrument::MarbleRun)),
+            (
+                "pneumatic-works",
+                Look::mechanical(Instrument::PneumaticWorks),
+            ),
+            ("ligne-claire", Look::mechanical(Instrument::LigneClaire)),
+        ] {
+            let mut e = active_window();
+            e.draw_in(look);
+            e.fit(2., 1920, 3840);
+            for (target, state) in [(BarTarget::Global, "global"), (BarTarget::Keyboard, "keys")] {
+                e.show_lower_page(target);
+                if state == "keys" && name != "marble-run" {
+                    // C3, C♯3, E3, F♯3 and G3, including adjacent naturals and sharps.
+                    e.playing.release_pointer();
+                    e.playing
+                        .notes
+                        .publish([(1 << 48) | (1 << 49) | (1 << 52) | (1 << 54) | (1 << 55), 0]);
+                } else {
+                    e.playing.press(60);
+                }
+                e.draw();
+                assert!(e.scene.glide_long && e.scene.overload > 0.9);
+                assert!(
+                    e.scene
+                        .shape
+                        .iter()
+                        .all(|s| s.continuous && s.orb.is_some())
+                );
+                assert_eq!(e.scene.timed_dials(), [true; 2]);
+                window_frame(&mut e)
+                    .save_png(out.join(format!("{name}-active-{state}.png")))
+                    .unwrap();
+            }
+        }
+    }
+
+    /// Render through the standalone editor's real composition and resize paths.
+    #[cfg(all(target_os = "linux", feature = "standalone-production"))]
+    #[test]
+    #[ignore = "writes full editor review images under CA72_WINDOWS"]
+    fn full_window_gallery() {
+        let out =
+            std::path::PathBuf::from(std::env::var_os("CA72_WINDOWS").expect("output folder"));
+        std::fs::create_dir_all(&out).unwrap();
+        let directory = tempfile::tempdir().unwrap();
+        let mut runtime = plugin_kit_standalone::spawn(
+            Box::new(NoAudio),
+            None,
+            plugin_kit_standalone::AppOptions {
+                app_id: "ca72-gallery".into(),
+                state_dir: directory.path().to_owned(),
+                device_access: false,
+            },
+        )
+        .expect("review host");
+        runtime.wait_ready(Duration::from_secs(2)).unwrap();
+        for (name, look) in [
+            ("brass-orrery", Look::brass_orrery()),
+            ("marble-run", Look::mechanical(Instrument::MarbleRun)),
+            (
+                "pneumatic-works",
+                Look::mechanical(Instrument::PneumaticWorks),
+            ),
+            ("ligne-claire", Look::mechanical(Instrument::LigneClaire)),
+            ("classic", Look::of(Skin::Drawn)),
+            ("realistic", Look::of(Skin::Worn)),
+        ] {
+            let (mut e, _fx) = editing_effects();
+            e.draw_in(look);
+            e.fit(1., 1920, 1920);
+            let save = |e: &mut Editing, state: &str| {
+                e.draw();
+                window_frame(e)
+                    .save_png(out.join(format!("{name}-{state}.png")))
+                    .unwrap();
+            };
+            e.show_lower_page(BarTarget::Global);
+            save(&mut e, "global");
+            if matches!(name, "classic" | "realistic") {
+                continue;
+            }
+            e.toggle_panel();
+            assert!(!e.expanded());
+            save(&mut e, "collapsed");
+            for (page, state) in [
+                (BarTarget::Keyboard, "keys"),
+                (BarTarget::Lfo, "lfo"),
+                (BarTarget::Mpe, "exp"),
+            ] {
+                e.show_lower_page(page);
+                save(&mut e, state);
+            }
+            e.show_lower_page(BarTarget::Global);
+            for (which, state) in [(Lower::Arp, "arp"), (Lower::Fx, "fx")] {
+                e.toggle_lower(which);
+                e.lower.slide = Some((Instant::now() - crate::presets::SLIDE * 2, true));
+                save(&mut e, state);
+                assert!(e.lower.settled());
+                e.lower.shut();
+            }
+            e.toggle_macros();
+            save(&mut e, "macro");
+            e.toggle_macros();
+            e.browser.show(true, &e.params);
+            e.browser.slide_to(crate::presets::SLIDE);
+            save(&mut e, "presets");
+            e.browser.show(false, &e.params);
+            e.browser.slide_to(crate::presets::SLIDE);
+            e.draw();
+            crate::standalone_settings::AS_STANDALONE.set(true);
+            e.strip_press(StripTarget::Bar(BarTarget::Settings));
+            save(&mut e, "settings");
+            e.strip_press(StripTarget::Bar(BarTarget::Settings));
+            e.learning.close_menu();
+            let mut dialog = crate::standalone_settings::Dialog::new(runtime.handle());
+            dialog.review(stood::through_rtkit());
+            e.standalone_dialog = Some(dialog);
+            e.composed = None;
+            save(&mut e, "audio");
+            crate::standalone_settings::AS_STANDALONE.set(false);
+        }
+        let _ = runtime.shutdown();
+    }
+
+    /// Include the utility bar, actual drawer compositing and meter updates.
+    #[test]
+    #[ignore = "CPU frame timings for a quiet machine"]
+    fn full_window_timings() {
+        for look in [
+            Look::brass_orrery(),
+            Look::mechanical(Instrument::MarbleRun),
+            Look::mechanical(Instrument::PneumaticWorks),
+            Look::mechanical(Instrument::LigneClaire),
+        ] {
+            let (mut e, _fx) = effects_for(active_window());
+            e.draw_in(look);
+            e.fit(1., 1920, 1920);
+            for page in [
+                BarTarget::Global,
+                BarTarget::Keyboard,
+                BarTarget::Lfo,
+                BarTarget::Mpe,
+                BarTarget::Arp,
+                BarTarget::Fx,
+            ] {
+                e.lower.shut();
+                if matches!(page, BarTarget::Arp | BarTarget::Fx) {
+                    e.show_lower_page(BarTarget::Global);
+                    e.toggle_lower(if page == BarTarget::Arp {
+                        Lower::Arp
+                    } else {
+                        Lower::Fx
+                    });
+                    e.lower.slide = None;
+                } else {
+                    e.show_lower_page(page);
+                }
+                e.draw();
+                assert_eq!(e.physical_width, 1920);
+                let mut samples = Vec::with_capacity(120);
+                for i in 0..132 {
+                    let wave = (i as f32 * 0.105).sin();
+                    e.meters
+                        .filter
+                        .store((wave * 0.3).to_bits(), Ordering::Relaxed);
+                    e.meters
+                        .output
+                        .store((wave * 0.4 + 0.5).to_bits(), Ordering::Relaxed);
+                    let at = f64::from(wave) * 2. + 2.5;
+                    e.meters
+                        .publish_shapes([Some(at), Some(5. - at), Some(at + 0.5)]);
+                    e.meters
+                        .publish(0.5 + wave * 0.45, (wave * 0.25, 0.5 - wave * 0.4), 1);
+                    let start = Instant::now();
+                    std::hint::black_box(e.draw());
+                    if i >= 12 {
+                        samples.push(start.elapsed().as_secs_f64() * 1000.);
+                    }
+                }
+                samples.sort_by(f64::total_cmp);
+                println!(
+                    "{} {page:?} p50 {:.3} p95 {:.3} p99 {:.3} max {:.3} ms",
+                    e.renderer.look().name,
+                    samples[59],
+                    samples[113],
+                    samples[118],
+                    samples[119]
+                );
+                assert!(
+                    samples[118] < 1000. / 60.,
+                    "{} {page:?} exceeds the 60 Hz CPU budget at p99",
+                    e.renderer.look().name
+                );
             }
         }
     }

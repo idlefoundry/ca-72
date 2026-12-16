@@ -252,6 +252,7 @@ pub struct StripRenderer {
     /// The drawing's row the frame it is drawn over begins at (the panel renderer's
     /// `top_px`: 0 for the official panel, less for a taller one).
     under_top: i32,
+    finish: Option<crate::Finish>,
     /// What it lights with, and its tabs' and keys' print (a look's, else the built-in).
     lamp: Lamp,
     tab_print: String,
@@ -319,6 +320,7 @@ impl StripRenderer {
             damage: None,
             whole: false,
             under_top: 0,
+            finish: None,
             lamp: Lamp::ORANGE,
             tab_print: TAB_PRINT.to_owned(),
             key_print: KEY_PRINT.to_owned(),
@@ -407,6 +409,7 @@ impl StripRenderer {
         let png = |b: &[u8]| Pixmap::decode_png(b).expect("a built-in picture decodes");
         let size = |name: &str| crate::skin::slot_size(name).unwrap_or((1, 1));
         let pack = |name: &str| look.pictures.get(name).and_then(|p| p.picture(size(name)));
+        self.finish = look.finish();
         let button = png(BUTTON);
         self.lighting = match (pack("tab"), pack("tab-lit")) {
             // (A square cap, as the built-in one: widened to the tab's proportions.)
@@ -414,14 +417,19 @@ impl StripRenderer {
                 unlit: widened(&unlit, TAB.0 / TAB.1),
                 lit: widened(&lit, TAB.0 / TAB.1),
             },
+            _ if let Some(f) = self.finish => f.caps(),
             (tab, _) => edge_eased(plugin_kit_materials::lighting(
                 tab.as_ref().unwrap_or(&button),
                 TAB.0 / TAB.1,
                 AMBER,
             )),
         };
-        self.own_lit = pack("tab-lit").is_some();
-        self.button = pack("key").unwrap_or(button);
+        self.own_lit = self.finish.is_some() || pack("tab-lit").is_some();
+        self.button = self
+            .finish
+            .map(crate::Finish::button)
+            .or_else(|| pack("key"))
+            .unwrap_or(button);
         self.glass = pack("glass").unwrap_or_else(|| png(GLASS));
         let hex = |(r, g, b): (u8, u8, u8)| format!("#{r:02x}{g:02x}{b:02x}");
         let c = look.colours;
@@ -930,6 +938,16 @@ impl StripRenderer {
                     N(radius),
                     N(light)
                 );
+                if self.finish == Some(crate::Finish::Brass) {
+                    o.0 = o.0.replace("#b0702b", "#efb041");
+                    put!(
+                        o,
+                        "<rect x='{}' y='{}' width='{}' height='5' rx='2' stroke='#273442' stroke-width='3' fill='#ffdc78'/>",
+                        N(x - width * 0.28),
+                        N(super::RAIL_Y - PANEL_H + 19.),
+                        N(width * 0.56)
+                    );
+                }
                 svg_over(&self.options, &mut self.frame, s, &o.0);
             }
         }

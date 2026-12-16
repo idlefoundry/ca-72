@@ -162,13 +162,14 @@ impl Patch {
 
 /// What the still was made for: the scale, the skin, the lettering, and the area's place in the
 /// panel's frame (the face under it is the panel's renderer's at that place).
-type Look = (u64, Skin, Lettering, [i32; 4]);
+type Look = (u64, Skin, Lettering, [i32; 4], Option<crate::Finish>);
 
 /// What the area's still is made from, taken from the panel's renderer (so that it can be made on
 /// a thread of its own): the face under the area, the scale, the frame's top in the drawing, the
 /// area's place, the skin, the lettering, the typeface's ×, and the drawing's height (the lamp's).
 struct StillOf {
     face: Pixmap,
+    finish: Option<crate::Finish>,
     s: f64,
     top: f64,
     rect: [i32; 4],
@@ -182,6 +183,7 @@ impl StillOf {
     fn of(panel: &Renderer) -> Option<StillOf> {
         Some(StillOf {
             face: panel.left_face()?.clone(),
+            finish: panel.look().finish(),
             s: panel.scale(),
             top: panel.top(),
             rect: panel.left_rect(),
@@ -360,7 +362,18 @@ impl MacroRenderer {
         let s = panel.scale();
         let (ox, oy) = origin(panel, r);
         let text = cell.typing.as_deref().unwrap_or(&cell.name);
-        let colour = if cell.dim && cell.typing.is_none() {
+        let colour = if let Some(f) = panel.look().finish() {
+            let (r, g, b) = f.palette().led;
+            mix(
+                cell.colour,
+                [r, g, b],
+                if cell.dim && cell.typing.is_none() {
+                    0.45
+                } else {
+                    0.2
+                },
+            )
+        } else if cell.dim && cell.typing.is_none() {
             mix(cell.colour, [0; 3], 0.55)
         } else {
             cell.colour
@@ -504,6 +517,7 @@ fn look_of(panel: &Renderer) -> Look {
         panel.skin(),
         panel.lettering(),
         panel.left_rect(),
+        panel.look().finish(),
     )
 }
 
@@ -656,6 +670,11 @@ pub fn silkscreen(lettering: Lettering, times: &str) -> String {
 /// worn into the face, the names' screens, the lamp over all.
 fn make_still(of: &StillOf, options: &usvg::Options<'_>) -> Option<Pixmap> {
     let mut plate = of.face.clone();
+    if let Some(f) = of.finish {
+        let w = f64::from(plate.width()) / of.s;
+        let h = f64::from(plate.height()) / of.s;
+        f.plate(&mut plate, of.s, [0., 0., w, h]);
+    }
     let (s, r) = (of.s, of.rect);
     let (ox, oy) = (f64::from(r[0]) / s, of.top + f64::from(r[1]) / s);
     let worn = of.skin == Skin::Worn;
@@ -698,7 +717,10 @@ fn make_still(of: &StillOf, options: &usvg::Options<'_>) -> Option<Pixmap> {
             options,
             &mut print,
             s,
-            &g(&silkscreen(of.lettering, &of.times)),
+            &g(&crate::finish::ink(
+                of.finish,
+                silkscreen(of.lettering, &of.times),
+            )),
         );
         if worn {
             crate::render::worn_into(&mut print, &plate);

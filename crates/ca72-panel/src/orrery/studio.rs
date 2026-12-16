@@ -1,5 +1,6 @@
 //! Orthographic instruments. The exporter measures everything, including hits,
 //! in native face pixels. Only this boundary converts to drawing coordinates.
+pub(crate) mod indicators;
 mod motion;
 mod paint;
 
@@ -134,7 +135,9 @@ impl Instrument {
     fn panel(self) -> art::Panel {
         art::Panel {
             wood: 0.,
-            face: f64::from(self.height()) * UNIT,
+            // The cabinet already includes the utility keys. Its last rows
+            // occupy the reserved rail, keeping every drawer in drawing units.
+            face: f64::from(self.height()) * UNIT - crate::strip::RAIL,
         }
     }
     fn centre(self, [x, y]: [f64; 2]) -> (f64, f64) {
@@ -160,13 +163,36 @@ impl Instrument {
                 _ => {}
             }
             if let Some(i) = controls::index(&p.id)
-                && a.controls[i].place == controls::Place::Panel
+                && matches!(p.kind, Kind::Dial | Kind::Wheel | Kind::Switch)
             {
+                a.controls[i].place = controls::Place::Panel;
                 (a.controls[i].x, a.controls[i].y) = xy;
+                // The studios label LO, HI and ULTRA from left to right.
+                if p.id == "quality"
+                    && let controls::Kind::Toggle { across, .. } = &mut a.controls[i].kind
+                {
+                    *across = true;
+                }
             }
+        }
+        if self == LigneClaire {
+            // The console's unused top rail, between the explorer name and the routing key.
+            a.plate = (
+                art::W - 1620. - art::PLATE_W,
+                self.panel().top() + 118. - art::TOP - art::PLATE_H / 2.,
+            );
         }
         Arc::new(a)
     }
+    /// The preset controls can live on a separate row from the page keys.
+    pub fn rail_centre(self, target: BarTarget) -> Option<(f64, f64)> {
+        self.manifest()
+            .controls
+            .iter()
+            .find(|part| rail_target(&part.id) == Some(target))
+            .map(|part| self.centre(part.pos))
+    }
+
     /// The upper keyboard is independent of which page the lower strip shows.
     /// Its depth maps into the native key so both beds have the same velocity law.
     pub fn hit(self, x: f64, y: f64, root: u8) -> Option<Action> {
@@ -199,29 +225,33 @@ impl Instrument {
                 "standalone.midi" => Action::TempoKey(art::TempoKey::Midi),
                 "standalone.typing" => Action::TempoKey(art::TempoKey::Typing),
                 "standalone.panic" => Action::TempoKey(art::TempoKey::Panic),
-                _ if id.starts_with("rail.") => Action::Rail(match id {
-                    "rail.star" => BarTarget::Star,
-                    "rail.prev" => BarTarget::Prev,
-                    "rail.next" => BarTarget::Next,
-                    "rail.save" => BarTarget::Save,
-                    "rail.name" => BarTarget::Name,
-                    "rail.panel" => BarTarget::Panel,
-                    "rail.macro" => BarTarget::Macro,
-                    "rail.global" => BarTarget::Global,
-                    "rail.keys" => BarTarget::Keyboard,
-                    "rail.lfo" => BarTarget::Lfo,
-                    "rail.arp" => BarTarget::Arp,
-                    "rail.exp" => BarTarget::Mpe,
-                    "rail.fx" => BarTarget::Fx,
-                    "rail.settings" => BarTarget::Settings,
-                    _ => continue,
-                }),
+                _ if id.starts_with("rail.") => Action::Rail(rail_target(id)?),
                 _ => Action::Target(Target::Control(controls::index(id)?)),
             };
             return Some(action);
         }
         None
     }
+}
+
+fn rail_target(id: &str) -> Option<BarTarget> {
+    Some(match id {
+        "rail.star" => BarTarget::Star,
+        "rail.prev" => BarTarget::Prev,
+        "rail.next" => BarTarget::Next,
+        "rail.save" => BarTarget::Save,
+        "rail.name" => BarTarget::Name,
+        "rail.panel" => BarTarget::Panel,
+        "rail.macro" => BarTarget::Macro,
+        "rail.global" => BarTarget::Global,
+        "rail.keys" => BarTarget::Keyboard,
+        "rail.lfo" => BarTarget::Lfo,
+        "rail.arp" => BarTarget::Arp,
+        "rail.exp" => BarTarget::Mpe,
+        "rail.fx" => BarTarget::Fx,
+        "rail.settings" => BarTarget::Settings,
+        _ => return None,
+    })
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -239,6 +269,7 @@ pub struct Performance {
     pub output: f64,
     pub tempo: f64,
     pub preset: String,
+    pub bar: crate::presets::BarScene,
     pub root: u8,
     pub held: [u64; 2],
 }
@@ -249,6 +280,7 @@ impl Default for Performance {
             output: 0.,
             tempo: 120.,
             preset: "INIT PATCH".into(),
+            bar: Default::default(),
             root: 41,
             held: [0; 2],
         }
@@ -267,13 +299,66 @@ fn bpm(scene: &Scene) -> String {
 pub(crate) fn displays(instrument: Instrument, scene: &Scene) -> [art::Layer; 6] {
     let mut out = std::array::from_fn(|_| art::Layer::default());
     let live = &scene.performance;
+    if instrument == LigneClaire && scene.tempo.is_some() {
+        // Reserve the routing legend between the title and the coloured trace.
+        out[5] = art::Layer {
+            origin: (1610., instrument.panel().top() + 118.),
+            bounds: [0., -64., 590., 64.],
+            body: "<rect x='3' y='-62' width='584' height='124' rx='9' fill='#17293a' stroke='#0064aa' stroke-width='4'/><rect x='11' y='-42' width='259' height='84' rx='5' stroke='#5687a3' stroke-width='3' fill='#081621'/>".into(),
+            ..Default::default()
+        };
+    }
+    let led = match instrument {
+        MarbleRun => "#ff6033",
+        PneumaticWorks => "#ffca64",
+        LigneClaire => "#75ebff",
+    };
     for p in &instrument.manifest().controls {
+        if p.kind == Kind::Button {
+            let key = rail_target(&p.id);
+            let bar = &live.bar;
+            let mut level = key.map_or(0, |k| crate::strip::key_light_of(bar, k));
+            if key == Some(BarTarget::Star) && bar.favorite {
+                level = 2;
+            }
+            if key.is_some() && key == bar.hover {
+                level = level.max(1);
+            }
+            if let Some(t) = scene.tempo_keys {
+                let transport = match p.id.as_str() {
+                    "standalone.typing" => Some((art::TempoKey::Typing, t.typing)),
+                    "standalone.midi" => Some((art::TempoKey::Midi, t.midi)),
+                    "standalone.panic" => Some((art::TempoKey::Panic, t.panic)),
+                    _ => None,
+                };
+                if let Some((k, on)) = transport {
+                    level = if on { 2 } else { u8::from(t.hover == Some(k)) };
+                }
+            }
+            if level > 0 {
+                let (x, y) = instrument.centre(p.pos);
+                let [w, h] = p.size.map(|v| v * UNIT);
+                let layer = &mut out[if p.pos[1] < 400. { 3 } else { 4 }];
+                let y = y + h * 0.31;
+                layer.origin = (0., y);
+                layer.bounds = [0., -9., art::W, 12.];
+                let alpha = if level == 2 { 1. } else { 0.45 };
+                layer.body.push_str(&format!("<rect x='{}' y='-3' width='{}' height='7' rx='3' fill='{led}' opacity='{alpha}'/>",x-w*0.31,w*0.62));
+            }
+        }
         if p.kind != Kind::Screen || !scene.power {
             continue;
         }
         let (i, text) = match p.id.as_str() {
             "standalone.tempo" if instrument == MarbleRun => (0, format!("{} BPM", bpm(scene))),
-            "rail.name" => (1, live.preset.to_uppercase()),
+            "rail.name" => (
+                1,
+                if live.preset.is_empty() {
+                    "NO PRESET".into()
+                } else {
+                    live.preset.to_uppercase()
+                },
+            ),
             "keyboard_range" => (
                 2,
                 format!(
@@ -299,6 +384,15 @@ pub(crate) fn displays(instrument: Instrument, scene: &Scene) -> [art::Layer; 6]
 }
 
 impl Look {
+    pub fn cabinet_velocity(&self) -> Option<(f64, f64)> {
+        let face = self.instrument()?;
+        match face {
+            MarbleRun => Some(face.centre([151., 2255.])),
+            LigneClaire => Some(face.centre([107., 1300.])),
+            PneumaticWorks => None,
+        }
+    }
+
     pub fn instrument(&self) -> Option<Instrument> {
         Instrument::from_id(&self.id)
     }
@@ -307,6 +401,43 @@ impl Look {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn studios_have_one_home_per_parameter_and_one_utility_bar() {
+        for face in Instrument::ALL {
+            let parts = &face.manifest().controls;
+            let a = face.arrangement();
+            let quality = &a.controls[controls::index("quality").unwrap()];
+            for (dx, want) in [(-25., 0.), (0., 0.5), (25., 1.)] {
+                assert_eq!(
+                    crate::interact::click(&quality.kind, 0., dx, 0.),
+                    Some(want),
+                    "{face:?} quality"
+                );
+            }
+            super::super::tests::check_homes(
+                &a,
+                parts
+                    .iter()
+                    .filter(|p| {
+                        matches!(p.kind, Kind::Dial | Kind::Switch | Kind::Wheel) && p.id != "power"
+                    })
+                    .map(|p| p.id.as_str()),
+            );
+            let mut seen = Vec::new();
+            for p in parts.iter().filter(|p| p.id.starts_with("rail.")) {
+                let target = rail_target(&p.id).expect("utility key label without an action");
+                assert!(!seen.contains(&target), "{face:?} duplicate {target:?}");
+                let (x, y) = face.centre(p.pos);
+                assert_eq!(face.rail_centre(target), Some((x, y)));
+                assert_eq!(face.hit(x, y, 41), Some(Action::Rail(target)));
+                seen.push(target);
+            }
+            for &(_, _, t) in crate::strip::Rail::Effects.keys() {
+                assert!(seen.contains(&t), "{face:?} missing {t:?}");
+            }
+        }
+    }
 
     #[test]
     fn controls_and_every_piano_key_hit_their_own_centres() {

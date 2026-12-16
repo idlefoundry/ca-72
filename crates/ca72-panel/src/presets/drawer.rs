@@ -1192,6 +1192,7 @@ type Warmed = (Arc<Pictures>, f64, u64, Arc<Pixmap>);
 /// official look's).
 #[derive(Clone)]
 struct Dress {
+    finish: Option<crate::Finish>,
     key: u64,
     face: Option<Pixmap>,
     glass: Option<Pixmap>,
@@ -1217,6 +1218,7 @@ struct Dress {
 impl Default for Dress {
     fn default() -> Self {
         Dress {
+            finish: None,
             key: 0,
             face: None,
             glass: None,
@@ -1251,6 +1253,7 @@ impl Dress {
         let lamp = c.lamp.map(crate::strip::Lamp::of);
         let built_in = Dress::default();
         let mut d = Dress {
+            finish: look.finish(),
             face: pack("face").map(|f| match look.face_tint {
                 Some(t) => crate::skin::tinted(&f, t),
                 None => f,
@@ -1270,6 +1273,11 @@ impl Dress {
             centred: look.drawer_centred,
             key: 0,
         };
+        if let Some(f) = look.finish() {
+            d.button = Some(f.button());
+            d.print = f.palette().ink.into();
+            d.unlit = f.palette().edge.into();
+        }
         let own = d.face.is_some()
             || d.glass.is_some()
             || d.button.is_some()
@@ -2181,7 +2189,11 @@ fn make_still(scale: f64, pictures: &Pictures, dress: &Dress) -> Pixmap {
         None,
     );
     tile_reflected(&mut still, &face, ((320.0 * s).round() as i64, 0));
-    svg_over(&options, &mut still, s, &plate_svg());
+    if let Some(f) = dress.finish {
+        f.plate(&mut still, s, [0., 0., W, DRAWER_H]);
+    } else {
+        svg_over(&options, &mut still, s, &plate_svg());
+    }
     // A look's drawing over the face, under the print, the glass and the keys.
     if let Some(art) = &dress.art {
         let size = art.size();
@@ -2212,7 +2224,9 @@ fn make_still(scale: f64, pictures: &Pictures, dress: &Dress) -> Pixmap {
         IntRect::from_xywh(0, 0, w, band).and_then(|r| still.clone_rect(r)),
     ) {
         svg_over(&options, &mut print, s, &print_svg(dress));
-        crate::render::worn_into(&mut print, &under);
+        if dress.finish.is_none() {
+            crate::render::worn_into(&mut print, &under);
+        }
         still.draw_pixmap(
             0,
             0,

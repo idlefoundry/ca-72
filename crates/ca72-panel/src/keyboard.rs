@@ -8,6 +8,7 @@ use resvg::{
 
 use crate::{
     Skin, art,
+    finish::drawer_png,
     fonts::{FAMILY, Fonts, Weight},
 };
 
@@ -69,6 +70,8 @@ pub const OCTAVE_BUTTONS: [(f64, f64, &str, Target); 2] = [
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Scene {
+    /// Depth occupied by a drawer above the note monitor. None selects playable keys.
+    pub monitor: Option<u16>,
     pub root: u8,
     pub standalone: bool,
     pub typing: bool,
@@ -81,6 +84,7 @@ pub struct Scene {
 impl Default for Scene {
     fn default() -> Self {
         Self {
+            monitor: None,
             root: 41,
             standalone: false,
             typing: false,
@@ -236,6 +240,13 @@ pub fn hit(root: u8, x: f64, y: f64) -> Option<Target> {
 pub fn damage(was: Option<&Scene>, now: Option<&Scene>) -> Vec<[f64; 4]> {
     match (was, now) {
         (None, None) => Vec::new(),
+        (Some(a), Some(b)) if a.monitor.is_some() || b.monitor.is_some() => {
+            if a == b {
+                Vec::new()
+            } else {
+                vec![AREA]
+            }
+        }
         (Some(a), Some(b))
             if a.root == b.root
                 && a.standalone == b.standalone
@@ -263,6 +274,7 @@ pub struct Renderer {
     glass: Pixmap,
     frame: Pixmap,
     shown: Option<Scene>,
+    bed: Option<Keybed>,
     materials: Option<Materials>,
     white: Option<Pixmap>,
     black: Option<Pixmap>,
@@ -277,6 +289,7 @@ pub struct Renderer {
 /// glass, its lamps' colour and a drawing over its case (the built-in ones where it gives none).
 #[derive(Clone, Default)]
 struct Dressing {
+    finish: Option<crate::Finish>,
     wood: Option<Pixmap>,
     /// The case in the face's picture (tiled as the strip's face) rather than wood's.
     face: Option<Pixmap>,
@@ -309,6 +322,7 @@ impl Renderer {
             glass: Pixmap::decode_png(crate::skin::GLASS).expect("preset display glass"),
             frame: crate::strip::blank(scale).expect("a strip frame"),
             shown: None,
+            bed: None,
             materials: None,
             white: None,
             black: None,
@@ -327,6 +341,7 @@ impl Renderer {
             look.pictures.get(name).and_then(|p| p.picture(size))
         };
         self.dressing = Dressing {
+            finish: look.finish(),
             wood: pack("walnut"),
             face: look.keyboard_face.then(|| {
                 let face = pack("face").unwrap_or_else(crate::skin::face_picture);
@@ -353,6 +368,7 @@ impl Renderer {
             font_family: FAMILY.into(),
             ..Default::default()
         };
+        self.bed = None;
         (self.materials, self.white, self.black) = (None, None, None);
         (self.white_pressed, self.black_pressed) = (None, None);
         (self.base, self.shown) = (None, None);
@@ -364,10 +380,152 @@ impl Renderer {
             self.frame = crate::strip::blank(scale).expect("a strip frame");
             self.shown = None;
             self.base = None;
+            self.bed = None;
             self.white = None;
             self.black = None;
             self.white_pressed = None;
             self.black_pressed = None;
+        }
+    }
+
+    /// A cabinet with its own keybed needs no second set of keys. The same
+    /// monitor fills the space below a short drawer without exposing half a dial.
+    fn monitor(&mut self, scene: &Scene, depth: u16) {
+        use resvg::tiny_skia::Paint;
+        let finish = self.dressing.finish.expect("mechanical note monitor");
+        let p = finish.palette();
+        let top = AREA[1] + f64::from(depth);
+        let height = AREA[3] - top;
+        let left = AREA[0];
+        let width = AREA[2] - left;
+        let mid = left + width / 2.;
+        let centre = top + height * if depth == 0 { 0.32 } else { 0.49 };
+        let dx = (width - 185.) / 12.;
+        let x = |i: usize| mid + (i as f64 - 5.5) * dx;
+        let mut still = scene.clone();
+        still.held = [0; 2];
+        if self.base.as_ref().is_none_or(|(was, _)| *was != still) {
+            let mut body = String::new();
+            let mut text = |x: f64, y: f64, size: f64, ink: &str, t: &str| {
+                body.push_str(&format!("<text x='{x}' y='{y}' font-size='{size}' font-weight='600' letter-spacing='2' text-anchor='middle' fill='{ink}'>{t}</text>"));
+            };
+            text(mid, centre - 90., 36., p.ink, "HELD NOTES");
+            for (i, name) in [
+                "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B",
+            ]
+            .iter()
+            .enumerate()
+            {
+                text(x(i), centre + 96., 33., p.ink, name);
+            }
+            if depth == 0 {
+                let y = top + 443.;
+                if scene.standalone {
+                    let mode = if scene.typing {
+                        "TYPING ON"
+                    } else {
+                        "TYPING OFF"
+                    };
+                    text(
+                        mid,
+                        y,
+                        32.,
+                        p.accent,
+                        &format!("{mode}   ·   Z / X   OCTAVE"),
+                    );
+                    for (i, key) in MAPPING.to_ascii_uppercase().chars().enumerate() {
+                        let a = mid + (i as f64 - 8.) * 147.;
+                        text(a, y + 88., 40., p.ink, &key.to_string());
+                        text(
+                            a,
+                            y + 154.,
+                            30.,
+                            p.accent,
+                            &label(scene.typing_root + i as u8),
+                        );
+                    }
+                } else {
+                    text(
+                        mid,
+                        y + 54.,
+                        40.,
+                        p.ink,
+                        &format!(
+                            "{}   –   {}    ·    44 KEYS",
+                            label(scene.root),
+                            label(scene.root + 43)
+                        ),
+                    );
+                }
+                body.push_str(&format!(
+                    "<path d='M{} {}h{}' stroke='{}' stroke-width='3'/>",
+                    left + 120.,
+                    y - 85.,
+                    width - 240.,
+                    p.edge
+                ));
+            }
+            self.frame.fill(resvg::tiny_skia::Color::TRANSPARENT);
+            let s = self.scale;
+            finish.plate(
+                &mut self.frame,
+                s,
+                [left, AREA[1] - art::PANEL_H, width, AREA[3] - AREA[1]],
+            );
+            let lens = drawer_png!("lens");
+            for i in 0..12 {
+                plugin_kit_materials::sprite(
+                    &mut self.frame,
+                    lens,
+                    s,
+                    (x(i), centre - art::PANEL_H),
+                    (100., 100.),
+                );
+            }
+            let (w, h) = (self.frame.width(), self.frame.height());
+            let doc = art::document(
+                [0., art::PANEL_H, f64::from(w) / s, f64::from(h) / s],
+                w,
+                h,
+                &body,
+            );
+            let tree = usvg::Tree::from_str(&doc, &self.options).expect("note monitor");
+            resvg::render(&tree, Transform::identity(), &mut self.frame.as_mut());
+            self.base = Some((still, self.frame.clone()));
+        }
+        self.frame
+            .data_mut()
+            .copy_from_slice(self.base.as_ref().expect("monitor built").1.data());
+        let (r, g, b) = p.led;
+        let mut paint = Paint::default();
+        let s = self.scale as f32;
+        for i in 0..12 {
+            if !(i..128)
+                .step_by(12)
+                .any(|n| scene.held[n / 64] & (1 << (n % 64)) != 0)
+            {
+                continue;
+            }
+            for (radius, dy, rgba) in [
+                (56., 0., (r, g, b, 46)),
+                (29., 0., (r, g, b, 255)),
+                (10., -9., (255, 255, 255, 180)),
+            ] {
+                paint.set_color_rgba8(rgba.0, rgba.1, rgba.2, rgba.3);
+                let path = PathBuilder::from_circle(
+                    x(i) as f32 * s,
+                    (centre - art::PANEL_H + dy) as f32 * s,
+                    radius * s,
+                )
+                .expect("lamp radius");
+                self.frame.fill_path(
+                    &path,
+                    &paint,
+                    FillRule::Winding,
+                    Transform::identity(),
+                    None,
+                );
+            }
         }
     }
 
@@ -382,7 +540,16 @@ impl Renderer {
             self.white_pressed = self.white.as_ref().map(pressed_key);
             self.black_pressed = self.black.as_ref().map(pressed_key);
         }
-        if self.shown.as_ref() != Some(scene) {
+        if let Some(depth) = scene.monitor {
+            if self.shown.as_ref() != Some(scene) {
+                self.monitor(scene, depth);
+                self.shown = Some(scene.clone());
+            }
+        } else if let Some(finish) = self.dressing.finish {
+            if self.shown.as_ref() != Some(scene) {
+                self.mechanical(scene, finish);
+            }
+        } else if self.shown.as_ref() != Some(scene) {
             let mut still = scene.clone();
             still.held = [0, 0];
             let rebuilt = self.base.as_ref().is_none_or(|(was, _)| *was != still);
@@ -418,7 +585,8 @@ impl Renderer {
                         }
                     }
                 }
-                let body = drawing(&still, &self.fonts);
+                let body =
+                    crate::finish::ink(self.dressing.finish, drawing(&still, &self.fonts, false));
                 let document = art::document(
                     [
                         0.0,
@@ -448,7 +616,10 @@ impl Renderer {
             } else {
                 self.frame.fill(resvg::tiny_skia::Color::TRANSPARENT);
                 {
-                    let body = drawing(scene, &self.fonts);
+                    let body = crate::finish::ink(
+                        self.dressing.finish,
+                        drawing(scene, &self.fonts, false),
+                    );
                     let document = art::document(
                         [
                             0.0,
@@ -505,6 +676,87 @@ impl Renderer {
                 }
             }
         }
+    }
+
+    fn mechanical(&mut self, scene: &Scene, finish: crate::Finish) {
+        let s = self.scale;
+        let mut still = scene.clone();
+        still.held = [0; 2];
+        let rebuild = self
+            .base
+            .as_ref()
+            .is_none_or(|(previous, _)| previous != &still);
+        let from_c = scene.root.is_multiple_of(12);
+        if self.bed.as_ref().is_some_and(|b| b.from_c != from_c) {
+            self.bed = None;
+        }
+        let bed = self.bed.get_or_insert_with(|| Keybed::new(s, from_c));
+        if rebuild {
+            let frame = &mut self.frame;
+            frame.fill(resvg::tiny_skia::Color::TRANSPARENT);
+            finish.plate(
+                frame,
+                s,
+                [
+                    AREA[0],
+                    AREA[1] - art::PANEL_H,
+                    AREA[2] - AREA[0],
+                    AREA[3] - AREA[1],
+                ],
+            );
+            let cap = finish.caps().unlit;
+            for (x, w, _, _) in OCTAVE_BUTTONS {
+                plugin_kit_materials::sprite(
+                    frame,
+                    &cap,
+                    s,
+                    (x, HEADER - art::PANEL_H),
+                    (w, BUTTON_H),
+                );
+            }
+            let mut body = finish.ink(drawing(scene, &self.fonts, true));
+            for note in (scene.root..scene.root + KEYS as u8).filter(|n| n.is_multiple_of(12)) {
+                let [l, _, r, _] = rect(scene.root, note).expect("visible C");
+                let centre = (l + r) / 2.;
+                let p = finish.palette();
+                body.push_str(&format!(
+                    "<rect x='{}' y='1743' width='44' height='23' rx='4' fill='{}'/>\
+                     <text x='{centre}' y='1762' font-size='23' font-family='{FAMILY}' font-weight='600' text-anchor='middle' fill='{}'>{}</text>",
+                    centre - 22.,
+                    p.face,
+                    p.ink,
+                    label(note)
+                ));
+            }
+            let doc = art::document(
+                [
+                    0.,
+                    art::PANEL_H,
+                    f64::from(frame.width()) / s,
+                    f64::from(frame.height()) / s,
+                ],
+                frame.width(),
+                frame.height(),
+                &body,
+            );
+            let tree = usvg::Tree::from_str(&doc, &self.options).expect("octave header");
+            resvg::render(&tree, Transform::identity(), &mut frame.as_mut());
+            crate::render::put(frame, &bed.rest, bed.origin, 1.);
+            self.range_display(scene);
+            self.base = Some((still, self.frame.clone()));
+        }
+        let bed = self.bed.as_ref().expect("loaded keybed");
+        for offset in 0..KEYS as u8 {
+            let note = scene.root + offset;
+            let held = |sc: &Scene| sc.held[usize::from(note) / 64] & (1 << (note % 64)) != 0;
+            let down = held(scene);
+            if (rebuild && down)
+                || (!rebuild && self.shown.as_ref().is_some_and(|prev| held(prev) != down))
+            {
+                bed.key(&mut self.frame, s, scene.root, note, down);
+            }
+        }
+        self.shown = Some(scene.clone());
     }
 
     fn range_display(&mut self, scene: &Scene) {
@@ -612,7 +864,105 @@ impl Renderer {
     }
 }
 
-fn drawing(scene: &Scene, fonts: &Fonts) -> String {
+/// All three passes see the entire keyboard, so the cast shadow on each
+/// natural follows the offset of the adjacent sharp. Copy only the changed
+/// key's stem and head. The two masks never share pixels, even in a chord.
+struct Keybed {
+    origin: (i32, i32),
+    rest: Pixmap,
+    down: Pixmap,
+    from_c: bool,
+}
+
+impl Keybed {
+    fn new(s: f64, from_c: bool) -> Self {
+        let px = |v: f64| (v * s).round() as i32;
+        let origin = (px(BED[0] - 16.), px(BED[1] - 17. - art::PANEL_H));
+        let load =
+            |p: &Pixmap| crate::skin::resample(p, px(2656.).max(1) as u32, px(640.).max(1) as u32);
+        let (rest, down) = if from_c {
+            (drawer_png!("bed-c"), drawer_png!("pressed-c"))
+        } else {
+            (drawer_png!("bed"), drawer_png!("pressed"))
+        };
+        Self {
+            origin,
+            rest: load(rest),
+            down: load(down),
+            from_c,
+        }
+    }
+
+    fn key(&self, frame: &mut Pixmap, s: f64, root: u8, note: u8, down: bool) {
+        let source = if down { &self.down } else { &self.rest };
+        let [l, t, r, b] = rect(root, note).expect("visible key");
+        let (x, y) = self.origin;
+        let natural = !black(note);
+        let src = source.width() as usize;
+        let dst = frame.width() as usize;
+        let mut copy = |left: f64, top: f64, right: f64, bottom: f64| {
+            let col =
+                |v: f64| ((v * s).round() as i32 - x).clamp(0, source.width() as i32) as usize;
+            let row = |v: f64| {
+                (((v - art::PANEL_H) * s).round() as i32 - y).clamp(0, source.height() as i32)
+                    as usize
+            };
+            let a = col(left);
+            let n = col(right) - a;
+            for j in row(top)..row(bottom) {
+                let from = j * src + a;
+                let to = (y as usize + j) * dst + x as usize + a;
+                let row = &mut frame.data_mut()[4 * to..4 * (to + n)];
+                row.copy_from_slice(&source.data()[4 * from..4 * (from + n)]);
+                if down {
+                    let depth = (y as f64 + j as f64 + 0.5) / s + art::PANEL_H - t;
+                    Self::shade(row, natural, depth, s);
+                }
+            }
+        };
+        if let Some(shape) = white_shape(root, note) {
+            copy(shape[0][0], t, shape[1][0], NOTCH_Y);
+            copy(l, NOTCH_Y, r, b);
+        } else {
+            copy(l, t, r, b);
+        }
+    }
+
+    /// Shade the tilted face only, leaving the felt behind the hinge and
+    /// the gaps between keys alone. Depth and edge distances are panel units.
+    fn shade(row: &mut [u8], natural: bool, depth: f64, scale: f64) {
+        if depth < 13. {
+            return;
+        }
+        let width = row.len() / 4;
+        let height = if natural { WHITE_H } else { BLACK_H };
+        let travel = depth / height;
+        let front = height - depth;
+        for (i, pixel) in row.chunks_exact_mut(4).enumerate() {
+            let edge = (i.min(width - i - 1) as f64 + 0.5) / scale;
+            if natural {
+                // Occlusion increases towards the player, especially under
+                // the rounded lip and along the exposed side walls.
+                let side = (1. - edge / (4. + 6. * travel)).max(0.);
+                let lip = (1. - front / 11.).max(0.);
+                let gain = 0.83 - 0.14 * travel - 0.22 * side * side - 0.32 * lip;
+                for (c, warmth) in pixel.iter_mut().zip([1., 0.97, 0.93]) {
+                    *c = (f64::from(*c) * gain * warmth).round() as u8;
+                }
+            } else {
+                // A broad reflection on the satin top fades at the bevels.
+                // The vertical front stays in shadow.
+                let face = (edge / 6.).min(1.) * ((front - 19.) / 8.).clamp(0., 1.);
+                let light = (42. + 46. * travel - 12. * i as f64 / width as f64) * face;
+                for c in &mut pixel[..3] {
+                    *c = (f64::from(*c) * 0.8 + light).round() as u8;
+                }
+            }
+        }
+    }
+}
+
+fn drawing(scene: &Scene, fonts: &Fonts, mechanical: bool) -> String {
     let mut out = String::from(
         "<defs><linearGradient id='keyface' x2='0' y2='1'><stop stop-color='#252523'/><stop offset='1' stop-color='#181918'/></linearGradient><linearGradient id='ivory' x2='.2' y2='1'><stop stop-color='#ccc8b6'/><stop offset='.2' stop-color='#e1dcc8'/><stop offset='1' stop-color='#c9c2af'/></linearGradient><linearGradient id='blackkey' x2='1' y2='1'><stop stop-color='#434441'/><stop offset='.3' stop-color='#242623'/><stop offset='1' stop-color='#101210'/></linearGradient><linearGradient id='keycap' x2='0' y2='1'><stop stop-color='#514e47'/><stop offset='.35' stop-color='#393833'/><stop offset='1' stop-color='#242522'/></linearGradient></defs>",
     );
@@ -628,7 +978,7 @@ fn drawing(scene: &Scene, fonts: &Fonts) -> String {
         AREA[1],
         AREA[2] - AREA[0],
         AREA[3] - AREA[1],
-        if scene.skin == Skin::Worn {
+        if mechanical || scene.skin == Skin::Worn {
             "none"
         } else {
             "url(#keyboard-wood)"
@@ -636,14 +986,14 @@ fn drawing(scene: &Scene, fonts: &Fonts) -> String {
         crate::strip::CV,
     );
     for (x, w, label, target) in OCTAVE_BUTTONS {
-        let fill = if scene.skin == Skin::Worn {
+        let fill = if mechanical || scene.skin == Skin::Worn {
             "none"
         } else {
             "url(#keycap)"
         };
         let stroke = if scene.hover == Some(target) {
             "#858174"
-        } else if scene.skin == Skin::Worn {
+        } else if mechanical || scene.skin == Skin::Worn {
             "none"
         } else {
             "#1a1917"
@@ -651,19 +1001,19 @@ fn drawing(scene: &Scene, fonts: &Fonts) -> String {
         out += &format!(
             "<rect x='{}' y='{button_y}' width='{w}' height='{BUTTON_H}' fill='{fill}' fill-opacity='{}' rx='7' stroke='{stroke}' stroke-width='5'/><text x='{x}' y='{}' font-size='20' font-weight='700' text-anchor='middle' fill='{}'>{label}</text>",
             x - w / 2.0,
-            if scene.skin == Skin::Worn {
+            if mechanical || scene.skin == Skin::Worn {
                 "0.28"
             } else {
                 "1"
             },
             fonts.baseline_for_centre(label, 20.0, Weight::Bold, HEADER),
-            "#d9d2c0"
+            if mechanical { "#172330" } else { "#d9d2c0" }
         );
     }
     out += &format!(
         "<rect x='402' y='{KEYBED_TOP}' width='2648' height='632' fill='#0c100e' rx='7' stroke='#241d15' stroke-width='6'/>"
     );
-    if scene.skin == Skin::Drawn {
+    if !mechanical && scene.skin == Skin::Drawn {
         for dark in [false, true] {
             for relative in 0..KEYS {
                 let note = scene.root + relative as u8;
@@ -824,6 +1174,71 @@ mod tests {
     use super::*;
 
     #[test]
+    fn cycles_chord_has_contrast_on_both_key_faces() {
+        let s = 1920. / art::W;
+        let mut renderer = Renderer::new(s);
+        let mut scene = Scene::default();
+        let chord = [48, 49, 52, 54, 55];
+        renderer.mechanical(&scene, crate::Finish::Works);
+        let rest = renderer.frame.clone();
+        for note in chord {
+            scene.held[0] |= 1 << note;
+        }
+        renderer.mechanical(&scene, crate::Finish::Works);
+        for note in chord {
+            // Sample the middle of the face, clear of notches and bevels.
+            let [l, t, r, b] = rect(scene.root, note).unwrap();
+            let x = ((l + r) * 0.5 * s) as u32;
+            let y = ((t - art::PANEL_H + (b - t) * 0.8) * s) as u32;
+            let luma = |frame: &Pixmap| {
+                let p = frame.pixel(x, y).unwrap();
+                0.2126 * f64::from(p.red())
+                    + 0.7152 * f64::from(p.green())
+                    + 0.0722 * f64::from(p.blue())
+            };
+            let delta = luma(&renderer.frame) - luma(&rest);
+            assert!(
+                if black(note) {
+                    delta > 30.
+                } else {
+                    delta < -50.
+                },
+                "note {note}: {delta}"
+            );
+        }
+    }
+
+    #[test]
+    fn cycles_chords_use_the_playable_notches_and_release_cleanly_at_both_limits() {
+        let s = 1001. / art::W;
+        let mut r = Renderer::new(s);
+        let finish = crate::Finish::Works;
+        for root in [41, 0, 84, 5] {
+            let mut scene = Scene {
+                root,
+                skin: Skin::Drawn,
+                ..Default::default()
+            };
+            r.mechanical(&scene, finish);
+            let rest = r.frame.clone();
+            for note in root..root + KEYS as u8 {
+                scene.held[usize::from(note) / 64] |= 1 << (note % 64);
+                let before = r.frame.clone();
+                r.mechanical(&scene, finish);
+                assert!(before.data() != r.frame.data(), "key {note}");
+            }
+            for note in (root..root + KEYS as u8).rev() {
+                scene.held[usize::from(note) / 64] &= !(1 << (note % 64));
+                r.mechanical(&scene, finish);
+            }
+            assert!(
+                rest.data() == r.frame.data(),
+                "root {root} left stale pixels"
+            );
+        }
+    }
+
+    #[test]
     fn typing_octave_indicator_is_redrawn_when_its_root_changes() {
         let was = Scene {
             standalone: true,
@@ -836,8 +1251,8 @@ mod tests {
         };
         assert_eq!(damage(Some(&was), Some(&now)), vec![AREA]);
         let fonts = Fonts::new();
-        assert!(drawing(&was, &fonts).contains("A = C3 · Z / X OCTAVE"));
-        assert!(drawing(&now, &fonts).contains("A = C4 · Z / X OCTAVE"));
+        assert!(drawing(&was, &fonts, false).contains("A = C3 · Z / X OCTAVE"));
+        assert!(drawing(&now, &fonts, false).contains("A = C4 · Z / X OCTAVE"));
     }
 
     #[test]

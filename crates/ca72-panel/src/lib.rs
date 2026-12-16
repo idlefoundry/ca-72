@@ -6,6 +6,8 @@
 pub mod arrangement;
 pub mod art;
 pub mod controls;
+mod finish;
+pub use finish::Finish;
 pub mod fonts;
 mod glow;
 pub mod interact;

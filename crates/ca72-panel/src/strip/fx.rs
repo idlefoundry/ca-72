@@ -27,7 +27,7 @@ use resvg::usvg;
 use super::TAB;
 use super::lower::{self, LitTabs, Look};
 pub use super::lower::{LEFT, RIGHT, SHADOW, TOP, top_px};
-use super::worn::{CAP_LIFT, DOT, ORANGE, ORANGE_GLOW, copy, meets, svg_over, union, within};
+use super::worn::{CAP_LIFT, DOT, copy, meets, svg_over, union, within};
 use crate::art::{self, Lettering};
 use crate::skin::Skin;
 use crate::svg::{N, Svg, colour, put};
@@ -505,6 +505,7 @@ struct ListFrame {
 pub struct FxRenderer {
     scale: f64,
     skin: Skin,
+    finish: Option<crate::Finish>,
     lettering: Lettering,
     options: usvg::Options<'static>,
     warming: Option<JoinHandle<Still>>,
@@ -532,6 +533,7 @@ impl FxRenderer {
         let mut r = FxRenderer {
             scale,
             skin,
+            finish: None,
             lettering,
             // (What it draws as it goes, the dots and the pointer's light, has no lettering.)
             options: usvg::Options::default(),
@@ -549,7 +551,7 @@ impl FxRenderer {
     }
 
     fn look(&self) -> Look {
-        (self.scale.to_bits(), self.skin, self.lettering)
+        (self.scale.to_bits(), self.skin, self.lettering, self.finish)
     }
 
     fn warm(&mut self) {
@@ -570,8 +572,12 @@ impl FxRenderer {
 
     /// Drawn again in `skin` and `lettering`.
     pub fn set_look(&mut self, skin: Skin, lettering: Lettering) {
-        if (skin, lettering) != (self.skin, self.lettering) {
-            (self.skin, self.lettering) = (skin, lettering);
+        self.set_finish(skin, lettering, None);
+    }
+
+    pub fn set_finish(&mut self, skin: Skin, lettering: Lettering, finish: Option<crate::Finish>) {
+        if (skin, lettering, finish) != (self.skin, self.lettering, self.finish) {
+            (self.skin, self.lettering, self.finish) = (skin, lettering, finish);
             self.forget();
         }
     }
@@ -617,6 +623,11 @@ impl FxRenderer {
 
     /// Drawn for `scene`: whether anything changed.
     pub fn render(&mut self, scene: &FxScene) -> bool {
+        self.render_in(scene, None)
+    }
+
+    /// Borrow the current cabinet's atlases for pinned parameters.
+    pub fn render_in(&mut self, scene: &FxScene, panel: Option<&mut crate::Renderer>) -> bool {
         self.damage = None;
         if self.shown.as_ref() == Some(scene) && self.still.is_some() {
             return false;
@@ -673,7 +684,7 @@ impl FxRenderer {
         // (Each slot's part lies apart from the others': a slot changed is drawn again whole.)
         if let Some(r) = dirty.and_then(|r| within(r, all)) {
             let r = self.closed(r);
-            self.paint(scene, r);
+            self.paint(scene, r, panel);
             self.damage = Some(r);
         }
         if was.as_ref().map(|w| &w.list) != Some(&scene.list) {
@@ -769,7 +780,8 @@ impl FxRenderer {
     }
 
     /// The frame drawn again inside `r` (each slot reaching into it lying inside it).
-    fn paint(&mut self, scene: &FxScene, r: [i32; 4]) {
+    fn paint(&mut self, scene: &FxScene, r: [i32; 4], mut panel: Option<&mut crate::Renderer>) {
+        let lamp = crate::finish::lamp(self.finish);
         let Some(still) = self.still.clone() else {
             return;
         };
@@ -792,7 +804,7 @@ impl FxRenderer {
             // The tab: lit while the effect plays; its word over it.
             if slot.lit {
                 self.lit
-                    .light(&mut self.frame, &still.lighting, s, tab(i), oy);
+                    .light(&mut self.frame, &still.lighting, s, tab(i), oy, self.finish);
             }
             if let Some((x, y, p)) = still.words.get(i) {
                 crate::render::put(&mut self.frame, p, (*x, *y), 1.0);
@@ -803,6 +815,7 @@ impl FxRenderer {
             let (x, y, w, h) = screen(i);
             let (left, top) = screen_grid((x, y - oy, w, h));
             text_dots(
+                lamp,
                 &mut self.frame,
                 &mut self.cover,
                 s,
@@ -818,6 +831,7 @@ impl FxRenderer {
                 let places = 21;
                 let text = format!("▸ {}", names[i].to_uppercase());
                 text_dots(
+                    lamp,
                     &mut self.frame,
                     &mut self.cover,
                     s,
@@ -923,6 +937,7 @@ impl FxRenderer {
                         _ => ("", 1.0),
                     };
                     text_dots(
+                        lamp,
                         &mut field,
                         &mut cover,
                         s,
@@ -952,7 +967,12 @@ impl FxRenderer {
                             crate::art::control(&c, p.value, 0.0)
                         };
                         if let Ok(mut painter) = still.painter.lock()
-                            && let Some((kx, ky, pixels)) = painter.paint_layer(&layer)
+                            && let Some((kx, ky, pixels)) = match panel.as_deref_mut() {
+                                Some(r) if self.finish.is_some() => {
+                                    r.paint_dial(&c, art::knob_angle(p.value))
+                                }
+                                _ => painter.paint_layer(&layer),
+                            }
                         {
                             crate::render::put(
                                 &mut field,
@@ -984,7 +1004,7 @@ impl FxRenderer {
             let (x, y) = lock_tab();
             if scene.locked {
                 self.lit
-                    .light(&mut self.frame, &still.lighting, s, (x, y), oy);
+                    .light(&mut self.frame, &still.lighting, s, (x, y), oy, self.finish);
             }
             if let Some((px, py, p)) = still.words.get(SLOTS) {
                 crate::render::put(&mut self.frame, p, (*px, *py), 1.0);
@@ -1024,6 +1044,7 @@ impl FxRenderer {
 
     /// The list drawn for `list`, or put away.
     fn draw_list(&mut self, list: Option<&FxList>) {
+        let lamp = crate::finish::lamp(self.finish);
         let (Some(list), Some(still)) = (list, &self.still) else {
             self.list = None;
             return;
@@ -1051,7 +1072,7 @@ impl FxRenderer {
         let mut underlines = Svg::default();
         {
             let mut line = |frame: &mut Pixmap, (lx, ly): (f64, f64), text: &[char], level: f64| {
-                text_dots(frame, &mut cover, s, (lx, ly, LIST_DOT), text, level);
+                text_dots(lamp, frame, &mut cover, s, (lx, ly, LIST_DOT), text, level);
             };
             // The title and count keep their own places, even for a long effect name.
             let (tx, ty) = at(0, 0);
@@ -1134,6 +1155,7 @@ impl FxRenderer {
         }
         if list.find.is_none() {
             underline(
+                lamp,
                 &mut frame,
                 &mut cover,
                 s,
@@ -1145,6 +1167,7 @@ impl FxRenderer {
                 let on = list.order == order;
                 let pos = at(order_col(order), 1);
                 text_dots(
+                    lamp,
                     &mut frame,
                     &mut cover,
                     s,
@@ -1153,7 +1176,15 @@ impl FxRenderer {
                     if on { 1.0 } else { 0.45 },
                 );
                 if on {
-                    underline(&mut frame, &mut cover, s, pos, order.word().len(), 1.0);
+                    underline(
+                        lamp,
+                        &mut frame,
+                        &mut cover,
+                        s,
+                        pos,
+                        order.word().len(),
+                        1.0,
+                    );
                 }
             }
         }
@@ -1169,7 +1200,7 @@ impl FxRenderer {
                 // and units (R-FX-PARAMS).
                 let mut line =
                     |frame: &mut Pixmap, (lx, ly): (f64, f64), text: &[char], level: f64| {
-                        text_dots(frame, &mut cover, s, (lx, ly, LIST_DOT), text, level);
+                        text_dots(lamp, frame, &mut cover, s, (lx, ly, LIST_DOT), text, level);
                     };
                 let y = k + 2;
                 if pointed {
@@ -1201,6 +1232,7 @@ impl FxRenderer {
             }
             let mut draw = |col, text: &str, width, level, query: &str| {
                 matched(
+                    lamp,
                     &mut frame,
                     &mut cover,
                     s,
@@ -1253,7 +1285,12 @@ impl FxRenderer {
                 draw(COLS.4, &row.format, FORMAT_CHARS, level * 0.6, "");
             }
         }
-        svg_over(&self.options, &mut frame, s, &underlines.0);
+        svg_over(
+            &self.options,
+            &mut frame,
+            s,
+            &crate::finish::ink(self.finish, underlines.0),
+        );
         // More above or below: the presets' list's arrows, at the lines' right end.
         let more = [
             (list.first > 0, 2, crate::presets::UP),
@@ -1280,7 +1317,7 @@ impl FxRenderer {
                     }
                 }
             }
-            discs(&mut frame, &mut cover, &core, ORANGE, 0.6);
+            discs(&mut frame, &mut cover, &core, lamp.on, 0.6);
         }
         self.list = Some(ListFrame {
             shown: list.clone(),
@@ -1383,6 +1420,7 @@ fn fit(text: &str, n: usize) -> Vec<char> {
 /// `chars` lit in dots over `frame` from (`left`, `top`) (its units) at `pitch`: their glow, then
 /// their dots, at `level` (1 bright).
 fn text_dots(
+    lamp: super::Lamp,
     frame: &mut Pixmap,
     cover: &mut [u8],
     s: f64,
@@ -1417,13 +1455,14 @@ fn text_dots(
         return;
     }
     let glow: Vec<Disc> = core.iter().map(|&(x, y, r)| (x, y, r * 2.1)).collect();
-    discs(frame, cover, &glow, ORANGE_GLOW, (0.16 * level) as f32);
-    discs(frame, cover, &core, ORANGE, (0.25 + 0.75 * level) as f32);
+    discs(frame, cover, &glow, lamp.glow, (0.16 * level) as f32);
+    discs(frame, cover, &core, lamp.on, (0.25 + 0.75 * level) as f32);
 }
 
 const FIND_CHARS: usize = 28;
 
 fn underline(
+    lamp: super::Lamp,
     frame: &mut Pixmap,
     cover: &mut [u8],
     s: f64,
@@ -1440,12 +1479,13 @@ fn underline(
             )
         })
         .collect();
-    discs(frame, cover, &dots, ORANGE, (0.25 + 0.75 * level) as f32);
+    discs(frame, cover, &dots, lamp.on, (0.25 + 0.75 * level) as f32);
 }
 
 /// Lit, underlined matches at character boundaries, including non-ASCII case folding.
 #[allow(clippy::too_many_arguments)]
 fn matched(
+    lamp: super::Lamp,
     frame: &mut Pixmap,
     cover: &mut [u8],
     s: f64,
@@ -1482,6 +1522,7 @@ fn matched(
         }
         let pos = (x + (6 * first) as f64 * LIST_DOT, y);
         text_dots(
+            lamp,
             frame,
             cover,
             s,
@@ -1490,7 +1531,7 @@ fn matched(
             if lit[first] { 1.0 } else { level },
         );
         if lit[first] {
-            underline(frame, cover, s, pos, end - first, 1.0);
+            underline(lamp, frame, cover, s, pos, end - first, 1.0);
         }
         first = end;
     }
@@ -1499,6 +1540,7 @@ fn matched(
 /// Every dot of `places` characters on each line (`lines`: each line's top's offset) from
 /// (`left`, `top`) at `pitch`, nine rows a line, faintly there.
 fn unlit_dots(
+    lamp: super::Lamp,
     frame: &mut Pixmap,
     cover: &mut [u8],
     s: f64,
@@ -1521,16 +1563,17 @@ fn unlit_dots(
             }
         }
     }
-    discs(frame, cover, &at, ORANGE, 0.06);
+    discs(frame, cover, &at, lamp.on, 0.06);
 }
 
 /// What never changes for `look`: the plate, the legends worn into it, the screens' bezels, glass
 /// and unlit dots, the unlit tabs; the tabs' words; each slot's small print's words; the shadow.
-fn make_still((scale, skin, lettering): Look) -> Still {
+fn make_still((scale, skin, lettering, finish): Look) -> Still {
     let s = f64::from_bits(scale);
     let options = lower::lettered();
+    let lamp = crate::finish::lamp(finish);
     let oy = f64::from(top_px(s)) / s;
-    let mut plate = lower::plate(s, skin, DEPTH, &options);
+    let mut plate = lower::plate(s, skin, finish, DEPTH, &options);
     // The legends, over each slot's screen and tab.
     let mut print = Svg(String::new(), lettering);
     for i in 0..SLOTS {
@@ -1568,7 +1611,13 @@ fn make_still((scale, skin, lettering): Look) -> Still {
             colour::LEGEND
         );
     }
-    lower::print(&mut plate, s, skin, &options, &print.0);
+    lower::print(
+        &mut plate,
+        s,
+        skin,
+        &options,
+        &crate::finish::ink(finish, print.0),
+    );
     // The screens: the rail's name's bezel and glass, every dot faintly there.
     let glass_picture = Pixmap::decode_png(crate::skin::GLASS).expect("a built-in picture decodes");
     let mut bezels = Svg::default();
@@ -1582,7 +1631,15 @@ fn make_still((scale, skin, lettering): Look) -> Still {
         let (x, y, w, h) = screen(i);
         glass(&mut plate, &glass_picture, s, (x, y - oy, w, h), 3.0);
         let (left, top) = screen_grid((x, y - oy, w, h));
-        unlit_dots(&mut plate, &mut cover, s, (left, top, DOT), PLACES, &[0.0]);
+        unlit_dots(
+            lamp,
+            &mut plate,
+            &mut cover,
+            s,
+            (left, top, DOT),
+            PLACES,
+            &[0.0],
+        );
     }
     // The preset's held names have glass only while there is a held chain to show.
     let held = (0..SLOTS)
@@ -1607,7 +1664,7 @@ fn make_still((scale, skin, lettering): Look) -> Still {
             )
         })
         .collect();
-    let lighting = lower::tab_lighting(TAB);
+    let lighting = lower::tab_lighting(TAB, finish);
     for i in 0..SLOTS {
         let (x, y) = tab(i);
         sprite(&mut plate, &lighting.unlit, s, (x, y - oy), TAB);
@@ -1646,7 +1703,7 @@ fn make_still((scale, skin, lettering): Look) -> Still {
                 .collect()
         })
         .collect();
-    let mut deep = lower::plate(s, skin, PIN_DEPTH, &options);
+    let mut deep = lower::plate(s, skin, finish, PIN_DEPTH, &options);
     let mut rules = Svg(String::new(), lettering);
     for k in 1..SLOTS {
         let x = (middle(k - 1) + middle(k)) / 2.0;
@@ -1660,7 +1717,13 @@ fn make_still((scale, skin, lettering): Look) -> Still {
             colour::LEGEND
         );
     }
-    lower::print(&mut deep, s, skin, &options, &rules.0);
+    lower::print(
+        &mut deep,
+        s,
+        skin,
+        &options,
+        &crate::finish::ink(finish, rules.0),
+    );
     lower::lamp(&mut deep, s, skin, (0, top_px(s)));
     // The original row keeps exactly its pixels in either depth.
     let rows = ((DEPTH - 12.0) * s).floor() as u32;
@@ -1706,6 +1769,7 @@ fn make_still((scale, skin, lettering): Look) -> Still {
                 let (left, top, pitch, places) = pin_grid(slot, place, split == 1);
                 let mut cover = vec![0; (pixels.width() * pixels.height()) as usize];
                 unlit_dots(
+                    lamp,
                     pixels,
                     &mut cover,
                     s,
@@ -1755,8 +1819,9 @@ fn make_still((scale, skin, lettering): Look) -> Still {
                 );
             }
             // The print and its lamp use the drawing's place, as the rest of the drawer's does.
+            let ticks = crate::finish::ink(finish, ticks.0);
             for pixels in &mut variants {
-                lower::print(pixels, s, skin, &options, &ticks.0);
+                lower::print(pixels, s, skin, &options, &ticks);
             }
             pin_parts.push(PinPart {
                 at: (rect[0], rect[1]),
@@ -1806,7 +1871,7 @@ fn make_still((scale, skin, lettering): Look) -> Still {
         pin_parts,
         fields,
         painter: Mutex::new(painter),
-        look: (scale, skin, lettering),
+        look: (scale, skin, lettering, finish),
         plate,
         words,
         held,
@@ -1814,14 +1879,15 @@ fn make_still((scale, skin, lettering): Look) -> Still {
         unlock,
         shadow: lower::cast(s, &options),
         lighting,
-        list: list_plate(s, skin, &glass_picture),
+        list: list_plate(s, skin, &glass_picture, finish),
     }
 }
 
 /// The list's plate at `s`: its face, its edges, its display's bezel, glass and unlit dots, its
 /// shadow below and to its right; its top left corner its pixels' (the lamp's light is laid over
 /// it where it drops).
-fn list_plate(s: f64, skin: Skin, glass_picture: &Pixmap) -> Pixmap {
+fn list_plate(s: f64, skin: Skin, glass_picture: &Pixmap, finish: Option<crate::Finish>) -> Pixmap {
+    let lamp = crate::finish::lamp(finish);
     let (w, h) = (LIST_W, LIST_H);
     let (pw, ph) = (
         ((w + SHADOW) * s).ceil() as u32 + 2,
@@ -1864,7 +1930,7 @@ fn list_plate(s: f64, skin: Skin, glass_picture: &Pixmap) -> Pixmap {
             N(h),
             colour::PANEL
         );
-        svg_over(&options, &mut face, s, &o.0);
+        svg_over(&options, &mut face, s, &crate::finish::ink(finish, o.0));
     }
     // The edges; the display in a bezel as the strip's readouts are (the rail's name's, its
     // shadow blurred all round, cost half the list's drop).
@@ -1909,6 +1975,7 @@ fn list_plate(s: f64, skin: Skin, glass_picture: &Pixmap) -> Pixmap {
     let lines: Vec<f64> = (0..LIST_ROWS + 2).map(|k| LINE * k as f64).collect();
     let mut cover = vec![0; (pw * ph) as usize];
     unlit_dots(
+        lamp,
         &mut face,
         &mut cover,
         s,
@@ -2039,6 +2106,7 @@ mod tests {
         let mut p = Pixmap::new(600, 60).expect("pixels");
         let mut cover = vec![0; 600 * 60];
         matched(
+            crate::strip::Lamp::ORANGE,
             &mut p,
             &mut cover,
             1.0,
@@ -2058,7 +2126,17 @@ mod tests {
         }
         let mut p = Pixmap::new(240, 60).expect("pixels");
         let mut cover = vec![0; 240 * 60];
-        matched(&mut p, &mut cover, 1.0, (4.0, 4.0), "Banana", 6, 0.4, "ana");
+        matched(
+            crate::strip::Lamp::ORANGE,
+            &mut p,
+            &mut cover,
+            1.0,
+            (4.0, 4.0),
+            "Banana",
+            6,
+            0.4,
+            "ana",
+        );
         for col in 1..6 {
             assert!(p.pixel(4 + col * 24, 36).expect("underline").alpha() > 0);
         }

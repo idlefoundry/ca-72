@@ -515,7 +515,8 @@ impl Editing {
         if i == TEMPO_CONTROL {
             return self.playing.standalone;
         }
-        match CONTROLS.get(i).map(|c| c.place) {
+        match self.renderer.arrangement().controls.get(i).map(|c| c.place) {
+            Some(ControlPlace::Strip | ControlPlace::Lfo) if self.covers_page() => false,
             Some(ControlPlace::Panel) => true,
             Some(ControlPlace::Strip) => self.expanded() && self.lower_page() == BarTarget::Global,
             Some(ControlPlace::Lfo) => self.page_shows(),
@@ -877,7 +878,7 @@ impl Editing {
         match s {
             Source::Lfo(n) if n < LFOS => Some(lfo_ui::places(n).jack),
             Source::Macro(n) if n < lfo::MACROS => Some(ca72_panel::strip::macros::jack_at(n)),
-            Source::Velocity => Some(ca72_panel::strip::velocity::jack_at()),
+            Source::Velocity => Some(self.velocity_at()),
             _ => None,
         }
     }

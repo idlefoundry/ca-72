@@ -5,20 +5,20 @@ With power on, MOD, OSC 3 RANGE and FREQUENCY, and MOD MIX change the rate.
 FILTER MOD and the filter contour add the newest sounding voice's motion. Power
 off stops the clock. The knob still follows edits and automation.
 
-The cabinet is 3840 × 2400. Its original controls use the CA-72 parameters. The
-performance slider and wheel positions also operate the corresponding strip
-controls. The extension below the cabinet holds filter mode, poles, quality,
-the two timed keys and the three continuous waveform MOD keys. Timed and MOD
-keys follow the synth's existing visibility rules. Presets and drawers keep
-their native layout. The editor asks the host to resize when changing looks.
+The 3840 × 2400 cabinet has a recessed console for filter mode, poles, quality,
+oscillator sync and modulation. The five rocker keys stay in their sockets.
+A steel dash marks an unavailable key. Select LO range for sync or a continuous
+waveform for modulation. The pitch and modulation wheels, glide switch and decay
+switch stay on the performance plate. The remaining performance controls sit
+beside the drawer. GLOBAL owns mode, voice count, entropy and width.
 
 ## Rebuild the art
 
 The Wave 1 procedural scene is split into orthographic passes in `orrery.py`.
 `spec.json` gives the design coordinates and the original study's provenance.
-The scene is rebuilt from scratch. It needs Blender 5.1.2 with Metal enabled.
+The scene is rebuilt from scratch. It uses Blender 5.1.2 with Metal or OptiX.
 The offline tools use Python 3 with Pillow and NumPy, pngquant, the repo's
-Jost SemiBold, and macOS DIN Alternate, Georgia and Baskerville. The exporter
+Jost SemiBold and, where installed, DIN Alternate, Georgia and Baskerville. The exporter
 uses AgX Medium High Contrast and a fixed Cycles seed. Only the PNGs and
 manifest under `crates/ca72-panel/assets/brass-orrery` ship with the renderer.
 
@@ -31,6 +31,18 @@ python3 tools/brass-orrery/engrave.py
     --python-exit-code 1 -t 5 -P tools/brass-orrery/orrery.py
 python3 tools/brass-orrery/pack.py
 python3 tools/brass-orrery/check_mesh.py
+```
+
+For a console-only rebuild, start with a fresh working folder and regenerate
+the engraving maps as above. These passes retain the existing movement and case.
+
+```sh
+export CYCLES_DEVICE=OPTIX
+for part in console key; do
+    ONLY="$part" blender -b --factory-startup --python-exit-code 1 \
+        -P tools/brass-orrery/orrery.py
+done
+ONLY=console python3 tools/brass-orrery/pack.py
 ```
 
 The packer consumes each numbered filmstrip sequence and checks the four
@@ -105,4 +117,4 @@ performance with simulated meter input. The capture crops to the wooden
 cabinet. FFmpeg reads all 480 RGBA frames through a pipe and encodes H.264
 and VP9 at 2304 × 1440 and 60 fps. The contact sheet uses frames 0, 65, 179
 and 324 from the 4K source before video compression. The full lower strip
-and extension are visible in the separate `panel.png` proof.
+and performance section are visible in the separate `panel.png` proof.

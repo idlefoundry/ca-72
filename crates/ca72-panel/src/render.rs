@@ -17,7 +17,7 @@ use crate::controls::{CONTROLS, Kind, Mark, feedback_silent};
 use crate::fonts::{FAMILY, Fonts};
 use crate::learn::{self, Menu, Note};
 use crate::look::Look;
-use crate::orrery::studio;
+use crate::orrery::studio::{self, indicators};
 use crate::panel3d::realistic;
 use crate::skin::{Part, Pictures, Skin};
 use crate::ultra::Glow;
@@ -356,13 +356,19 @@ fn copy_scene_into(dst: &mut Scene, src: &Scene) {
 /// Rasterize the fixed SVG artwork once per scale, like the upper sheets.
 struct StripFrames {
     index: usize,
-    frames: Vec<(i32, i32, Pixmap)>,
+    origin: (i32, i32),
+    frames: Arc<Vec<Pixmap>>,
 }
 
 impl StripFrames {
     fn sample(&self, s: &Scene) -> (i32, i32, Pixmap) {
+        let (x, y) = self.origin;
         let Some(c) = CONTROLS.get(self.index) else {
-            return self.frames[s.velocity_lit.min(self.frames.len() - 1)].clone();
+            return (
+                x,
+                y,
+                self.frames[s.velocity_lit.min(self.frames.len() - 1)].clone(),
+            );
         };
         let pitch = c.param == "pitch_wheel";
         let v = art::wheel_shown(
@@ -371,8 +377,8 @@ impl StripFrames {
             if pitch { s.midi.0 } else { s.midi.1 },
         );
         let f = v.clamp(0., 1.) * (self.frames.len() - 1) as f64;
-        let (x, y, a) = &self.frames[f.floor() as usize];
-        let (_, _, b) = &self.frames[f.ceil() as usize];
+        let a = &self.frames[f.floor() as usize];
+        let b = &self.frames[f.ceil() as usize];
         let mut out = Pixmap::new(a.width(), a.height()).expect("strip roller");
         crate::orrery::raster::dissolve(
             out.data_mut().as_chunks_mut::<4>().0,
@@ -380,7 +386,7 @@ impl StripFrames {
             b.data().as_chunks::<4>().0,
             (f.fract() * 256.).round() as u64,
         );
-        (*x, *y, out)
+        (x, y, out)
     }
 }
 
@@ -855,28 +861,57 @@ impl Renderer {
 
     fn prepare_strip(&mut self) {
         self.strip_frames.clear();
-        for id in ["pitch_wheel", "mod_wheel"] {
-            let index = crate::controls::index(id).expect("wheel");
-            let c = CONTROLS[index];
-            let midi = if id == "pitch_wheel" { 0.5 } else { 0. };
-            let frames = (0..=48)
-                .map(|n| {
-                    self.render_layer(&art::control(&c, f64::from(n) / 48., midi))
-                        .expect("wheel pixels")
-                })
-                .collect();
-            self.strip_frames.push(StripFrames { index, frames });
+        if self.look.finish() == Some(crate::Finish::Works) {
+            let image = crate::finish::drawer_png!("rollers");
+            let (w, h) = (image.width() / 11, image.height() / 3);
+            let px = |v: f64| (v * self.scale).round().max(1.) as u32;
+            let frames: Arc<Vec<Pixmap>> = Arc::new(
+                (0..33)
+                    .map(|n| {
+                        let rect = resvg::tiny_skia::IntRect::from_xywh(
+                            ((n % 11) * w) as i32,
+                            ((n / 11) * h) as i32,
+                            w,
+                            h,
+                        )
+                        .expect("roller cell");
+                        crate::skin::resample(
+                            &image.clone_rect(rect).expect("roller"),
+                            px(120.),
+                            px(272.),
+                        )
+                    })
+                    .collect(),
+            );
+            for id in ["pitch_wheel", "mod_wheel"] {
+                let index = crate::controls::index(id).expect("wheel");
+                let (x, y) = self.arrangement.controls[index].centre();
+                let origin = (px(x - 60.) as i32, px(y - 136.) as i32 - self.top_px());
+                self.strip_frames.push(StripFrames {
+                    index,
+                    origin,
+                    frames: Arc::clone(&frames),
+                });
+            }
+        }
+        if self.look.cabinet_velocity().is_some() {
+            return;
         }
         let colour = crate::strip::velocity::colour(&self.look.colours);
+        let mut origin = (0, 0);
         let frames = (0..=crate::strip::velocity::LAMPS)
             .map(|n| {
-                self.render_layer(&crate::strip::velocity::meter(n, colour))
-                    .expect("velocity pixels")
+                let (x, y, p) = self
+                    .render_layer(&crate::strip::velocity::meter(n, colour))
+                    .expect("velocity pixels");
+                origin = (x, y);
+                p
             })
             .collect();
         self.strip_frames.push(StripFrames {
             index: CONTROLS.len() + FIXED - 1,
-            frames,
+            origin,
+            frames: Arc::new(frames),
         });
     }
 
@@ -929,7 +964,9 @@ impl Renderer {
                 face.height(),
                 &format!(
                     "<rect width='100%' height='100%' fill='{}'/>",
-                    crate::svg::colour::PANEL
+                    self.look
+                        .finish()
+                        .map_or(crate::svg::colour::PANEL, |f| f.palette().face)
                 ),
             );
             if let Ok(tree) = usvg::Tree::from_str(&doc, &self.options) {
@@ -952,20 +989,16 @@ impl Renderer {
                 resvg::render(&tree, Transform::identity(), &mut frame.as_mut());
             }
         };
-        if self.look.id == crate::orrery::ID || self.look.instrument().is_some() {
-            self.background.fill(Color::from_rgba8(16, 36, 54, 255));
+        if let Some(finish) = self.look.finish() {
+            self.background.fill(Color::from_rgba8(22, 24, 25, 255));
+            finish.lower(&mut self.background, self.scale, view[1]);
             svg(
                 &mut self.background,
-                &art::mechanical_background(
-                    &self.layout,
-                    &self.arrangement,
-                    self.look.id == crate::orrery::ID,
-                ),
+                &art::mechanical_background(&self.layout, &self.arrangement, &self.look),
                 &self.options,
             );
             if let Some(face) = self.look.instrument() {
-                self.prepare_strip();
-                let height = self.strip_row();
+                let height = (crate::strip::lower::TOP * self.scale).round() as i32 - self.top_px();
                 self.studio = Some(studio::Movement::new(
                     face,
                     self.scale,
@@ -973,6 +1006,7 @@ impl Renderer {
                     height,
                     self.studio.take(),
                 ));
+                self.prepare_strip();
                 return;
             }
             self.movement = Some(crate::orrery::Movement::new(
@@ -1326,6 +1360,45 @@ impl Renderer {
         }
     }
 
+    fn dial_layer(c: &crate::Control, angle: f64) -> Layer {
+        Layer {
+            hardware: Some(art::Hardware::Dial(
+                angle,
+                matches!(
+                    c.param,
+                    "drive"
+                        | "entropy"
+                        | "inner"
+                        | "double"
+                        | "arp_swing"
+                        | "arp_rate"
+                        | "velocity_curve"
+                ) || c.param.ends_with("_phase"),
+            )),
+            origin: c.centre(),
+            bounds: [-75., -75., 75., 75.],
+            ..Layer::default()
+        }
+    }
+
+    fn mechanical_control(&self, c: &crate::Control, v: f64) -> Option<Layer> {
+        self.look.finish()?;
+        let angle = match c.kind {
+            Kind::Knob { .. } => art::knob_angle(v),
+            Kind::Selector(_) => art::SIX[art::position(v)],
+            _ => return None,
+        };
+        Some(Self::dial_layer(c, angle))
+    }
+
+    pub(crate) fn paint_dial(
+        &mut self,
+        c: &crate::Control,
+        angle: f64,
+    ) -> Option<(i32, i32, Pixmap)> {
+        self.paint_layer(&Self::dial_layer(c, angle))
+    }
+
     fn control_layer(&self, i: usize, scene: &Scene, silent: bool) -> Layer {
         let worn = self.skin == Skin::Worn;
         let control = if worn {
@@ -1336,12 +1409,9 @@ impl Renderer {
         let c = &self.arrangement.controls[i];
         let v = scene.values[i];
         // (The drawers and the LFO page draw their own: `Renderer::paint_control`.)
-        let on_orrery = self.movement.is_some()
-            && c.place == crate::controls::Place::Panel
-            && c.kind != Kind::Key
-            && !matches!(c.param, "filter_mode" | "filter_poles");
-        let on_face = self.studio.is_some() && c.place == crate::controls::Place::Panel;
-        if c.place.drawn_apart() || on_orrery || on_face {
+        let on_face = (self.movement.is_some() || self.studio.is_some())
+            && c.place == crate::controls::Place::Panel;
+        if c.place.drawn_apart() || on_face {
             return Layer::default();
         }
         let midi = match c.kind {
@@ -1390,7 +1460,27 @@ impl Renderer {
         {
             return art::selector_turned(c, art::shape_angle(scene.shape[n].at), worn);
         }
-        let mut layer = control(c, v, midi);
+        if self.look.finish().is_some() && c.place == crate::controls::Place::Column {
+            let (hardware, w, h) = match c.kind {
+                Kind::Rocker { .. } => (art::Hardware::Rocker(v >= 0.5), 110., 68.),
+                Kind::Toggle { .. } => (art::Hardware::Priority(v), 96., 58.),
+                Kind::Wheel { detent, .. } => (
+                    art::Hardware::Wheel(art::wheel_shown(detent, v, midi)),
+                    140.,
+                    282.,
+                ),
+                _ => return control(c, v, midi),
+            };
+            return Layer {
+                origin: c.centre(),
+                bounds: [-w / 2., -h / 2., w / 2., h / 2.],
+                hardware: Some(hardware),
+                ..Layer::default()
+            };
+        }
+        let mut layer = self
+            .mechanical_control(c, v)
+            .unwrap_or_else(|| control(c, v, midi));
         // A pack's rocker drawn in its two states: its picture on or off, neither
         // mirrored, no paddle lit or shadowed by the plug-in.
         if worn
@@ -1435,6 +1525,8 @@ impl Renderer {
                         n(art::STD.skirt + 1.0)
                     ),
                 });
+            } else if layer.hardware.is_some() {
+                layer.over = "<circle r='51' fill='#000' opacity='.38'/>".into();
             } else {
                 layer.body = format!("<g opacity='0.5'>{}</g>", layer.body);
             }
@@ -1447,7 +1539,7 @@ impl Renderer {
         match (
             shape
                 .orb
-                .filter(|_| shape.continuous && self.studio.is_none()),
+                .filter(|_| shape.continuous && self.look.finish().is_none()),
             self.arrangement
                 .controls
                 .iter()
@@ -1490,6 +1582,11 @@ impl Renderer {
         if let Some(entry) = &scene.entry {
             out.push(entry.layer());
         }
+        if let Some(f) = self.look.finish() {
+            for l in &mut out {
+                l.body = f.ink(std::mem::take(&mut l.body));
+            }
+        }
         out
     }
 
@@ -1516,8 +1613,7 @@ impl Renderer {
         if let Some(face) = self.look.instrument() {
             out.extend(studio::displays(face, scene));
         } else if self.movement.is_some() {
-            out.extend(crate::orrery::displays(scene, self.orrery_input));
-            out.extend([Layer::default(), Layer::default()]);
+            out.extend(std::array::from_fn::<_, 6, _>(|_| Layer::default()));
         } else {
             if worn {
                 out.push(moved(art::power_worn(scene.power), at(a.power)));
@@ -1545,12 +1641,14 @@ impl Renderer {
                 a.plate_at(),
             ));
         }
+        let native_transport = self.studio.is_none()
+            || self.look.instrument() == Some(studio::Instrument::LigneClaire);
         // (Always a layer, none in a plug-in, so that the count stays.)
         out.push(
             scene
                 .tempo
                 .as_deref()
-                .filter(|_| self.studio.is_none())
+                .filter(|_| native_transport)
                 .map(|t| art::tempo_screen(t, a))
                 .unwrap_or_default(),
         );
@@ -1564,24 +1662,35 @@ impl Renderer {
             out.push(
                 scene
                     .tempo_keys
-                    .filter(|_| self.studio.is_none())
+                    .filter(|_| native_transport)
                     .map(|t| {
                         let lit = match k {
                             art::TempoKey::Typing => t.typing,
                             art::TempoKey::Panic => t.panic,
                             art::TempoKey::Midi => t.midi,
                         };
-                        art::tempo_key(a, k, lit, t.hover == Some(k), &print)
+                        if self.movement.is_some() {
+                            Layer::default()
+                        } else {
+                            art::tempo_key(a, k, lit, t.hover == Some(k), &print)
+                        }
                     })
                     .unwrap_or_default(),
             );
         }
         // The left hand's VELOCITY: its meter (decisions.md R-VELOCITY),
         // in a pack's `velocity` colour where it has one.
-        out.push(crate::strip::velocity::meter(
-            scene.velocity_lit,
-            crate::strip::velocity::colour(&self.look.colours),
-        ));
+        out.push(if self.look.cabinet_velocity().is_some() {
+            Layer::default()
+        } else {
+            crate::strip::velocity::meter(
+                scene.velocity_lit,
+                crate::strip::velocity::colour(&self.look.colours),
+            )
+        });
+        if self.look.finish().is_some() {
+            indicators::layers(&self.look, scene, &mut out);
+        }
         out.extend(self.floating_layers(scene));
         out
     }
@@ -1600,7 +1709,9 @@ impl Renderer {
     /// the drawing's top).
     pub fn paint_control(&mut self, i: usize, v: f64) -> Option<(i32, i32, Pixmap)> {
         let c = *self.arrangement.controls.get(i)?;
-        let layer = if self.skin == Skin::Worn {
+        let layer = if let Some(l) = self.mechanical_control(&c, v) {
+            l
+        } else if self.skin == Skin::Worn {
             art::control_worn(&c, v, 0.0)
         } else {
             art::control(&c, v, 0.0)
@@ -1654,6 +1765,38 @@ impl Renderer {
             }
             _ => Pixmap::new(w, h)?,
         };
+        if let Some(hardware) = layer.hardware {
+            let cap = match hardware {
+                art::Hardware::Dial(angle, alternate) => {
+                    // This mounting and its cast shadow stay still while
+                    // the cabinet's original Cycles dial turns above it.
+                    plugin_kit_materials::sprite(
+                        &mut pixmap,
+                        crate::finish::drawer_png!("mount"),
+                        s,
+                        (ox - x0 / s, oy - y0 / s),
+                        (148., 148.),
+                    );
+                    let diameter = 104. * s;
+                    if let Some(m) = &self.movement {
+                        m.dial(angle, diameter)
+                    } else {
+                        self.studio.as_ref()?.dial(angle, alternate, diameter)
+                    }
+                }
+                _ => {
+                    let atlas = if let Some(m) = &self.movement {
+                        m.accessories()
+                    } else {
+                        self.studio.as_ref()?.accessories()
+                    };
+                    crate::orrery::accessory(atlas, hardware, s)
+                }
+            };
+            let x = (ox * s - x0 - f64::from(cap.width()) * 0.5).round() as i32;
+            let y = (oy * s - y0 - f64::from(cap.height()) * 0.5).round() as i32;
+            put(&mut pixmap, &cap, (x, y), 1.);
+        }
         if !layer.body.is_empty() {
             let body = format!(
                 "<g transform='translate({} {})'>{}</g>",
@@ -1670,13 +1813,12 @@ impl Renderer {
             let (wx, wy, ww, wh) = screen.window;
             let window = (ox + wx - x0 / s, oy + wy - y0 / s, ww, wh);
             let place = [x0 as i32, y0 as i32, w as i32, h as i32];
-            if self.studio.is_some() {
+            if self.movement.is_some() || self.studio.is_some() {
                 // The glass and bezel are already part of the Cycles plate.
                 let pitch = (wh / 41.)
                     .min(1.55)
                     .min(ww / (17. + 30. * screen.text.chars().count().clamp(1, 12) as f64));
-                let mut lamp = crate::strip::Lamp::ORANGE;
-                lamp.on = (255, 190, 94);
+                let lamp = crate::finish::lamp(self.look.finish());
                 crate::strip::screen_text(
                     &mut pixmap,
                     s * pitch,
@@ -1866,7 +2008,25 @@ impl Renderer {
         let pictures = self
             .pictures
             .get_or_insert_with(|| Pictures::load_with(overrides, tint, turn));
-        let picture = pictures.part(key.part, key.size.0, key.size.1);
+        let cap = self
+            .look
+            .finish()
+            .and_then(|finish| match key.part {
+                Part::RailKey => Some(finish.button()),
+                Part::Key | Part::KeyLit => {
+                    let caps = finish.caps();
+                    Some(if key.part == Part::KeyLit {
+                        caps.lit
+                    } else {
+                        caps.unlit
+                    })
+                }
+                _ => None,
+            })
+            .map(|p| crate::skin::resample(&p, key.size.0, key.size.1));
+        let picture = cap
+            .as_ref()
+            .unwrap_or_else(|| pictures.part(key.part, key.size.0, key.size.1));
         let at = (f64::from_bits(key.at.0), f64::from_bits(key.at.1));
         let (x, y, pixels) = place_picture(
             picture,
@@ -2044,6 +2204,16 @@ impl Renderer {
                     &art::glide_long_print(&self.layout, &self.arrangement),
                 )
             });
+        }
+        if self.look.finish().is_some()
+            && let Some(previous) = &self.shown
+        {
+            let pilots = |s| indicators::pilots(&self.look, s, self.scale);
+            for (old, new) in pilots(previous).zip(pilots(scene)) {
+                if old != new {
+                    self.rects_scratch.push(new.rect());
+                }
+            }
         }
         if self.live_cycles
             && let Some(old) = &self.shown
@@ -2333,6 +2503,11 @@ impl Renderer {
             if let Some(m) = &self.movement {
                 m.restore(&mut self.frame, &self.background, clip);
                 m.composite(&mut self.frame, clip);
+            }
+            if let Some(scene) = &self.shown {
+                for lamp in indicators::pilots(&self.look, scene, self.scale) {
+                    lamp.paint(&mut self.frame, clip);
+                }
             }
             for slot in &self.slots {
                 if let Some((x, y, p)) = &slot.pixels {

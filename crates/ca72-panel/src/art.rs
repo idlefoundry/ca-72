@@ -237,11 +237,11 @@ const GRIP_CORNER: (f64, f64) = (W - 36.0, H - 14.0);
 const GLYPH: f64 = 0.75;
 const TRIANGLE: &str = "M -11 7 L 0 -7 L 11 7";
 const SHARK: &str = "M -11 7 L 3 -7 L 3 0 L 11 7";
-const REVERSE: &str = "M -10 7 V -7 L 10 7";
+pub(crate) const REVERSE: &str = "M -10 7 V -7 L 10 7";
 const SAWTOOTH: &str = "M -10 7 L 10 -7 V 7";
 /// Oscillator 3's second place in CONTINUOUS (decisions.md R-CONTINUOUS-WAVE): the shark tooth
 /// turned back, as its reverse sawtooth is the sawtooth turned back.
-const REVERSE_SHARK: &str = "M -11 7 L -3 0 L -3 -7 L 11 7";
+pub(crate) const REVERSE_SHARK: &str = "M -11 7 L -3 0 L -3 -7 L 11 7";
 /// Oscillator 3's legends in CONTINUOUS: its reverse shark tooth, then its reverse sawtooth.
 const WAVES3_CONTINUOUS: [&str; 6] = [TRIANGLE, REVERSE_SHARK, REVERSE, SQUARE, WIDE, NARROW];
 const SQUARE: &str = "M -12 7 V -7 H 0 V 7 H 12";
@@ -424,7 +424,7 @@ fn numbered(ticks: &[(f64, Option<i32>)], labels: &[&'static str]) -> DialMarks 
 }
 
 /// The timed dial's numbered values: by their place among its eighteen (R-OSC-TIMED).
-const TIMED_NUMBERS: [(usize, &str); 8] = [
+pub(crate) const TIMED_NUMBERS: [(usize, &str); 8] = [
     (0, "4×"),
     (1, "2×"),
     (2, "1"),
@@ -1176,37 +1176,63 @@ pub fn strip_printed(layout: &Layout, arrangement: &Arrangement) -> String {
     s.0
 }
 
-/// The native lower strip and the extra filter selectors beneath the orrery.
+/// Mechanical panels share drawer coordinates but own different controls.
 pub(crate) fn mechanical_background(
     layout: &Layout,
     arrangement: &Arrangement,
-    orrery: bool,
+    look: &crate::Look,
 ) -> String {
-    let mut s = Svg(
-        if orrery {
-            crate::orrery::rail()
-        } else {
-            String::new()
-        },
-        layout.lettering,
-    );
-    strip_face(&mut s);
-    column(&mut s, Ink::Print);
-    strip_print(&mut s, layout, arrangement);
-    grip(&mut s);
-    if !orrery {
-        return s.0;
-    }
-    put!(s, "<g transform='translate(0 {})'>", N(TOP));
-    for c in &arrangement.controls {
-        if let Kind::Selector(set) = c.kind
-            && matches!(c.param, "filter_mode" | "filter_poles")
-        {
-            selector_marks(&mut s, c, set, layout);
+    let finish = look.finish().expect("mechanical look");
+    let top = crate::strip::lower::TOP;
+    let mut s = Svg(String::new(), layout.lettering);
+    let has = |id| {
+        arrangement
+            .controls
+            .iter()
+            .any(|c| c.place == Place::Column && c.param == id)
+    };
+    if has("pitch_wheel") {
+        column(&mut s, Ink::Print);
+    } else {
+        if has("retrigger") {
+            let (x, y) = crate::strip::LEFT_HAND;
+            put!(s, "<g transform='translate({x} {y})'>");
+            legend(&mut s, LH_PRIORITY_LABEL, LH_PRIORITY, "PRIORITY");
+            legend(&mut s, LH_RETRIGGER_LABEL, LH_RETRIGGER, "RETRIGGER");
+            for (dx, dy, t) in [(0., -33., "LAST"), (-40., 38., "LOW"), (40., 38., "HIGH")] {
+                lettered(
+                    &mut s,
+                    LH_ROCKER + dx,
+                    LH_PRIORITY + dy,
+                    t,
+                    layout.lettering.number(),
+                );
+            }
+            let (vx, vy) = crate::strip::velocity::legend_at();
+            legend(&mut s, vx, vy, "VELOCITY");
+            s.0.push_str("</g>");
         }
+        let y = if has("retrigger") {
+            top + 554.
+        } else {
+            top + 300.
+        };
+        let p = finish.palette();
+        put!(
+            s,
+            "<g transform='translate(185 {y})'><path d='M-119 0H-28M28 0H119M-119 134H119' stroke='{}' stroke-width='3'/><circle r='11' fill='{}'/><text y='77' text-anchor='middle' font-size='56' font-weight='700' fill='{}'>CA-72</text><text y='112' text-anchor='middle' font-size='19' letter-spacing='3' fill='{}'>{}</text></g>",
+            p.edge,
+            p.accent,
+            p.ink,
+            p.accent,
+            look.name
+        );
     }
-    s.0.push_str("</g>");
-    s.0
+    strip_print(&mut s, layout, arrangement);
+    if look.instrument().is_some() {
+        grip(&mut s);
+    }
+    finish.ink(s.0)
 }
 
 /// The print alone, as the background has it: the face's and the column's lettering, rules,
@@ -1917,6 +1943,8 @@ fn wheel(s: &mut Svg, mark: Mark, span: f64, shown: f64) {
 /// of it (left, top, right, bottom).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Layer {
+    /// Hardware rendered from the cabinet's atlas on mechanical pages.
+    pub hardware: Option<Hardware>,
     pub origin: (f64, f64),
     pub bounds: [f64; 4],
     pub body: String,
@@ -1938,6 +1966,14 @@ pub struct Layer {
     pub paddle: Option<PaddleArt>,
     /// A dot-matrix screen the renderer draws over the body (the standalone's TEMPO).
     pub screen: Option<Screen>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Hardware {
+    Dial(f64, bool),
+    Rocker(bool),
+    Priority(f64),
+    Wheel(f64),
 }
 
 /// A dot-matrix screen in a layer: its window (left, top, width, height, from the layer's

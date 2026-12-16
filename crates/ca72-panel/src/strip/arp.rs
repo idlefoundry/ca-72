@@ -19,7 +19,7 @@ use resvg::usvg;
 
 use super::lower::{self, LitTabs, Look};
 pub use super::lower::{LEFT, RIGHT, SHADOW, TOP, top_px};
-use super::worn::{Lamp, Reading, copy, meets, readout_patch, svg_over, union, within};
+use super::worn::{Reading, copy, meets, readout_patch, svg_over, union, within};
 use super::{READOUT, RECESS_PAD, UNIT_READOUT};
 use crate::art::{self, Lettering};
 use crate::render::Renderer;
@@ -193,6 +193,7 @@ struct Still {
 pub struct ArpRenderer {
     scale: f64,
     skin: Skin,
+    finish: Option<crate::Finish>,
     lettering: Lettering,
     options: usvg::Options<'static>,
     warming: Option<JoinHandle<Still>>,
@@ -221,6 +222,7 @@ impl ArpRenderer {
         let mut r = ArpRenderer {
             scale,
             skin,
+            finish: None,
             lettering,
             // (What it draws as it goes, the readouts' segments and the pointer's tab, has no
             // lettering: no fonts loaded for it as the editor opens.)
@@ -239,7 +241,7 @@ impl ArpRenderer {
     }
 
     fn look(&self) -> Look {
-        (self.scale.to_bits(), self.skin, self.lettering)
+        (self.scale.to_bits(), self.skin, self.lettering, self.finish)
     }
 
     fn warm(&mut self) {
@@ -260,8 +262,12 @@ impl ArpRenderer {
 
     /// Drawn again in `skin` and `lettering`.
     pub fn set_look(&mut self, skin: Skin, lettering: Lettering) {
-        if (skin, lettering) != (self.skin, self.lettering) {
-            (self.skin, self.lettering) = (skin, lettering);
+        self.set_finish(skin, lettering, None);
+    }
+
+    pub fn set_finish(&mut self, skin: Skin, lettering: Lettering, finish: Option<crate::Finish>) {
+        if (skin, lettering, finish) != (self.skin, self.lettering, self.finish) {
+            (self.skin, self.lettering, self.finish) = (skin, lettering, finish);
             self.forget();
         }
     }
@@ -479,7 +485,8 @@ impl ArpRenderer {
         // The lit tabs: their light on the face round them, then the lit cap over the unlit.
         for at in Self::lit(scene) {
             if meets(self.tab_part(at), r) {
-                self.lit.light(&mut self.frame, &still.lighting, s, at, oy);
+                self.lit
+                    .light(&mut self.frame, &still.lighting, s, at, oy, self.finish);
             }
         }
         // The tabs' words over their caps; the pointer's tab lightened.
@@ -522,7 +529,7 @@ impl ArpRenderer {
                     (x, y - oy, w, h),
                     text,
                     *lit,
-                    &Lamp::ORANGE,
+                    &crate::finish::lamp(self.finish),
                 );
             }
             if let Some(d) = &self.readouts[i] {
@@ -542,20 +549,31 @@ impl ArpRenderer {
 
 /// What never changes for `look`: the plate, the print worn into it, the recesses, bezels and
 /// glass, the knobs' shadows and the unlit tabs; the tabs' words; the shadow below.
-fn make_still((scale, skin, lettering): Look) -> Still {
+fn make_still((scale, skin, lettering, finish): Look) -> Still {
     let s = f64::from_bits(scale);
     let png = |b: &[u8]| Pixmap::decode_png(b).expect("a built-in picture decodes");
     let options = lower::lettered();
     let oy = f64::from(top_px(s)) / s;
-    let mut plate = lower::plate(s, skin, DEPTH, &options);
-    svg_over(&options, &mut plate, s, &surfaces(oy, skin));
-    lower::print(&mut plate, s, skin, &options, &print_svg(oy, lettering));
+    let mut plate = lower::plate(s, skin, finish, DEPTH, &options);
+    svg_over(
+        &options,
+        &mut plate,
+        s,
+        &crate::finish::ink(finish, surfaces(oy, skin)),
+    );
+    lower::print(
+        &mut plate,
+        s,
+        skin,
+        &options,
+        &crate::finish::ink(finish, print_svg(oy, lettering)),
+    );
     let glass_picture = png(crate::skin::GLASS);
     for i in 0..4 {
         let (x, y, rw, rh) = readout(i);
         glass(&mut plate, &glass_picture, s, (x, y - oy, rw, rh), 5.0);
     }
-    let lighting = lower::tab_lighting(TAB);
+    let lighting = lower::tab_lighting(TAB, finish);
     let mut tabs = Vec::new();
     for b in ArpBank::ALL {
         for (i, word) in b.words().iter().enumerate() {
@@ -568,7 +586,7 @@ fn make_still((scale, skin, lettering): Look) -> Still {
     let words = lower::tab_words(&options, s, oy, TAB, &tabs);
     let shadow = lower::cast(s, &options);
     Still {
-        look: (scale, skin, lettering),
+        look: (scale, skin, lettering, finish),
         plate,
         words,
         shadow,
