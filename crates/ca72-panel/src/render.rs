@@ -18,6 +18,7 @@ use crate::fonts::{FAMILY, Fonts};
 use crate::learn::{self, Menu, Note};
 use crate::look::Look;
 use crate::orrery::studio::{self, indicators};
+use crate::panel3d::realistic;
 use crate::skin::{Part, Pictures, Skin};
 use crate::ultra::Glow;
 
@@ -391,6 +392,7 @@ impl StripFrames {
 
 /// The panel's renderer at a scale.
 pub struct Renderer {
+    live_cycles: bool,
     movement: Option<crate::orrery::Movement>,
     studio: Option<studio::Movement>,
     strip_frames: Vec<StripFrames>,
@@ -550,18 +552,37 @@ impl Renderer {
         scale: f64,
         ui: f64,
     ) -> Self {
+        Self::blank(look, lettering, scale, ui, true).printed(print)
+    }
+
+    /// Live panels use the unprinted cabinet together with the editor's
+    /// matching rail. Standalone drawings and pack previews keep their base.
+    pub fn for_editor(
+        look: Look,
+        lettering: Lettering,
+        print: TicksTitles,
+        scale: f64,
+        ui: f64,
+    ) -> Self {
         let mut r = Self::blank(look, lettering, scale, ui, true);
+        r.live_cycles = r.look.id == crate::look::REALISTIC;
+        r.printed(print)
+    }
+
+    fn printed(mut self, print: TicksTitles) -> Self {
         if print == TicksTitles::Quiet {
-            r.layout = r.layout.clone().printing(TicksTitles::Quiet);
+            self.layout = self.layout.printing(TicksTitles::Quiet);
         }
-        r.draw_background();
-        r
+        self.draw_background();
+        self
     }
 
     /// A drawer's layers alone, with the same pictures and light, without painting another
     /// whole panel just to turn its knobs (decisions.md R-FX-PARAMS).
     pub(crate) fn for_parts(skin: Skin, scale: f64) -> Self {
-        Self::blank(Look::of(skin), Lettering::Standard, scale, 1.0, false)
+        let mut parts = Self::blank(Look::of(skin), Lettering::Standard, scale, 1.0, false);
+        parts.live_cycles = skin == Skin::Worn;
+        parts
     }
 
     fn blank(look: Look, lettering: Lettering, scale: f64, ui: f64, panel: bool) -> Self {
@@ -585,6 +606,7 @@ impl Renderer {
         };
         let empty = || Pixmap::new(w, h).expect("a frame of at least a pixel");
         Self {
+            live_cycles: false,
             movement: None,
             studio: None,
             strip_frames: Vec::new(),
@@ -753,7 +775,7 @@ impl Renderer {
     /// The lamp's light over `p`, its top left the frame's pixel `at`, as over the background
     /// (the worn skin's; the drawn skin has none).
     pub fn lamp_over(&self, p: &mut Pixmap, at: (i32, i32)) {
-        if self.skin == Skin::Worn {
+        if self.skin == Skin::Worn && !self.live_cycles {
             lamp_in(p, self.scale, at, self.drawing_h());
         }
     }
@@ -903,6 +925,30 @@ impl Renderer {
         self.glide_background = None;
         self.left_rect = self.left_rect();
         self.left_face = None;
+        if self.live_cycles {
+            let foot = self.strip_row();
+            realistic::cabinet(&mut self.background, foot, self.scale);
+            let [x0, y0, x1, y1] = self.left_rect;
+            self.left_face = Some(crate::skin::resample(
+                realistic::satin(),
+                (x1 - x0) as u32,
+                (y1 - y0) as u32,
+            ));
+            self.keep_dial_surfaces();
+            let (w, h) = (self.background.width(), self.background.height());
+            let view = [
+                0.,
+                self.top(),
+                f64::from(w) / self.scale,
+                f64::from(h) / self.scale,
+            ];
+            let ink = realistic::silkscreen(&art::printed(&self.layout, &self.arrangement));
+            let doc = art::document(view, w, h, &ink);
+            let ink = usvg::Tree::from_str(&doc, &self.options).ok();
+            self.face_mean = Some(print_on_metal(&mut self.background, ink));
+            self.frame = self.background.clone();
+            return;
+        }
         if self.skin == Skin::Worn {
             self.draw_worn_background();
             return;
@@ -1123,26 +1169,10 @@ impl Renderer {
         let rects = self.arc_rects;
         self.arc_surfaces = Some(rects.map(|r| crop(bg, r)));
         self.glide_surface = Some(crop(bg, self.glide_rect));
-        let mean = face_mean(bg);
-        self.face_mean = Some(mean);
-        // The print, worn into the face: its texture showing through it a little.
-        if let Some(mut print) = Pixmap::new(w, h) {
-            if let Some(tree) = tree(&art::printed(&self.layout, arrangement)) {
-                resvg::render(&tree, Transform::identity(), &mut print.as_mut());
-            }
-            worn_into_by(&mut print, bg, mean);
-            bg.draw_pixmap(
-                0,
-                0,
-                print.as_ref(),
-                &PixmapPaint {
-                    opacity: 0.94,
-                    ..PixmapPaint::default()
-                },
-                Transform::identity(),
-                None,
-            );
-        }
+        self.face_mean = Some(print_on_metal(
+            bg,
+            tree(&art::printed(&self.layout, arrangement)),
+        ));
         // The screws, each turned as it was last tightened, and the jacks.
         for (i, (x, y, r)) in art::screws(arrangement).into_iter().enumerate() {
             let d = (2.0 * r * s).round().max(1.0) as u32;
@@ -1231,6 +1261,13 @@ impl Renderer {
         ];
         let ink = |body: &str| {
             let mut p = Pixmap::new(w, h)?;
+            let screened;
+            let body = if self.live_cycles {
+                screened = realistic::silkscreen(body);
+                &screened
+            } else {
+                body
+            };
             let doc = art::document(view, w, h, body);
             let tree = usvg::Tree::from_str(&doc, &self.options).ok()?;
             resvg::render(&tree, Transform::identity(), &mut p.as_mut());
@@ -1255,7 +1292,7 @@ impl Renderer {
             Transform::identity(),
             None,
         );
-        if self.skin == Skin::Worn {
+        if self.skin == Skin::Worn && !self.live_cycles {
             lamp_in(
                 &mut part,
                 s,
@@ -1536,7 +1573,11 @@ impl Renderer {
             out.push(learn::note(&self.fonts, n));
         }
         if let Some(m) = &scene.menu {
-            out.push(learn::menu(&self.fonts, m));
+            let mut menu = learn::menu(&self.fonts, m);
+            if self.live_cycles {
+                realistic::dress_menu(&mut menu);
+            }
+            out.push(menu);
         }
         if let Some(entry) = &scene.entry {
             out.push(entry.layer());
@@ -1590,7 +1631,9 @@ impl Renderer {
                 out.push(Layer::default());
             }
             out.push(moved(
-                if worn {
+                if self.live_cycles {
+                    Layer::default()
+                } else if worn {
                     art::plate_worn()
                 } else {
                     art::plate()
@@ -1697,6 +1740,17 @@ impl Renderer {
         layer: &Layer,
         reuse: Option<Pixmap>,
     ) -> Option<(i32, i32, Pixmap)> {
+        if self.live_cycles {
+            if matches!(
+                layer.sprites.first().map(|sp| sp.part),
+                Some(Part::Jewel | Part::JewelDark)
+            ) {
+                return None;
+            }
+            if let Some(patch) = realistic::hardware(layer, self.scale) {
+                return Some(patch);
+            }
+        }
         let (ox, oy) = layer.origin;
         let b = layer.bounds;
         let s = self.scale;
@@ -2161,6 +2215,13 @@ impl Renderer {
                 }
             }
         }
+        if self.live_cycles
+            && let Some(old) = &self.shown
+        {
+            realistic::lamps(self.scale, scene, Some(old), |_, _, r| {
+                self.rects_scratch.push([r.x0, r.y0, r.x1, r.y1])
+            });
+        }
         let mut changed = !self.rects_scratch.is_empty();
         // Where the layers changed, as they were and as they are; and a dial's print that
         // changed.
@@ -2473,6 +2534,9 @@ impl Renderer {
         // A FREQUENCY dial timed: its print from the background drawn so (R-OSC-TIMED); a
         // WAVEFORM switch CONTINUOUS: its place printed with its arc (R-CONTINUOUS-WAVE).
         if let Some(scene) = &self.shown {
+            if self.live_cycles {
+                realistic::light(&mut self.frame, self.scale, scene, clip);
+            }
             let dials = scene.timed_dials();
             let arcs = scene.arcs();
             let timed = self.timed_background.iter().flat_map(|t| {
@@ -2662,6 +2726,30 @@ fn in_bands(frame: &mut Pixmap, draw: impl Fn(&mut Pixmap, i32) + Sync) {
             });
         }
     });
+}
+
+fn print_on_metal(bg: &mut Pixmap, ink: Option<usvg::Tree>) -> f64 {
+    let (w, h) = (bg.width(), bg.height());
+    let mean = face_mean(bg);
+    // The print, worn into the face: its texture showing through it a little.
+    if let Some(mut print) = Pixmap::new(w, h) {
+        if let Some(tree) = ink {
+            resvg::render(&tree, Transform::identity(), &mut print.as_mut());
+        }
+        worn_into_by(&mut print, bg, mean);
+        bg.draw_pixmap(
+            0,
+            0,
+            print.as_ref(),
+            &PixmapPaint {
+                opacity: 0.94,
+                ..PixmapPaint::default()
+            },
+            Transform::identity(),
+            None,
+        );
+    }
+    mean
 }
 
 /// `tree` (an SVG drawing over the whole of `frame`) drawn over it, its parts drawn side by side
@@ -4455,6 +4543,59 @@ mod tests {
             }
             put(&mut dst_swar, &src, (0, 0), o);
             assert_eq!(dst_swar.data(), dst_ref.data(), "opacity={o}");
+        }
+    }
+
+    #[test]
+    fn realistic_editor_repaints_only_live_layers_and_clears_lamp_spill() {
+        let editor = |look| {
+            Renderer::for_editor(look, Lettering::Standard, TicksTitles::Standard, 0.51, 1.0)
+        };
+        let mut pack = Look::realistic();
+        pack.id = "example.custom-worn".into();
+        assert!(!editor(pack).live_cycles);
+        assert!(!editor(Look::classic()).live_cycles);
+        let mut panel = editor(Look::realistic());
+        assert!(panel.live_cycles);
+        let mut scene = Scene {
+            values: [0.5; CONTROLS.len()],
+            ..Scene::default()
+        };
+        panel.render(&scene);
+        let mut before = panel.frame().clone();
+        assert!(before.pixels().iter().all(|p| p.alpha() == 255));
+        for id in [
+            "cutoff",
+            "osc1_range",
+            "osc1_on",
+            "note_priority",
+            "pitch_wheel",
+            "mod_wheel",
+        ] {
+            let Some(i) = index(id) else {
+                panic!("missing {id}")
+            };
+            scene.values[i] = if id == "osc1_on" { 0. } else { 1. };
+            assert!(panel.render(&scene), "{id}");
+            assert!(before.data() != panel.frame().data(), "the control moves");
+            before = panel.frame().clone();
+            let mut check = editor(Look::realistic());
+            check.render(&scene);
+            assert!(
+                check.frame().data() == panel.frame().data(),
+                "{id} incremental redraw"
+            );
+        }
+        for (power, level) in [(true, 1.), (false, 0.3), (false, 0.)] {
+            scene.power = power;
+            scene.overload = level;
+            assert!(panel.render(&scene));
+            let mut check = editor(Look::realistic());
+            check.render(&scene);
+            assert!(
+                check.frame().data() == panel.frame().data(),
+                "lamp spill {level}"
+            );
         }
     }
 

@@ -8,12 +8,12 @@ import bpy
 # Editable glTF PBR defaults also serve as the baseline for Cycles.
 # Values are sRGB hex, roughness, metallic and dielectric specular IOR level.
 FINISHES = {
-    "Rocker_Actuator": ("#3a7eb5", 0.32, 0.0, 0.26),
-    "Rocker_Power_Black": ("#101012", 0.30, 0.0, 0.27),
+    "Rocker_Actuator": ("#3a7eb5", 0.265, 0.0, 0.39),
+    "Rocker_Power_Black": ("#101012", 0.255, 0.0, 0.36),
     "Rocker_Bezel": ("#101011", 0.42, 0.0, 0.26),
     "Rocker_Well": ("#0d0d0e", 0.82, 0.0, 0.10),
-    "Nickel_Chrome": ("#b5b4b1", 0.09, 0.99, 0.50),
-    "Nickel_Chrome_Satin": ("#a1a2a0", 0.17, 0.99, 0.50),
+    "Nickel_Chrome": ("#cecbc4", 0.115, 0.99, 0.50),
+    "Nickel_Chrome_Satin": ("#b6b6b2", 0.21, 0.99, 0.50),
     "Toggle_Inner_Dark": ("#292729", 0.43, 0.75, 0.50),
 }
 

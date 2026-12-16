@@ -73,33 +73,34 @@ def build_faceplate_pbr(tex_dir):
     mask = tex_dir / "silkscreen_mask.png"
     with Image.open(mask) as image:
         alpha = image.convert("RGBA").getchannel("A")
-    # Oversample the relief so the fine baked wrinkle survives the texture filter.
-    w, h = alpha.width * 2, alpha.height * 2
+    # The vector mask already exceeds the finished panel density by 50%.
+    w, h = alpha.width, alpha.height
     ink = np.asarray(alpha.resize((w, h), Image.Resampling.BICUBIC), dtype=np.float32) / 255
     rng = np.random.default_rng(7201)
     # Scale the wrinkle bands from the photographed 1974 hardware, using the
     # adjacent knob diameters as a ruler.
-    ridge = wrinkle_enamel(w, h, round(w * 0.0009 / 0.68), round(w * 0.0019 / 0.68), rng)
+    ridge = wrinkle_enamel(w, h, max(3, round(w * 0.00052 / 0.68)), max(3, round(w * 0.00084 / 0.68)), rng)
     density = value_noise(w, h, w // 39, h // 31, rng)
     handling = value_noise(w, h, 51, 13, rng)
     breaks = value_noise(w, h, w // 16, h // 13, rng)
     # Uneven relief interrupts the crests, leaving long and short arcs instead
     # of a seamless grid of closed cells.
     grain = ridge * np.clip(0.62 + 0.7 * density + 1.0 * breaks - 0.46 * handling, 0.10, 1.0)
-    fine = value_noise(w, h, w // 4, h // 4, rng)
+    brush = value_noise(w, h, w // 29, h, rng)
+    fine = value_noise(w, h, w // 2, h // 2, rng) + 0.48 * brush
     # Dry ink settles into the wrinkles. Abrasion thins the white on the
     # highest ridges while the original vector mask holds the letter edges.
     raised = np.clip((grain - 0.29) * 1.8, 0.0, 1.0)
-    ink_wear = 5.0 * fine + 3.0 * handling - 21.0 * raised
+    ink_wear = 5.0 * fine + 3.0 * handling - 10.0 * raised
     albedo = print_colors(
-        ink, (18, 19, 22), (222, 220, 209), 4.0 * grain + 2.0 * fine + 5.0 * handling,
+        ink, (21, 21, 22), (236, 231, 215), 3.0 * grain + 5.0 * fine + 3.0 * handling,
         ink_wear,
     )
-    finish = 0.67 - 0.31 * grain + 0.065 * handling
-    roughness = finish * (1 - ink) + (0.53 - 0.095 * grain) * ink
-    height = 0.15 + (0.72 * grain + 0.09 * fine) * (1 - 0.14 * ink) + 0.055 * ink
+    finish = 0.545 - 0.135 * grain + 0.06 * handling + 0.035 * brush
+    roughness = finish * (1 - ink) + (0.36 - 0.055 * grain) * ink
+    height = 0.15 + (0.48 * grain + 0.22 * fine) * (1 - 0.14 * ink) + 0.14 * ink
     write_maps(tex_dir, "panel", albedo, roughness, height)
-    print(f"Built wrinkle enamel and silkscreen ({w}×{h})")
+    print(f"Built satin panel and silkscreen ({w}×{h})")
 
 
 def build_nameplate_pbr(tex_dir):
@@ -150,10 +151,10 @@ def build_walnut_pbr(tex_dir):
     pores = np.clip((-fibers - 0.19) * 0.95 + np.maximum(vessels - 0.24, 0) * 1.65, 0, 0.8)
 
     # The open pores attenuate reflectance and break up the oil sheen.
-    albedo = np.clip(albedo - (12.0 * pores)[..., None], 0.0, 255.0)
-    albedo *= np.array([1.10, 0.98, 0.85], dtype=np.float32)
+    albedo = np.clip(albedo + (6.0 * vessels + 5.0 * fibers - 17.0 * pores)[..., None], 0.0, 255.0)
+    albedo *= np.array([1.14, 0.97, 0.80], dtype=np.float32)
     height = 0.56 + 0.12 * fibers - 0.41 * pores + 0.045 * vessels
-    roughness = 0.54 - 0.078 * fibers + 0.19 * pores + 0.041 * vessels
+    roughness = 0.425 - 0.090 * fibers + 0.19 * pores + 0.041 * vessels
     for pixels in (albedo, roughness, height):
         match_texture_edges(pixels, 36, axis=1)
         match_texture_edges(pixels, 20, axis=0)

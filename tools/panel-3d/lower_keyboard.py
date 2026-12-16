@@ -84,7 +84,7 @@ def filleted_offset_polygon(
     *,
     front_extra_inset=0.0,
     front_y=None,
-    outer_r=0.00032,
+    outer_r=0.00047,
     inner_r=0.00042,
     corner_segs=3,
 ):
@@ -457,8 +457,8 @@ def _keyboard_materials(texture_dir):
     i_tree.links.new(i_patina_scale.outputs["Value"], i_age_blend.inputs[2])
 
     i_color = i_tree.nodes.new("ShaderNodeMixRGB")
-    i_color.inputs[1].default_value = (0.49, 0.416, 0.303, 1.0)
-    i_color.inputs[2].default_value = (0.63, 0.56, 0.448, 1.0)
+    i_color.inputs[1].default_value = (0.545, 0.482, 0.375, 1.0)
+    i_color.inputs[2].default_value = (0.68, 0.619, 0.502, 1.0)
     i_tree.links.new(i_age_blend.outputs["Value"], i_color.inputs["Fac"])
     i_tree.links.new(i_color.outputs["Color"], i_bsdf.inputs["Base Color"])
 
@@ -476,7 +476,7 @@ def _keyboard_materials(texture_dir):
 
     # Sculpted glossy vintage ebony/black ABS sharp keys.
     ebony, e_tree, e_bsdf = new_bsdf(
-        "Keyboard_Black_Ebony", (0.011, 0.0115, 0.012), 0.26, metallic=0.0, specular=0.30,
+        "Keyboard_Black_Ebony", (0.011, 0.0115, 0.012), 0.205, metallic=0.0, specular=0.26,
     )
     e_bsdf.inputs["IOR"].default_value = 1.52
     e_bsdf.inputs["Coat Weight"].default_value = 0.10
@@ -686,7 +686,7 @@ def _build_white_key(entry, scale, to_world, material):
                 inset,
                 front_extra_inset=front_extra,
                 front_y=front_y,
-                outer_r=0.00032,
+                outer_r=0.00047,
                 inner_r=0.00044,
                 corner_segs=3,
             )
@@ -717,7 +717,7 @@ def _build_black_key(entry, scale, to_world, material):
             -hw + side, hw - side, -hh + front, hh - back, z, radius, segs=4,
         )
 
-    shoulder_z = BLACK_TOP_Z - 0.00060
+    shoulder_z = BLACK_TOP_Z - 0.00085
     t_sh = (shoulder_z - WHITE_TOP_Z) / rise
     rings = [
         ring(BLACK_BOT_Z, 0.00015, 0.00015, 0.00015, 0.00030),
@@ -725,7 +725,7 @@ def _build_black_key(entry, scale, to_world, material):
         ring(shoulder_z, side_taper * t_sh, front_ramp * t_sh, back_taper * t_sh, 0.00038),
         ring(BLACK_TOP_Z - 0.00026, side_taper * 0.985, front_ramp * 0.985, back_taper * 0.985, 0.00042),
         ring(BLACK_TOP_Z - 0.00007, side_taper + 0.00014, front_ramp + 0.00016, back_taper + 0.00014, 0.00046),
-        ring(BLACK_TOP_Z, side_taper + 0.00032, front_ramp + 0.00038, back_taper + 0.00032, 0.00048),
+        ring(BLACK_TOP_Z, side_taper + 0.00045, front_ramp + 0.00055, back_taper + 0.00032, 0.00048),
         ring(BLACK_TOP_Z, side_taper + 0.00075, front_ramp + 0.00080, back_taper + 0.00075, 0.00044),
     ]
     tag = entry.get("param", entry.get("label", "note"))

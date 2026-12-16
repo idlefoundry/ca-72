@@ -140,7 +140,7 @@ def angles(flutes, segments_per_flute):
 
 def ring(mesh, azimuths, radius, z, flutes=0, depth=0.0):
     return mesh.loop(
-        (*polar(radius - depth * abs(math.sin(flutes * a / 2)) ** 1.35, a), z)
+        (*polar(radius - depth * (abs(math.sin(flutes * a / 2)) ** 1.35 + 0.16 * math.sin(4 * flutes * a) ** 2), a), z)
         for a in azimuths
     )
 
@@ -184,18 +184,24 @@ def add_cap(mesh, azimuths, lip, radius, height):
     mesh.fan(lip, edge_z - dish, CAP)
 
 
-def printed_dot(mesh, azimuths, outer, inner, center, radius, height, inside, outside):
-    mark = mesh.loop(
-        (x, center + dy, height(x, center + dy))
-        for x, dy in (polar(radius, a) for a in angles(1, 48))
-    )
+def pointer_rib(mesh, azimuths, outer, inner, radius, height, inside, outside):
+    # One narrow ivory index on each slope, with a radiused raised edge.
+    radius = min(radius, (outside[0] - inside) * 0.25)
+    y0 = inside + radius * 1.18
+    y1 = outside[0] - radius * 1.18
+    mark = mesh.loop((x, y, height(x, y)) for x, y in capsule_loop(y0, y1, radius))
     samples = []
     for band in range(1, 7):
         for a, limit in zip(azimuths, outside, strict=True):
             x, y = polar(mix(inside, limit, band / 7), a)
-            if abs(math.hypot(x, y - center) - radius) > radius * 0.08:
+            if math.hypot(x, y - min(y1, max(y0, y))) > radius * 1.01:
                 samples.append((x, y))
-    mesh.top_surface(outer, inner, mark, samples, height, INK)
+    mesh.top_surface(outer, inner, mark, samples, height, None)
+    crest = mesh.loop((x, y, height(x, y) + 0.000075)
+                      for x, y in capsule_loop(y0, y1, radius * 0.85))
+    mesh.bridge(mark, crest, INK)
+    for i in range(1, len(crest) - 1):
+        mesh.face((crest[0], crest[i], crest[i + 1]), INK)
 
 
 def build_skirted(name, dim, materials):
@@ -205,10 +211,10 @@ def build_skirted(name, dim, materials):
     azimuths = angles(flutes, 40)
     grip = max(base * 0.817, cap * 1.28)
     depth = min(base * 0.098, (grip * 0.933 - cap * 1.085) / 0.78)
-    dot_radius, dot_y = dim["dot_radius"], dim["dot_radius_pos"]
+    dot_radius = dim["dot_radius"]
     mesh = KnobMesh()
 
-    # The second witness dot sits on the widely flared flange below the grip.
+    # The lower index follows the flared flange below the grip.
     skirt_inside = grip * 1.015
     skirt_outside = base * 0.981
     skirt_low, skirt_high = height * 0.082, height * 0.232
@@ -230,7 +236,7 @@ def build_skirted(name, dim, materials):
     mesh.crease(outer[-1])
 
     inner = ring(mesh, azimuths, skirt_inside, skirt_high)
-    printed_dot(mesh, azimuths, outer[-1], inner, dot_y, dot_radius,
+    pointer_rib(mesh, azimuths, outer[-1], inner, dot_radius,
                 skirt_z, skirt_inside, [skirt_outside] * len(azimuths))
 
     # Deep, broad scallops cut into the nearly vertical sides. The narrow crests
@@ -239,25 +245,29 @@ def build_skirted(name, dim, materials):
     profile = [
         (grip * 0.990, 0.235, 0.75, True),
         (grip * 0.980, 0.273, 1.00, False),
-        (grip * 0.967, 0.930, 1.00, False),
-        (grip * 0.959, 0.969, 1.00, False),
+        (grip * 0.975, 0.912, 1.00, False),
+        (grip * 0.963, 0.966, 1.00, False),
     ]
+    # Carry the inlay across the fluted shoulder between the two raised
+    # ends. Keep its centerline radial as the body tapers.
+    half_width = min(dot_radius, (skirt_outside - skirt_inside) * 0.22)
+    stripe = {i for i, a in enumerate(azimuths)
+              if abs(math.remainder(a + math.pi / len(azimuths), math.tau)) * grip < half_width}
     for r, z, d, sharp in profile:
         next_ring = ring(mesh, azimuths, r, height * z, flutes, depth * d)
-        mesh.bridge(inner, next_ring)
+        mesh.bridge(inner, next_ring, ink_segments=stripe)
         if sharp:
             mesh.crease(next_ring)
         inner = next_ring
 
     lip = cap_lip_radius(cap)
     web = ring(mesh, azimuths, grip * 0.945, height, flutes, depth * 0.78)
-    mesh.bridge(inner, web)
+    mesh.bridge(inner, web, ink_segments=stripe)
     mesh.crease(web)
     cap_lip = ring(mesh, azimuths, lip, height)
     radius_at = [math.hypot(*mesh.vertices[index][:2]) for index in web]
-    top_dot_y = (lip + radius_at[0]) * 0.5
     top_dot_r = min(dot_radius, (radius_at[0] - lip) * 0.33)
-    printed_dot(mesh, azimuths, web, cap_lip, top_dot_y, top_dot_r,
+    pointer_rib(mesh, azimuths, web, cap_lip, top_dot_r,
                 lambda x, y: height, lip, radius_at)
     add_cap(mesh, azimuths, cap_lip, cap, height)
     return mesh.create(name, materials)

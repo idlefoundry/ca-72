@@ -1311,7 +1311,7 @@ pub(super) fn note_named(s: &str) -> Option<u8> {
 /// The standalone's audio and MIDI, as AUDIO & MIDI… shows them.
 fn audio_state() -> Value {
     #[cfg(feature = "standalone-production")]
-    if let Some(app) = plugin_kit_standalone::AppHandle::current() {
+    if let Some(app) = crate::standalone_settings::current_app() {
         let s = app.snapshot();
         let c = &s.config;
         let dev = |d: &Option<plugin_kit_standalone::DeviceId>| d.as_ref().map(|d| d.name.clone());

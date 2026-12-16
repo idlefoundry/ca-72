@@ -11,6 +11,7 @@
 //! What does not change is drawn once a scale; a display drawn again only when what it shows
 //! does, the keys only when the pointer or what they are doing does.
 
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::fmt;
 use std::sync::{Arc, Mutex, Weak};
@@ -1150,7 +1151,7 @@ pub fn midi_action_centre(m: &MidiList, i: usize, a: MidiAction) -> Option<(f64,
 /// The drawer's renderer at the panel's scale.
 pub struct DrawerRenderer {
     scale: f64,
-    cycles_plate: Option<Pixmap>,
+    cycles_plate: Option<Cow<'static, Pixmap>>,
     /// For the keys' marks (no lettering).
     options: usvg::Options<'static>,
     /// What its look gives it, and its typeface for its displays (where they are lettered in
@@ -1843,10 +1844,10 @@ impl DrawerRenderer {
     /// Keep the live lettering and key states over a Cycles-rendered plate with empty glass.
     /// The supplied pixels start at the drawer's top left, without the cabinet cheeks.
     pub fn with_cycles_plate(scale: f64, plate: Pixmap) -> Self {
-        Self::with_plate(scale, Some(plate))
+        Self::with_plate(scale, Some(Cow::Owned(plate)))
     }
 
-    fn with_plate(scale: f64, cycles_plate: Option<Pixmap>) -> Self {
+    pub(crate) fn with_plate(scale: f64, cycles_plate: Option<Cow<'static, Pixmap>>) -> Self {
         let dress = Arc::new(Dress::default());
         DrawerRenderer {
             scale,
@@ -2059,7 +2060,7 @@ impl DrawerRenderer {
     /// What does not change at this scale: the thread's, made as the editor opened (waited for
     /// if it is not done), if it is still the scale; else made now.
     fn still_now(&mut self) -> Arc<Pixmap> {
-        if let Some(plate) = &self.cycles_plate {
+        if let Some(plate) = self.cycles_plate.as_deref() {
             let (w, h) = size_at(self.scale);
             let mut still = if (plate.width(), plate.height()) == (w, h) {
                 plate.clone()

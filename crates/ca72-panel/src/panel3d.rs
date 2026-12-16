@@ -12,6 +12,9 @@
 //! - Unquantized accumulator-based discrete selector drag controller (`DragController`) so small
 //!   mouse movements never lock up on quantized steps
 
+/// Embedded artwork and compositing for the live REALISTIC look.
+pub mod realistic;
+
 use std::collections::HashMap;
 use std::path::Path;
 use std::sync::OnceLock;
