@@ -93,12 +93,21 @@ def mesh_uv(obj, project):
         coord.uv = project(mesh.vertices[loop.vertex_index].co)
 
 
-def beveled_box(name, size, center, material, bevel, segments=4):
+def beveled_box(name, size, center, material, bevel, segments=4, miter=None):
     bpy.ops.mesh.primitive_cube_add(size=1, location=center)
     obj = bpy.context.active_object
     obj.name = name
     obj.dimensions = size
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    # Cut the mating faces of the unequal-width rails before rounding their exposed edges.
+    if miter:
+        for vertex in obj.data.vertices:
+            v = vertex.co
+            if miter[0] == "TopRail" and v.y < 0:
+                v.x -= math.copysign(miter[1], v.x)
+            elif miter[0].startswith("Cheek") and v.y > 0:
+                inside = size[0] / 2 - math.copysign(1, center[0]) * v.x
+                v.y += (size[0] - inside) * miter[2] / size[0]
     if bevel:
         mod = obj.modifiers.new("Machined edges", "BEVEL")
         mod.width = bevel
@@ -125,7 +134,7 @@ def build_cabinet(spec, mats):
     y_face_bottom = y_face_top - face_h
     y_bottom = -y_top
     cheek_h = face_h
-    cheek_y = (y_face_top + y_face_bottom) / 2
+    cheek_y = y_face_bottom + cheek_h / 2
 
     backing = beveled_box(
         "Chassis_Backing", (face_w, face_h, depth / 2),
@@ -138,15 +147,15 @@ def build_cabinet(spec, mats):
     along = 0.965 / width
     across = along * (1400 / 788) * 2.2
     for name, grain_axis, size, center, lip, bevel, band, grain_offset in (
-        ("TopRail", 0, (width, top_h), (0, y_top - top_h / 2), 0.0072, 0.00185, 0.84, 0.50),
+        ("TopRail", 0, (width, top_h), (0, y_top - top_h / 2), 0.0072, 0.00135, 0.84, 0.50),
         ("BottomRail", 0, (width, bottom_h), (0, y_bottom + bottom_h / 2), 0.0041, 0.00105, 0.62, 0.50),
-        ("Cheek_Left", 1, (cheek_w, cheek_h), (-(width - cheek_w) / 2, cheek_y), 0.0049, 0.00165, 0.42, 0.36),
-        ("Cheek_Right", 1, (cheek_w, cheek_h), ((width - cheek_w) / 2, cheek_y), 0.0049, 0.00165, 0.28, 0.64),
+        ("Cheek_Left", 1, (cheek_w, cheek_h), (-(width - cheek_w) / 2, cheek_y), 0.0072, 0.00135, 0.42, 0.36),
+        ("Cheek_Right", 1, (cheek_w, cheek_h), ((width - cheek_w) / 2, cheek_y), 0.0072, 0.00135, 0.28, 0.64),
     ):
         material = mats["Walnut_Horiz" if grain_axis == 0 else "Walnut_Vert"]
         board = beveled_box(
             f"Walnut_{name}", (*size, depth + lip), (*center, (lip - depth) / 2),
-            material, bevel,
+            material, bevel, segments=7, miter=(name, cheek_w, top_h),
         )
         front = (depth + lip) / 2
         mesh_uv(board, lambda v: (
@@ -161,7 +170,7 @@ def build_cabinet(spec, mats):
     bottom_trim = pu["trim_bottom_h"] * unit
     trim_h = face_h - bottom_trim
     trim_y = y_face_top - trim_h / 2
-    trim_z = 0.00135
+    trim_z = 0.00185
     for where, size, center, axis in (
         ("Left", (left_w, trim_h), ((left_w - face_w) / 2, trim_y), 1),
         ("Right", (right_w, trim_h), ((face_w - right_w) / 2, trim_y), 1),
@@ -169,7 +178,7 @@ def build_cabinet(spec, mats):
     ):
         trim = beveled_box(
             f"Trim_{where}", (*size, trim_z), (*center, trim_z / 2),
-            mats["Aluminum_Trim"], 0.00035, segments=5,
+            mats["Aluminum_Trim"], 0.00055, segments=5,
         )
         mesh_uv(trim, lambda v: (0.5 + v[axis] / size[axis], 0.5 + v[1 - axis] / size[1 - axis]))
         parts.append(trim)

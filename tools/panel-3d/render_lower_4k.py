@@ -33,7 +33,7 @@ def export_size(spec, face_w):
     return pixels_per_unit, round(spec["height"] * pixels_per_unit)
 
 
-def prepare_textures(build_dir, spec, name="lower"):
+def prepare_textures(build_dir, spec, name="lower", blank=False):
     from PIL import Image
     from build_textures import build_faceplate_pbr, build_walnut_pbr
 
@@ -48,6 +48,8 @@ def prepare_textures(build_dir, spec, name="lower"):
             (mask_width, mask_height), Image.Resampling.BICUBIC,
             box=(0, top, print_mask.width, print_mask.height),
         ).save(directory / "silkscreen_mask.png")
+    if blank:
+        Image.new("RGBA", (mask_width, mask_height)).save(directory / "silkscreen_mask.png")
     build_faceplate_pbr(directory)
     build_walnut_pbr(directory)
 
@@ -129,13 +131,13 @@ def build_body(spec, scale, to_world, texture_dir):
     across = wood_scale * (1400 / 788) * 2.2
     for name, x, w, h, front, axis, band, offset, material in (
         ("Preset_Rail", width / 2, width, rail_h, 0.0064, 0, 0.62, 0.50, walnut),
-        ("Cheek_Left", -cheek / 2, cheek, height, 0.0049, 1, 0.42, 0.36, walnut_vertical),
-        ("Cheek_Right", width + cheek / 2, cheek, height, 0.0049, 1, 0.28, 0.64, walnut_vertical),
+        ("Cheek_Left", -cheek / 2, cheek, height, 0.0072, 1, 0.42, 0.36, walnut_vertical),
+        ("Cheek_Right", width + cheek / 2, cheek, height, 0.0072, 1, 0.28, 0.64, walnut_vertical),
     ):
         thickness = depth + front
         board = beveled_box(
             name, (w * scale, h * scale, thickness), to_world(x, h / 2, (front - depth) / 2),
-            material, 0.00115 if axis == 0 else 0.00165,
+            material, 0.00115 if axis == 0 else 0.00135,
         )
         mesh_uv(board, lambda v: (
             offset + v[axis] * wood_scale,
@@ -217,9 +219,9 @@ def display_matrix(field=False):
 
 
 def tab_material(lit):
-    color = (0.25, 0.047, 0.004) if lit else (0.052, 0.011, 0.002)
+    color = (0.25, 0.047, 0.004) if lit else (0.12, 0.032, 0.004)
     material, bsdf = cap_finish("Amber_Resin_Lit" if lit else "Amber_Resin_Off", color, 0.35)
-    bsdf.inputs["Specular IOR Level"].default_value = 0.14
+    bsdf.inputs["Specular IOR Level"].default_value = 0.25
     bsdf.inputs["Subsurface Weight"].default_value = 0.24
     bsdf.inputs["Subsurface Radius"].default_value = (1.0, 0.43, 0.10)
     bsdf.inputs["Subsurface Scale"].default_value = 0.002
@@ -246,7 +248,7 @@ def place_tab(entry, scale, to_world, material):
     from build_cabinet import beveled_box
 
     w, h = ((entry[key] - 2.6) * scale for key in ("w", "h"))
-    depth = 0.0039
+    depth = 0.0035
     return beveled_box(
         "Translucent_Tab", (w, h, depth), to_world(entry["x"], entry["y"], depth / 2),
         material, 0.00105, segments=5,
@@ -280,10 +282,10 @@ def build_fixtures(spec, scale, to_world):
                 active_tabs.append(tab)
         elif kind == "rail_key":
             base = 0.0064 if y < spec["rail_h"] else 0.00025
-            depth = 0.00165
+            depth = 0.00225
             beveled_box(
                 f"{label}_Key_Cap", (w, h, depth),
-                to_world(x, y, base + depth / 2), rail_cap, 0.00028, segments=5,
+                to_world(x, y, base + depth / 2), rail_cap, 0.00049, segments=5,
             )
         else:
             # Each opening has a raised nickel-black lip, a dark inset

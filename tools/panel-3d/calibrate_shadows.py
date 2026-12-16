@@ -179,7 +179,7 @@ def calibrate_faceplate(
     cur_grad = left_med * (1.0 - u) + right_med * u
     # Leave enough sheen for the relief to read at editor size. The actual
     # plate is black, but the lit ridges in the period photo are slate gray.
-    tgt_grad = 57.0 * (1.0 - u) + 45.0 * u
+    tgt_grad = 44.0 * (1.0 - u) + 34.0 * u
     ratio = np.clip(tgt_grad / np.maximum(12.0, cur_grad), 0.50, 1.25)
 
     # Mask smoothly so bright white silkscreen ink (> 110 sRGB) stays 100% crisp and untouched

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared Cycles OPTIX + AgX studio lighting rig for CA-72 3D panel modeling & 4K export.
+"""Shared Cycles + AgX studio lighting rig for CA-72 3D panel modeling & 4K export.
 
 Key design principles to avoid the "shiny CG plastic" look while making real metal gleam:
   1. Soft, large upper-left overhead diffused studio key + gentle lower-right fill + restrained rim.
@@ -30,7 +30,7 @@ def hex_to_lin(hx: str):
 def configure_cycles_device(scene):
     scene.render.engine = "CYCLES"
     prefs = bpy.context.preferences.addons["cycles"].preferences
-    for backend in ("OPTIX", "CUDA"):
+    for backend in ("OPTIX", "CUDA", "METAL"):
         try:
             prefs.compute_device_type = backend
             prefs.refresh_devices()
@@ -183,10 +183,10 @@ def setup_studio_lights(scene, center=(0.0, 0.0, 0.0)):
 
     # A tall, broad window above the left side. Its narrow dimension leaves a
     # defined reflection on the curved grip shoulders and enamel crests.
-    area("KeySoftbox",  (-0.24,  0.32, 0.60), 9.0, 0.58, 0.30, (1.00, 0.985, 0.96), spread_deg=120.0)
+    area("KeySoftbox",  (-0.26,  0.31, 0.57), 8.5, 0.55, 0.25, (1.00, 0.985, 0.96), spread_deg=120.0)
     # Wall bounce and a faint upper rim keep recesses readable.
-    area("FillSoftbox", ( 0.44, -0.30, 0.52), 2.2, 0.88, 0.49, (0.93, 0.96, 1.00), spread_deg=130.0)
-    area("RimStrip",    (-0.04,  0.54, 0.34), 1.5, 0.96, 0.20, (1.00, 0.97, 0.92), spread_deg=110.0)
+    area("FillSoftbox", ( 0.44, -0.30, 0.52), 1.85, 0.88, 0.49, (0.93, 0.96, 1.00), spread_deg=130.0)
+    area("RimStrip",    (-0.07,  0.52, 0.27), 1.85, 0.91, 0.10, (1.00, 0.97, 0.92), spread_deg=110.0)
 
 
 def make_ortho_cam(scene, cx, cy, w_px, h_px, px_per_m):
