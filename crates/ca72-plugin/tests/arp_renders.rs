@@ -197,9 +197,9 @@ const PLUCK: [(&str, f32); 3] = [
     ("loudness_sustain", 0.0),
 ];
 
-/// RATE's `k`th of 13 (12: 1/32, 9: 1/16, 6: 1/8), normalized; its step at `bpm`, seconds.
+/// RATE's zero-based index, normalized across all the note values.
 fn rate(k: usize) -> f32 {
-    k as f32 / 12.0
+    k as f32 / (ca72_plugin::arp::RATES.len() - 1) as f32
 }
 fn step_of(k: usize, bpm: f64) -> f64 {
     ca72_plugin::arp::RATES[k].1 * 60.0 / bpm
@@ -235,7 +235,7 @@ fn gate() {
             .fold(f64::NEG_INFINITY, f64::max)
     );
     let mut line = format!("[{tag}] GATE 0 %, 120 BPM, steps sounding by RATE:");
-    for k in 0..13 {
+    for k in 0..ca72_plugin::arp::RATES.len() {
         let step = step_of(k, 120.0);
         let n = ((2.0 / step).floor() as usize).max(4);
         let a = render(
@@ -407,7 +407,7 @@ fn order() {
         Ev::Key(20, 52, true),
         Ev::Key(secs(6.0 * step + 0.05), 57, true),
     ];
-    for (name, direction) in [("up", 0.0), ("order", 1.0)] {
+    for (name, direction) in [("up", 0.0), ("order", 4.0 / 9.0)] {
         let set = [
             ("arp_on", 1.0),
             ("arp_rate", rate(6)),
@@ -433,8 +433,8 @@ fn octaves() {
     for (name, key, direction) in [
         ("c4-up", 60u8, 0.0),
         ("g7-up", 103, 0.0),
-        ("g7-updown", 103, 0.5),
-        ("g7-random", 103, 0.75),
+        ("g7-updown", 103, 2.0 / 9.0),
+        ("g7-random", 103, 3.0 / 9.0),
     ] {
         let set = [
             ("arp_on", 1.0),

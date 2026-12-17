@@ -339,28 +339,42 @@ are [standalone-spec.md](docs/standalone-spec.md) and
   RETRIGGER and GLIDE take them the same way). **ON** switches it on; **HOLD** keeps the chord
   playing after you let go, until you play a new one with no keys held or switch HOLD off.
   With ON off, HOLD holds the notes you play as you played them, a drone, until you play a new
-  chord or switch HOLD off. **DIRECTION**: UP and DOWN in pitch order, UP/DOWN up and back with
-  its ends played once, RANDOM never the same note twice running, ORDER in the order you
-  pressed the keys (a key added goes on the end). **RATE** is a note value on the host's tempo,
-  from a half note (2) to a thirty-second (32), the dotted and triplet values between them (the
-  readout shows `16.` for a dotted sixteenth, `16t` for a triplet). **OCTAVES** (1 to 5)
-  repeats the pattern an octave up each time; a note that would go past the top of MIDI's
-  range plays in the highest octave it has instead. **GATE** (0 to 100 %, 50 by default) is
-  each note's length, a share of what the instrument can play in a step: even 0 % is held long
-  enough (20 ms) for its contours to start, and each note is let go long enough (13 ms) before
-  the next for them to start again, but at 100 %, which ties each note into the next (legato).
-  **SWING** (0 to 100 %, 0 by default) delays every second step: 67 % is a triplet
-  shuffle, 100 % puts it three quarters of the way through the pair. While the host plays, the
-  steps lock to its bars and beats (a key pressed up to a quarter of a step late plays at
-  once); stopped, the arpeggiator runs at the host's tempo from the moment you press a key;
-  the standalone uses its own **TEMPO**, the screen at the panel's top left (drag it, scroll
-  it, or double-click it and type; 30 to 300 BPM, 120 by default; also in Audio & MIDI). In a
-  plug-in the host gives the tempo and there is no screen. The sustain pedal
-  (CC 64) holds the keys you let go while the arpeggiator runs, and under HOLD's drone keeps
-  the keys let go part of the chord (unless MIDI Learn has CC 64; played without either, the
-  instrument ignores the pedal, as before). Every setting
-  is a host parameter that can be automated or learned, and is saved with presets and
-  projects. It sends no MIDI out.
+  chord or switch HOLD off.
+  - **SHAPE** plays UP or DOWN in pitch order, UP/DOWN with each end played once, RANDOM
+    without repeating a pitch immediately, or ORDER in the order you pressed the keys.
+    CONVERGE moves inward from the outside notes, DIVERGE moves outward, LOW UP returns to
+    the lowest note between pitches, and RANDOM ONCE repeats a shuffled order.
+  - Choose **DRAW** or the DRAWN shape to trace a pitch contour across the held notes. Start
+    with Tide, Rise, Fall, Arch or Zigzag. Click to add a point, drag to move it, or right-click
+    it to remove it. Each lane holds up to 128 points. **PATTERN** returns to the last
+    pattern. Drag in its pitch grid to set individual steps and right-click to clear an edit.
+    **VELOCITY** scales the strength of each played note. Each lane can be inverted or reversed.
+  - **STEPS** sets the loop length from 1 to 64. **AUTO** follows the pattern length as the
+    chord changes. A drawn contour always uses the step count. Click a step to cycle from
+    a note to a rest to a tie and back. A tie holds the preceding note. **SKIP** advances
+    through the pattern on rests and ties, while **WAIT** advances only on notes.
+    **RETRIGGER** turns ties into attacks. **ALL NOTES** clears rests and ties in the loop.
+  - **RATE** is a note value on the host's tempo,
+    from a half note (2) to a thirty-second triplet (32t), with dotted and triplet values (the
+    readout shows `16.` for a dotted sixteenth, `16t` for a triplet). **OCTAVES** (1 to 5)
+    repeats the pattern an octave up each time; a note that would go past the top of MIDI's
+    range plays in the highest octave it has instead. **GATE** (0 to 100 %, 50 by default) is
+    each note's length, a share of what the instrument can play in a step: even 0 % is held long
+    enough (20 ms) for its contours to start, and each note is let go long enough (13 ms) before
+    the next for them to start again, but at 100 %, which ties each note into the next (legato).
+    **SWING** (0 to 100 %, 0 by default) delays every second step: 67 % is a triplet
+    shuffle, 100 % puts it three quarters of the way through the pair. While the host plays, the
+    steps lock to its bars and beats (a key pressed up to a quarter of a step late plays at
+    once); stopped, the arpeggiator runs at the host's tempo from the moment you press a key;
+    the standalone uses its own **TEMPO**, the screen at the panel's top left (drag it, scroll
+    it, or double-click it and type; 30 to 300 BPM, 120 by default; also in Audio & MIDI). In a
+    plug-in the host gives the tempo and there is no screen. The sustain pedal
+    (CC 64) holds the keys you let go while the arpeggiator runs, and under HOLD's drone keeps
+    the keys let go part of the chord (unless MIDI Learn has CC 64; played without either, the
+    instrument ignores the pedal, as before). All fourteen parameters support automation and
+    MIDI Learn. Projects and sound presets also store the curves and individual step edits.
+  Existing MIDI assignments keep their original shape and rate ranges. Learn either control
+  again to use its expanded range. The arpeggiator sends no MIDI out.
 - **Wheels:** MIDI pitch bend moves the pitch by MIDI BEND RANGE semitones (2 by
   default, 0 to 8.07, the PITCH wheel's full travel): a full throw of your keyboard's wheel
   bends by that much. In a plug-in your host sets it as a parameter. In the standalone,

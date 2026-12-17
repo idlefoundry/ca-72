@@ -64,11 +64,13 @@ use crate::settings::{Change, PackId, Settings};
 use crate::update::Update;
 
 mod agent;
+mod arp_page;
 mod entry;
 mod fx_pins;
 mod lfo_page;
 mod macros;
 mod mapping;
+use arp_page::{ContourDrag, update_arp_scene};
 mod star;
 mod velocity;
 use entry::Entry;
@@ -155,11 +157,15 @@ pub fn height_with(width: u32, panel: art::Panel) -> u32 {
 /// The official panel's (the tests' measure).
 #[cfg(test)]
 fn height_for_panel(width: u32, expanded: bool) -> u32 {
-    height_in(width, expanded, art::Panel::OFFICIAL)
+    height_in(width, expanded, art::Panel::OFFICIAL, false)
 }
 
 /// The window's height at `width`, the lower panel shown (`expanded`) or not, the panel `panel`.
-fn height_in(width: u32, expanded: bool, panel: art::Panel) -> u32 {
+fn height_in(width: u32, expanded: bool, panel: art::Panel, arp: bool) -> u32 {
+    if expanded && arp {
+        return (f64::from(width) * (arp_ui::TOP + arp_ui::DEPTH - panel.top()) / art::W).round()
+            as u32;
+    }
     if expanded {
         height_with(width, panel)
     } else {
@@ -891,7 +897,7 @@ impl Dropped {
         }
         self.which = which;
         self.open = true;
-        self.slide = Some((Instant::now(), true));
+        self.slide = (which == Lower::Fx).then(|| (Instant::now(), true));
     }
 
     /// Whether `which` is open (or opening).
@@ -1166,6 +1172,7 @@ impl Ca72Editor {
     /// key window; the standalone's own window, sized on the Retina screen, had become it on a
     /// 1x monitor, and the editor was drawn wider than it; decisions.md R-TWO-SCREENS).
     fn opening(&self) -> (u32, u32) {
+        self.params.editor_arp.store(false, Ordering::Relaxed);
         self.params.editor_presets.store(false, Ordering::Relaxed);
         self.params.editor_panel_applied.store(
             self.params.editor_panel.load(Ordering::Relaxed),
@@ -1313,7 +1320,15 @@ impl Editor for Ca72Editor {
         } else {
             self.params.editor_expanded.load(Ordering::Relaxed)
         };
-        (width, height_in(width, expanded, chosen_panel()))
+        (
+            width,
+            height_in(
+                width,
+                expanded,
+                chosen_panel(),
+                self.open.load(Ordering::Acquire) && self.params.editor_arp.load(Ordering::Relaxed),
+            ),
+        )
     }
 
     fn resize_request(&self) -> (u64, (u32, u32)) {
@@ -1618,6 +1633,8 @@ struct Editing {
     /// composed (and which it was).
     arp: ArpRenderer,
     arp_scene: ArpScene,
+    contour_drag: Option<ContourDrag>,
+    last_pattern: ArpDirection,
     lower: Dropped,
     lower_shown: (f64, Lower),
     last_arp_press: Option<(Instant, ArpTarget)>,
@@ -1798,6 +1815,7 @@ impl PanelWindow {
             width,
             params.editor_panel.load(Ordering::Relaxed),
             chosen_panel(),
+            false,
         );
         let physical = (
             (f64::from(width) * dpr).round() as u32,
@@ -1968,6 +1986,7 @@ impl Editing {
         screen: fn(f64) -> Option<(f64, f64)>,
     ) -> Self {
         // (The tests' editors keep nothing on the computer.)
+        params.editor_arp.store(false, Ordering::Relaxed);
         params.editor_presets.store(false, Ordering::Relaxed);
         params.editor_panel_applied.store(
             params.editor_panel.load(Ordering::Relaxed),
@@ -1977,14 +1996,6 @@ impl Editing {
             params.editor_panel.load(Ordering::Relaxed),
             Ordering::Relaxed,
         );
-        params.editor_resizing.opening(crate::resizing::View {
-            width,
-            saved_width: params.editor_width.load(Ordering::Relaxed),
-            expanded: params.editor_expanded.load(Ordering::Relaxed),
-            panel: params.editor_panel.load(Ordering::Relaxed),
-            applied: params.editor_panel_applied.load(Ordering::Relaxed),
-            presets: false,
-        });
         let settings = if cfg!(test) {
             Settings::default()
         } else {
@@ -2005,6 +2016,20 @@ impl Editing {
         let mut playing = Playing::default();
         playing.standalone = standalone;
         playing.visible = settings.keyboard.unwrap_or(standalone);
+        params.editor_resizing.opening(crate::resizing::View {
+            width,
+            saved_width: params.editor_width.load(Ordering::Relaxed),
+            expanded: params.editor_expanded.load(Ordering::Relaxed),
+            panel: params.editor_panel.load(Ordering::Relaxed),
+            applied: params.editor_panel_applied.load(Ordering::Relaxed),
+            presets: false,
+            page: if playing.visible {
+                BarTarget::Keyboard
+            } else {
+                BarTarget::Global
+            },
+            fx: false,
+        });
         playing.root = settings.keyboard_root;
         playing.typing_root = settings.typing_root;
         let freq_knobs = [Pot::Two, Pot::Three].map(|pot| FreqKnob {
@@ -2065,6 +2090,8 @@ impl Editing {
                 settings.lettering,
             ),
             arp_scene: ArpScene::default(),
+            contour_drag: None,
+            last_pattern: ArpDirection::Up,
             lower: Dropped::default(),
             lower_shown: (0.0, Lower::Arp),
             last_arp_press: None,
@@ -2315,11 +2342,11 @@ impl Editing {
     fn follow_cabinet(&mut self) -> bool {
         let look = self.renderer.look();
         if self.expanded()
-            && (look.instrument().is_some() || look.id == ca72_panel::orrery::ID)
+            && (self.tall_arp() || look.instrument().is_some() || look.id == ca72_panel::orrery::ID)
             && let Some((w, h)) = (self.screen)(self.dpr)
-            && (f64::from(self.width) > w || f64::from(height_with(self.width, self.panel())) > h)
+            && (f64::from(self.width) > w || f64::from(self.window_height()) > h)
         {
-            let fit = fitted_width_in(Some((w, h)), self.panel());
+            let fit = fitted_width_in(Some((w, h)), self.fit_panel());
             if fit < self.width {
                 return self.resize(fit);
             }
@@ -2400,6 +2427,14 @@ impl Editing {
         self.composed = None;
     }
 
+    fn fit_panel(&self) -> art::Panel {
+        let mut panel = self.panel();
+        if self.tall_arp() {
+            panel.face += arp_ui::TOP + arp_ui::DEPTH - art::H;
+        }
+        panel
+    }
+
     /// The SIZE menu's sizes (R-SIZE): [`SIZES`], then FIT TO SCREEN, the size the editor
     /// opens at on this screen; each its label, its width (logical pixels) and whether the
     /// window at it, as it is now (the panel shown or not), fits the screen (all, where the
@@ -2409,7 +2444,8 @@ impl Editing {
         let expanded = self.expanded();
         let fits = |w: u32| {
             screen.is_none_or(|(sw, sh)| {
-                f64::from(w) <= sw && f64::from(height_in(w, expanded, self.panel())) <= sh
+                f64::from(w) <= sw
+                    && f64::from(height_in(w, expanded, self.panel(), self.tall_arp())) <= sh
             })
         };
         let mut sizes: Vec<_> = SIZES
@@ -2419,7 +2455,11 @@ impl Editing {
                 (t, w, fits(w))
             })
             .collect();
-        sizes.push(("FIT TO SCREEN", fitted_width_in(screen, self.panel()), true));
+        sizes.push((
+            "FIT TO SCREEN",
+            fitted_width_in(screen, self.fit_panel()),
+            true,
+        ));
         sizes
     }
 
@@ -2848,7 +2888,8 @@ impl Editing {
     /// of it as shows, or the effects' list hanging from it (the presets' drawer, over it, apart).
     fn in_lower(&self, (x, y): (f64, f64)) -> bool {
         self.lower_top().is_some_and(|top| {
-            let plate = (lower_ui::LEFT..lower_ui::RIGHT).contains(&x)
+            let plate = (self.lower.which == Lower::Arp
+                || (lower_ui::LEFT..lower_ui::RIGHT).contains(&x))
                 && y >= DRAWER_TOP
                 && y < top + self.lower_depth();
             let list = self.lower.which == Lower::Fx
@@ -2880,13 +2921,17 @@ impl Editing {
         self.lower.which == Lower::Fx && self.in_lower(at)
     }
 
+    fn tall_arp(&self) -> bool {
+        self.params.editor_arp.load(Ordering::Relaxed)
+    }
+
     fn expanded(&self) -> bool {
         self.params.editor_expanded.load(Ordering::Relaxed)
     }
 
     /// The window's height (logical pixels): the synth and rail, with the lower panel shown.
     fn window_height(&self) -> u32 {
-        height_in(self.width, self.expanded(), self.panel())
+        height_in(self.width, self.expanded(), self.panel(), self.tall_arp())
     }
 
     /// The panel's size, its look's.
@@ -2902,6 +2947,8 @@ impl Editing {
             panel: self.params.editor_panel.load(Ordering::Relaxed),
             applied: self.params.editor_panel_applied.load(Ordering::Relaxed),
             presets: self.browser.open,
+            page: self.lower_page(),
+            fx: self.lower.is_open(Lower::Fx),
         }
     }
 
@@ -2920,7 +2967,12 @@ impl Editing {
             let physical = WindowInfo::from_logical_size(
                 Size::new(
                     f64::from(view.width),
-                    f64::from(height_in(view.width, view.expanded, self.panel())),
+                    f64::from(height_in(
+                        view.width,
+                        view.expanded,
+                        self.panel(),
+                        view.page == BarTarget::Arp,
+                    )),
                 ),
                 self.dpr,
             )
@@ -2938,7 +2990,22 @@ impl Editing {
             self.params
                 .editor_panel_applied
                 .store(view.applied, Ordering::Relaxed);
-            self.browser.show(view.presets, &self.params);
+            self.params
+                .editor_arp
+                .store(view.page == BarTarget::Arp, Ordering::Relaxed);
+            self.lower.shut();
+            self.playing.visible = view.page == BarTarget::Keyboard;
+            self.modulating.open = view.page == BarTarget::Lfo;
+            self.expression_open = view.page == BarTarget::Mpe;
+            if view.page == BarTarget::Arp {
+                self.lower.show(Lower::Arp, true);
+                self.browser.dismiss(&self.params);
+            } else {
+                if view.fx {
+                    self.lower.show(Lower::Fx, true);
+                }
+                self.browser.show(view.presets, &self.params);
+            }
             self.placed = view.presets;
             self.params
                 .editor_presets
@@ -2973,10 +3040,10 @@ impl Editing {
     }
 
     fn ask_resize(&self, width: u32) -> bool {
-        let request = self
-            .params
-            .editor_resizing
-            .issue((width, height_in(width, self.expanded(), self.panel())));
+        let request = self.params.editor_resizing.issue((
+            width,
+            height_in(width, self.expanded(), self.panel(), self.tall_arp()),
+        ));
         let accepted = self.context.request_resize();
         if !accepted || !self.context.resize_response_will_follow() {
             self.params.editor_resizing.answer(request, accepted);
@@ -2993,18 +3060,28 @@ impl Editing {
     /// Publish the height before asking the host: its size query sees the requested view.
     /// Refusing a resize leaves the old view intact.
     fn set_panel_height(&mut self, expanded: bool) -> bool {
+        self.set_bay_height(expanded, expanded && self.tall_arp())
+    }
+
+    // A single request also covers going directly from compact to ARP.
+    fn set_bay_height(&mut self, expanded: bool, arp: bool) -> bool {
+        let was_arp = self.params.editor_arp.swap(arp, Ordering::Relaxed);
         let was = self
             .params
             .editor_expanded
             .swap(expanded, Ordering::Relaxed);
-        if was == expanded {
+        if was == expanded && was_arp == arp {
             return true;
         }
         if !self.follow_cabinet() {
+            self.params.editor_arp.store(was_arp, Ordering::Relaxed);
             self.params.editor_expanded.store(was, Ordering::Relaxed);
             return false;
         }
         if !expanded {
+            self.lower.shut();
+            self.fx_view.close_list();
+            self.contour_drag = None;
             self.playing.release_pointer();
             self.playing.hover = None;
         }
@@ -3025,10 +3102,7 @@ impl Editing {
         self.params
             .editor_panel_applied
             .store(expanded, Ordering::Relaxed);
-        if !expanded {
-            self.lower.shut();
-            self.fx_view.close_list();
-        }
+
         self.typing = None;
         self.knob_entry = None;
         self.hover = None;
@@ -3053,10 +3127,11 @@ impl Editing {
         }
         self.browser.below = false;
         let expanded = self.params.editor_panel.load(Ordering::Relaxed) || open;
-        if !self.set_panel_height(expanded) {
+        let replacing_arp = open && self.tall_arp();
+        if !self.set_bay_height(expanded, expanded && !open && self.tall_arp()) {
             // If a host stops accepting sizes mid-session, keep the view it still owns.
             if open {
-                self.browser.show(false, &self.params);
+                self.browser.dismiss(&self.params);
                 self.placed = false;
                 self.params.editor_presets.store(false, Ordering::Relaxed);
             } else {
@@ -3065,9 +3140,23 @@ impl Editing {
                     .editor_panel_applied
                     .store(true, Ordering::Relaxed);
             }
+        } else if replacing_arp {
+            self.lower.shut();
+            self.contour_drag = None;
+            self.typing = None;
         }
         self.composed = None;
         self.params.editor_resizing.finish(self.resize_view());
+    }
+
+    fn strip_hit(&self, x: f64, y: f64) -> Option<StripTarget> {
+        if self.tall_arp()
+            && self.renderer.look().instrument().is_some()
+            && (art::PANEL_H..DRAWER_TOP).contains(&y)
+        {
+            return None;
+        }
+        self.strip.hit(x, y)
     }
 
     /// The rail's part under the pointer (the drawing's units), if it is over one.
@@ -3075,7 +3164,7 @@ impl Editing {
         if let Some(FaceAction::Rail(t)) = self.face_action(x, y) {
             return Some(t);
         }
-        match self.strip.hit(x, y) {
+        match self.strip_hit(x, y) {
             Some(StripTarget::Bar(t)) => Some(t),
             _ => None,
         }
@@ -3393,7 +3482,7 @@ impl Editing {
     }
 
     /// The value typed into the arpeggiator's drawer's readout `i` set, as it reads it: RATE a
-    /// note value (16, 16. dotted, 16t a triplet: one of its thirteen), OCTAVES 1 to 5, GATE and
+    /// note value (16, 16. dotted, 16t a triplet: one of its fourteen), OCTAVES 1 to 5, GATE and
     /// SWING percent; nothing for what is not one.
     fn set_arp_typed(&mut self, i: usize, text: &str) {
         let p = &self.params;
@@ -3479,44 +3568,49 @@ impl Editing {
             ArpTarget::Tab(ArpBank::Arp, _) => {
                 self.set_switch(&p.arp_latch, !p.arp_latch.value());
             }
-            ArpTarget::Tab(ArpBank::Direction, i) => {
-                let q = &p.arp_direction;
-                let last = ArpDirection::variants().len() - 1;
-                let to = q.preview_normalized(ArpDirection::from_index(i.min(last)));
-                if q.unmodulated_normalized_value() != to {
-                    let s = self.setter();
-                    s.begin_set_parameter(q);
-                    s.set_parameter_normalized(q, to);
-                    s.end_set_parameter(q);
-                }
-            }
+            ArpTarget::Tab(ArpBank::Direction, i) => self.set_shape(ArpDirection::from_index(i)),
             ArpTarget::Readout(i) => {
                 if double {
                     self.last_arp_press = None;
                     self.start_arp_typing(i);
                 }
             }
+            _ => self.contour_press(t),
         }
     }
 
-    /// The rail's ARP or FX key: its drawer dropped down over the lower
-    /// page (the other's put away for it), or put away (the presets' drawer, if open, shut for it;
-    /// the lower panel shown if hidden).
+    /// ARP selects the entire bay. Its second press returns straight to the rail.
     fn toggle_lower(&mut self, which: Lower) {
-        if !self.expanded() {
+        self.reconcile_resize();
+        let opening = self.browser.open || !self.lower.is_open(which);
+        if which == Lower::Arp && !opening {
             self.toggle_panel();
-            if !self.expanded() {
-                return;
-            }
-            self.lower.show(which, true);
+            return;
+        }
+        if !self.set_bay_height(true, which == Lower::Arp) {
+            return;
+        }
+        self.params.editor_panel.store(true, Ordering::Relaxed);
+        self.params
+            .editor_panel_applied
+            .store(true, Ordering::Relaxed);
+        if which == Lower::Arp {
+            self.browser.dismiss(&self.params);
+            self.playing.release_pointer();
+            self.playing.visible = false;
+            self.playing.hover = None;
+            self.playing.wants_keys = self.playing.holds_keys();
+            self.modulating.open = false;
+            self.modulating.hover = None;
+            self.modulating.popup = None;
         } else if self.browser.open {
             self.browser.show(false, &self.params);
-            self.follow_drawer();
-            self.lower.show(which, true);
-        } else {
-            self.lower.show(which, !self.lower.is_open(which));
         }
+        self.contour_drag = None;
+        self.lower.show(which, opening);
         self.expression_open = false;
+        self.follow_drawer();
+
         self.typing = None;
         self.hover = None;
         self.strip_scene.hover = None;
@@ -3525,6 +3619,7 @@ impl Editing {
         self.fx_view.cancel_press();
         self.fx_view.close_list();
         self.composed = None;
+        self.params.editor_resizing.finish(self.resize_view());
     }
 
     /// Whether POWER is on: its own switch, and the host not bypassing the instrument.
@@ -3817,7 +3912,7 @@ impl Editing {
                 Typed::Strip(r) => {
                     !self.in_arp((x, y))
                         && !self.in_mpe((x, y))
-                        && matches!(self.strip.hit(x, y), Some(StripTarget::Switch(t) | StripTarget::Readout(t)) if t == r)
+                        && matches!(self.strip_hit(x, y), Some(StripTarget::Switch(t) | StripTarget::Readout(t)) if t == r)
                 }
                 Typed::Arp(i) => {
                     self.in_arp((x, y)) && arp_ui::hit(x, y) == Some(ArpTarget::Readout(i))
@@ -4155,7 +4250,7 @@ impl Editing {
             self.strip_press(StripTarget::Bar(t));
             return;
         }
-        if let Some(t) = self.strip.hit(x, y) {
+        if let Some(t) = self.strip_hit(x, y) {
             self.strip_press(t);
             return;
         }
@@ -4299,6 +4394,13 @@ impl Editing {
         }
         // The arpeggiator's drawer: a knob's menu, as the panel's (its tabs are learned from the
         // presets' drawer's MIDI list).
+        if self.in_arp((x, y))
+            && self.lower.settled()
+            && let Some(ArpTarget::Graph(lane)) = arp_ui::hit(x, y)
+        {
+            self.edit_graph(lane, true);
+            return;
+        }
         if self.in_arp((x, y)) || self.in_mpe((x, y)) {
             let expression = self.in_mpe((x, y));
             let place = if expression {
@@ -4358,7 +4460,7 @@ impl Editing {
             self.open_tempo_menu((x, y));
             return;
         }
-        if let Some(t) = self.strip.hit(x, y) {
+        if let Some(t) = self.strip_hit(x, y) {
             // A tab's menu (the strip's knobs' are the panel's), above it.
             match t.control() {
                 Some(c) => {
@@ -4428,6 +4530,10 @@ impl Editing {
     /// The pointer moved.
     fn moved(&mut self, modifiers: Modifiers) {
         if self.standalone_dialog_open() || self.whats_new.is_some() {
+            return;
+        }
+        if let Some(drag) = self.contour_drag {
+            self.move_contour(drag);
             return;
         }
         if let Some((from, bpm, fine, _)) = &mut self.tempo_drag {
@@ -4575,7 +4681,7 @@ impl Editing {
             let on_strip = if over_drawer.is_some() {
                 None
             } else {
-                self.strip.hit(x, y)
+                self.strip_hit(x, y)
             };
             self.browser.bar.hover = match on_strip {
                 Some(StripTarget::Bar(t)) => Some(t),
@@ -4628,7 +4734,8 @@ impl Editing {
 
     /// Whether a press is being held: a control, an effects' slot or the grip dragged.
     fn dragging(&self) -> bool {
-        self.drag.is_some()
+        self.contour_drag.is_some()
+            || self.drag.is_some()
             || self.resizing.is_some()
             || self.playing.dragging()
             || self.fx_view.pressing()
@@ -4637,6 +4744,7 @@ impl Editing {
     }
 
     fn released(&mut self) {
+        self.contour_drag = None;
         self.panic_held = false;
         self.playing.release_pointer();
         self.fx_pin_drag = None;
@@ -4657,6 +4765,7 @@ impl Editing {
     /// before another begins, as the editor closes and as its window loses the focus or the
     /// pointer's capture. A gesture never begins inside another (decisions.md R18).
     fn end_gestures(&mut self) {
+        self.contour_drag = None;
         self.panic_held = false;
         self.playing.release_pointer();
         self.fx_view.cancel_press();
@@ -4854,7 +4963,7 @@ impl Editing {
                 self.modulating.last = Some(crate::lfo::Source::Lfo(n));
             }
             t
-        } else if self.strip.hit(x, y).is_some() {
+        } else if self.strip_hit(x, y).is_some() {
             return;
         } else {
             self.hit(x, y)
@@ -5085,11 +5194,7 @@ impl Editing {
         self.browser.bar.fx = self.fx_view.active();
         self.fx_scene = self.fx_scene_now();
         self.learning.fx_pins = self.fx_view.pins().to_vec();
-        self.arp_scene = arp_scene(
-            &self.params,
-            &self.scene.values,
-            std::mem::take(&mut self.arp_scene),
-        );
+        update_arp_scene(&self.params, &self.scene.values, &mut self.arp_scene);
         // Each note's own expression's (decisions.md R-MPE): the MPE key lit while an amount is
         // not 0; INPUT reading what the audio thread heard in the last few seconds.
         self.browser.bar.mpe = reaching(&self.params);
@@ -5427,6 +5532,10 @@ impl Editing {
 
     /// Brings the frame up to the parameters and the gestures: whether it changed.
     fn draw(&mut self) -> bool {
+        self.draw_at(Instant::now())
+    }
+
+    fn draw_at(&mut self, now: Instant) -> bool {
         self.reconcile_resize();
         self.follow_panel();
         let preference = self.params.editor_panel.load(Ordering::Relaxed);
@@ -5544,7 +5653,7 @@ impl Editing {
                 filter,
                 mode: self.strip_scene.mode.unwrap_or_default(),
             };
-            self.renderer.render_at(&self.scene, input, Instant::now())
+            self.renderer.render_at(&self.scene, input, now)
         } else {
             self.renderer.render(&self.scene)
         };
@@ -5571,7 +5680,7 @@ impl Editing {
             &self.strip_scene,
             self.renderer.frame(),
             under,
-            self.motion_at.unwrap_or_else(Instant::now),
+            self.motion_at.unwrap_or(now),
         );
         // The LFO page over the lower page while it shows (decisions.md R-LFO; its controls drawn
         // as the panel's renderer draws controls), and modulation's rings, cord and pop-up over
@@ -5832,8 +5941,14 @@ fn compose(
         (lower_ui::RIGHT * s).round() as i32,
     );
     for &[x0, y0, x1, y1] in places {
-        paste(c, frame, 0, [x0, y0, x1, y1]);
-        paste(c, strip, top, [x0, y0, x1, y1]);
+        // Never compose the keyboard or extension behind a full page.
+        let panel_end = if lower.as_ref().is_some_and(|l| l.arp) {
+            y1.min(rail)
+        } else {
+            y1
+        };
+        paste(c, frame, 0, [x0, y0, x1, panel_end]);
+        paste(c, strip, top, [x0, y0, x1, panel_end]);
         // The macros in the left area, over the wheels (decisions.md R-MACROS).
         if let Some((m, r)) = macros {
             paste_at(
@@ -5852,19 +5967,25 @@ fn compose(
         if let Some(l) = &lower {
             // (Its frame's rows the drawing's from `top_px` down, open; moved up as it slides.)
             let at = lower_ui::top_px(s) - ((lower_ui::TOP - l.top) * s).round() as i32 - origin;
-            let place = [x0.max(left), y0.max(rail), x1.min(right), y1];
-            paste(
-                c,
-                l.frame,
-                at,
-                [
-                    place[0],
-                    place[1],
-                    place[2],
-                    place[3].min(at + (l.depth * s).round() as i32),
-                ],
-            );
-            if lower.as_ref().is_some_and(|l| l.depth >= fx_ui::PIN_DEPTH) {
+            if l.arp {
+                arp_ui::mark_rail(c, renderer, [x0, y0, x1, y1]);
+            }
+            if let Some(header) = l.header {
+                paste(c, header, top, [x0, y0.max(top), x1, y1.min(rail)]);
+            }
+            let place = if l.arp {
+                [x0, y0.max(rail), x1, y1]
+            } else {
+                [x0.max(left), y0.max(rail), x1.min(right), y1]
+            };
+            // ARP fills its entire frame. The FX plate ends on the same
+            // rounded row as its shadow, including a pack's adjusted depth.
+            let mut plate = place;
+            if !l.arp {
+                plate[3] = plate[3].min(at + (l.depth * s).round() as i32);
+            }
+            paste(c, l.frame, at, plate);
+            if !l.arp && l.depth >= fx_ui::PIN_DEPTH {
                 mods.lay_rings_where(c, [x0, y0, x1, y1], |i| fx_pins::target(i).is_some());
             }
             for &(p, px, py) in &l.under {
@@ -5884,12 +6005,18 @@ fn compose(
     }
     // Logical height is rounded before the host applies DPI scaling. If that adds a row
     // beyond the artwork, extend its last row rather than leave an unpainted viewport edge.
-    if expanded && height > frame.height() {
-        let row = frame.height().saturating_sub(1) as usize;
+    let painted = lower
+        .as_ref()
+        .filter(|l| l.arp)
+        .map_or(frame.height(), |l| {
+            (rail + l.frame.height() as i32).max(0) as u32
+        });
+    if expanded && height > painted {
+        let row = painted.saturating_sub(1) as usize;
         let stride = width as usize * 4;
-        let last = c.data()[row * stride..(row + 1) * stride].to_vec();
-        for y in frame.height() as usize..height as usize {
-            c.data_mut()[y * stride..(y + 1) * stride].copy_from_slice(&last);
+        for y in painted as usize..height as usize {
+            c.data_mut()
+                .copy_within(row * stride..(row + 1) * stride, y * stride);
         }
     }
     if !expanded {
@@ -5914,6 +6041,8 @@ type Placed<'a> = (&'a ca72_panel::Pixmap, [i32; 4]);
 /// list).
 struct LowerFrame<'a> {
     frame: &'a ca72_panel::Pixmap,
+    header: Option<&'a ca72_panel::Pixmap>,
+    arp: bool,
     depth: f64,
     top: f64,
     under: Vec<(&'a ca72_panel::Pixmap, i32, i32)>,
@@ -5931,6 +6060,8 @@ fn lower_frame<'a>(
     match (which, fx) {
         (Lower::Fx, Some(fx)) => LowerFrame {
             frame: fx.frame(),
+            header: None,
+            arp: false,
             depth,
             top,
             under: fx
@@ -5949,6 +6080,8 @@ fn lower_frame<'a>(
         },
         _ => LowerFrame {
             frame: arp.frame(),
+            header: arp.header(),
+            arp: true,
             depth: arp_ui::DEPTH,
             top,
             under: arp
@@ -6028,27 +6161,6 @@ fn paste(c: &mut ca72_panel::Pixmap, p: &ca72_panel::Pixmap, top: i32, place: [i
         let src = (((y - top) * pw + x0) * 4) as usize;
         let dst = ((y * w + x0) * 4) as usize;
         c.data_mut()[dst..dst + n].copy_from_slice(&p.data()[src..src + n]);
-    }
-}
-
-/// What the arpeggiator's drawer shows (decisions.md R-ARP), from the parameters and the
-/// controls' values as the panel shows them (a knob dragged where the drag has it), and the scene
-/// before (its hover is set elsewhere).
-fn arp_scene(p: &Ca72Params, values: &[f64; CONTROLS.len()], was: ArpScene) -> ArpScene {
-    let knob = |id: &str| ca72_panel::controls::index(id).map_or(0.0, |i| values[i]);
-    let rate = crate::arp::RATES[p.arp_rate.value().to_index()].0;
-    ArpScene {
-        on: p.arp_on.value(),
-        latch: p.arp_latch.value(),
-        direction: p.arp_direction.value().to_index(),
-        readouts: [
-            (rate.to_owned(), true),
-            (p.arp_octaves.value().to_string(), true),
-            (format!("{:.0}", p.arp_gate.value()), true),
-            (format!("{:.0}", p.arp_swing.value()), true),
-        ],
-        knobs: arp_ui::KNOB_PARAMS.map(knob),
-        hover: was.hover,
     }
 }
 
@@ -7611,6 +7723,7 @@ fn power_switched(on: bool, power: bool, bypass: bool) -> (Option<bool>, Option<
 }
 #[cfg(test)]
 mod tests {
+    mod arp;
     mod fx_pins;
     mod readability;
     mod star_prompt;
@@ -9000,7 +9113,7 @@ mod tests {
         let arp = at(&e, strip::centre(e.rail, StripTarget::Bar(BarTarget::Arp)));
         click(&mut e, arp);
         assert!(e.lower.open, "the ARP key works in the mode");
-        e.lower.slide = Some((Instant::now() - crate::presets::SLIDE * 2, true));
+        assert!(e.lower.settled());
         e.draw();
         e.draw();
         let m = marked(&e);
@@ -9017,7 +9130,20 @@ mod tests {
             !m.contains(&learnable("poly")),
             "MODE's tabs under the drawer"
         );
-        assert!(m.contains(&learnable("entropy")), "ENTROPY below it");
+        assert!(!m.contains(&learnable("entropy")), "ENTROPY under it");
+        for id in [
+            "arp_octaves",
+            "arp_swing",
+            "arp_steps",
+            "arp_auto_steps",
+            "arp_rests_ties",
+            "arp_velocity_invert",
+            "arp_velocity_reverse",
+            "arp_pitch_invert",
+            "arp_pitch_reverse",
+        ] {
+            assert!(m.contains(&learnable(id)), "{id}");
+        }
         let on = at(&e, ArpBank::Arp.tab(0));
         click(&mut e, on);
         assert_eq!(map.armed(), Some(learnable("arp_on")));
@@ -9134,12 +9260,12 @@ mod tests {
         click_on(&mut e, "lfo2_rate");
         away(&mut e);
         save(&mut e, "4-lfo-macros.png");
-        // The arpeggiator's drawer over GLOBAL's page, its ON waiting for a note.
+        // The arpeggiator's page, its ON waiting for a note.
         for t in [BarTarget::Macro, BarTarget::Global, BarTarget::Arp] {
             let p = at(&e, strip::centre(e.rail, StripTarget::Bar(t)));
             click(&mut e, p);
         }
-        e.lower.slide = Some((Instant::now() - crate::presets::SLIDE * 2, true));
+        assert!(e.lower.settled());
         e.draw();
         map.assign(
             learnable("arp_latch"),
@@ -11616,13 +11742,13 @@ mod tests {
         })
     }
 
-    /// The arpeggiator's drawer opened by the rail's ARP key and slid all the way down.
+    /// The arpeggiator's page opened by the rail's ARP key.
     fn arp_open(e: &mut Editing) {
         e.draw();
         let p = on_strip(e, strip_at(StripTarget::Bar(BarTarget::Arp)));
         click(e, p);
         assert!(e.lower.open);
-        e.lower.slide = Some((Instant::now() - crate::presets::SLIDE * 2, true));
+        assert!(e.lower.settled());
         e.draw();
         e.draw();
         assert!(e.lower.settled());
@@ -11659,7 +11785,7 @@ mod tests {
         let p = at_tall(&e, strip_at(StripTarget::Bar(BarTarget::Arp)));
         click(&mut e, p);
         assert!(e.lower.open);
-        e.lower.slide = Some((Instant::now() - crate::presets::SLIDE * 2, true));
+        assert!(e.lower.settled());
         e.draw();
         e.draw();
         assert!(e.lower.settled());
@@ -11719,19 +11845,16 @@ mod tests {
         assert_eq!(params.tempo(), 125.0);
     }
 
-    /// The rail's ARP key drops the arpeggiator's drawer over the lower page, inside the window
-    /// (its size kept), and puts it away; it is lit while the arpeggiator is on. Open, the
-    /// drawer is what the pointer finds there: the strip's tabs and knobs and the keyboard's
-    /// buttons under it do nothing; below it, the page answers as before. The frame shown is its
-    /// frame put together whole, the drawer's shadow over the page; and the presets' drawer, opened,
-    /// is over it.
+    /// The drawer occupies the whole bay until another page replaces it.
     #[test]
-    fn the_arp_key_drops_its_drawer_over_the_lower_page() {
+    fn the_arp_key_selects_the_whole_lower_page() {
         let (mut e, host, _) = editing_standalone();
         e.playing.visible = false;
         let size = (e.width, e.window_height());
         arp_open(&mut e);
-        assert_eq!((e.width, e.window_height()), size);
+        assert_eq!(e.width, size.0);
+        assert!(e.window_height() > size.1);
+        assert_eq!(e.window_height(), height_in(size.0, true, e.panel(), true));
         let mut whole = None;
         compose(
             &mut whole,
@@ -11761,45 +11884,47 @@ mod tests {
             p.data()[i..i + 4].to_vec()
         };
         assert_eq!(px(c, x, y), px(e.arp.frame(), x, y - row));
-        // The strip's controls under it do nothing: AUTO GAIN's tab (its top, clear of GATE's
-        // readout over the rest of it), VOICES's knob's top.
-        let auto = strip::Bank::Auto.tab(0);
-        for (x, y) in [
-            (auto.0, auto.1 - 26.0),
-            (centre("voices").0, arp_ui::TOP + arp_ui::DEPTH - 20.0),
-        ] {
+        // Empty space over the lower page cannot operate its controls.
+        for x in [centre("voices").0, strip::Bank::Auto.tab(0).0] {
+            let y = arp_ui::TOP + arp_ui::DEPTH - 20.;
+            assert!(e.in_arp((x, y)));
             assert_eq!((arp_ui::hit(x, y), interact::hit_arp(x, y)), (None, None));
             let p = at(&e, (x, y));
             go(&mut e, p);
             press(&mut e);
-            go(&mut e, below(p, -40.0));
+            go(&mut e, below(p, -40.));
             release(&mut e);
         }
-        assert!(host.take().is_empty(), "nothing under the drawer");
-        // The keyboard's header under it, the keyboard shown.
+        assert!(host.take().is_empty());
         e.strip_press(StripTarget::Bar(BarTarget::Keyboard));
         e.draw();
+        assert!(!e.lower.is_open(Lower::Arp));
+        assert_eq!(e.lower_page(), BarTarget::Keyboard);
+
+        assert_eq!((e.width, e.window_height()), size);
+        assert!(!e.lower.open);
+        let p = at(&e, (1000., art::H - 60.));
+        go(&mut e, p);
+        press(&mut e);
+        assert!(e.playing.dragging());
+        release(&mut e);
+        arp_open(&mut e);
         let root = e.playing.root;
         let p = at(&e, (keyboard::UP_X, keyboard::HEADER));
         click(&mut e, p);
         assert_eq!(e.playing.root, root, "OCTAVE under the drawer");
-        // A key below it plays.
-        let p = at(&e, (1000.0, art::H - 60.0));
-        go(&mut e, p);
-        press(&mut e);
-        assert!(e.playing.dragging(), "a key below the drawer");
-        release(&mut e);
         // The ARP key lit while the arpeggiator is on.
         e.update_scene();
         assert!(!e.browser.bar.arp);
-        // The presets' drawer over it; ARP again puts the presets away and shows it.
+        // The presets and ARP replace each other, even during the browser's slide.
         e.strip_press(StripTarget::Bar(BarTarget::Name));
-        assert!(e.browser.open && e.lower.open);
+        assert!(e.browser.open && !e.lower.open && !e.tall_arp());
+        assert_eq!(e.window_height(), size.1);
         e.strip_press(StripTarget::Bar(BarTarget::Arp));
-        assert!(!e.browser.open && e.lower.open);
+        assert!(!e.browser.open && e.lower.settled() && e.tall_arp());
+        assert_eq!(e.browser.reveal(), 0.);
         e.strip_press(StripTarget::Bar(BarTarget::Arp));
-        assert!(!e.lower.open);
-        e.lower.slide = None;
+        assert!(!e.lower.open && !e.expanded());
         e.draw();
         assert_eq!(e.lower_top(), None);
         // PANEL hiding the lower panel puts it away at once.
@@ -11891,12 +12016,12 @@ mod tests {
         tab(&mut e, ArpBank::Direction, 3);
         assert_eq!(
             host.take(),
-            vec![Call::Begin(dir), Call::Set(dir, 0.75), Call::End(dir)]
+            vec![Call::Begin(dir), Call::Set(dir, 3.0 / 9.0), Call::End(dir)]
         );
         tab(&mut e, ArpBank::Direction, 4);
         assert_eq!(
             host.take(),
-            vec![Call::Begin(dir), Call::Set(dir, 1.0), Call::End(dir)]
+            vec![Call::Begin(dir), Call::Set(dir, 4.0 / 9.0), Call::End(dir)]
         );
         tab(&mut e, ArpBank::Direction, 0);
         assert!(host.take().is_empty(), "UP already");
@@ -11916,7 +12041,7 @@ mod tests {
             if let Call::Set(q, v) = *c {
                 assert_eq!(q, rate);
                 assert!(
-                    (v * 12.0 - (v * 12.0).round()).abs() < 1e-5,
+                    (v * 13.0 - (v * 13.0).round()).abs() < 1e-5,
                     "between at {v}"
                 );
             }
@@ -12329,8 +12454,8 @@ mod tests {
             for skin in [Skin::Worn, Skin::Drawn, Skin::Worn] {
                 e.set_look(skin);
                 e.fit(1.0, 1920, 1920);
-                assert_eq!(e.strip.hit(x, y), Some(StripTarget::Bar(BarTarget::Global)));
-                assert_eq!(e.strip.hit(x, edge).is_none(), skin == Skin::Worn);
+                assert_eq!(e.on_rail((x, y)), Some(BarTarget::Global));
+                assert_eq!(e.on_rail((x, edge)).is_none(), skin == Skin::Worn);
             }
         }
     }
@@ -18377,7 +18502,7 @@ mod tests {
     }
 
     #[test]
-    fn page_keys_release_the_pointer_keep_drawers_and_leave_lit_keys_alone() {
+    fn page_keys_release_the_pointer_replace_arp_and_leave_lit_keys_alone() {
         let (mut e, _, _) = editing_standalone();
         e.show_lower_page(BarTarget::Keyboard);
         e.playing.press(60);
@@ -18392,12 +18517,12 @@ mod tests {
         e.playing.press(62);
         e.show_lower_page(BarTarget::Lfo);
         assert!(!e.playing.dragging());
-        e.toggle_lower(Lower::Arp);
         for page in [BarTarget::Global, BarTarget::Keyboard, BarTarget::Lfo] {
+            e.toggle_lower(Lower::Arp);
             e.show_lower_page(page);
-            assert!(e.lower.is_open(Lower::Arp));
+            assert!(!e.lower.open && !e.tall_arp());
+            assert_eq!(e.lower_page(), page);
         }
-        e.lower.shut();
         e.show_lower_page(BarTarget::Global);
         e.browser.show(true, &e.params);
         e.follow_drawer();
@@ -19012,9 +19137,10 @@ mod tests {
         assert_eq!(
             e.browser.bar.page,
             Some(BarTarget::Arp),
-            "a drawer over the page, lit too"
+            "the arpeggiator replaces the LFO page"
         );
-        assert!(e.browser.bar.lfo_page);
+        assert!(!e.browser.bar.lfo_page);
+        assert_eq!(strip::key_light_of(&e.browser.bar, BarTarget::Lfo), 0);
     }
 
     // ---- The macros (decisions.md R-MACROS).

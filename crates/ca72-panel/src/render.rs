@@ -1594,6 +1594,23 @@ impl Renderer {
         (TIP_TEXT * lettering.text() * self.ui / self.scale).max(lettering.legend())
     }
 
+    /// The mechanical cabinets keep their knob sprites with the movement.
+    /// For the other finishes the regular control already has the right cap.
+    pub(crate) fn paint_arp_knob(&mut self, i: usize, v: f64) -> Option<(i32, i32, Pixmap)> {
+        let c = self.arrangement.controls.get(i)?;
+        let diameter = art::STD.skirt * 2. * self.scale;
+        let knob = if let Some(m) = &self.movement {
+            m.drawer_knob(v, diameter)
+        } else if let Some(m) = &self.studio {
+            m.drawer_knob(v, diameter)
+        } else {
+            return self.paint_control(i, v);
+        };
+        let left = (c.x * self.scale - f64::from(knob.width()) / 2.).round() as i32;
+        let top = (c.y * self.scale - f64::from(knob.height()) / 2.).round() as i32;
+        Some((left, top, knob))
+    }
+
     /// Control `i` at `v` (normalized) as this look draws it, alone, for a frame drawn apart (the
     /// arpeggiator's drawer, `crate::strip::arp`): its pixels and where their top left corner
     /// is in the drawing's pixels (not this frame's, which a taller pack's panel begins above

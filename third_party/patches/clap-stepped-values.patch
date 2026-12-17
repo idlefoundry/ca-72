@@ -1,0 +1,80 @@
+--- a/nih-plug/src/wrapper/clap/wrapper.rs
++++ b/nih-plug/src/wrapper/clap/wrapper.rs
+@@ -107,4 +107,13 @@
+ const OUTPUT_EVENT_QUEUE_CAPACITY: usize = 2048;
+ 
++/// CLAP steps must be integers. Widening a normalized f32 before scaling
++/// can turn 5/12 into 4.99999988, which a host may truncate to step 4.
++pub(super) fn clap_value(normalized: f32, steps: Option<usize>) -> f64 {
++    match steps {
++        Some(n) => f64::from((normalized * n as f32).round()),
++        None => f64::from(normalized),
++    }
++}
++
+ pub struct Wrapper<P: ClapPlugin> {
+     /// A reference to this object, upgraded to an `Arc<Self>` for the GUI context.
+@@ -801,8 +810,8 @@
+         // SAFETY: the pointer is one of the plugin's own parameters (`param_ptr_to_hash`), which
+         // live as long as the wrapper.
+-        let steps = unsafe { param.step_count() }.unwrap_or(1) as f64;
++        let steps = unsafe { param.step_count() };
+         self.update_plain_value_by_hash(
+             hash,
+-            ClapParamUpdate::PlainValueSet(f64::from(normalized) * steps),
++            ClapParamUpdate::PlainValueSet(clap_value(normalized, steps)),
+             self.current_buffer_config.load().map(|c| c.sample_rate),
+         );
+@@ -1164,6 +1173,5 @@
+                 .param_by_hash
+                 .get(&change.hash)
+-                .and_then(|p| unsafe { p.step_count() })
+-                .unwrap_or(1) as f64;
++                .and_then(|p| unsafe { p.step_count() });
+             let event = clap_event_param_value {
+                 header: clap_event_header {
+@@ -1183,5 +1191,5 @@
+                 channel: -1,
+                 key: -1,
+-                value: f64::from(change.normalized) * steps,
++                value: clap_value(change.normalized, steps),
+             };
+             let push_successful = clap_call! { out=>try_push(out, &event.header) };
+@@ -3103,5 +3111,5 @@
+         // TODO: This should probably be encapsulated in some way so we don't forget about this in one place
+         param_info.max_value = step_count.unwrap_or(1) as f64;
+-        param_info.default_value = default_value as f64 * step_count.unwrap_or(1) as f64;
++        param_info.default_value = clap_value(default_value, step_count);
+ 
+         true
+@@ -3118,6 +3126,8 @@
+         match wrapper.param_by_hash.get(&param_id) {
+             Some(param_ptr) => {
+-                *value = param_ptr.modulated_normalized_value() as f64
+-                    * param_ptr.step_count().unwrap_or(1) as f64;
++                *value = clap_value(
++                    param_ptr.modulated_normalized_value(),
++                    param_ptr.step_count(),
++                );
+ 
+                 true
+@@ -3173,8 +3183,8 @@
+             Some(param_ptr) => {
+                 let normalized_value = match param_ptr.string_to_normalized_value(display) {
+-                    Some(v) => v as f64,
++                    Some(v) => v,
+                     None => return false,
+                 };
+-                *value = normalized_value * param_ptr.step_count().unwrap_or(1) as f64;
++                *value = clap_value(normalized_value, param_ptr.step_count());
+ 
+                 true
+--- a/nih-plug/src/wrapper/clap/context.rs
++++ b/nih-plug/src/wrapper/clap/context.rs
+@@ -199,5 +199,5 @@
+                 // be changed when the output event is written to prevent changing parameter values
+                 // in the middle of processing audio.
+-                let clap_plain_value = normalized as f64 * param.step_count().unwrap_or(1) as f64;
++                let clap_plain_value = super::wrapper::clap_value(normalized, param.step_count());
+                 let success = self
+                     .wrapper

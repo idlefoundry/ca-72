@@ -123,6 +123,11 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fb5dfbc6d8d2675589ccbe4d0fd61df2419075625f8c1a62325e718e2b0049f9"
 
 [[package]]
+name = "arp-contour"
+version = "0.1.0"
+source = "git+https://github.com/idlefoundry/arp-contour.git?rev=a8ada20458e09f67f8c6ee83d952a98a7c4373a8#a8ada20458e09f67f8c6ee83d952a98a7c4373a8"
+
+[[package]]
 name = "arrayref"
 version = "0.3.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -358,6 +363,7 @@ dependencies = [
 name = "ca72-panel"
 version = "0.3.2"
 dependencies = [
+ "arp-contour",
  "plugin-kit-materials",
  "plugin-kit-skin-pack",
  "plugin-kit-update",
@@ -375,6 +381,7 @@ dependencies = [
 name = "ca72-plugin"
 version = "0.3.2"
 dependencies = [
+ "arp-contour",
  "base64",
  "baseview",
  "ca72",

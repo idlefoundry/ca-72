@@ -95,7 +95,9 @@ impl Editing {
         match self.lower_top() {
             Some(_) if own == Some(self.lower.which) => self.lower.settled(),
             Some(top) => {
-                !((lower_ui::LEFT..lower_ui::RIGHT).contains(&x) && y < top + self.lower_depth())
+                !((self.lower.which == Lower::Arp
+                    || (lower_ui::LEFT..lower_ui::RIGHT).contains(&x))
+                    && y < top + self.lower_depth())
             }
             None => own.is_none(),
         }
@@ -187,8 +189,36 @@ impl Editing {
                     y + h / 2.0 + 6.0,
                 ]
             };
+            use arp_ui::{ArpTarget::*, Lane::*};
+            let area = |t| {
+                let (x, y, w, h) = arp_ui::rect(t);
+                [x - w / 2., y - h / 2., x + w / 2., y + h / 2.]
+            };
             let (x, y, w, h) = ArpBank::Direction.recess();
             for (id, rect) in [
+                (
+                    "arp_steps",
+                    [
+                        area(Steps(-1))[0],
+                        area(Steps(0))[1],
+                        area(Steps(1))[2],
+                        area(Steps(0))[3],
+                    ],
+                ),
+                ("arp_auto_steps", area(Auto)),
+                (
+                    "arp_rests_ties",
+                    [
+                        area(Wait(false))[0],
+                        area(Wait(false))[1],
+                        area(Wait(true))[2],
+                        area(Wait(true))[3],
+                    ],
+                ),
+                ("arp_pitch_invert", area(Invert(Pitch))),
+                ("arp_pitch_reverse", area(Reverse(Pitch))),
+                ("arp_velocity_invert", area(Invert(Velocity))),
+                ("arp_velocity_reverse", area(Reverse(Velocity))),
                 ("arp_on", tab(0)),
                 ("arp_latch", tab(1)),
                 ("arp_direction", [x, y, x + w, y + h]),
@@ -222,7 +252,12 @@ impl Editing {
         }
         // PREVIOUS and NEXT PRESET on the rail (R-PRESET-KEYS).
         for t in [BarTarget::Prev, BarTarget::Next] {
-            let (x, y) = strip::centre(self.rail, StripTarget::Bar(t));
+            let (x, y) = self
+                .renderer
+                .look()
+                .instrument()
+                .and_then(|i| i.rail_centre(t))
+                .unwrap_or_else(|| strip::centre(self.rail, StripTarget::Bar(t)));
             let rect = [
                 x - KEY_W / 2.0 - 6.0,
                 y - KEY_H / 2.0 - 6.0,
@@ -281,7 +316,7 @@ impl Editing {
             self.map_choose(k, rect);
             return true;
         }
-        if let Some(StripTarget::Bar(_)) = strip::hit(self.rail, x, y) {
+        if self.on_rail((x, y)).is_some() {
             return false;
         }
         self.hit(x, y) != Some(Target::Grip)

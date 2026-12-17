@@ -296,6 +296,7 @@ impl Editing {
                 BarTarget::Global => "global",
                 BarTarget::Keyboard => "keyboard",
                 BarTarget::Mpe => "expression",
+                BarTarget::Arp => "arp",
                 _ => "lfo",
             },
             "keyboard_range": [keyboard::label(root), keyboard::label(root.saturating_add(keyboard::KEYS as u8 - 1))],

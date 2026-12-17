@@ -58,6 +58,7 @@ pub struct Sound {
     pub description: String,
     pub tags: Vec<String>,
     pub values: Vec<(String, f64)>,
+    pub arp_contours: String,
     /// AUTO GAIN's curve for the sound (`drive.rs`), measured at QUALITY HI (ULTRA too) and at
     /// LO: in force as soon as the preset is chosen, so that its level is its own at once
     /// (decisions.md R-AUTO-GAIN-DRIVE). None in a preset saved before.
@@ -174,6 +175,11 @@ fn sound_of(t: &toml::Table) -> Result<Sound, String> {
         description,
         tags,
         values,
+        arp_contours: t
+            .get("arp_contours")
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_owned(),
         drive_curve: curve_of(t.get("drive_curve")),
         drive_curve_lo: curve_of(t.get("drive_curve_lo")),
         effects: None,
@@ -711,6 +717,12 @@ impl Library {
             };
             values.insert(k.clone(), v);
         }
+        if !sound.arp_contours.is_empty() {
+            t.insert(
+                "arp_contours".into(),
+                Value::String(sound.arp_contours.clone()),
+            );
+        }
         if let Some(db) = &sound.drive_curve {
             t.insert("drive_curve".into(), curve_value(db));
         }
@@ -771,6 +783,28 @@ impl Library {
         macro_names: Vec<String>,
         effects: Option<String>,
     ) -> Result<Entry, String> {
+        self.save_patch(
+            name,
+            values,
+            tags,
+            curve,
+            macro_names,
+            effects,
+            String::new(),
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn save_patch(
+        &self,
+        name: &str,
+        values: Vec<(String, f64)>,
+        tags: Option<Vec<String>>,
+        curve: Option<(bool, [f32; STEPS])>,
+        macro_names: Vec<String>,
+        effects: Option<String>,
+        arp_contours: String,
+    ) -> Result<Entry, String> {
         let name = name.trim();
         check_name(name)?;
         let existing = self.find(name);
@@ -793,6 +827,7 @@ impl Library {
             description,
             tags: tags.unwrap_or(old_tags),
             values,
+            arp_contours,
             drive_curve: curve.and_then(|(lo, db)| (!lo).then_some(db)),
             drive_curve_lo: curve.and_then(|(lo, db)| lo.then_some(db)),
             macro_names,
@@ -1193,6 +1228,7 @@ mod tests {
             description: "Retired.".into(),
             tags: vec!["bass".into()],
             values: vec![("cutoff".into(), cutoff), ("osc1_range".into(), 3.0)],
+            arp_contours: String::new(),
             drive_curve: None,
             drive_curve_lo: None,
             macro_names: Vec::new(),

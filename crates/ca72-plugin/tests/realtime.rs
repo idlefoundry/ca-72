@@ -19,6 +19,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 struct Counting;
 static ARMED: AtomicBool = AtomicBool::new(false);
 static ALLOCS: AtomicUsize = AtomicUsize::new(0);
+static REALLOCS: AtomicUsize = AtomicUsize::new(0);
 static FREES: AtomicUsize = AtomicUsize::new(0);
 static FIRST: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
 thread_local! {
@@ -45,6 +46,13 @@ unsafe impl GlobalAlloc for Counting {
         count(&ALLOCS);
         // SAFETY: the caller's contract is passed through.
         unsafe { System.alloc(layout) }
+    }
+    unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, size: usize) -> *mut u8 {
+        count(&REALLOCS);
+        // Keep the allocation guard in the other tests sensitive to growth too.
+        count(&ALLOCS);
+        // SAFETY: the allocator's arguments are forwarded unchanged.
+        unsafe { System.realloc(ptr, layout, size) }
     }
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
         count(&FREES);
@@ -78,6 +86,7 @@ fn start() -> Session {
     HERE.with(|h| h.set(false));
     ALLOCS.store(0, Ordering::SeqCst);
     FREES.store(0, Ordering::SeqCst);
+    REALLOCS.store(0, Ordering::SeqCst);
     if let Ok(mut f) = FIRST.lock() {
         *f = None;
     }
@@ -865,8 +874,32 @@ fn the_arpeggiator_neither_allocates_nor_frees() {
         }
         let k = (b / 23) as f32;
         c.automate(a.arp_latch.as_ptr(), if b % 160 < 80 { 0.0 } else { 1.0 });
-        c.automate(a.arp_direction.as_ptr(), (k % 5.0) / 4.0);
-        c.automate(a.arp_rate.as_ptr(), (k % 13.0) / 12.0);
+        c.automate(a.arp_direction.as_ptr(), (k % 10.0) / 9.0);
+        c.automate(a.arp_rate.as_ptr(), (k % 14.0) / 13.0);
+        if b >= 400 {
+            use arp_contour::{Point, Records, StepKind};
+            let curve: Vec<_> = (0..128)
+                .map(|i| Point {
+                    id: i + 1,
+                    x: i as f64 / 127.,
+                    y: ((i + b as i64) % 100 + 1) as f64 / 100.,
+                })
+                .collect();
+            let mut edits = Records {
+                pitch_points: curve.clone(),
+                velocity_points: curve,
+                pitch_edited: true,
+                ..Default::default()
+            };
+            edits.step_states[b % 64] = StepKind::Tie;
+            edits.step_states[(b + 3) % 64] = StepKind::Rest;
+            a.arp_contours.store(&edits);
+            c.automate(a.arp_steps.as_ptr(), (b % 64) as f32 / 63.);
+            c.automate(a.arp_auto_steps.as_ptr(), 0.);
+            c.automate(a.arp_rests_ties.as_ptr(), (b % 2) as f32);
+            c.automate(a.arp_pitch_reverse.as_ptr(), (b % 2) as f32);
+            c.automate(a.arp_velocity_invert.as_ptr(), (b % 2) as f32);
+        }
         c.automate(a.arp_octaves.as_ptr(), (k % 5.0) / 4.0);
         c.automate(a.arp_gate.as_ptr(), (k * 0.37) % 1.0);
         c.automate(a.arp_swing.as_ptr(), (k * 0.61) % 1.0);
@@ -875,15 +908,41 @@ fn the_arpeggiator_neither_allocates_nor_frees() {
         p.process(&mut buffer, &mut aux, &mut c);
     }
     ARMED.store(false, Ordering::SeqCst);
+    // A real learned CC requests the next sound. Reserve the mock host's
+    // notification buffer before counting, just as a host provides an event queue.
+    let next = ca72_plugin::learn::LEARNABLE
+        .iter()
+        .position(|k| k.id == "next_preset")
+        .unwrap();
+    a.midi_map
+        .assign(next, ca72_plugin::learn::Cc { channel: 0, cc: 20 });
+    c.reported.clear();
+    c.reported.reserve(a.param_map().len());
+    c.push_event(cc(0, 20, 1.));
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while c.reported.is_empty() && std::time::Instant::now() < deadline {
+        ARMED.store(true, Ordering::SeqCst);
+        p.process(&mut buffer, &mut aux, &mut c);
+        ARMED.store(false, Ordering::SeqCst);
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
+    assert!(
+        c.reported
+            .iter()
+            .any(|(ptr, _, _)| *ptr == a.arp_on.as_ptr()),
+        "the prepared preset landed"
+    );
     let (allocs, frees) = (ALLOCS.load(Ordering::SeqCst), FREES.load(Ordering::SeqCst));
+    let reallocs = REALLOCS.load(Ordering::SeqCst);
+    eprintln!("ARP processing alloc/realloc/free = {allocs}/{reallocs}/{frees}");
     let first = FIRST
         .lock()
         .ok()
         .and_then(|f| f.clone())
         .unwrap_or_default();
     assert_eq!(
-        (allocs, frees),
-        (0, 0),
+        (allocs, reallocs, frees),
+        (0, 0, 0),
         "the arpeggiator allocated {allocs} and freed {frees} times while playing; the first:\n{first}"
     );
 }

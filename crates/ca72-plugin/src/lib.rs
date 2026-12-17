@@ -372,6 +372,9 @@ impl Ca72 {
                 if matches!(event, Event::AllSoundOff | Event::AllNotesOff) {
                     self.clear_note_sources();
                     self.arp.clear();
+                    self.params
+                        .arp_position
+                        .store(0, std::sync::atomic::Ordering::Relaxed);
                 }
                 if event == Event::ResetControllers {
                     self.pedal(false);
@@ -436,8 +439,9 @@ impl Ca72 {
     /// What the arpeggiator has due by the block's sample `at` played.
     fn arp_until(&mut self, at: usize) {
         let (engine, played) = (&mut self.engine, &self.played);
-        self.arp
-            .advance(at, &mut |key, on| played.to_engine(engine, key, on));
+        self.arp.advance_scaled(at, &mut |key, on, gain| {
+            played.to_engine_scaled(engine, key, on, gain)
+        });
     }
 
     fn clear_note_sources(&mut self) {
@@ -483,6 +487,9 @@ impl Ca72 {
             self.local_generation = self.local_notes.generation();
             self.local_notes.publish([0, 0]);
             self.arp.clear();
+            self.params
+                .arp_position
+                .store(0, std::sync::atomic::Ordering::Relaxed);
             self.expressions.reset_controllers();
             self.engine.event(Event::AllSoundOff);
             self.engine.event(Event::ResetControllers);
@@ -758,6 +765,13 @@ impl Plugin for Ca72 {
         // instance had (decisions.md R-ARP).
         let d = Ca72Params::default();
         for (id, v) in [
+            ("arp_steps", ParamValue::I32(8)),
+            ("arp_auto_steps", ParamValue::Bool(true)),
+            ("arp_rests_ties", ParamValue::Bool(false)),
+            ("arp_pitch_invert", ParamValue::Bool(false)),
+            ("arp_pitch_reverse", ParamValue::Bool(false)),
+            ("arp_velocity_invert", ParamValue::Bool(false)),
+            ("arp_velocity_reverse", ParamValue::Bool(false)),
             ("arp_on", ParamValue::Bool(false)),
             ("arp_latch", ParamValue::Bool(false)),
             (
@@ -783,6 +797,16 @@ impl Plugin for Ca72 {
         ] {
             state.params.entry(id.to_owned()).or_insert(v);
         }
+        // A missing or unreadable field must also clear edits on a reused instance.
+        let contours = state
+            .fields
+            .get("arp_contours")
+            .and_then(|v| serde_json::from_str::<String>(v).ok())
+            .unwrap_or_default();
+        state.fields.insert(
+            "arp_contours".into(),
+            serde_json::to_string(&contours).expect("text"),
+        );
         // And before the oscillators timed: each off, its DIVISION at its default, whatever the
         // instance had (decisions.md R-OSC-TIMED).
         let quarter = d.osc3_division.default_plain_value().to_index() as i32;
@@ -957,6 +981,9 @@ impl Plugin for Ca72 {
         self.preset_actions.cancel();
         self.clear_note_sources();
         self.arp.clear();
+        self.params
+            .arp_position
+            .store(0, std::sync::atomic::Ordering::Relaxed);
         self.timed_clock.clear();
         self.smooth.land(&self.params);
         self.preset_held.fill(false);
@@ -1020,6 +1047,7 @@ impl Plugin for Ca72 {
         let tempo = self.engine.tempo().unwrap_or_else(|| self.params.tempo());
         let clock = arp_clock(context.transport(), self.rate, tempo);
         let (engine, played) = (&mut self.engine, &self.played);
+        self.arp.refresh(&self.params.arp_contours);
         self.arp
             .begin(self.params.arp(), clock, len, &mut |key, on| {
                 played.to_engine(engine, key, on)
@@ -1130,6 +1158,9 @@ impl Plugin for Ca72 {
             self.midi(e, context);
             next = context.next_event();
         }
+        self.params
+            .arp_position
+            .store(self.arp.playhead(), std::sync::atomic::Ordering::Relaxed);
         self.local_notes.publish(self.note_sources.held());
         let lamp = self.engine.end_block(len);
         self.meters
@@ -1989,6 +2020,20 @@ mod tests {
         ));
         assert!(matches!(old.get("arp_octaves"), Some(ParamValue::I32(1))));
         assert!(matches!(old.get("arp_gate"), Some(ParamValue::F32(g)) if *g == 50.0));
+        assert!(matches!(old.get("arp_steps"), Some(ParamValue::I32(8))));
+        assert!(matches!(
+            old.get("arp_auto_steps"),
+            Some(ParamValue::Bool(true))
+        ));
+        for id in [
+            "arp_rests_ties",
+            "arp_pitch_invert",
+            "arp_pitch_reverse",
+            "arp_velocity_invert",
+            "arp_velocity_reverse",
+        ] {
+            assert!(matches!(old.get(id), Some(ParamValue::Bool(false))), "{id}");
+        }
         let sixteenth = params::ArpRate::Sixteenth.to_index() as i32;
         assert!(matches!(old.get("arp_rate"), Some(ParamValue::I32(i)) if *i == sixteenth));
         let new = filtered(vec![
@@ -1997,6 +2042,37 @@ mod tests {
         ]);
         assert!(matches!(new.get("arp_on"), Some(ParamValue::Bool(true))));
         assert!(matches!(new.get("arp_rate"), Some(ParamValue::String(s)) if s == "1/8t"));
+    }
+
+    #[test]
+    fn arp_session_restores_edits_and_clears_stale_or_unreadable_data() {
+        let p = Ca72Params::default();
+        let mut edited = arp_contour::Records::default();
+        edited.step_states[31] = arp_contour::StepKind::Rest;
+        edited.pitch_edits[17] = Some(0.625);
+        p.arp_contours.store(&edited);
+        let mut state = PluginState {
+            version: "0.3.2".into(),
+            params: Default::default(),
+            fields: p.serialize_fields(),
+        };
+        let target = Ca72Params::default();
+        Ca72::filter_state(&mut state);
+        target.deserialize_fields(&state.fields);
+        assert_eq!(target.arp_contours.records(), edited);
+        for field in [None, Some("bad json"), Some(r#""corrupt""#)] {
+            target.arp_contours.store(&edited);
+            state.fields.clear();
+            if let Some(text) = field {
+                state.fields.insert("arp_contours".into(), text.into());
+            }
+            Ca72::filter_state(&mut state);
+            target.deserialize_fields(&state.fields);
+            assert_eq!(
+                target.arp_contours.records(),
+                arp_contour::Records::default()
+            );
+        }
     }
 
     /// A session saving the expression's reaches (R-MPE) and the oscillators timed (R-OSC-TIMED)

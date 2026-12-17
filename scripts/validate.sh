@@ -5,10 +5,10 @@
 # where hosts find it, so it is first copied into ~/Library/Audio/Plug-Ins/Components, over any
 # CA-72.component there, and left there. Each is fetched
 # from its GitHub release (checked against its SHA-256), or for Steinberg's built from the
-# VST3 SDK, into $CA72_VALIDATORS (default target/validators). Needs curl, unzip, git, cmake
-# and a C++ compiler (on Windows, Visual Studio's); on Linux without a display, xvfb-run for
-# pluginval's editor tests, or CA72_SKIP_GUI_TESTS=1 to leave those out (as on any machine
-# whose screen is in use).
+# VST3 SDK, into $CA72_VALIDATORS (default target/validators). Needs curl, unzip (or 7z,
+# Python or PowerShell), git, cmake and a C++ compiler (on Windows, Visual Studio's); on Linux
+# without a display, xvfb-run for pluginval's editor tests, or CA72_SKIP_GUI_TESTS=1 to leave
+# those out (as on any machine whose screen is in use).
 set -euo pipefail
 
 CLAP_VALIDATOR=0.4.1
@@ -56,6 +56,31 @@ sha() {
     if command -v sha256sum > /dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1
 }
 
+# A zip archive unpacked into a folder, with whichever tool the machine has: some CI images
+# (Windows among them) ship without unzip. Native Windows tools get Windows paths.
+extract_zip() {
+    local archive="$1" dest="$2" win_archive="$1" win_dest="$2"
+    if command -v cygpath > /dev/null 2>&1; then
+        win_archive="$(cygpath -w "$archive")"
+        win_dest="$(cygpath -w "$dest")"
+    fi
+    if command -v unzip > /dev/null 2>&1; then
+        unzip -qo "$archive" -d "$dest"
+    elif command -v 7z > /dev/null 2>&1; then
+        7z x -y -o"$win_dest" "$win_archive" > /dev/null
+    elif command -v python3 > /dev/null 2>&1; then
+        python3 -m zipfile -e "$archive" "$dest"
+    elif command -v python > /dev/null 2>&1; then
+        python -m zipfile -e "$archive" "$dest"
+    elif command -v powershell.exe > /dev/null 2>&1; then
+        powershell.exe -NoProfile -Command \
+            "Expand-Archive -LiteralPath '$win_archive' -DestinationPath '$win_dest' -Force"
+    else
+        echo "validate.sh: no unzip, 7z, python or PowerShell to unpack $archive" >&2
+        exit 1
+    fi
+}
+
 # A release asset into a folder, checked against its SHA-256 and unpacked.
 fetch() {
     local repo="$1" tag="$2" asset="$3" sum="$4" into="$5"
@@ -68,7 +93,7 @@ fetch() {
         rm -f "$into/$asset"
         exit 1
     fi
-    (cd "$into" && unzip -o -q "$asset")
+    extract_zip "$into/$asset" "$into"
 }
 
 # clap-validator's macOS and Linux archives hold a tarball, keeping the binary executable
@@ -130,6 +155,13 @@ if [ "$os" = linux ] && [ "${CA72_SKIP_GUI_TESTS:-0}" != 1 ]; then
     echo "== Linux typed keys held"
     ${display[@]+"${display[@]}"} cargo test --manifest-path "$root/Cargo.toml" \
         -p ca72-plugin --lib playing::x11_tests -- --ignored --nocapture --test-threads=1
+fi
+
+# A local Linux wrapper build provides the SDK and the native test host.
+if [ "$os" = linux ] && [ -f "$root/target/vst3/CMakeCache.txt" ]; then
+    echo "== VST3 arpeggiator parameters"
+    cmake --build "$root/target/vst3" --config Release --target arp-roundtrip
+    "$root/target/vst3/arp-roundtrip" "$bundles/CA-72.vst3"
 fi
 
 echo "== clap-validator $CLAP_VALIDATOR"

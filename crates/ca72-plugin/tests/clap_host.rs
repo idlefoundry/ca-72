@@ -27,8 +27,8 @@ use clap_sys::events::{
     clap_input_events, clap_output_events,
 };
 use clap_sys::ext::params::{
-    CLAP_EXT_PARAMS, clap_host_params, clap_param_clear_flags, clap_param_info,
-    clap_param_rescan_flags, clap_plugin_params,
+    CLAP_EXT_PARAMS, CLAP_PARAM_IS_STEPPED, clap_host_params, clap_param_clear_flags,
+    clap_param_info, clap_param_rescan_flags, clap_plugin_params,
 };
 use clap_sys::ext::render::{CLAP_EXT_RENDER, CLAP_RENDER_OFFLINE, clap_plugin_render};
 use clap_sys::ext::state::{CLAP_EXT_STATE, clap_plugin_state};
@@ -1293,6 +1293,9 @@ fn every_parameter_display_roundtrips_through_the_host_api() {
                     &mut last
                 ));
                 assert_eq!(back, last, "{name:?} {shown:?}");
+                if info.flags & CLAP_PARAM_IS_STEPPED != 0 {
+                    assert_eq!(back.fract(), 0., "{name:?} {shown:?} -> {back}");
+                }
             }
         }
     }
@@ -1646,6 +1649,62 @@ fn glide_range_is_automated_learned_and_saved_with_the_session() {
         b.process(&[In::Cc(0, 0, 20, cc)]);
         assert_eq!(b.value("glide_range"), range);
         assert_eq!(b.value("glide"), knob);
+    }
+}
+
+#[test]
+fn arp_automation_keeps_plain_choices_and_session_ids() {
+    let a = Instance::new();
+    let b = Instance::new();
+    for (param, choices) in [
+        (
+            "arp_direction",
+            &[
+                "up",
+                "down",
+                "up_down",
+                "random",
+                "order",
+                "converge",
+                "diverge",
+                "low_up",
+                "random_once",
+                "drawn",
+            ][..],
+        ),
+        (
+            "arp_rate",
+            &[
+                "1/2", "1/4d", "1/2t", "1/4", "1/8d", "1/4t", "1/8", "1/16d", "1/8t", "1/16",
+                "1/32d", "1/16t", "1/32", "1/32t",
+            ][..],
+        ),
+    ] {
+        for (i, choice) in choices.iter().enumerate() {
+            a.process(&[In::Param(0, param, i as f64)]);
+            assert_eq!(a.value(param), i as f64);
+            let state = a.save();
+            assert_eq!(json_of(&state)["params"][param]["string"], *choice);
+            assert!(b.load(&state));
+            assert_eq!(b.value(param), i as f64);
+        }
+    }
+    let legacy = r#"{"version":1,"assignments":[{"param":"arp_direction","channel":1,"cc":20},{"param":"arp_rate","channel":1,"cc":21}]}"#;
+    assert!(a.load(&with_table(&a, Some(legacy))));
+    // Legacy mappings still divide the controller into five and thirteen
+    // positions. Each outgoing gesture must carry the exact original index.
+    for (param, cc, count) in [("arp_direction", 20, 5u8), ("arp_rate", 21, 13)] {
+        for step in 0..count {
+            let value = (u16::from(step) * 128).div_ceil(u16::from(count)) as u8;
+            let changes = a.process(&[In::Cc(5, 0, cc, value)]);
+            assert!(
+                changes
+                    .iter()
+                    .any(|change| { change.param == id(param) && change.value == f64::from(step) }),
+                "{param} step {step}"
+            );
+            assert_eq!(a.value(param), f64::from(step));
+        }
     }
 }
 

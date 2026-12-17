@@ -21,6 +21,7 @@ publish = false
 repository = "https://github.com/idlefoundry/ca-72"
 
 [workspace.dependencies]
+arp-contour = { git = "https://github.com/idlefoundry/arp-contour.git", rev = "a8ada20458e09f67f8c6ee83d952a98a7c4373a8" }
 ca72 = { path = "crates/ca72" }
 ca72-analysis = { path = "crates/ca72-analysis" }
 ca72-rt = { path = "crates/ca72-rt" }

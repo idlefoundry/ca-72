@@ -243,7 +243,16 @@ fn main() {
     }
     strip.render(&scene, r.frame(), None);
     eprintln!("the strip {:?}", t3.elapsed());
-    let mut all = r.frame().clone();
+    let mut all = if arp {
+        use ca72_panel::strip::arp as drawer;
+        let height =
+            (drawer::top_px(scale) - r.top_px()) as u32 + (drawer::DEPTH * scale).round() as u32;
+        let mut full = ca72_panel::Pixmap::new(r.frame().width(), height).expect("expanded frame");
+        full.data_mut()[..r.frame().data().len()].copy_from_slice(r.frame().data());
+        full
+    } else {
+        r.frame().clone()
+    };
     let top = r.strip_row() as usize;
     let w = all.width() as usize;
     let sf = strip.frame();
@@ -542,10 +551,10 @@ fn drop_arp(
         &ArpScene {
             on: true,
             latch: std::env::var("CA72_ARP_HOLD").is_ok_and(|v| v == "1"),
-            direction: var("CA72_ARP_DIRECTION").unwrap_or(0).min(4),
+            direction: var("CA72_ARP_DIRECTION").unwrap_or(0).min(9),
             readouts: [r2("16"), r2(&octaves.to_string()), r2("60"), r2("25")],
-            knobs: [9.0 / 12.0, (octaves - 1) as f64 / 4.0, 0.6, 0.25],
-            hover: None,
+            knobs: [9.0 / 13.0, (octaves - 1) as f64 / 4.0, 0.6, 0.25],
+            ..Default::default()
         },
         r,
     );
@@ -553,12 +562,23 @@ fn drop_arp(
     let (w, f) = (all.width() as usize, drawer.frame());
     // (The frame begins at the panel's top: a skin pack's taller panel's above the drawing's.)
     let top = (arp::top_px(scale) - r.top_px()) as usize;
+    if let Some(band) = drawer.header() {
+        let at = r.strip_row() as usize;
+        for y in at..top {
+            let src = (y - at) * band.width() as usize * 4;
+            let n = all.width() as usize * 4;
+            all.data_mut()[y * n..(y + 1) * n].copy_from_slice(&band.data()[src..src + n]);
+        }
+    }
     let (x0, x1) = (
         (arp::LEFT * scale).round() as usize,
         (arp::RIGHT * scale).round() as usize,
     );
     let depth = (arp::DEPTH * scale).round() as usize;
-    for y in 0..depth.min(f.height() as usize) {
+    for y in 0..depth
+        .min(f.height() as usize)
+        .min(all.height() as usize - top)
+    {
         let (from, to) = ((y * f.width() as usize + x0) * 4, ((top + y) * w + x0) * 4);
         let n = (x1 - x0) * 4;
         all.data_mut()[to..to + n].copy_from_slice(&f.data()[from..from + n]);

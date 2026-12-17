@@ -1,6 +1,7 @@
 //! GUI-only resize transactions. A queued VST3 answer can arrive after another click or
 //! another opening, so replies identify the request rather than just its repeated size.
 
+use ca72_panel::presets::BarTarget;
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
@@ -12,6 +13,8 @@ pub(crate) struct View {
     pub panel: bool,
     pub applied: bool,
     pub presets: bool,
+    pub page: BarTarget,
+    pub fx: bool,
 }
 
 #[derive(Debug)]
@@ -79,8 +82,11 @@ impl Resizing {
             }
         } else if s.restore.is_none()
             && view.panel == view.applied
-            && s.confirmed
-                .is_some_and(|c| c.width == view.width && c.expanded == view.expanded)
+            && s.confirmed.is_some_and(|c| {
+                c.width == view.width
+                    && c.expanded == view.expanded
+                    && (c.page == BarTarget::Arp) == (view.page == BarTarget::Arp)
+            })
         {
             // Presets can open without changing the full window's size. Keep that stable
             // non-size state so a subsequent refusal restores what the player was seeing.
@@ -143,6 +149,8 @@ mod tests {
             panel: false,
             applied: false,
             presets: expanded,
+            page: BarTarget::Global,
+            fx: false,
         }
     }
     #[test]

@@ -95,7 +95,7 @@ const fn switch(id: &'static str, label: &'static str) -> Learnable {
 /// Every parameter MIDI Learn may assign a controller to, in the panel's order, then the strip's,
 /// then LOCK, then the arpeggiator's, then the preset actions. Its order is the drawer's list;
 /// the table is saved by id, so it may change.
-pub const LEARNABLE: [Learnable; 169] = [
+pub const LEARNABLE: [Learnable; 176] = [
     // CONTROLLERS.
     knob("tune", "TUNE"),
     switch("osc_mod", "OSCILLATOR MODULATION"),
@@ -285,6 +285,13 @@ pub const LEARNABLE: [Learnable; 169] = [
         label: "NEXT PRESET",
         kind: Kind::Action,
     },
+    stepped("arp_steps", "ARP STEPS"),
+    switch("arp_auto_steps", "ARP AUTO STEPS"),
+    switch("arp_rests_ties", "ARP RESTS TIES"),
+    switch("arp_pitch_invert", "ARP PITCH INVERT"),
+    switch("arp_pitch_reverse", "ARP PITCH REVERSE"),
+    switch("arp_velocity_invert", "ARP VELOCITY INVERT"),
+    switch("arp_velocity_reverse", "ARP VELOCITY REVERSE"),
     // The standalone's effects' pins, learned by the pin (decisions.md R-FX-PARAMS): the
     // controller follows the pin, not its slot. Last, and listed only where there are effects
     // ([`listed`]), so that no other's place in the list moves.
@@ -492,6 +499,8 @@ pub struct MidiMap {
     /// under `writer`, which keeps at most one controller a target. The second half is notes,
     /// by the same channel × 128 + note indexing, for preset actions alone.
     routes: [AtomicU8; 2 * 16 * 128],
+    // A recalled controller keeps the CC ranges it was learned with until reassigned.
+    legacy_arp: AtomicU8,
     /// Computer assignments are written only by the editor, never by processing or state recall.
     pub(crate) settings_file: Option<std::path::PathBuf>,
     writer: Mutex<()>,
@@ -517,6 +526,7 @@ impl Default for MidiMap {
     fn default() -> Self {
         MidiMap {
             routes: std::array::from_fn(|_| AtomicU8::new(NONE)),
+            legacy_arp: AtomicU8::new(0),
             settings_file: None,
             writer: Mutex::new(()),
             preset_list: Mutex::new(None),
@@ -809,6 +819,8 @@ impl MidiMap {
         if matches!(cc, Binding::Cc(c) if self.reserved(c.cc).is_some()) {
             return None;
         }
+        self.legacy_arp
+            .fetch_and(!arp_bit(param), Ordering::Release);
         let before = self.slot_of(param);
         if let Some(s) = before {
             self.routes[s].store(NONE, Ordering::Release);
@@ -835,6 +847,10 @@ impl MidiMap {
     /// The assignments as saved: by learnable index, in its order.
     pub fn saved(&self) -> Saved {
         let _w = self.lock();
+        self.saved_locked()
+    }
+
+    fn saved_locked(&self) -> Saved {
         Saved(
             self.bindings()
                 .iter()
@@ -847,7 +863,12 @@ impl MidiMap {
 
     /// Every assignment replaced by `saved`'s (an empty table: none).
     pub fn load(&self, saved: &Saved) {
+        self.load_ranges(saved, 0);
+    }
+
+    fn load_ranges(&self, saved: &Saved, legacy: u8) {
         let _w = self.lock();
+        self.legacy_arp.store(legacy, Ordering::Release);
         for r in &self.routes {
             let target = r.load(Ordering::Acquire);
             if target != NONE && action(usize::from(target) - 1).is_none() {
@@ -1054,18 +1075,54 @@ impl<'de> Deserialize<'de> for Saved {
     }
 }
 
-/// The table in the plug-in's state (nih-plug's persistent fields): saved as [`Saved`], loaded
-/// over every assignment the instance had.
-impl<'a> nih_plug::params::persist::PersistentField<'a, Saved> for std::sync::Arc<MidiMap> {
-    fn set(&self, new_value: Saved) {
-        self.load(&new_value);
+fn arp_bit(i: usize) -> u8 {
+    match LEARNABLE.get(i).map(|v| v.id) {
+        Some("arp_direction") => 1,
+        Some("arp_rate") => 2,
+        _ => 0,
+    }
+}
+
+// Version 1 readers ignore extra fields. Only newly learned menus opt into
+// their extended ranges. Other controls retain their exact JSON format.
+fn session_routes(value: &serde_json::Value) -> (Saved, u8) {
+    let saved = Saved::from_json(value);
+    let present = saved.0.iter().fold(0, |mask, (i, _)| mask | arp_bit(*i));
+    let extended = value
+        .get("extended_arp")
+        .and_then(|n| n.as_u64())
+        .unwrap_or(0);
+    (saved, present & !(extended as u8))
+}
+
+fn routes_json(saved: &Saved, legacy: u8) -> serde_json::Value {
+    let mut value = serde_json::to_value(saved).expect("controller table");
+    let extended = saved.0.iter().fold(0, |mask, (i, _)| mask | arp_bit(*i)) & !legacy;
+    if extended != 0 {
+        value["extended_arp"] = extended.into();
+    }
+    value
+}
+
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+#[serde(transparent)]
+pub struct SessionRoutes(serde_json::Value);
+
+impl<'a> nih_plug::params::persist::PersistentField<'a, SessionRoutes> for std::sync::Arc<MidiMap> {
+    fn set(&self, SessionRoutes(value): SessionRoutes) {
+        let (saved, legacy) = session_routes(&value);
+        self.load_ranges(&saved, legacy);
     }
 
-    fn map<F, R>(&self, f: F) -> R
-    where
-        F: Fn(&Saved) -> R,
-    {
-        f(&self.saved())
+    fn map<F: Fn(&SessionRoutes) -> R, R>(&self, f: F) -> R {
+        let value = {
+            let _w = self.lock();
+            routes_json(
+                &self.saved_locked(),
+                self.legacy_arp.load(Ordering::Acquire),
+            )
+        };
+        f(&SessionRoutes(value))
     }
 }
 
@@ -1076,12 +1133,12 @@ pub use plugin_kit_learn::{STATE_KEY, Target};
 /// table, so that loading it into an instance with assignments leaves none; one that is not
 /// JSON, or not understood, is an empty table too; one understood is written back checked.
 pub fn filter_state(fields: &mut std::collections::BTreeMap<String, String>) {
-    let saved = fields
+    let value = fields
         .get(STATE_KEY)
-        .map(|t| Saved::from_text(t))
+        .and_then(|t| serde_json::from_str(t).ok())
         .unwrap_or_default();
-    let text = serde_json::to_string(&saved)
-        .unwrap_or_else(|_| format!("{{\"version\":{VERSION},\"assignments\":[]}}"));
+    let (saved, legacy) = session_routes(&value);
+    let text = routes_json(&saved, legacy).to_string();
     fields.insert(STATE_KEY.to_owned(), text);
 }
 
@@ -1152,6 +1209,13 @@ pub fn target(p: &Ca72Params, i: usize) -> Option<&dyn Target> {
         "drive" => &p.drive,
         "level" => &p.level,
         "auto_gain" => &p.auto_gain,
+        "arp_steps" => &p.arp_steps,
+        "arp_auto_steps" => &p.arp_auto_steps,
+        "arp_rests_ties" => &p.arp_rests_ties,
+        "arp_pitch_invert" => &p.arp_pitch_invert,
+        "arp_pitch_reverse" => &p.arp_pitch_reverse,
+        "arp_velocity_invert" => &p.arp_velocity_invert,
+        "arp_velocity_reverse" => &p.arp_velocity_reverse,
         "arp_on" => &p.arp_on,
         "arp_latch" => &p.arp_latch,
         "arp_direction" => &p.arp_direction,
@@ -1191,6 +1255,17 @@ pub fn target(p: &Ca72Params, i: usize) -> Option<&dyn Target> {
 pub fn normalized_for(p: &Ca72Params, i: usize, target: &dyn Target, value: u8) -> f32 {
     let knob = f64::from(value.min(127)) / 127.0;
     match LEARNABLE.get(i).map(|l| l.id) {
+        Some("arp_direction" | "arp_rate")
+            if p.midi_map.legacy_arp.load(Ordering::Acquire) & arp_bit(i) != 0 =>
+        {
+            let old_choices = if LEARNABLE[i].id == "arp_direction" {
+                5
+            } else {
+                13
+            };
+            let position = usize::from(value.min(127)) * old_choices / 128;
+            position as f32 / (target.positions().expect("menu") - 1) as f32
+        }
         Some("osc2_frequency") => Pot::Two.wiper_at(p.freq_law(), knob) as f32,
         Some("osc3_frequency") => Pot::Three.wiper_at(p.freq_law(), knob) as f32,
         // FILTER MODE: LO, BAND, STEEP HIGH and NOTCH each a quarter of 0–127, never 0.3's HI,
@@ -1399,7 +1474,7 @@ mod tests {
             // R-LFO's corrections; each LFO's LEVEL, a knob: R-LFO's addendum; the velocity's
             // CURVE and FLOOR, knobs: R-VELOCITY; FILTER POLES and FILTER MODE, selectors:
             // R-POLES.)
-            (64, 30, 57)
+            (64, 31, 63)
         );
     }
 
@@ -1837,8 +1912,39 @@ mod tests {
         );
     }
 
-    /// Loaded over an instance's assignments, a table replaces every one of them; an armed
-    /// learning is never part of what is saved.
+    #[test]
+    fn arp_cc_ranges_survive_session_recall_until_relearned() {
+        use nih_plug::prelude::Params;
+        let p = Ca72Params::default();
+        let mut fields = std::collections::BTreeMap::from([(
+            STATE_KEY.to_string(),
+            r#"{"version":1,"assignments":[{"param":"arp_direction","channel":1,"cc":20},{"param":"arp_rate","channel":1,"cc":21}]}"#.to_owned(),
+        )]);
+        for pass in 0..3 {
+            filter_state(&mut fields);
+            p.deserialize_fields(&fields);
+            for (id, old, new) in [("arp_direction", 5, 10), ("arp_rate", 13, 14)] {
+                let n = if pass == 2 && id == "arp_direction" {
+                    new
+                } else {
+                    old
+                };
+                let i = at(id);
+                let t = target(&p, i).unwrap();
+                for v in 0..=127 {
+                    let actual = normalized_for(&p, i, t, v);
+                    let expected = (usize::from(v) * n / 128) as f32 / (new - 1) as f32;
+                    assert_eq!(actual, expected, "{id} / {v} / {pass}");
+                }
+            }
+            if pass == 1 {
+                p.midi_map.assign(at("arp_direction"), cc(0, 20)).unwrap();
+            }
+            fields = p.serialize_fields();
+        }
+    }
+
+    /// Loading a table replaces every assignment. Learning in progress is never saved.
     #[test]
     fn a_table_loaded_replaces_every_assignment_and_learning_is_not_saved() {
         let m = MidiMap::default();

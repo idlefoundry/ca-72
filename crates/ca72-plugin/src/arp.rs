@@ -45,6 +45,10 @@
 //! Nothing here allocates: the keys are bit sets and a list of 128, the times beats (quarter
 //! notes) turned into the block's samples as each block begins.
 
+mod contours;
+use arp_contour::{Pool, Records, Shape, StepKind, View};
+pub use contours::Contours;
+
 /// The sustain pedal's control change.
 pub const SUSTAIN: u8 = 64;
 
@@ -76,12 +80,17 @@ pub enum Direction {
     Random,
     /// As the keys were pressed.
     Order,
+    Converge,
+    Diverge,
+    LowUp,
+    RandomOnce,
+    Drawn,
 }
 
 /// RATE's note values, slow to fast, as the dial has them: each straight value, then its dotted
 /// and its triplet between it and the next (the dotted the longer), the readout's text and the
 /// step in quarter notes.
-pub const RATES: [(&str, f64); 13] = [
+pub const RATES: [(&str, f64); 14] = [
     ("2", 2.0),
     ("4.", 1.5),
     ("2t", 4.0 / 3.0),
@@ -95,6 +104,7 @@ pub const RATES: [(&str, f64); 13] = [
     ("32.", 0.1875),
     ("16t", 1.0 / 6.0),
     ("32", 0.125),
+    ("32t", 1.0 / 12.0),
 ];
 
 /// What the arpeggiator is set to, as the parameters have it for a block.
@@ -111,6 +121,13 @@ pub struct Settings {
     pub gate: f64,
     /// 0 to 1.
     pub swing: f64,
+    pub steps: usize,
+    pub auto_steps: bool,
+    pub wait: bool,
+    pub pitch_invert: bool,
+    pub pitch_reverse: bool,
+    pub velocity_invert: bool,
+    pub velocity_reverse: bool,
 }
 
 impl Default for Settings {
@@ -123,8 +140,71 @@ impl Default for Settings {
             octaves: 1,
             gate: 0.5,
             swing: 0.0,
+            steps: 8,
+            auto_steps: true,
+            wait: false,
+            pitch_invert: false,
+            pitch_reverse: false,
+            velocity_invert: false,
+            velocity_reverse: false,
         }
     }
+}
+
+impl Settings {
+    pub fn pattern(self) -> arp_contour::Settings {
+        let shape = match self.direction {
+            Direction::Up | Direction::Order | Direction::Random => Shape::Up,
+            Direction::Down => Shape::Down,
+            Direction::UpDown => Shape::UpDown,
+            Direction::Converge => Shape::Converge,
+            Direction::Diverge => Shape::Diverge,
+            Direction::LowUp => Shape::LowUp,
+            Direction::RandomOnce => Shape::RandomOnce,
+            Direction::Drawn => Shape::Drawn,
+        };
+        arp_contour::Settings {
+            shape,
+            steps: self.steps,
+            auto_steps: self.auto_steps,
+            octaves: usize::from(self.octaves),
+            wait: self.wait,
+            hold: self.latch,
+            pitch_invert: self.pitch_invert,
+            pitch_reverse: self.pitch_reverse,
+            velocity_invert: self.velocity_invert,
+            velocity_reverse: self.velocity_reverse,
+            // Only rank, step state and velocity belong to View. The host clock
+            // supplies the actual note times, including partial bars.
+            ..Default::default()
+        }
+    }
+}
+
+/// The shared pattern works in ranks. Keep the actual pitches in Wide so
+/// the fifth octave, duplicate keys in Order and pitches beyond 127 survive.
+pub(crate) fn rank_pool(count: usize) -> Pool {
+    let (keys, len, octaves) = rank_keys(count);
+    let mut pool = Pool::default();
+    pool.build(&keys[..len], octaves);
+    pool
+}
+
+/// Use the same rank set for live playback, preview and retrigger edits.
+pub(crate) fn rank_keys(count: usize) -> ([u8; arp_contour::MAX_KEYS], usize, usize) {
+    let n = count.min(arp_contour::MAX_POOL);
+    let mut keys = std::array::from_fn::<_, { arp_contour::MAX_KEYS }, _>(|i| i as u8);
+    if n <= keys.len() {
+        return (keys, n, 1);
+    }
+    // Each group of twelve across four octaves covers 48 contiguous ranks.
+    // Overlap the final group to make exactly n distinct ranks.
+    for (group, base) in keys.chunks_exact_mut(12).zip([0, 48.min(n - 48), n - 48]) {
+        for (i, k) in group.iter_mut().enumerate() {
+            *k = (base + i) as u8;
+        }
+    }
+    (keys, 36, 4)
 }
 
 /// The host's transport as a block begins.
@@ -315,6 +395,11 @@ pub struct Arp {
     rising: bool,
     place: Option<(u8, u8, usize)>,
     rng: u64,
+    records: Records,
+    scratch: Records,
+    revision: u64,
+    next_step: usize,
+    position: u64,
 }
 
 impl Default for Arp {
@@ -347,12 +432,33 @@ impl Arp {
             rising: true,
             place: None,
             rng: seed | 1,
+            records: contours::buffer(),
+            scratch: contours::buffer(),
+            revision: 0,
+            next_step: 0,
+            position: 0,
         }
     }
 
     /// RANDOM begun again from `seed` (a session's own, so that it renders the same again).
     pub fn seed(&mut self, seed: u64) {
         self.rng = seed | 1;
+    }
+
+    pub(crate) fn refresh(&mut self, c: &Contours) {
+        let v = c.revision();
+        if v != self.revision && c.read(&mut self.scratch, v) {
+            std::mem::swap(&mut self.records, &mut self.scratch);
+            self.revision = v;
+        }
+    }
+
+    pub(crate) fn playhead(&self) -> u64 {
+        if self.next.is_some() {
+            self.position
+        } else {
+            0
+        }
     }
 
     /// Whether it is on.
@@ -682,6 +788,10 @@ impl Arp {
 
     /// Everything due at or before sample `at` of the block done, in time.
     pub fn advance(&mut self, at: usize, out: &mut impl FnMut(u8, bool)) {
+        self.advance_scaled(at, &mut |k, on, _| out(k, on));
+    }
+
+    pub(crate) fn advance_scaled(&mut self, at: usize, out: &mut impl FnMut(u8, bool, f32)) {
         if !self.s.on {
             return;
         }
@@ -691,8 +801,10 @@ impl Arp {
             let off = self.next_off().filter(|&o| self.sample(o) <= at);
             let step = self.next.filter(|n| self.sample(n.beat) <= at);
             match (off, step) {
-                (Some(o), Some(n)) if o <= n.beat + EPS => self.let_go(o, out),
-                (Some(o), None) => self.let_go(o, out),
+                (Some(o), Some(n)) if o <= n.beat + EPS => {
+                    self.let_go(o, &mut |k, on| out(k, on, 1.0))
+                }
+                (Some(o), None) => self.let_go(o, &mut |k, on| out(k, on, 1.0)),
                 (_, Some(n)) => self.play(n, out),
                 (None, None) => return,
             }
@@ -778,6 +890,8 @@ impl Arp {
     /// Started from silence at beat `t`: on the host's grid, the step a key pressed now
     /// belongs to (a quarter step late at most) or the next; stopped, a grid from now.
     fn start(&mut self, t: f64) {
+        self.next_step = 0;
+        self.position = 0;
         self.last = None;
         self.rising = true;
         self.place = None;
@@ -857,16 +971,83 @@ impl Arp {
     /// younger. Its key still sounding: let go and pressed again if it has been held
     /// [`SHORTEST`], else tied into this step, held on to the step's release (a key cannot be
     /// down twice, and no note is cut short).
-    fn play(&mut self, n: Step, out: &mut impl FnMut(u8, bool)) {
+    fn play(&mut self, n: Step, out: &mut impl FnMut(u8, bool, f32)) {
         let next = self.after(n);
         self.next = Some(next);
-        let Some(p) = self.pick() else {
-            self.stop(n.beat, out);
+        let notes = self.notes();
+        if notes.is_empty() {
+            self.stop(n.beat, &mut |k, on| out(k, on, 1.0));
             return;
+        }
+        let ordered = self.s.direction == Direction::Order;
+        let count = if ordered {
+            self.base().count_ones() * u32::from(self.s.octaves)
+        } else {
+            notes.count()
         };
-        let (k, t) = (audible(p), n.beat);
+        let pool = rank_pool(count as usize);
+        let settings = self.s.pattern();
+        let view = View::new(&settings, &self.records, &pool);
+        let i = (self.next_step % view.total()) as i64;
+        self.next_step = (i as usize + 1) % view.total();
+        self.position = ((count as u64) << 8) | (i as u64 + 1);
+        let t = n.beat;
         let shortest = SHORTEST * self.bps;
-        let off = (self.s.gate < 1.0).then(|| t + self.held_for(next.beat - t));
+        match view.kind(i) {
+            StepKind::Tie if view.effective_rank(i) >= 0 => return,
+            StepKind::Rest | StepKind::Tie => {
+                // At full gate or after a tie there may be no scheduled release.
+                for slot in &mut self.sounding {
+                    if let Some(h) = slot {
+                        if t - h.on >= shortest - EPS {
+                            out(h.key, false, 1.0);
+                            *slot = None;
+                        } else {
+                            h.off = Some(h.on + shortest);
+                        }
+                    }
+                }
+                return;
+            }
+            StepKind::Note => {}
+        }
+        let velocity = view.velocity_at(i) as f32 / 100.0;
+        let off = (self.s.gate < 1.0 && view.kind(i + 1) != StepKind::Tie)
+            .then(|| t + self.held_for(next.beat - t));
+        let rank = view.rank_for(i) as usize;
+        // Preserve live chord changes in the original walks. Once the player
+        // edits the grid, the shared step ordinal (including WAIT) takes over.
+        let walk = self.s.auto_steps
+            && !self.s.pitch_invert
+            && !self.s.pitch_reverse
+            && self
+                .records
+                .step_states
+                .iter()
+                .all(|k| *k == StepKind::Note)
+            && self.records.pitch_edits.iter().all(Option::is_none);
+        let pitch = match self.s.direction {
+            Direction::Random if self.records.pitch_edits[view.source_step(i)].is_none() => {
+                self.pick()
+            }
+            Direction::Up | Direction::Down | Direction::UpDown | Direction::Order if walk => {
+                self.pick()
+            }
+            Direction::Order => {
+                let base = self.base();
+                let len = base.count_ones() as usize;
+                self.order[..self.pressed]
+                    .iter()
+                    .copied()
+                    .filter(|k| base >> k & 1 == 1)
+                    .nth(rank % len)
+                    .map(|k| k + 12 * (rank / len) as u8)
+            }
+            _ => notes.nth(rank as u32),
+        };
+        let Some(p) = pitch else { return };
+        let k = audible(p);
+        let mut out = |key, on| out(key, on, velocity);
         self.last = Some(p);
         let same = self
             .sounding
@@ -987,7 +1168,7 @@ impl Arp {
             }
             // Never the note last heard again while another may be: those that sound as it
             // does passed over (several of the pattern's may, past 127).
-            (Direction::Random | Direction::Order, last) => {
+            (Direction::Random, last) => {
                 let heard = last.map(audible);
                 let others = notes
                     .pitches()
@@ -997,6 +1178,7 @@ impl Arp {
                 let i = (self.random() % u64::from(choices.count())) as u32;
                 choices.nth(i)?
             }
+            _ => return None,
         })
     }
 
@@ -1437,6 +1619,21 @@ mod tests {
                         played_with(s, 256, length.ceil() as usize + 1, &[(0, 60, true)], |r| {
                             r.tempo = tempo;
                         });
+                    if length < on - EPS {
+                        // The fastest triplet can arrive before the trigger opens.
+                        assert_eq!(p, [(0, 60, true)]);
+                        let tied = played_with(
+                            s,
+                            256,
+                            (length * 2.).ceil() as usize + 1,
+                            &[(0, 60, true)],
+                            |r| r.tempo = tempo,
+                        );
+                        let off = tied.iter().find(|e| !e.2).expect("release after tie").0;
+                        assert!(off as f64 >= on - 1.);
+                        assert_eq!(tied[2], (off, 60, true));
+                        continue;
+                    }
                     let off = p.iter().find(|e| !e.2).expect("let go").0;
                     let next = p.iter().filter(|e| e.2).nth(1).expect("the next").0;
                     assert!(
@@ -1961,5 +2158,140 @@ mod tests {
         r.s.latch = false;
         r.run(20_000, &[]);
         assert_eq!(r.played.len(), n);
+    }
+}
+
+#[cfg(test)]
+mod contour_tests {
+    use super::*;
+    use arp_contour::{MAX_POINTS, Point};
+    fn sequence(mut s: Settings, kinds: &[StepKind]) -> Vec<(usize, u8, bool, f32)> {
+        let mut a = Arp::default();
+        s.on = true;
+        a.begin(s, Clock::stopped(120.0, 48000.0), 48000, &mut |_, _| {});
+        for k in [60, 64, 67, 71] {
+            a.key(k, true, 0, &mut |_, _| {});
+        }
+        let c = Contours::default();
+        let mut r = Records::default();
+        r.set_pitch_preset("rise").expect("rise");
+        r.step_states[..kinds.len()].copy_from_slice(kinds);
+        r.velocity_points = vec![
+            Point {
+                id: 1,
+                x: 0.,
+                y: 1.,
+            },
+            Point {
+                id: 2,
+                x: 1.,
+                y: 0.2,
+            },
+        ];
+        c.store(&r);
+        a.refresh(&c);
+        let mut events = Vec::new();
+        while let Some(at) = a.due().filter(|at| *at < 48000) {
+            a.advance_scaled(at, &mut |k, on, v| events.push((at, k, on, v)));
+        }
+        events
+    }
+    #[test]
+    fn arp_rank_sets_cover_the_entire_shared_range() {
+        for n in 1..=arp_contour::MAX_POOL {
+            let pool = rank_pool(n);
+            assert_eq!(pool.len, n);
+            assert!(
+                pool.pitch[..n]
+                    .iter()
+                    .enumerate()
+                    .all(|(i, k)| i == *k as usize)
+            );
+        }
+    }
+
+    #[test]
+    fn contour_walks_and_drawn_velocity_use_the_same_grid() {
+        use Direction::*;
+        let attacks = |direction| {
+            sequence(
+                Settings {
+                    direction,
+                    ..Default::default()
+                },
+                &[],
+            )
+            .into_iter()
+            .filter(|e| e.2)
+            .map(|e| e.1)
+            .collect::<Vec<_>>()
+        };
+        assert_eq!(attacks(Converge), [60, 71, 64, 67, 60, 71, 64, 67]);
+        assert_eq!(attacks(Diverge), [67, 64, 71, 60, 67, 64, 71, 60]);
+        assert_eq!(attacks(LowUp), [60, 64, 60, 67, 60, 71, 60, 64]);
+        let once = attacks(RandomOnce);
+        assert_eq!(once[..4], once[4..]);
+        let mut sorted = once[..4].to_vec();
+        sorted.sort_unstable();
+        assert_eq!(sorted, [60, 64, 67, 71]);
+        assert_eq!(attacks(Drawn), [60, 60, 64, 64, 67, 67, 67, 71]);
+        let e = sequence(
+            Settings {
+                direction: Drawn,
+                pitch_invert: true,
+                velocity_reverse: true,
+                ..Default::default()
+            },
+            &[],
+        );
+        assert_eq!(e[0], (0, 71, true, 0.2));
+        assert_eq!(e[2], (6000, 71, true, 0.3));
+    }
+
+    #[test]
+    fn arp_ties_hold_through_the_gate_and_wait_preserves_the_next_pitch() {
+        use StepKind::*;
+        for (wait, key) in [(false, 71), (true, 64)] {
+            let e = sequence(
+                Settings {
+                    steps: 4,
+                    auto_steps: false,
+                    wait,
+                    ..Default::default()
+                },
+                &[Note, Tie, Rest, Note],
+            );
+            assert_eq!(e[0], (0, 60, true, 1.0));
+            assert_eq!((e[1].0, e[1].1, e[1].2), (12000, 60, false));
+            assert_eq!(e[2], (18000, key, true, 0.4));
+        }
+        assert!(sequence(Settings::default(), &[Tie; 64]).is_empty());
+    }
+
+    #[test]
+    fn arp_snapshots_keep_both_full_curves_and_fall_back_on_unknown_versions() {
+        let c = Contours::default();
+        let mut r = Records::default();
+        r.pitch_points = (0..MAX_POINTS)
+            .map(|i| Point {
+                id: i as i64 + 1,
+                x: i as f64 / 127.,
+                y: 0.5,
+            })
+            .collect();
+        r.pitch_edited = true;
+        r.velocity_points = r.pitch_points.clone();
+        r.step_states[63] = StepKind::Rest;
+        r.pitch_edits.fill(Some(0.25));
+        c.store(&r);
+        assert_eq!(Contours::decode(&c.saved()), r);
+        let mut bytes = r.to_bytes();
+        bytes[4] = 255;
+        use base64::Engine;
+        c.load(&base64::engine::general_purpose::STANDARD.encode(bytes));
+        assert_eq!(c.records(), Records::default());
+        for n in 1..=128 {
+            assert_eq!(rank_pool(n).len, n);
+        }
     }
 }

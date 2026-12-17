@@ -435,7 +435,9 @@ impl Editing {
 
     /// The remembered lower page, also while PANEL hides it (R-GLOBAL-KEY).
     pub(super) fn lower_page(&self) -> BarTarget {
-        if self.expression_open {
+        if self.tall_arp() {
+            BarTarget::Arp
+        } else if self.expression_open {
             BarTarget::Mpe
         } else if self.modulating.open {
             BarTarget::Lfo
@@ -448,10 +450,23 @@ impl Editing {
 
     /// The lower page keys select one page; the lit key leaves it alone. PANEL off:
     /// show the lower part first. Keep the keyboard's saved preference and the LFO page's
-    /// editor-local memory, the pointer's release and the drawers over the page as before.
+    /// editor-local memory. Selecting another page puts the full ARP bay away.
     pub(super) fn show_lower_page(&mut self, page: BarTarget) {
+        self.reconcile_resize();
         if self.expanded() && self.lower_page() == page {
             return;
+        }
+        if self.tall_arp() && !self.set_bay_height(true, false) {
+            return;
+        }
+        // FX pins stay available for patching from an LFO. ARP owns the
+        // whole bay, and Expression needs the space occupied by FX too.
+        if self.lower.is_open(super::Lower::Arp) || page == BarTarget::Mpe {
+            self.lower.shut();
+            self.fx_view.cancel_press();
+            self.fx_view.close_list();
+            self.contour_drag = None;
+            self.typing = None;
         }
         if matches!(page, BarTarget::Lfo | BarTarget::Mpe) && self.browser.open {
             self.browser.show(false, &self.params);
@@ -469,11 +484,6 @@ impl Editing {
         }
         self.expression_open = page == BarTarget::Mpe;
         self.modulating.open = page == BarTarget::Lfo;
-        if self.expression_open {
-            self.lower.shut();
-            self.fx_view.cancel_press();
-            self.fx_view.close_list();
-        }
         if matches!(page, BarTarget::Lfo | BarTarget::Mpe) {
             self.typing = None;
             self.modulating.hover = None;
@@ -487,6 +497,7 @@ impl Editing {
         self.hover = None;
         self.strip_scene.hover = None;
         self.composed = None;
+        self.params.editor_resizing.finish(self.resize_view());
     }
 
     /// The modulation target control `i` is now, if it can take one (TEMPO's screen, the

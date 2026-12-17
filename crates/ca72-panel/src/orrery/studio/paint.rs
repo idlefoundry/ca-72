@@ -88,6 +88,43 @@ pub(crate) struct Movement {
 type Rect = [i32; 4];
 
 impl Movement {
+    /// The same lit poses and witness rotation as the main panel, at
+    /// the accessory dial's standard diameter and sweep.
+    pub(crate) fn drawer_knob(&self, value: f64, diameter: f64) -> Pixmap {
+        let angle = art::knob_angle(value.clamp(0., 1.));
+        let (name, index, turn, size) = match self.instrument {
+            MarbleRun => {
+                let frame = ((angle + 150.) / 6.25).round();
+                ("blue", frame as usize, angle + 150. - frame * 6.25, 168.)
+            }
+            PneumaticWorks | LigneClaire => {
+                let part = self
+                    .instrument
+                    .manifest()
+                    .controls
+                    .iter()
+                    .find(|p| p.id == "tune")
+                    .expect("tuning dial");
+                ("tune", 0, angle - part.zero, part.size[0])
+            }
+        };
+        let cell = &self._originals.frames[name][index];
+        let zoom = diameter / size;
+        let side = (f64::from(cell.width()) * zoom).ceil().max(1.) as u32;
+        let mut patch = Pixmap::new(side, side).expect("dial");
+        let rotation = raster::Turn::new(cell, [f64::from(side) / 2.; 2], turn, 0., zoom);
+        for (y, row) in patch
+            .data_mut()
+            .as_chunks_mut::<4>()
+            .0
+            .chunks_mut(side as usize)
+            .enumerate()
+        {
+            rotation.row(row, y);
+        }
+        patch
+    }
+
     pub(crate) fn new(
         instrument: Instrument,
         scale: f64,

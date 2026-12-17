@@ -155,13 +155,14 @@ pub fn export_preset(args: &Value) -> Reply {
     let dir = directory(args)?;
     let lo = p.controls().potato;
     let entry = crate::library::Library::at(&dir)
-        .save_with(
+        .save_patch(
             text_arg(args, "name")?,
             crate::presets::values_now(&p),
             tags,
             Some((lo, p.drive_curve.saved().db)),
             crate::presets::names_now(&p),
             None,
+            p.arp_contours.saved(),
         )
         .map_err(io_error)?;
     let file = entry

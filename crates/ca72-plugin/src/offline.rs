@@ -60,7 +60,7 @@ impl Snapshot {
             fields: p
                 .serialize_fields()
                 .into_iter()
-                .filter(|(k, _)| matches!(k.as_str(), "lfo" | "drive_curve"))
+                .filter(|(k, _)| matches!(k.as_str(), "lfo" | "drive_curve" | "arp_contours"))
                 .collect(),
             seed: p.seed(),
             tempo: p.tempo(),
@@ -104,6 +104,7 @@ impl Snapshot {
                 return Err(ApiError::refused(format!("cannot restore {id}")));
             }
         }
+        p.arp_contours.load(&sound.arp_contours);
         p.lfo_patch.load_values(&sound.values);
         p.lfo_patch.load_names(&sound.macro_names);
         // QUALITY is a player preference, absent from preset files. Choose its requested
@@ -200,12 +201,13 @@ impl Snapshot {
                 "snapshot parameters must be finite normalized values from 0 to 1",
             ));
         }
-        if self.fields.len() != 2
+        if self.fields.len() != 3
+            || !self.fields.contains_key("arp_contours")
             || !self.fields.contains_key("lfo")
             || !self.fields.contains_key("drive_curve")
         {
             return Err(ApiError::params(
-                "snapshot must contain its lfo and drive_curve fields only",
+                "snapshot must contain only its lfo, arp_contours and drive_curve fields",
             ));
         }
         for value in self.fields.values() {
