@@ -425,8 +425,7 @@ impl From<NotePriority> for Priority {
     }
 }
 
-/// The arpeggiator's DIRECTION (decisions.md R-ARP): UP, DOWN, UP/DOWN, RANDOM or ORDER, the
-/// drawer's tabs left to right (ORDER the last, so that the others keep their saved values).
+/// Keep the original five choices first. Presets store their plain indices.
 #[derive(Enum, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ArpDirection {
     #[id = "up"]
@@ -444,6 +443,21 @@ pub enum ArpDirection {
     #[id = "order"]
     #[name = "ORDER"]
     Order,
+    #[id = "converge"]
+    #[name = "CONVERGE"]
+    Converge,
+    #[id = "diverge"]
+    #[name = "DIVERGE"]
+    Diverge,
+    #[id = "low_up"]
+    #[name = "LOW UP"]
+    LowUp,
+    #[id = "random_once"]
+    #[name = "RANDOM ONCE"]
+    RandomOnce,
+    #[id = "drawn"]
+    #[name = "DRAWN"]
+    Drawn,
 }
 
 impl From<ArpDirection> for crate::arp::Direction {
@@ -454,6 +468,11 @@ impl From<ArpDirection> for crate::arp::Direction {
             ArpDirection::UpDown => crate::arp::Direction::UpDown,
             ArpDirection::Random => crate::arp::Direction::Random,
             ArpDirection::Order => crate::arp::Direction::Order,
+            ArpDirection::Converge => crate::arp::Direction::Converge,
+            ArpDirection::Diverge => crate::arp::Direction::Diverge,
+            ArpDirection::LowUp => crate::arp::Direction::LowUp,
+            ArpDirection::RandomOnce => crate::arp::Direction::RandomOnce,
+            ArpDirection::Drawn => crate::arp::Direction::Drawn,
         }
     }
 }
@@ -502,6 +521,9 @@ pub enum ArpRate {
     #[id = "1/32"]
     #[name = "1/32"]
     ThirtySecond,
+    #[id = "1/32t"]
+    #[name = "1/32 triplet"]
+    ThirtySecondTriplet,
 }
 
 /// An oscillator's DIVISION, timed (decisions.md R-OSC-TIMED): its cycle a note value, slow to
@@ -589,6 +611,7 @@ pub struct Ca72Params {
     /// The window's current height: presets can temporarily reveal a hidden lower panel.
     /// Set before asking the host to resize, so its size query sees the requested height.
     pub editor_expanded: Arc<AtomicBool>,
+    pub(crate) editor_arp: AtomicBool,
     /// The last preference the open editor applied, to recognise project state recalled later.
     pub editor_panel_applied: Arc<AtomicBool>,
     /// Whether presets are temporarily occupying the lower panel, for the host's size query.
@@ -1005,12 +1028,30 @@ pub struct Ca72Params {
     pub velocity_floor: FloatParam,
     #[id = "filter_shape"]
     pub filter_shape: EnumParam<FilterShape>,
-    // POWER, the instrument's own switch (decisions.md R-POWER), after everything, so that no
-    // parameter before it moves; a session saved before reads it on. Not a preset's
+    // POWER, the instrument's own switch (decisions.md R-POWER), stays in its original
+    // slot. A session saved before reads it on. Not a preset's
     // (`library::KEPT`).
     /// POWER: on, or off with the output faded out, as the host's bypass does.
     #[id = "power"]
     pub power: BoolParam,
+    // Append the contour parameters here to keep every existing host slot stable.
+    #[id = "arp_steps"]
+    pub arp_steps: IntParam,
+    #[id = "arp_auto_steps"]
+    pub arp_auto_steps: BoolParam,
+    #[id = "arp_rests_ties"]
+    pub arp_rests_ties: BoolParam,
+    #[id = "arp_pitch_invert"]
+    pub arp_pitch_invert: BoolParam,
+    #[id = "arp_pitch_reverse"]
+    pub arp_pitch_reverse: BoolParam,
+    #[id = "arp_velocity_invert"]
+    pub arp_velocity_invert: BoolParam,
+    #[id = "arp_velocity_reverse"]
+    pub arp_velocity_reverse: BoolParam,
+    #[persist = "arp_contours"]
+    pub arp_contours: crate::arp::Contours,
+    pub(crate) arp_position: AtomicU64,
 }
 
 /// The velocity's CURVE, -100 (SOFT) to 100 % (HARD), 0 by default.
@@ -1199,6 +1240,7 @@ impl Default for Ca72Params {
             tempo: Arc::new(AtomicU64::new(DEFAULT_TEMPO.to_bits())),
             editor_width: Arc::new(AtomicU32::new(0)),
             editor_panel: Arc::new(AtomicBool::new(true)),
+            editor_arp: AtomicBool::new(false),
             editor_expanded: Arc::new(AtomicBool::new(true)),
             editor_panel_applied: Arc::new(AtomicBool::new(true)),
             editor_presets: Arc::new(AtomicBool::new(false)),
@@ -1437,6 +1479,28 @@ impl Default for Ca72Params {
             lfo4_level: crate::lfo::LfoLevel::new(4),
             velocity_curve: velocity_curve(),
             velocity_floor: velocity_floor(),
+            arp_position: AtomicU64::new(0),
+            arp_contours: crate::arp::Contours::default(),
+            arp_steps: IntParam::new(
+                "Arp Steps",
+                8,
+                IntRange::Linear {
+                    min: 1,
+                    max: arp_contour::MAX_STEPS as i32,
+                },
+            ),
+            arp_auto_steps: BoolParam::new("Arp Auto Steps", true),
+            arp_rests_ties: BoolParam::new("Arp Rests & Ties", false)
+                .with_value_to_string(Arc::new(|wait| if wait { "Wait" } else { "Skip" }.into()))
+                .with_string_to_value(Arc::new(|s| match s.trim().to_ascii_lowercase().as_str() {
+                    "skip" | "off" | "0" => Some(false),
+                    "wait" | "on" | "1" => Some(true),
+                    _ => None,
+                })),
+            arp_pitch_invert: BoolParam::new("Arp Pitch Invert", false),
+            arp_pitch_reverse: BoolParam::new("Arp Pitch Reverse", false),
+            arp_velocity_invert: BoolParam::new("Arp Velocity Invert", false),
+            arp_velocity_reverse: BoolParam::new("Arp Velocity Reverse", false),
         }
     }
 }
@@ -1514,6 +1578,13 @@ impl Ca72Params {
             octaves: self.arp_octaves.value().clamp(ARP_OCTAVES.0, ARP_OCTAVES.1) as u8,
             gate: f64::from(self.arp_gate.value()) / 100.0,
             swing: f64::from(self.arp_swing.value()) / 100.0,
+            steps: self.arp_steps.value() as usize,
+            auto_steps: self.arp_auto_steps.value(),
+            wait: self.arp_rests_ties.value(),
+            pitch_invert: self.arp_pitch_invert.value(),
+            pitch_reverse: self.arp_pitch_reverse.value(),
+            velocity_invert: self.arp_velocity_invert.value(),
+            velocity_reverse: self.arp_velocity_reverse.value(),
         }
     }
 
@@ -1919,7 +1990,18 @@ mod tests {
         assert_eq!(ArpRate::variants()[2], "1/2 triplet");
         assert_eq!(
             ArpDirection::variants(),
-            ["UP", "DOWN", "UP/DOWN", "RANDOM", "ORDER"]
+            [
+                "UP",
+                "DOWN",
+                "UP/DOWN",
+                "RANDOM",
+                "ORDER",
+                "CONVERGE",
+                "DIVERGE",
+                "LOW UP",
+                "RANDOM ONCE",
+                "DRAWN"
+            ]
         );
         assert_eq!(p.arp_latch.name(), "Arp Hold");
         assert_eq!(ARP_OCTAVES, (1, 5));

@@ -506,6 +506,11 @@ fn resample_all(w: u32, h: u32, scale: f64) -> Sheets {
 }
 
 impl Movement {
+    pub(crate) fn drawer_knob(&self, value: f64, diameter: f64) -> Pixmap {
+        let pot = &self.sheets.sprites["pot"];
+        pot.fit(pot.frame(value, true), diameter * 240. / 178.)
+    }
+
     /// `old`, the movement this one replaces at a new scale, lends its crew.
     pub(crate) fn new(scale: f64, bg: &mut Pixmap, old: Option<Movement>) -> Self {
         let scale = scale * units();

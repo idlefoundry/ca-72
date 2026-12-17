@@ -56,7 +56,7 @@ const TIMED_Y: f64 = ROW1 + 118.0;
 /// The scope's bezel (about the column's middle): left offset, top, width, height; its glass
 /// inset within it.
 const SCOPE: (f64, f64, f64, f64) = (-325.0, 1060.0, 440.0, 176.0);
-const GLASS_IN: f64 = 17.0;
+pub(super) const GLASS_IN: f64 = 17.0;
 const GLASS_RX: f64 = 22.0;
 /// MODE's toggle and MONO's key (about the column's middle).
 const MODE_AT: (f64, f64) = (228.0, 1152.0);
@@ -1084,6 +1084,17 @@ fn draw_trace_live(
         }
         slow.line_to(x1, y1);
     }
+    stroke_trace(p, s, colour, slow, fast);
+}
+
+/// A live beam, shared by the LFO scopes and the arpeggiator's two lanes.
+pub(super) fn stroke_trace(
+    p: &mut Pixmap,
+    s: f64,
+    colour: [u8; 3],
+    slow: PathBuilder,
+    fast: PathBuilder,
+) {
     let ph = Phosphor::of(colour);
     let s32 = s as f32;
     let line = |p: &mut Pixmap, path: &resvg::tiny_skia::Path, rgb: [u8; 3], width: f32, a: f32| {
@@ -1121,6 +1132,24 @@ fn make_tube(
     size: (u32, u32),
     (_, _, gw, gh): (f64, f64, f64, f64),
 ) -> Tube {
+    let ph = Phosphor::of(colour);
+    let (base, over) = scope_glass(s, colour, size, (gw, gh));
+    let orb = scope_orb(s, ph);
+    Tube {
+        colour,
+        base,
+        over,
+        orb,
+    }
+}
+
+/// The graticule, phosphor and reflection without the moving trace.
+pub(super) fn scope_glass(
+    s: f64,
+    colour: [u8; 3],
+    size: (u32, u32),
+    (gw, gh): (f64, f64),
+) -> (Pixmap, Pixmap) {
     let ph = Phosphor::of(colour);
     let options = usvg::Options::default();
     let draw = |body: &str, (w, h): (u32, u32), view: [f64; 4]| {
@@ -1185,6 +1214,10 @@ fn make_tube(
             }
         }
     }
+    (base, over)
+}
+
+fn scope_orb(s: f64, ph: Phosphor) -> Pixmap {
     // The orb: its halo and bloom blurred, its white-hot middle.
     let side = ((2.0 * ORB_R * s).round() as u32).max(2);
     let mut orb = Pixmap::new(side, side).expect("an orb's size");
@@ -1201,12 +1234,7 @@ fn make_tube(
     let mut core = Coverage::new(side, side);
     core.disc(c, (3.6 * k).max(0.8), 1.0);
     core.tint(&mut orb, [0xff, 0xfa, 0xf0], 1.0, (0, 0));
-    Tube {
-        colour,
-        base,
-        over,
-        orb,
-    }
+    orb
 }
 
 /// What lies over a scope's trace, whatever its colour, `size` pixels for a glass `glass` units
@@ -1458,7 +1486,7 @@ fn surfaces(oy: f64, skin: Skin) -> String {
 
 /// A scope's bezel: a dark frame standing proud, its shadow below it, its edge catching the
 /// lamp, a black lip down into the glass, a screw at each corner.
-fn bezel(s: &mut Svg, n: usize, (x, y, w, h): (f64, f64, f64, f64)) {
+pub(super) fn bezel(s: &mut Svg, n: usize, (x, y, w, h): (f64, f64, f64, f64)) {
     put!(
         s,
         "<defs><filter id='bz-sh-{n}' x='-0.1' y='-0.2' width='1.2' height='1.4'><feGaussianBlur stdDeviation='6'/></filter><linearGradient id='bz-{n}' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2e2c28'/><stop offset='0.55' stop-color='#181715'/><stop offset='1' stop-color='#0d0c0b'/></linearGradient><linearGradient id='bz-edge-{n}' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#fff' stop-opacity='0.30'/><stop offset='0.5' stop-color='#fff' stop-opacity='0.05'/><stop offset='1' stop-color='#000' stop-opacity='0.5'/></linearGradient><linearGradient id='bz-lip-{n}' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#000' stop-opacity='0.8'/><stop offset='0.7' stop-color='#000' stop-opacity='0'/><stop offset='1' stop-color='#fff' stop-opacity='0.18'/></linearGradient></defs>"

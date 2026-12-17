@@ -317,8 +317,20 @@ fn curve_and_floor_keep_their_positions_and_reach_the_engine_only_when_assigned(
     let ids: Vec<String> = p.param_map().into_iter().map(|(id, ..)| id).collect();
     let n = ids.len();
     assert_eq!(
-        &ids[n - 4..],
-        ["velocity_curve", "velocity_floor", "filter_shape", "power"]
+        &ids[n - 11..],
+        [
+            "velocity_curve",
+            "velocity_floor",
+            "filter_shape",
+            "power",
+            "arp_steps",
+            "arp_auto_steps",
+            "arp_rests_ties",
+            "arp_pitch_invert",
+            "arp_pitch_reverse",
+            "arp_velocity_invert",
+            "arp_velocity_reverse"
+        ]
     );
     assert_eq!(p.velocity_curve.value(), 0.0);
     assert_eq!(p.velocity_floor.value(), 0.0);

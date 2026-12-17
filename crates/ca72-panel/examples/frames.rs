@@ -380,7 +380,10 @@ fn arp(s: f64, panel: &mut Renderer) {
         knobs: [0.75, 1.0 / 3.0, 0.6, 0.25],
         ..ArpScene::default()
     };
-    let mut composed = panel.frame().clone();
+    let frame = panel.frame();
+    let height = arp::top_px(s) as u32 + (arp::DEPTH * s).ceil() as u32;
+    let mut composed = Pixmap::new(frame.width(), height).expect("expanded frame");
+    composed.data_mut()[..frame.data().len()].copy_from_slice(frame.data());
     let put = |d: &ArpRenderer, c: &mut Pixmap| {
         let top = arp::top_px(s) as usize;
         let f = d.frame();

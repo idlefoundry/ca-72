@@ -55,10 +55,14 @@ impl Played {
 
     /// A note to the engine: its key's velocity first when it starts.
     pub fn to_engine(&self, engine: &mut Engine, key: u8, on: bool) {
+        self.to_engine_scaled(engine, key, on, 1.0);
+    }
+
+    pub(crate) fn to_engine_scaled(&self, engine: &mut Engine, key: u8, on: bool, gain: f32) {
         if on {
             engine.event(Event::NoteVelocity {
                 key,
-                velocity: self.of(key),
+                velocity: self.of(key) * gain,
             });
         }
         engine.event(Event::Note { key, on });

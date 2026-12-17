@@ -1224,13 +1224,14 @@ const GLOW: f64 = 0.11;
 /// while it shows, else glowing while what it opens affects the sound.
 pub(crate) fn key_light(bar: &BarScene, t: BarTarget) -> KeyLight {
     let lit = |on: bool| if on { KeyLight::Lit } else { KeyLight::Off };
+    // An open ARP page takes the entire bay, including the left column.
+    if bar.page == Some(BarTarget::Arp) {
+        return lit(t == BarTarget::Arp);
+    }
     let affecting = match t {
         BarTarget::Panel => return lit(bar.panel),
         BarTarget::Global => {
-            return lit(bar.panel
-                && !bar.keyboard
-                && !bar.lfo_page
-                && bar.page != Some(BarTarget::Mpe));
+            return lit(bar.panel && !bar.keyboard && !bar.lfo_page && bar.page.is_none());
         }
         BarTarget::Keyboard => return lit(bar.panel && bar.keyboard),
         BarTarget::Arp => bar.arp,
@@ -2128,6 +2129,18 @@ mod tests {
     use resvg::tiny_skia::{Color, Paint, Rect};
 
     use super::*;
+
+    #[test]
+    fn running_arp_glows_with_the_fx_drawer_open() {
+        let bar = BarScene {
+            panel: true,
+            arp: true,
+            page: Some(BarTarget::Fx),
+            ..BarScene::default()
+        };
+        assert_eq!(key_light(&bar, BarTarget::Arp), KeyLight::Glow);
+        assert_eq!(key_light(&bar, BarTarget::Fx), KeyLight::Lit);
+    }
 
     /// Every seven-segment readout, including four-cell MPE, prints two adjacent digits at
     /// the same pitch and height. Compare their actual pixels at the window's right edge so

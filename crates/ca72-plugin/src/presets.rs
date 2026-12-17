@@ -203,6 +203,13 @@ pub fn sound_params(p: &Ca72Params) -> Vec<(&'static str, &dyn SoundParam)> {
         ("arp_octaves", &p.arp_octaves),
         ("arp_gate", &p.arp_gate),
         ("arp_swing", &p.arp_swing),
+        ("arp_steps", &p.arp_steps),
+        ("arp_auto_steps", &p.arp_auto_steps),
+        ("arp_rests_ties", &p.arp_rests_ties),
+        ("arp_pitch_invert", &p.arp_pitch_invert),
+        ("arp_pitch_reverse", &p.arp_pitch_reverse),
+        ("arp_velocity_invert", &p.arp_velocity_invert),
+        ("arp_velocity_reverse", &p.arp_velocity_reverse),
         // Each note's own pressure and timbre's reach (decisions.md R-MPE): a preset that does
         // not name them plays as before, untouched by them.
         ("pressure_mod", &p.pressure_mod),
@@ -352,6 +359,7 @@ struct SaveRequest {
     tags: Vec<String>,
     curve: (bool, [f32; crate::drive::STEPS]),
     names: Vec<String>,
+    arp_contours: String,
     effects: Option<std::sync::mpsc::Receiver<Result<Option<String>, String>>>,
     carried: Option<String>,
     reply: std::sync::mpsc::Sender<Result<Entry, String>>,
@@ -364,13 +372,14 @@ impl SaveRequest {
                 Some(rx) => rx.recv().map_err(|e| e.to_string())??,
                 None => self.carried,
             };
-            self.library.save_with(
+            self.library.save_patch(
                 &self.name,
                 self.values,
                 Some(self.tags),
                 Some(self.curve),
                 self.names,
                 section,
+                self.arp_contours,
             )
         })();
         let _ = self.reply.send(result);
@@ -393,7 +402,7 @@ pub struct Browser {
     wanted: Option<(String, Vec<(&'static str, f32)>)>,
     /// Whether what the LFOs modulate is the current preset's: its name, the patch's change
     /// count it was worked out at, and the answer (decisions.md R-LFO).
-    lfo_seen: Option<(String, u32, bool)>,
+    lfo_seen: Option<(String, (u32, u64), bool)>,
     read: Option<Instant>,
     /// The window should take the keyboard (a field took the caret).
     pub wants_keys: bool,
@@ -661,11 +670,13 @@ impl Browser {
         // or the preset changes.)
         let changed = changed
             || entry.is_some_and(|e| {
-                let at = p.lfo_patch.changes();
+                let at = (p.lfo_patch.changes(), p.arp_contours.revision());
                 match &self.lfo_seen {
                     Some((n, g, d)) if same(n, &current) && *g == at => *d,
                     _ => {
-                        let d = !p.lfo_patch.same_as_values(&e.sound.values)
+                        let d = p.arp_contours.records()
+                            != crate::arp::Contours::decode(&e.sound.arp_contours)
+                            || !p.lfo_patch.same_as_values(&e.sound.values)
                             || !p.lfo_patch.same_names(&e.sound.macro_names);
                         self.lfo_seen = Some((current.clone(), at, d));
                         d
@@ -732,6 +743,12 @@ impl Browser {
         }
     }
 
+    /// A full-height page replaces the browser without a closing overlay.
+    pub(crate) fn dismiss(&mut self, p: &Ca72Params) {
+        self.show(false, p);
+        self.slide = None;
+    }
+
     /// The plug-in set to a preset.
     pub fn choose(&mut self, e: &Entry, p: &Ca72Params, s: &ParamSetter<'_>) {
         // (What a key began on the last preset, or a save of its sound, ends.)
@@ -750,6 +767,7 @@ impl Browser {
         }
         // What its LFOs and macros modulate, and its macros' names: none where it names none
         // (decisions.md R-LFO, R-MACROS).
+        p.arp_contours.load(&e.sound.arp_contours);
         p.lfo_patch.load_values(&e.sound.values);
         p.lfo_patch.load_names(&e.sound.macro_names);
         // Its AUTO GAIN curve in force at once, nothing measured (decisions.md
@@ -780,6 +798,7 @@ impl Browser {
             }
         }
         // (No LFO assigned, as a fresh instance: decisions.md R-LFO.)
+        p.arp_contours.store(&arp_contour::Records::default());
         p.lfo_patch.clear();
         // (AUTO GAIN's curve a fresh instance's too: the presets' average.)
         p.drive_curve.load(&crate::drive::unmeasured());
@@ -970,6 +989,7 @@ impl Browser {
                 p.drive_curve.saved().db,
             ),
             names: names_now(p),
+            arp_contours: p.arp_contours.saved(),
             effects: self.effects.as_ref().map(|e| e.prepare_save_preset()),
             carried: p
                 .preset_effects
@@ -1031,13 +1051,14 @@ impl Browser {
                 .map(|s| s.clone())
                 .unwrap_or_default(),
         };
-        let r = self.library.save_with(
+        let r = self.library.save_patch(
             name,
             values_now(p),
             Some(tags),
             Some(curve),
             names_now(p),
             effects,
+            p.arp_contours.saved(),
         );
 
         if let Ok(e) = &r {
@@ -1913,6 +1934,7 @@ mod tests {
             description: String::new(),
             tags: Vec::new(),
             values: values.iter().map(|(k, v)| ((*k).to_owned(), *v)).collect(),
+            arp_contours: String::new(),
             drive_curve: None,
             drive_curve_lo: None,
             macro_names: Vec::new(),
@@ -2449,6 +2471,64 @@ mod tests {
     }
 
     #[test]
+    fn arp_edits_follow_saved_patches_and_clear_on_legacy_sounds() {
+        use crate::params::{ArpDirection, ArpRate};
+        use arp_contour::{Point, Records, StepKind};
+        let dir = tempfile::tempdir().unwrap();
+        let p = Arc::new(Ca72Params::default());
+        let host = ApplyingHost::new(p.clone());
+        let setter = ParamSetter::new(&host);
+        let mut b = Browser::new(Library::at(dir.path()));
+        let mut patch = Records::default();
+        patch.set_pitch_preset("arch").unwrap();
+        patch.pitch_points[1].y = 0.375;
+        patch.pitch_edited = true;
+        patch.velocity_points = vec![
+            Point {
+                id: 1,
+                x: 0.,
+                y: 0.5,
+            },
+            Point {
+                id: 2,
+                x: 1.,
+                y: 1.,
+            },
+        ];
+        patch.step_states[62] = StepKind::Rest;
+        patch.step_states[63] = StepKind::Tie;
+        patch.pitch_edits[8] = Some(0.125);
+        p.arp_contours.store(&patch);
+        for (ptr, value) in [
+            (p.arp_direction.as_ptr(), 1.),
+            (p.arp_auto_steps.as_ptr(), 0.),
+            (p.arp_steps.as_ptr(), 1.),
+            (p.arp_rests_ties.as_ptr(), 1.),
+            (p.arp_velocity_reverse.as_ptr(), 1.),
+        ] {
+            host.automate(ptr, value);
+        }
+        b.save_sound("Contours", Vec::new(), &p).unwrap();
+        let read = Library::at(dir.path()).find("Contours").unwrap();
+        let old = b.library.find("Bright Xylo").unwrap();
+        b.choose(&old, &p, &setter);
+        assert!(p.arp_on.value());
+        assert_eq!(p.arp_rate.value(), ArpRate::Sixteenth);
+        assert_eq!(p.arp_direction.value(), ArpDirection::Up);
+        assert!(p.arp_auto_steps.value());
+        assert!(!p.arp_rests_ties.value());
+        assert_eq!(p.arp_contours.records(), Records::default());
+        b.choose(&read, &p, &setter);
+        assert_eq!(p.arp_direction.value(), ArpDirection::Drawn);
+        assert_eq!(p.arp_steps.value(), 64);
+        assert!(p.arp_velocity_reverse.value() && p.arp_rests_ties.value());
+        assert!(!p.arp_auto_steps.value());
+        assert_eq!(p.arp_contours.records(), patch);
+        b.drawer_press(DrawerTarget::Key(PresetKey::Init), 0.0, &p, &setter);
+        assert_eq!(p.arp_contours.records(), Records::default());
+    }
+
+    #[test]
     fn the_arpeggiator_is_part_of_a_preset_and_off_in_one_that_does_not_name_it() {
         let dir = tempfile::tempdir().unwrap();
         let lib = Library::at(dir.path());
@@ -2467,6 +2547,13 @@ mod tests {
             "arp_octaves",
             "arp_gate",
             "arp_swing",
+            "arp_steps",
+            "arp_auto_steps",
+            "arp_rests_ties",
+            "arp_pitch_invert",
+            "arp_pitch_reverse",
+            "arp_velocity_invert",
+            "arp_velocity_reverse",
         ] {
             assert!(values_now(&p).iter().any(|(k, _)| k == id), "{id}");
         }

@@ -141,6 +141,34 @@ impl Instrument {
         (x * UNIT, self.panel().top() + y * UNIT)
     }
 
+    /// Which part of the native rail to mark for preset navigation or ARP.
+    pub fn rail_centre(self, key: BarTarget) -> Option<(f64, f64)> {
+        self.rail_bounds(key).map(|(x, y, _, _)| (x, y))
+    }
+
+    pub(crate) fn rail_bounds(self, key: BarTarget) -> Option<(f64, f64, f64, f64)> {
+        let id = match key {
+            BarTarget::Prev => "rail.prev",
+            BarTarget::Next => "rail.next",
+            BarTarget::Arp => "rail.arp",
+            BarTarget::Keyboard => "rail.keys",
+            BarTarget::Global => "rail.global",
+            BarTarget::Lfo => "rail.lfo",
+            BarTarget::Mpe => "rail.exp",
+            BarTarget::Fx => "rail.fx",
+            BarTarget::Panel => "rail.panel",
+            _ => return None,
+        };
+        self.manifest()
+            .controls
+            .iter()
+            .find(|p| p.id == id)
+            .map(|p| {
+                let (x, y) = self.centre(p.pos);
+                (x, y, p.size[0] * UNIT, p.size[1] * UNIT)
+            })
+    }
+
     pub(crate) fn arrangement(self) -> Arc<Arrangement> {
         let mut a = (*Arrangement::official()).clone();
         a.panel = self.panel();

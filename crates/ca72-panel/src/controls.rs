@@ -56,7 +56,7 @@ impl Dial {
     pub fn steps(self) -> Option<usize> {
         match self {
             Dial::Voices => Some(8),
-            Dial::ArpRate => Some(12),
+            Dial::ArpRate => Some(13),
             Dial::ArpOctaves => Some(4),
             Dial::Timed => Some(TIMED_STEPS),
             _ => None,

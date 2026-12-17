@@ -527,13 +527,18 @@ fn marks(dial: Dial) -> DialMarks {
                 .collect::<Vec<_>>(),
             &["2", "3", "4", "5", "6", "7", "8", "9", "10"],
         ),
-        // The arpeggiator's (decisions.md R-ARP): RATE's thirteen note values 25 degrees apart,
+        // The arpeggiator's (decisions.md R-ARP): RATE's fourteen note values,
         // the straight ones (every third) numbered by their note value; OCTAVES's five a quarter
         // of its travel apart (the owner, 2026-10-19: five "will make the spacing around the
         // knob look better"); GATE's and SWING's every 12.5 %, every other numbered.
         Dial::ArpRate => numbered(
-            &(0..13)
-                .map(|k| (-150.0 + 25.0 * f64::from(k), (k % 3 == 0).then_some(k / 3)))
+            &(0..14)
+                .map(|k| {
+                    (
+                        -150.0 + 300.0 / 13.0 * f64::from(k),
+                        (k % 3 == 0).then_some(k / 3),
+                    )
+                })
                 .collect::<Vec<_>>(),
             &["2", "4", "8", "16", "32"],
         ),

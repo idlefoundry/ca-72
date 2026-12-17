@@ -42,14 +42,21 @@ pub(super) fn macro_of_control(i: usize) -> Option<usize> {
 impl Editing {
     /// Whether the left area shows the macros (with the window's lower part).
     pub(super) fn macros_show(&self) -> bool {
-        self.settings.macros_shown && self.expanded()
+        self.settings.macros_shown && self.expanded() && !self.tall_arp()
     }
 
     /// The rail's MACRO key: the left area's macros or wheels, remembered on this computer; the
     /// lower part shown first if it is not (the macros then).
     pub(super) fn toggle_macros(&mut self) {
+        let was_arp = self.tall_arp();
+        if was_arp {
+            self.show_lower_page(super::BarTarget::Global);
+            if self.tall_arp() {
+                return;
+            }
+        }
         let show = if self.expanded() {
-            !self.settings.macros_shown
+            was_arp || !self.settings.macros_shown
         } else {
             self.toggle_panel();
             if !self.expanded() {

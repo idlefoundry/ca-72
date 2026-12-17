@@ -63,12 +63,11 @@ pub(crate) fn cabinet(dst: &mut Pixmap, foot: i32, scale: f64) {
     // The rail itself is inserted by the strip renderer, which knows whether
     // the host has effects. Keep an opaque backing at fractional boundaries.
     let end = dst.height();
-    plate(
-        dst,
-        picture!("live/global"),
-        rail_end,
-        end - rail_end as u32,
-    );
+    plate(dst, global(), rail_end, end - rail_end as u32);
+}
+
+pub(crate) fn global() -> &'static Pixmap {
+    picture!("live/global")
 }
 
 pub(crate) fn rail(dst: &mut Pixmap, rail: Rail, scale: f64) {

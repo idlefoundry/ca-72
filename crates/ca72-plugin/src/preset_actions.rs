@@ -23,6 +23,7 @@ pub(crate) struct PresetActions {
     values: Vec<(String, ParamPtr, AtomicU32)>,
     /// The prepared preset's LFO assignments and EDGES (decisions.md R-LFO).
     lfo: crate::lfo::Patch,
+    contours: crate::arp::Contours,
 }
 
 impl PresetActions {
@@ -42,6 +43,7 @@ impl PresetActions {
             name: Mutex::new(None),
             values,
             lfo: crate::lfo::Patch::default(),
+            contours: crate::arp::Contours::default(),
         }
     }
 
@@ -140,6 +142,7 @@ impl PresetActions {
             );
         }
         // (What its LFOs modulate, staged here and taken at `apply`: decisions.md R-LFO.)
+        self.contours.load(&entry.sound.arp_contours);
         self.lfo.load_values(&entry.sound.values);
         self.lfo.load_names(&entry.sound.macro_names);
         if let Ok(mut pending) = self.name.lock() {
@@ -163,6 +166,10 @@ impl PresetActions {
         if self.prepared_generation.load(Ordering::Relaxed)
             == self.generation.load(Ordering::Acquire) & (u64::MAX >> 2)
         {
+            // Leave the entire preset staged for the next block if an edit is in flight.
+            if !self.params.arp_contours.try_copy_prepared(&self.contours) {
+                return false;
+            }
             for (_, ptr, value) in &self.values {
                 let v = f32::from_bits(value.load(Ordering::Relaxed));
                 if v.is_finite() {

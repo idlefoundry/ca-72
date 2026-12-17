@@ -28,6 +28,9 @@ The editor and both standalone launchers likewise use one baseview without OpenG
   `handle_in_events_until` starts at the second event. Check the first timestamp before
   consuming an event that splits the block. The CLAP host tests compare the audio with the
   same automation split by the host, including immediately after reset.
+- **clap-stepped-values** returns integer steps for discrete parameters, including editor
+  changes, MIDI Learn events and text entry. The VST3 wrapper truncates fractional CLAP
+  steps, so a value just below an integer would otherwise select the previous entry.
 - **test-transport** keeps change 11's API and transport setters. The beat position is private
   to the framework. The timing and real-time tests use it to drive the actual processor.
 - **quiet-host** keeps change 17, including the editor's idle hook, for the optional legacy

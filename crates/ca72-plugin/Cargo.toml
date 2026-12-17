@@ -57,6 +57,7 @@ harness = false
 sha2 = "0.10"
 
 [dependencies]
+arp-contour.workspace = true
 ca72.workspace = true
 ca72-fx = { workspace = true, optional = true }
 # The workers' real-time scheduling (decisions.md R11).

@@ -100,3 +100,16 @@ if(NOT APPLE)
         COMMENT "Embedding CA-72.clap inside CA-72.vst3/Contents/Resources/"
     )
 endif()
+
+# Exercise the finished bundle with the SDK's native Linux host.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    set(hosting "${VST3_SDK_ROOT}/public.sdk/source/vst/hosting")
+    add_executable(arp-roundtrip EXCLUDE_FROM_ALL
+        arp_roundtrip.cpp
+        ${hosting}/hostclasses.cpp
+        ${hosting}/pluginterfacesupport.cpp
+        ${hosting}/module.cpp
+        ${hosting}/module_linux.cpp
+    )
+    target_link_libraries(arp-roundtrip PRIVATE base-sdk-vst3 ${CMAKE_DL_LIBS})
+endif()
