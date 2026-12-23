@@ -52,6 +52,33 @@ pub struct Event {
     pub value: f64,
 }
 
+/// The song as a plug-in is told it for one block (D2034, the ARA plan's F1): where the block
+/// starts on the timeline, whether the song plays, and the tempo and time signature there.
+/// `flags` without [`TR_VALID`] means the host said nothing (older callers, tests).
+#[repr(C)]
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct BlockTransport {
+    /// The block's first frame on the project timeline; while the song stands, where it stands.
+    pub frame: i64,
+    /// The same position in quarter notes.
+    pub beat: f64,
+    /// Where the bar it is in starts, in quarter notes.
+    pub bar_beat: f64,
+    /// Quarter notes a minute at that position.
+    pub bpm: f64,
+    /// The number of that bar, from 0.
+    pub bar: i32,
+    /// [`TR_VALID`], [`TR_PLAYING`].
+    pub flags: u16,
+    pub sig_num: u8,
+    pub sig_den: u8,
+}
+
+/// The host filled the record in.
+pub const TR_VALID: u16 = 1;
+/// The song is playing.
+pub const TR_PLAYING: u16 = 2;
+
 /// Status the helper reports for a block.
 pub const STATUS_OK: i32 = 0;
 pub const STATUS_ERROR: i32 = 1;
@@ -59,7 +86,6 @@ pub const STATUS_ERROR: i32 = 1;
 /// Where the music is as a block begins, as the host gives it to the plugin (CA-72's change 5,
 /// PATCHES.md): its tempo (BPM; none at 0 or below, or not finite), its place in quarter notes,
 /// and the sample rate. The transport itself is stopped: a host running on at its tempo.
-#[repr(C)]
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Timing {
     pub tempo: f64,
@@ -91,11 +117,8 @@ pub struct Slot {
     pub frames: u32,
     pub n_events: u32,
     pub status: i32,
-    pub _pad0: u32,
-    /// The block's [`Timing`] (in what was padding: the slot's size and its events' place as
-    /// before).
-    pub timing: Timing,
-    pub _pad: [u32; 4],
+    pub _pad: u32,
+    pub transport: BlockTransport,
     pub events: [Event; MAX_EVENTS],
     pub input: [[f32; MAX_BLOCK]; 2],
     pub output: [[f32; MAX_BLOCK]; 2],
@@ -119,6 +142,10 @@ pub struct Region {
 }
 
 pub const REGION_SIZE: usize = std::mem::size_of::<Region>();
+
+const _: () = assert!(std::mem::size_of::<BlockTransport>() == 40);
+const _: () = assert!(std::mem::offset_of!(Slot, transport) == 24);
+const _: () = assert!(std::mem::offset_of!(Slot, events) == 64);
 
 impl std::fmt::Debug for Slot {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -243,6 +270,23 @@ impl Transport {
         left: &[f32],
         right: &[f32],
     ) {
+        let transport = if timing.has_tempo() {
+            // CA's clock supplies quarter notes and tempo. Use a stopped 4/4 timeline
+            // for peers that also consume the bar, signature and frame fields.
+            let bar = (timing.beats / 4.0).floor();
+            BlockTransport {
+                frame: (timing.beats * 60.0 / timing.tempo * timing.rate).round() as i64,
+                beat: timing.beats,
+                bar_beat: bar * 4.0,
+                bpm: timing.tempo,
+                bar: bar as i32,
+                flags: TR_VALID,
+                sig_num: 4,
+                sig_den: 4,
+            }
+        } else {
+            BlockTransport::default()
+        };
         let frames = left.len().min(right.len()).min(MAX_BLOCK);
         let n_events = events.len().min(MAX_EVENTS);
         let s = self.slot_ptr(slot);
@@ -254,7 +298,7 @@ impl Transport {
             (&raw mut (*s).frames).write_volatile(frames as u32);
             (&raw mut (*s).n_events).write_volatile(n_events as u32);
             (&raw mut (*s).status).write_volatile(STATUS_OK);
-            (&raw mut (*s).timing).write_volatile(timing);
+            (&raw mut (*s).transport).write_volatile(transport);
             std::ptr::copy_nonoverlapping(
                 events.as_ptr(),
                 (&raw mut (*s).events) as *mut Event,
@@ -383,11 +427,54 @@ mod tests {
     use super::*;
     use std::time::Duration;
 
-    /// The timing took the padding: a slot's events where they were (CA-72's change 5).
+    /// The v5 transport occupies the padding before the events.
     #[test]
     fn the_timing_keeps_the_slots_layout() {
-        assert_eq!(std::mem::offset_of!(Slot, timing), 24);
+        assert_eq!(std::mem::offset_of!(Slot, transport), 24);
         assert_eq!(std::mem::offset_of!(Slot, events), 64);
+    }
+
+    #[test]
+    fn rejects_bad_shared_memory_magic() {
+        let host = Transport::create().unwrap();
+        // SAFETY: the host owns the fresh mapping and has published no requests.
+        unsafe { (*host.region()).header.magic = 0 };
+        let error = Transport::open(host.name()).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::InvalidData);
+    }
+
+    #[test]
+    fn tempo_and_events_match_ohrs_wire_offsets() {
+        let host = Transport::create().unwrap();
+        let helper = Transport::open(host.name()).unwrap();
+        let event = Event {
+            kind: EV_PARAM,
+            ..Event::default()
+        };
+        let timing = Timing {
+            tempo: 123.0,
+            beats: 12.5,
+            rate: 48_000.0,
+        };
+        host.write_block(1, 0, timing, &[event], &[0.5], &[0.25]);
+        host.submit(1);
+        assert_eq!(helper.wait_request(0, Some(Instant::now())).unwrap(), 1);
+        // SAFETY: the helper owns the submitted slot. Copy the initialized wire
+        // fields using Ohr's offsets, independent of the local field declarations.
+        unsafe {
+            let bytes = helper.slot(1).cast::<u8>();
+            assert_eq!(bytes.add(32).cast::<f64>().read(), 12.5);
+            assert_eq!(bytes.add(48).cast::<f64>().read(), 123.0);
+            assert_eq!(bytes.add(60).cast::<u16>().read(), 1);
+            assert_eq!(bytes.add(62).cast::<[u8; 2]>().read(), [4, 4]);
+            assert_eq!(bytes.add(64).cast::<Event>().read(), event);
+        }
+        helper.finish(1);
+
+        host.write_block(1, 0, Timing::default(), &[], &[0.0], &[0.0]);
+        // SAFETY: processing of slot 1 finished above and no new request is outstanding.
+        let transport = unsafe { (*host.slot(1)).transport };
+        assert_eq!(transport, BlockTransport::default());
     }
 
     #[test]
@@ -417,7 +504,9 @@ mod tests {
                 let s = helper.slot(1);
                 assert_eq!((*s).frames, 64);
                 assert_eq!((*s).steady_time, 1000);
-                assert_eq!((*s).timing, timing);
+                assert_eq!((*s).transport.bpm, timing.tempo);
+                assert_eq!((*s).transport.beat, timing.beats);
+                assert_eq!((*s).transport.flags, TR_VALID);
                 assert_eq!((*s).events[0], ev);
                 for i in 0..64 {
                     (*s).output[0][i] = (*s).input[0][i] * 2.0;

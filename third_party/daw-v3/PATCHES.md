@@ -94,3 +94,14 @@ The four crates as VENDORED.md says, with six changes, to be offered to DAW-v3 i
    listings, units and steps, texts, a title-change word's path (not triggered: the test
    effects never change their titles), the modulation's offsets and the window left at its
    base. DAW-v3's own tests pass.
+
+## 7. Ohr v5 Hello and shared transport (#211)
+
+Hello now advertises and requires version 5. The shared slot carries Ohr's 40-byte
+`BlockTransport` at byte 24, with events still at byte 64. The CA host writes a stopped 4/4
+record for valid tempo and beat, and the CA helper gets its sample rate from `Activate`.
+This ports Hello and the block format. CA-specific parameter operations and Ohr-specific
+docking, ARA and worker pools still require their respective bundled helper.
+
+CA-74's release copy registers `daw_ipc::rt::on_refusal` to ask RTKit for priority when
+Linux refuses FIFO. Port this patch without replacing its `rt.rs` or helper entry point.
