@@ -868,8 +868,7 @@ impl Threaded {
     }
 
     fn build(voice: Voice, start: fn(), follow: Option<Follow>) -> std::io::Result<Threaded> {
-        let (panel, mut keys, kbd, ctl, bias, audio) = voice.into_parts();
-        keys.reserve();
+        let (panel, keys, kbd, ctl, bias, audio) = voice.into_parts();
         let start: Start = Arc::new(start);
         Ok(Threaded {
             panel,
