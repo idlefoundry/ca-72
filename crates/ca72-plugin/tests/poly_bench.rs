@@ -23,13 +23,9 @@ use ca72_plugin::engine::{Controls, DEADLINE, Engine, Event};
 use common::env;
 use std::time::{Duration, Instant};
 
-#[test]
-#[ignore = "a measurement, run by hand"]
-fn poly_chords_in_real_time() {
-    let voices: usize = env("CA72_VOICES", 10);
-    let seconds: f64 = env("CA72_SECONDS", 60.0);
-    let block: usize = env("CA72_BLOCK", 256);
-    let rate = 48_000.0;
+const CHORD: [u8; 10] = [0, 7, 12, 16, 19, 24, 28, 31, 34, 36];
+
+fn chord_controls(voices: usize) -> Controls {
     let mut c = Controls {
         poly: true,
         voices,
@@ -46,6 +42,68 @@ fn poly_chords_in_real_time() {
     c.panel.glide_on = true;
     c.panel.glide = 0.15;
     c.panel.emphasis = 0.5;
+    c
+}
+
+#[test]
+fn modulated_chords_play_when_voices_are_reused() {
+    const BLOCK: usize = 256;
+    let mut c = chord_controls(CHORD.len());
+    let mut e = Engine::new();
+    e.set(&c);
+    e.prepare(48_000.0, 1);
+    let (mut left, mut right) = ([0.0; BLOCK], [0.0; BLOCK]);
+    for root in [45, 41] {
+        for interval in CHORD {
+            e.event(Event::Note {
+                key: root + interval,
+                on: true,
+            });
+        }
+        assert_eq!(e.sounding(), CHORD.len());
+        let mut peak = 0.0f32;
+        let mut separation = 0.0f32;
+        for block in 0..12 {
+            c.panel.cutoff = 0.5 + 0.01 * f64::from(block);
+            e.set(&c);
+            e.render(&[], &mut left, &mut right);
+            for (l, r) in left.into_iter().zip(right) {
+                assert!(l.is_finite() && r.is_finite());
+                if block == 11 {
+                    peak = peak.max(l.abs()).max(r.abs());
+                    separation = separation.max((l - r).abs());
+                }
+            }
+            e.end_block(BLOCK);
+        }
+        assert!(
+            peak > 0.01 && separation > 0.001,
+            "chord at {root}: peak {peak}, stereo difference {separation}"
+        );
+        for interval in CHORD {
+            e.event(Event::Note {
+                key: root + interval,
+                on: false,
+            });
+        }
+        e.render(&[], &mut left, &mut right);
+        e.end_block(BLOCK);
+        assert_eq!(
+            e.sounding(),
+            CHORD.len(),
+            "the released chord should still be sounding"
+        );
+    }
+}
+
+#[test]
+#[ignore = "a measurement, run by hand"]
+fn poly_chords_in_real_time() {
+    let voices: usize = env("CA72_VOICES", 10);
+    let seconds: f64 = env("CA72_SECONDS", 60.0);
+    let block: usize = env("CA72_BLOCK", 256);
+    let rate = 48_000.0;
+    let mut c = chord_controls(voices);
     let preset = std::env::var("CA72_PRESET").ok();
     if let Some(name) = &preset {
         c = common::controls_of(&common::preset(name));
@@ -68,7 +126,6 @@ fn poly_chords_in_real_time() {
     };
     ca72_rt::watch();
     let roots = [45u8, 41, 43, 48, 40, 45, 50, 43];
-    let shape = [0u8, 7, 12, 16, 19, 24, 28, 31, 34, 36];
     let beat = (0.5 * rate) as usize;
     let warm = (2.0 * rate) as usize / block;
     let blocks = (seconds * rate / block as f64) as usize;
@@ -111,7 +168,7 @@ fn poly_chords_in_real_time() {
             if n.is_multiple_of(beat) {
                 let b = n / beat;
                 let r = roots[b % roots.len()] + (b / roots.len() % 3) as u8;
-                for s2 in shape.iter().take(voices) {
+                for s2 in CHORD.iter().take(voices) {
                     events.push((
                         s,
                         Event::Note {
