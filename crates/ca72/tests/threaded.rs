@@ -4,10 +4,46 @@
 //! driven and unplugged again), the quality mode switched, in blocks of every length from
 //! a sample to more than a pass. A worker that stops leaves silence, counted, and never a caller waiting.
 
-use ca72::threaded::{CHUNK, Threaded};
+use ca72::threaded::{CHUNK, Follow, Threaded};
 use ca72::voice::{Jacks, Quality, Swept, Voice, Waveform};
 
 fn noop() {}
+#[test]
+fn threaded_constructors_preserve_feedback_from_a_running_voice() {
+    let mut warmed = Voice::prototype(48_000.0);
+    warmed.set_seed(7);
+    warmed.panel.ext_on = true;
+    warmed.panel.ext_volume = 0.7;
+    warmed.feedback = 0.6;
+    warmed.note(57, true);
+    for _ in 0..1024 {
+        warmed.tick_in(0.2);
+    }
+
+    let mut serial = warmed.clone();
+    let jacks = Jacks {
+        ext: 0.2,
+        ..Jacks::default()
+    };
+    let expected: [f64; 32] = std::array::from_fn(|_| serial.tick_jacks(&jacks));
+    let follow = Follow {
+        realtime: || false,
+        set: |_| {},
+    };
+    for mut threaded in [
+        Threaded::new(warmed.clone(), noop).expect("the workers start"),
+        Threaded::following(warmed, noop, follow).expect("the workers start"),
+    ] {
+        assert_eq!(threaded.feedback, 0.6);
+        threaded.process(
+            expected.len(),
+            |_| jacks,
+            |i, y| assert_eq!(y.to_bits(), expected[i].to_bits(), "sample {i}"),
+        );
+        assert_eq!(threaded.failed, 0);
+    }
+}
+
 
 #[test]
 fn threads_give_the_same_samples_as_one() {

@@ -1807,8 +1807,12 @@ impl Voice {
         self.fed_back = y;
     }
 
-    /// The voice's parts, for running them on threads of their own
-    /// ([`crate::threaded`]).
+    /// The previous output sample, used to continue feedback after transferring the voice.
+    pub(crate) fn last_output(&self) -> f64 {
+        self.fed_back
+    }
+
+    /// The voice's parts, for running them on threads of their own ([`crate::threaded`]).
     pub fn into_parts(self) -> (Panel, Keys, KeyboardPart, ControlPart, BiasPart, AudioPart) {
         (
             self.panel, self.keys, self.kbd, self.ctl, self.bias, self.audio,

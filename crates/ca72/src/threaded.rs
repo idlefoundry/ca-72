@@ -868,6 +868,8 @@ impl Threaded {
     }
 
     fn build(voice: Voice, start: fn(), follow: Option<Follow>) -> std::io::Result<Threaded> {
+        let feedback = voice.feedback;
+        let fed_back = voice.last_output();
         let (panel, mut keys, kbd, ctl, bias, audio) = voice.into_parts();
         keys.reserve();
         let start: Start = Arc::new(start);
@@ -885,8 +887,8 @@ impl Threaded {
             overload_peak: 0.0,
             failed: 0,
             follow,
-            feedback: 0.0,
-            fed_back: 0.0,
+            feedback,
+            fed_back,
         })
     }
 
