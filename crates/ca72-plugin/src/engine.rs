@@ -2915,6 +2915,21 @@ impl Engine {
         self.hush_waited = 0;
     }
 
+    /// Clear the existing audio at a host reset. Reuse All Sound Off's voice
+    /// recovery and preallocated spares, with the fade-out already complete.
+    pub(crate) fn reset_audio(&mut self) {
+        self.all_sound_off();
+        self.fade = 0.0;
+        self.line_up.clear();
+        if let Some(o) = &mut self.over {
+            o.up.reset();
+            o.down.iter_mut().for_each(Decimator::reset);
+        }
+        self.levels.fill(0.0);
+        self.lamp = 0.0;
+        self.settle();
+    }
+
     /// Once All Sound Off has faded the output out, the voices it marked put to rest, a clean
     /// voice in each one's place ([`Engine::restore`]), and the output let back in; a voice
     /// whose clean voice is not yet made is waited for, silent, up to [`HUSH_WAIT`]. At the
