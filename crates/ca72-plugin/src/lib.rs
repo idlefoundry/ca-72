@@ -597,7 +597,7 @@ impl Ca72 {
 
     /// The engine's controls: the parameters, each continuous knob where the voices have it.
     fn controls(&self) -> crate::engine::Controls {
-        self.params.controls_with(&|k| self.smooth.value(k))
+        self.params.controls_smoothed(&self.smooth)
     }
 
     /// What the engine asks done off the audio thread since the last block, asked of the

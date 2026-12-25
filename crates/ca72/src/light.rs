@@ -879,17 +879,22 @@ impl Osc {
             naive + 2.0 * (step(0.0) - step(d)) - (2.0 * d - 1.0)
         };
         // The Q2/Q1 source curve, its finite fold knees and its physical reset step.
-        let triangle = || {
+        let triangle_with = |s0: f32| {
             use triangle_source::*;
             let mut v = triangle_naive(p)
-                + RESET_STEP / SCALE * step(0.0)
+                + RESET_STEP / SCALE * s0
                 + RESET_SLOPE / SCALE * corner(0.0, 1.0);
             for (at, width, gain) in KNEES {
                 v += gain / SCALE * dt * around_fillet(t, p, at, inv, width);
             }
             v
         };
-        let shark = || laws::SHARK_TRIANGLE_WEIGHT * triangle() + laws::SHARK_SAWTOOTH * fall();
+        let triangle = || triangle_with(step(0.0));
+        let shark = || {
+            let s0 = step(0.0);
+            let f = 1.0 - 2.0 * p + 2.0 * s0;
+            laws::SHARK_TRIANGLE_WEIGHT * triangle_with(s0) + laws::SHARK_SAWTOOTH * f
+        };
         let sawtooth = || laws::SAWTOOTH * fall();
         let reverse = || -laws::REVERSE_SAWTOOTH * fall();
         let rectangle = || self.level * rect(self.duty);
@@ -1198,39 +1203,46 @@ impl Ladder {
         // Its residual is monotone (slope >= 1). Newton normally takes a few steps;
         // the pair's limits bracket the root if a step crosses its knee.
         let q = k * g4;
-        let q_ti = q * top * inv;
-        let v = x - k * rest + bias;
-        let (mut lo, mut hi) = (-top - rest_bias, top - rest_bias);
-        let mut converged = false;
-        for _ in 0..24 {
-            let a = (v - q * y) * inv;
-            let t = tanh(a);
-            let r = y - (top * t - rest_bias);
-            if r.abs() < 1e-6 {
-                converged = true;
-                break;
-            }
-            if r < 0.0 {
-                lo = y;
-            } else {
-                hi = y;
-            }
-            let slope = if a.abs() >= 3.0 {
-                0.0
-            } else {
+        if q != 0.0 || !y.is_finite() {
+            let q_ti = q * top * inv;
+            let v = x - k * rest + bias;
+            let (mut lo, mut hi) = (-top - rest_bias, top - rest_bias);
+            let mut converged = false;
+            for _ in 0..24 {
+                let a = (v - q * y) * inv;
+                let saturated = a.abs() >= 3.0;
                 let a2 = a * a;
-                let d = (a2 - 9.0) / (a2 + 3.0);
-                d * d / 9.0
-            };
-            let next = y - r / (1.0 + q_ti * slope);
-            y = if next >= lo && next <= hi {
-                next
-            } else {
-                (lo + hi) * 0.5
-            };
-        }
-        if !converged {
-            crate::unconverged::note(crate::unconverged::Solver::FilterLoop);
+                let t = if saturated {
+                    a.signum()
+                } else {
+                    a * (27.0 + a2) / (27.0 + 9.0 * a2)
+                };
+                let r = y - (top * t - rest_bias);
+                if r.abs() < 1e-6 {
+                    converged = true;
+                    break;
+                }
+                if r < 0.0 {
+                    lo = y;
+                } else {
+                    hi = y;
+                }
+                let next = if saturated {
+                    y - r
+                } else {
+                    let d = (a2 - 9.0) / (a2 + 3.0);
+                    let slope = d * d / 9.0;
+                    y - r / (1.0 + q_ti * slope)
+                };
+                y = if next >= lo && next <= hi {
+                    next
+                } else {
+                    (lo + hi) * 0.5
+                };
+            }
+            if !converged {
+                crate::unconverged::note(crate::unconverged::Solver::FilterLoop);
+            }
         }
         let mut taps = [y; 5];
         for (st, tap) in s.iter_mut().zip(&mut taps[1..]) {
@@ -2673,12 +2685,17 @@ impl Light {
             self.set.cutoff
         };
         self.node_log2 = node_log2(&self.cutoff_at, knob + self.set.contour * self.filter_volts);
-        let (g, k) = self.coefficients(0.0);
-        self.g_step = (g - self.g) / CONTROL_EVERY as f32;
-        self.k = k;
         let log2 = self.node_log2
             + self.set.tracking * (self.pitch + self.beyond - laws::TRACKING_FROM) / 12.0
             + self.cutoff_offset;
+        let (g, k) = ladder_coefficients(
+            log2,
+            &self.set.emphasis,
+            self.set.corner,
+            self.rate * FILTER_OVERSAMPLE as f64,
+        );
+        self.g_step = (g - self.g) / CONTROL_EVERY as f32;
+        self.k = k;
         // The passband at this cutoff.
         self.pass = passband(log2);
         // Past the threshold, the pair's limit for the ring's level at this cutoff.
@@ -2801,6 +2818,130 @@ impl Light {
             y = previous * left + y * (1.0 - left);
         }
         self.filter_down.push(f64::from(y))
+    }
+
+    /// Invariant ladder parameters hoisted across all 8 oversampled steps, keeping stage states
+    /// and output coupling in registers before decimation (for 4-pole LO and HI without fade).
+    #[inline(always)]
+    fn run_ladder_8<const HI: bool>(
+        &mut self,
+        inputs: &[f64; FILTER_OVERSAMPLE],
+        g: f32,
+        k: f32,
+    ) -> f64 {
+        let g_c = g.clamp(0.0, 0.999);
+        let h = 1.0 - g_c;
+        let g2 = g_c * g_c;
+        let g4 = g2 * g2;
+        let q = k * g4;
+        let denom = 1.0 + q;
+        let (top, inv, rest_bias) = self.limit;
+        let top_is_one = top == 1.0;
+        let lo_init = -top - rest_bias;
+        let hi_init = top - rest_bias;
+        let q_ti = q * top * inv;
+        let drive_scale = laws::DRIVE * self.drive;
+        let pass = self.pass;
+        let (a_c, mut x0_c, mut y0_c) = self.coupling;
+        let (a_m, mut x0_m, mut y0_m) = self.mode;
+        let direct = self.direct;
+        let mut s = self.ladder.s;
+        if !HI {
+            self.mode.1 = 0.0;
+            self.mode.2 = 0.0;
+        }
+        let mut ys = [0.0f64; FILTER_OVERSAMPLE];
+        let (mut last_y, mut last_o0, mut last_o1, mut last_o2, mut last_o3) =
+            (0.0f32, 0.0f32, 0.0f32, 0.0f32, 0.0f32);
+        for (idx, &input) in inputs.iter().enumerate() {
+            let bus = input as f32;
+            let x = drive_scale * bus;
+            let rest = h * (g_c * (g_c * (g_c * s[0] + s[1]) + s[2]) + s[3]);
+            let y4 = (g4 * x + rest) / denom;
+            let u = x - k * y4 + laws::BIAS;
+            let mut y = if top_is_one {
+                tanh(u)
+            } else {
+                top * tanh(u * inv)
+            } - rest_bias;
+            if q != 0.0 || !y.is_finite() {
+                let v = x - k * rest + laws::BIAS;
+                let (mut lo, mut hi) = (lo_init, hi_init);
+                let mut converged = false;
+                for _ in 0..24 {
+                    let a = (v - q * y) * inv;
+                    let saturated = a.abs() >= 3.0;
+                    let a2 = a * a;
+                    let t = if saturated {
+                        a.signum()
+                    } else {
+                        a * (27.0 + a2) / (27.0 + 9.0 * a2)
+                    };
+                    let r = y - (top * t - rest_bias);
+                    if r.abs() < 1e-6 {
+                        converged = true;
+                        break;
+                    }
+                    if r < 0.0 {
+                        lo = y;
+                    } else {
+                        hi = y;
+                    }
+                    let next = if saturated {
+                        y - r
+                    } else {
+                        let d = (a2 - 9.0) / (a2 + 3.0);
+                        let slope = d * d / 9.0;
+                        y - r / (1.0 + q_ti * slope)
+                    };
+                    y = if next >= lo && next <= hi {
+                        next
+                    } else {
+                        (lo + hi) * 0.5
+                    };
+                }
+                if !converged {
+                    crate::unconverged::note(crate::unconverged::Solver::FilterLoop);
+                }
+            }
+            let v0 = (y - s[0]) * g_c;
+            let o0 = v0 + s[0];
+            s[0] = o0 + v0;
+            let v1 = (o0 - s[1]) * g_c;
+            let o1 = v1 + s[1];
+            s[1] = o1 + v1;
+            let v2 = (o1 - s[2]) * g_c;
+            let o2 = v2 + s[2];
+            s[2] = o2 + v2;
+            let v3 = (o2 - s[3]) * g_c;
+            let o3 = v3 + s[3];
+            s[3] = o3 + v3;
+            last_y = y;
+            last_o0 = o0;
+            last_o1 = o1;
+            last_o2 = o2;
+            last_o3 = o3;
+            let yc = o3 * pass;
+            let lo_c = a_c * (y0_c + yc - x0_c);
+            x0_c = yc;
+            y0_c = lo_c;
+            ys[idx] = if HI {
+                let d = direct * bus;
+                let dir = a_m * (y0_m + d - x0_m);
+                x0_m = d;
+                y0_m = dir;
+                f64::from(dir - lo_c)
+            } else {
+                f64::from(lo_c)
+            };
+        }
+        self.ladder.s = s;
+        self.ladder.taps = [last_y, last_o0, last_o1, last_o2, last_o3];
+        self.coupling = (a_c, x0_c, y0_c);
+        if HI {
+            self.mode = (a_m, x0_m, y0_m);
+        }
+        self.filter_down.push_8(&ys)
     }
 
     /// One output sample (1.0 = 5 V), `ext` at EXTERNAL INPUT.
@@ -3079,93 +3220,9 @@ impl Light {
                 filtered = self.ladder_step(*input as f32, g, k).unwrap_or(filtered);
             }
         } else if self.fade.is_none() && self.shape == (FilterMode::Lo, crate::vcf::POLES) {
-            // Invariant ladder parameters hoisted across all 8 oversampled steps, keeping
-            // stage states and output coupling in registers before decimation.
-            let g_c = g.clamp(0.0, 0.999);
-            let h = 1.0 - g_c;
-            let g2 = g_c * g_c;
-            let g4 = g2 * g2;
-            let q = k * g4;
-            let denom = 1.0 + q;
-            let (top, inv, rest_bias) = self.limit;
-            let top_is_one = top == 1.0;
-            let lo_init = -top - rest_bias;
-            let hi_init = top - rest_bias;
-            let q_ti = q * top * inv;
-            let drive_scale = laws::DRIVE * self.drive;
-            let pass = self.pass;
-            let (a_c, mut x0_c, mut y0_c) = self.coupling;
-            let mut s = self.ladder.s;
-            self.mode.1 = 0.0;
-            self.mode.2 = 0.0;
-            let mut ys = [0.0f64; FILTER_OVERSAMPLE];
-            let mut last_taps = [0.0f32; 5];
-            for (idx, &input) in inputs.iter().enumerate() {
-                let x = drive_scale * (input as f32);
-                let rest = h * (g_c * (g_c * (g_c * s[0] + s[1]) + s[2]) + s[3]);
-                let y4 = (g4 * x + rest) / denom;
-                let u = x - k * y4 + laws::BIAS;
-                let mut y = if top_is_one {
-                    tanh(u)
-                } else {
-                    top * tanh(u * inv)
-                } - rest_bias;
-                let v = x - k * rest + laws::BIAS;
-                let (mut lo, mut hi) = (lo_init, hi_init);
-                let mut converged = false;
-                for _ in 0..24 {
-                    let a = (v - q * y) * inv;
-                    let t = tanh(a);
-                    let r = y - (top * t - rest_bias);
-                    if r.abs() < 1e-6 {
-                        converged = true;
-                        break;
-                    }
-                    if r < 0.0 {
-                        lo = y;
-                    } else {
-                        hi = y;
-                    }
-                    let slope = if a.abs() >= 3.0 {
-                        0.0
-                    } else {
-                        let a2 = a * a;
-                        let d = (a2 - 9.0) / (a2 + 3.0);
-                        d * d / 9.0
-                    };
-                    let next = y - r / (1.0 + q_ti * slope);
-                    y = if next >= lo && next <= hi {
-                        next
-                    } else {
-                        (lo + hi) * 0.5
-                    };
-                }
-                if !converged {
-                    crate::unconverged::note(crate::unconverged::Solver::FilterLoop);
-                }
-                let v0 = (y - s[0]) * g_c;
-                let o0 = v0 + s[0];
-                s[0] = o0 + v0;
-                let v1 = (o0 - s[1]) * g_c;
-                let o1 = v1 + s[1];
-                s[1] = o1 + v1;
-                let v2 = (o1 - s[2]) * g_c;
-                let o2 = v2 + s[2];
-                s[2] = o2 + v2;
-                let v3 = (o2 - s[3]) * g_c;
-                let o3 = v3 + s[3];
-                s[3] = o3 + v3;
-                last_taps = [y, o0, o1, o2, o3];
-                let yc = o3 * pass;
-                let lo_c = a_c * (y0_c + yc - x0_c);
-                x0_c = yc;
-                y0_c = lo_c;
-                ys[idx] = f64::from(lo_c);
-            }
-            self.ladder.s = s;
-            self.ladder.taps = last_taps;
-            self.coupling = (a_c, x0_c, y0_c);
-            filtered = self.filter_down.push_8(&ys);
+            filtered = self.run_ladder_8::<false>(&inputs, g, k);
+        } else if self.fade.is_none() && self.shape == (FilterMode::Hi, crate::vcf::POLES) {
+            filtered = self.run_ladder_8::<true>(&inputs, g, k);
         } else {
             // (Their ramp is nothing: g and k stand, as the plain ladder's sums can use.)
             for input in &inputs {

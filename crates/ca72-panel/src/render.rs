@@ -387,6 +387,7 @@ impl StripFrames {
 /// The panel's renderer at a scale.
 pub struct Renderer {
     live_cycles: bool,
+    cycles_scratch: Option<Pixmap>,
     movement: Option<crate::orrery::Movement>,
     studio: Option<studio::Movement>,
     strip_frames: Vec<StripFrames>,
@@ -601,6 +602,7 @@ impl Renderer {
         let empty = || Pixmap::new(w, h).expect("a frame of at least a pixel");
         Self {
             live_cycles: false,
+            cycles_scratch: None,
             movement: None,
             studio: None,
             strip_frames: Vec::new(),
@@ -892,14 +894,7 @@ impl Renderer {
         self.left_face = None;
         if self.live_cycles {
             let foot = self.strip_row();
-            realistic::cabinet(&mut self.background, foot, self.scale);
             let [x0, y0, x1, y1] = self.left_rect;
-            self.left_face = Some(crate::skin::resample(
-                realistic::satin(),
-                (x1 - x0) as u32,
-                (y1 - y0) as u32,
-            ));
-            self.keep_dial_surfaces();
             let (w, h) = (self.background.width(), self.background.height());
             let view = [
                 0.,
@@ -907,10 +902,46 @@ impl Renderer {
                 f64::from(w) / self.scale,
                 f64::from(h) / self.scale,
             ];
-            let ink = realistic::silkscreen(&art::printed(&self.layout, &self.arrangement));
-            let doc = art::document(view, w, h, &ink);
-            let ink = usvg::Tree::from_str(&doc, &self.options).ok();
-            self.face_mean = Some(print_on_metal(&mut self.background, ink));
+            let layout = &self.layout;
+            let arrangement = &self.arrangement;
+            let options = &self.options;
+            let scale = self.scale;
+            let bg = &mut self.background;
+            let (left_face, print_px) = std::thread::scope(|scope| {
+                let satin = scope.spawn(move || {
+                    crate::skin::resample(realistic::satin(), (x1 - x0) as u32, (y1 - y0) as u32)
+                });
+                let silk = scope.spawn(move || {
+                    let ink = realistic::silkscreen(&art::printed(layout, arrangement));
+                    let doc = art::document(view, w, h, &ink);
+                    let tree = usvg::Tree::from_str(&doc, options).ok();
+                    let mut p = Pixmap::new(w, h)?;
+                    if let Some(tree) = tree {
+                        resvg::render(&tree, Transform::identity(), &mut p.as_mut());
+                    }
+                    Some(p)
+                });
+                realistic::cabinet(bg, foot, scale);
+                (satin.join().ok(), silk.join().ok().flatten())
+            });
+            self.left_face = left_face;
+            self.keep_dial_surfaces();
+            let mean = face_mean(&self.background);
+            if let Some(mut print) = print_px {
+                worn_into_by(&mut print, &self.background, mean);
+                self.background.draw_pixmap(
+                    0,
+                    0,
+                    print.as_ref(),
+                    &PixmapPaint {
+                        opacity: 0.94,
+                        ..PixmapPaint::default()
+                    },
+                    Transform::identity(),
+                    None,
+                );
+            }
+            self.face_mean = Some(mean);
             self.frame = self.background.clone();
             return;
         }
@@ -1390,6 +1421,39 @@ impl Renderer {
         {
             return art::selector_turned(c, art::shape_angle(scene.shape[n].at), worn);
         }
+        if self.live_cycles
+            && let Kind::Knob { big, .. } = c.kind
+        {
+            let (size, skirt, part) = if big {
+                (art::BIG, crate::skin::BIG_SKIRT, Part::KnobBig)
+            } else {
+                (art::STD, crate::skin::KNOB_SKIRT, Part::Knob)
+            };
+            let d = 2.0 * size.skirt / skirt;
+            let mut layer = Layer {
+                origin: c.centre(),
+                bounds: art::bounds(&c.kind),
+                sprites: vec![art::Sprite {
+                    part,
+                    at: (0.0, 0.0),
+                    size: (d, d),
+                    deg: art::knob_angle(v.clamp(0.0, 1.0)),
+                    flip: (false, false),
+                    alpha: 1.0,
+                    zoom: 1.0,
+                }],
+                round: true,
+                ..Layer::default()
+            };
+            if (silent && c.param == "feedback")
+                || (scene.detune_off && c.param == "double")
+                || (scene.voices_off && c.param == "voices")
+                || (scene.osc3_control_off && c.param == "osc3_control")
+            {
+                layer.over.push('1');
+            }
+            return layer;
+        }
         let mut layer = control(c, v, midi);
         // A pack's rocker drawn in its two states: its picture on or off, neither
         // mirrored, no paddle lit or shadowed by the plug-in.
@@ -1636,8 +1700,13 @@ impl Renderer {
             ) {
                 return None;
             }
-            if let Some(patch) = realistic::hardware(layer, self.scale) {
-                return Some(patch);
+            if realistic::is_hardware_layer(layer) {
+                return realistic::hardware_into(
+                    layer,
+                    self.scale,
+                    &mut self.cycles_scratch,
+                    reuse,
+                );
             }
         }
         let (ox, oy) = layer.origin;
@@ -2257,13 +2326,67 @@ impl Renderer {
                 Self::push_slot_rect(&mut self.rects_scratch, &self.slots[i].pixels);
             }
             self.slots.resize_with(layers.len(), Slot::default);
+            // On the initial live-Cycles frame, render independent hardware controls in parallel.
+            let mut pre_rendered: Vec<Option<Option<(i32, i32, Pixmap)>>> = if first
+                && self.live_cycles
+                && self.strip_frames.is_empty()
+            {
+                let scale = self.scale;
+                let hw_indices: Vec<usize> = layers
+                    .iter()
+                    .enumerate()
+                    .filter_map(|(i, l)| {
+                        (self.slots[i].layer.as_ref() != Some(l) && realistic::is_hardware_layer(l))
+                            .then_some(i)
+                    })
+                    .collect();
+                let threads = std::thread::available_parallelism()
+                    .map_or(1, std::num::NonZeroUsize::get)
+                    .clamp(1, BANDS)
+                    .min(hw_indices.len().max(1));
+                let next = std::sync::atomic::AtomicUsize::new(0);
+                let results: Vec<std::sync::Mutex<Option<(i32, i32, Pixmap)>>> = hw_indices
+                    .iter()
+                    .map(|_| std::sync::Mutex::new(None))
+                    .collect();
+                std::thread::scope(|scope| {
+                    for _ in 0..threads {
+                        scope.spawn(|| {
+                            let mut scratch = None;
+                            loop {
+                                let idx = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                                let Some(&layer_idx) = hw_indices.get(idx) else {
+                                    break;
+                                };
+                                let patch = realistic::hardware_into(
+                                    &layers[layer_idx],
+                                    scale,
+                                    &mut scratch,
+                                    None,
+                                );
+                                *results[idx].lock().expect("hardware patch") = patch;
+                            }
+                        });
+                    }
+                });
+                let mut mapped: Vec<Option<Option<(i32, i32, Pixmap)>>> =
+                    (0..layers.len()).map(|_| None).collect();
+                for (idx, layer_idx) in hw_indices.into_iter().enumerate() {
+                    mapped[layer_idx] = Some(results[idx].lock().expect("hardware patch").take());
+                }
+                mapped
+            } else {
+                Vec::new()
+            };
             for (i, layer) in layers.into_iter().enumerate() {
                 if self.slots[i].layer.as_ref() == Some(&layer) {
                     continue;
                 }
                 Self::push_slot_rect(&mut self.rects_scratch, &self.slots[i].pixels);
-                let rendered = if let Some(cached) = self.strip_frames.iter().find(|c| c.index == i)
+                let rendered = if let Some(Some(patch)) = pre_rendered.get_mut(i).map(Option::take)
                 {
+                    patch
+                } else if let Some(cached) = self.strip_frames.iter().find(|c| c.index == i) {
                     Some(cached.sample(scene))
                 } else {
                     let reuse = self.slots[i].alt_pixels.take().map(|(_, _, p)| p);
@@ -2727,21 +2850,36 @@ pub(crate) fn face_mean(face: &Pixmap) -> f64 {
 /// The same, the face's mean given: a part of a frame's print worn as the whole frame's is
 /// (`Renderer::timed_part`).
 pub(crate) fn worn_into_by(ink: &mut Pixmap, face: &Pixmap, mean: f64) {
-    for (p, f) in ink.pixels_mut().iter_mut().zip(face.pixels()) {
-        if p.alpha() == 0 {
+    let ink_px = ink.data_mut().as_chunks_mut::<4>().0;
+    let face_px = face.data().as_chunks::<4>().0;
+    let (ink_chunks, ink_rem) = ink_px.as_chunks_mut::<4>();
+    let (face_chunks, face_rem) = face_px.as_chunks::<4>();
+    let wear = |p: &mut [u8; 4], f: [u8; 4]| {
+        let a = p[3];
+        if a == 0 {
+            return;
+        }
+        let ratio = level(f[0], f[1], f[2]) / mean;
+        let k = (0.9 + 0.22 * (ratio - 1.0)).clamp(0.74, 1.0);
+        let r = (f64::from(p[0]) * k).round() as u8;
+        let g = (f64::from(p[1]) * k).round() as u8;
+        let b = (f64::from(p[2]) * k).round() as u8;
+        if r <= a && g <= a && b <= a {
+            p[0] = r;
+            p[1] = g;
+            p[2] = b;
+        }
+    };
+    for (ic, fc) in ink_chunks.iter_mut().zip(face_chunks) {
+        if (ic[0][3] | ic[1][3] | ic[2][3] | ic[3][3]) == 0 {
             continue;
         }
-        let ratio = level(f.red(), f.green(), f.blue()) / mean;
-        let k = (0.9 + 0.22 * (ratio - 1.0)).clamp(0.74, 1.0);
-        let at = |v: u8| (f64::from(v) * k).round() as u8;
-        if let Some(c) = resvg::tiny_skia::PremultipliedColorU8::from_rgba(
-            at(p.red()),
-            at(p.green()),
-            at(p.blue()),
-            p.alpha(),
-        ) {
-            *p = c;
+        for (p, &f) in ic.iter_mut().zip(fc) {
+            wear(p, f);
         }
+    }
+    for (p, &f) in ink_rem.iter_mut().zip(face_rem) {
+        wear(p, f);
     }
 }
 

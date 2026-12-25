@@ -1426,6 +1426,20 @@ impl Playing {
         let (mut peak, mut twin_peak) = (0.0f64, 0.0f64);
         let note = i32::from(self.note);
         let (glide, osc3) = (Expressed::share(rate), self.voice.panel.osc3_control);
+        let any_timed = m.timed[0].is_some() || m.timed[1].is_some() || m.timed[2].is_some();
+        let sweeping = self.sweep.on;
+        if !any_timed {
+            self.light.set_timed([None; 3]);
+            if p.twin_on {
+                self.twin.light.set_timed([None; 3]);
+            }
+        }
+        if !sweeping {
+            self.light.set_cutoff_swept(0.0);
+            if p.twin_on {
+                self.twin.light.set_cutoff_swept(0.0);
+            }
+        }
         for (k, &x) in ext.iter().enumerate() {
             let gate = if self.drop {
                 self.drop = false;
@@ -1446,19 +1460,59 @@ impl Playing {
             let light = &mut self.light;
             self.key.step(gate, note, |k, on| light.note(k, on));
             let e = self.expressed.step(glide, &m.reach);
-            let sw = self.sweep.step();
-            let mut j = jacks(&mut self.character, x, rate, m, k);
-            if let Some(sw) = &sw {
-                sw.add(&mut j);
+            let sw = if sweeping { self.sweep.step() } else { None };
+            let (mut detune, mut cutoff) = if m.at > 0.0 {
+                let (cents, c) = self.character.offsets(m.at, rate);
+                (
+                    cents.map(|c| c * m.oscillators / m.at),
+                    c * m.entropy / m.at,
+                )
+            } else {
+                ([0.0; 3], 0.0)
+            };
+            if let Some(sw) = &sw
+                && sw.light
+            {
+                let at = sw.at;
+                for (d, c) in detune.iter_mut().zip(sw.cents) {
+                    *d += c * at;
+                }
             }
             if p.doubled {
-                j.detune = j.detune.map(|d| d - p.half);
+                detune = detune.map(|d| d - p.half);
             }
-            express(&mut j, e, osc3);
-            self.light.set_offsets(j.detune, j.cutoff);
-            self.light
-                .set_cutoff_swept(sw.as_ref().map_or(0.0, Sweep::light_current));
-            self.light.set_timed(j.timed);
+            if let Some((cents, octaves)) = e {
+                if cents != 0.0 {
+                    detune[0] += cents;
+                    detune[1] += cents;
+                    if osc3 {
+                        detune[2] += cents;
+                    }
+                }
+                if octaves != 0.0 {
+                    cutoff += octaves;
+                }
+            }
+            self.light.set_offsets(detune, cutoff);
+            if sweeping {
+                self.light
+                    .set_cutoff_swept(sw.as_ref().map_or(0.0, Sweep::light_current));
+            }
+            if any_timed {
+                let timed = m.timed.map(|t| {
+                    t.map(|t| {
+                        let at = t.phase + k as f64 * t.per;
+                        Timed {
+                            phase: at - at.floor(),
+                            per: t.per,
+                        }
+                    })
+                });
+                self.light.set_timed(timed);
+                if p.twin_on {
+                    self.twin.light.set_timed(timed);
+                }
+            }
             let mut y = self.light.tick(x);
             if !y.is_finite() {
                 self.broken = true;
@@ -1471,18 +1525,43 @@ impl Playing {
                 let light = &mut t.light;
                 t.key
                     .step(gate && p.doubled, note, |k, on| light.note(k, on));
-                let mut j = jacks(&mut t.character, x, rate, m, k);
-                if let Some(sw) = &sw {
-                    sw.add(&mut j);
+                let (mut detune, mut cutoff) = if m.at > 0.0 {
+                    let (cents, c) = t.character.offsets(m.at, rate);
+                    (
+                        cents.map(|c| c * m.oscillators / m.at),
+                        c * m.entropy / m.at,
+                    )
+                } else {
+                    ([0.0; 3], 0.0)
+                };
+                if let Some(sw) = &sw
+                    && sw.light
+                {
+                    let at = sw.at;
+                    for (d, c) in detune.iter_mut().zip(sw.cents) {
+                        *d += c * at;
+                    }
                 }
                 if p.doubled {
-                    j.detune = j.detune.map(|d| d + p.half);
+                    detune = detune.map(|d| d + p.half);
                 }
-                express(&mut j, e, osc3);
-                t.light.set_offsets(j.detune, j.cutoff);
-                t.light
-                    .set_cutoff_swept(sw.as_ref().map_or(0.0, Sweep::light_current));
-                t.light.set_timed(j.timed);
+                if let Some((cents, octaves)) = e {
+                    if cents != 0.0 {
+                        detune[0] += cents;
+                        detune[1] += cents;
+                        if osc3 {
+                            detune[2] += cents;
+                        }
+                    }
+                    if octaves != 0.0 {
+                        cutoff += octaves;
+                    }
+                }
+                t.light.set_offsets(detune, cutoff);
+                if sweeping {
+                    t.light
+                        .set_cutoff_swept(sw.as_ref().map_or(0.0, Sweep::light_current));
+                }
                 let mut z = t.light.tick(x);
                 if !z.is_finite() {
                     self.broken = true;
@@ -3369,6 +3448,43 @@ impl Engine {
     ) {
         let mut list = [0usize; MAX];
         let mut count = 0;
+        // (Two voices' filters solved together only at HI without DOUBLE: decisions.md
+        // R-HI-PAIRS, R-POLY-CRACKLE.)
+        let pairs = !self.controls.ultra && !self.controls.potato && mix.double <= 0.0;
+        // Fast single-threaded non-paired path (single-threaded LO, or no pool + not HI pairs):
+        // bring_up + hand + play + sum in ONE lock acquisition per active voice instead of 4.
+        let single_direct = !pairs
+            && self.crews().is_empty()
+            && (self.pool.is_none()
+                || !share
+                || n < SHARED_RUN
+                || (self.controls.potato && !self.lo_shares()));
+        if single_direct {
+            for k in 0..self.slots.len() {
+                if !self.slots[k].active || count == MAX {
+                    continue;
+                }
+                let play = self.slots[k].play.clone();
+                let Ok(mut p) = play.try_lock() else {
+                    self.slots[k].peak = self.slots[k].peak.max(SILENT);
+                    self.silent_runs += 1;
+                    continue;
+                };
+                self.bring_up(k, &mut p);
+                self.slots[k].hand(&mut p);
+                p.split_now = false;
+                p.play(n, ext, rate, mix);
+                let s = &mut self.slots[k];
+                s.ran(true);
+                for i in 0..n {
+                    l[i] += p.out[0][i];
+                    r[i] += p.out[1][i];
+                }
+                s.peak = s.peak.max(p.peak);
+                count += 1;
+            }
+            return;
+        }
         for k in 0..self.slots.len() {
             if !self.slots[k].active || count == MAX {
                 continue;
@@ -3381,6 +3497,7 @@ impl Engine {
             };
             self.bring_up(k, &mut p);
             self.slots[k].hand(&mut p);
+            p.split_now = false;
             drop(p);
             list[count] = k;
             count += 1;
@@ -3389,9 +3506,11 @@ impl Engine {
         // (splitting only some gains nothing: decisions.md R-THREADS); else every one whole.
         let crews = self.crews();
         let split = share && count > 0 && crews.len() >= count;
-        for (j, &k) in list[..count].iter().enumerate() {
-            if let Ok(mut p) = self.slots[k].play.try_lock() {
-                p.split_now = split && lend(&mut p, &crews[j]);
+        if split {
+            for (j, &k) in list[..count].iter().enumerate() {
+                if let Ok(mut p) = self.slots[k].play.try_lock() {
+                    p.split_now = lend(&mut p, &crews[j]);
+                }
             }
         }
         let deadline = self.deadline;
@@ -3407,58 +3526,100 @@ impl Engine {
         } else {
             1
         };
-        // (Two voices' filters solved together only at HI without DOUBLE: decisions.md
-        // R-HI-PAIRS, R-POLY-CRACKLE.)
-        let pairs = !self.controls.ultra && !self.controls.potato && mix.double <= 0.0;
-        let played = match &mut self.pool {
-            Some(pool) if share && threads > 1 && count > 1 && n >= SHARED_RUN => {
-                pool.play(&list[..count], n, ext, rate, mix, pairs, threads, deadline)
+        if let Some(pool) = &mut self.pool
+            && share
+            && threads > 1
+            && count > 1
+            && n >= SHARED_RUN
+        {
+            let played = pool.play(&list[..count], n, ext, rate, mix, pairs, threads, deadline);
+            for (&ok, &k) in played.iter().zip(&list[..count]) {
+                self.silent_runs += u64::from(!ok);
+                let s = &mut self.slots[k];
+                s.ran(ok);
+                // (A voice not heard this run is not known to have fallen silent: it is not freed
+                // for it at the block's end. decisions.md R18.)
+                let p = if ok { s.play.try_lock().ok() } else { None };
+                let Some(p) = p else {
+                    s.peak = s.peak.max(SILENT);
+                    continue;
+                };
+                for i in 0..n {
+                    l[i] += p.out[0][i];
+                    r[i] += p.out[1][i];
+                }
+                s.peak = s.peak.max(p.peak);
             }
-            _ => {
-                // (Two at a time, their filters solved together at HI: decisions.md
-                // R-HI-PAIRS. Each writes its own samples; they are summed in order below.)
-                let mut played = [false; MAX];
-                let mut i = 0;
-                while i < count {
-                    let a = self.slots[list[i]].play.try_lock();
-                    let b = (i + 1 < count).then(|| self.slots[list[i + 1]].play.try_lock());
+        } else {
+            // (Two at a time, their filters solved together at HI: decisions.md
+            // R-HI-PAIRS. Summed in slot order while the locks are already held.)
+            let mut i = 0;
+            while i < count {
+                let ka = list[i];
+                let kb = (i + 1 < count).then(|| list[i + 1]);
+                let (peak_a, peak_b) = {
+                    let a = self.slots[ka].play.try_lock();
+                    let b = kb.map(|k| self.slots[k].play.try_lock());
                     match (a, b) {
                         (Ok(mut a), Some(Ok(mut b))) => {
                             Playing::play_pair(&mut a, &mut b, n, ext, rate, mix);
-                            (played[i], played[i + 1]) = (true, true);
+                            for j in 0..n {
+                                l[j] += a.out[0][j];
+                                r[j] += a.out[1][j];
+                            }
+                            for j in 0..n {
+                                l[j] += b.out[0][j];
+                                r[j] += b.out[1][j];
+                            }
+                            (Some(a.peak), Some(b.peak))
                         }
                         (a, b) => {
-                            if let Ok(mut a) = a {
+                            let pa = a.ok().map(|mut a| {
                                 a.play(n, ext, rate, mix);
-                                played[i] = true;
-                            }
-                            if let Some(Ok(mut b)) = b {
-                                b.play(n, ext, rate, mix);
-                                played[i + 1] = true;
-                            }
+                                for j in 0..n {
+                                    l[j] += a.out[0][j];
+                                    r[j] += a.out[1][j];
+                                }
+                                a.peak
+                            });
+                            let pb = b.and_then(|b| {
+                                b.ok().map(|mut b| {
+                                    b.play(n, ext, rate, mix);
+                                    for j in 0..n {
+                                        l[j] += b.out[0][j];
+                                        r[j] += b.out[1][j];
+                                    }
+                                    b.peak
+                                })
+                            });
+                            (pa, pb)
                         }
                     }
-                    i += 2;
+                };
+                if let Some(peak) = peak_a {
+                    let sa = &mut self.slots[ka];
+                    sa.ran(true);
+                    sa.peak = sa.peak.max(peak);
+                } else {
+                    self.silent_runs += 1;
+                    let sa = &mut self.slots[ka];
+                    sa.ran(false);
+                    sa.peak = sa.peak.max(SILENT);
                 }
-                played
+                if let Some(kb) = kb {
+                    if let Some(peak) = peak_b {
+                        let sb = &mut self.slots[kb];
+                        sb.ran(true);
+                        sb.peak = sb.peak.max(peak);
+                    } else {
+                        self.silent_runs += 1;
+                        let sb = &mut self.slots[kb];
+                        sb.ran(false);
+                        sb.peak = sb.peak.max(SILENT);
+                    }
+                }
+                i += 2;
             }
-        };
-        for (&ok, &k) in played.iter().zip(&list[..count]) {
-            self.silent_runs += u64::from(!ok);
-            let s = &mut self.slots[k];
-            s.ran(ok);
-            // (A voice not heard this run is not known to have fallen silent: it is not freed
-            // for it at the block's end. decisions.md R18.)
-            let p = if ok { s.play.try_lock().ok() } else { None };
-            let Some(p) = p else {
-                s.peak = s.peak.max(SILENT);
-                continue;
-            };
-            for i in 0..n {
-                l[i] += p.out[0][i];
-                r[i] += p.out[1][i];
-            }
-            s.peak = s.peak.max(p.peak);
         }
     }
 

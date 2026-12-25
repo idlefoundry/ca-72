@@ -98,6 +98,7 @@ pub const KNOBS: [&str; 42] = [
 pub const TIMING: [&str; 4] = ["arp_gate", "arp_swing", "velocity_curve", "velocity_floor"];
 
 /// Knob `k`'s parameter ([`KNOBS`]' order).
+#[inline(always)]
 pub fn param(p: &Ca72Params, k: usize) -> Option<&FloatParam> {
     Some(match k {
         0 => &p.tune,
@@ -256,6 +257,8 @@ pub struct Smooth {
     /// The presets' generation last seen, and the samples since.
     generation: u32,
     since_generation: u64,
+    /// Whether `land` has initialised `knobs` and `addresses`.
+    landed: bool,
 }
 
 impl Default for Smooth {
@@ -272,6 +275,7 @@ impl Default for Smooth {
             wait: 0,
             generation: 0,
             since_generation: 0,
+            landed: false,
         }
     }
 }
@@ -303,6 +307,19 @@ impl Smooth {
         self.moving = 0;
         self.generation = p.lands.generation();
         self.since_generation = 0;
+        self.landed = true;
+    }
+
+    /// Whether [`Smooth::land`] (or [`Smooth::prepare`]) has initialised the knob table.
+    #[inline(always)]
+    pub(crate) fn is_landed(&self) -> bool {
+        self.landed
+    }
+
+    /// Direct O(1) read of knob `k` ([`KNOBS`]' order) once landed.
+    #[inline(always)]
+    pub(crate) fn at(&self, k: usize) -> f32 {
+        self.knobs[k].now()
     }
 
     /// Whether a knob glides.
