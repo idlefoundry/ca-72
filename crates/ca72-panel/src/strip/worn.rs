@@ -455,6 +455,7 @@ impl StripRenderer {
         self.star_trees = [None, None];
         self.key_light_trees.clear();
         self.hover_trees.clear();
+        self.liquid.settled = false;
         self.shown = None;
         self.keyboard.set_look(look, self.lamp);
     }
@@ -477,6 +478,7 @@ impl StripRenderer {
             self.star_trees = [None, None];
             self.key_light_trees.clear();
             self.hover_trees.clear();
+            self.liquid.settled = false;
             self.shown = None;
         }
     }
@@ -510,6 +512,7 @@ impl StripRenderer {
             self.star_trees = [None, None];
             self.key_light_trees.clear();
             self.hover_trees.clear();
+            self.liquid.settled = false;
             self.shown = None;
         }
     }
@@ -579,6 +582,7 @@ impl StripRenderer {
             .map_or(0.0, |t| now.saturating_duration_since(t).as_secs_f64());
         let moved = if !scene.extension() {
             self.last = Some(now);
+            self.liquid.settled = false;
             false
         } else if self.last.is_none() || dt > 0.0 {
             self.last = Some(now);
@@ -586,6 +590,11 @@ impl StripRenderer {
             self.liquid.settled = s;
             m
         } else {
+            // Clock held (dt == 0): drops were not stepped for a changed scene, so do not
+            // let the idle fast path treat the previous scene's settled state as current.
+            if self.shown.as_ref() != Some(scene) {
+                self.liquid.settled = false;
+            }
             false
         };
         self.moved = moved;
@@ -849,6 +858,13 @@ impl StripRenderer {
         }
         parts.push(self.name_part());
         parts.push(self.signs_part(scene));
+        for (_, _, target) in self.keys() {
+            if key_light(&scene.bar, target) != KeyLight::Off
+                || (target == BarTarget::Fx && scene.bar.fx_locked && self.rail == Rail::Effects)
+            {
+                parts.push(self.key_part(target));
+            }
+        }
         loop {
             let mut grew = false;
             for &p in &parts {
@@ -1357,8 +1373,8 @@ fn bar_name_changed(a: &BarScene, b: &BarScene) -> bool {
         || (a.hover == Some(BarTarget::Name)) != (b.hover == Some(BarTarget::Name))
 }
 
-/// An SVG body rendered into a tight pixel patch covering `bounds` (`[x0, y0, x1, y1]`) using
-/// the full frame's SVG viewport so subpixel rasterization matches `svg_over` bit-for-bit.
+/// Parses an SVG body into a cached `usvg::Tree` sized to the full strip frame (`fw` by `fh` at
+/// `scale`), so rendering it directly with `resvg::render` matches `svg_over` bit-for-bit.
 fn svg_tree(
     options: &usvg::Options<'_>,
     scale: f64,
@@ -2776,6 +2792,152 @@ mod tests {
                     !parts.render_at(&sc, &under, None, now),
                     "unchanged keyboard frame stays kept"
                 );
+            }
+        }
+    }
+
+    /// Changing the STEREO display or preset on a held clock (`dt == 0`) must clear the settled
+    /// flag so subsequent clock ticks still step the drops to the new scene instead of getting
+    /// stuck in the idle fast path.
+    #[test]
+    fn held_clock_scene_change_still_settles_stereo_drops() {
+        let scale = 0.44;
+        let (w, h) = crate::render::size_at(scale);
+        let under = Pixmap::new(w, h).expect("a frame");
+        let t0 = Instant::now();
+
+        let mut parts = StripRenderer::new(scale);
+        let mut sc = scene(0b0000);
+        sc.field = Field::Scatter(vec![(0.0, false); 4]);
+        sc.readouts[Readout::Width as usize] = ("OFF".to_owned(), false);
+        assert!(parts.render_at(&sc, &under, None, t0));
+        assert!(parts.liquid.settled);
+
+        // Held clock (dt == 0): widen WIDTH and change preset name.
+        sc.field = Field::Scatter(vec![(-0.9, true), (-0.3, false), (0.3, true), (0.9, false)]);
+        sc.readouts[Readout::Width as usize] = ("90".to_owned(), true);
+        sc.bar.name = "Wide Choir".to_owned();
+        assert!(parts.render_at(&sc, &under, None, t0));
+        assert!(!parts.liquid.settled);
+
+        // Advance clock so drops animate and settle to the new scene.
+        let mut now = t0;
+        let mut moved_any = false;
+        for _ in 0..45 {
+            now += Duration::from_millis(33);
+            if parts.render_at(&sc, &under, None, now) {
+                moved_any |= parts.moved;
+            }
+        }
+        assert!(moved_any, "drops must step after a held-clock scene change");
+        assert!(parts.liquid.settled, "drops should settle after ~1.5 s");
+
+        // Compare pixel-for-pixel against a fresh renderer settled directly on the final scene.
+        let mut fresh = StripRenderer::new(scale);
+        fresh.render_at(&sc, &under, None, now);
+        assert_eq!(
+            parts.frame().data(),
+            fresh.frame().data(),
+            "held-clock WIDTH change must match fresh full redraw once settled"
+        );
+
+        // Also test hiding the extension (LFO page open), changing to Double, closing the page
+        // on a held clock, then stepping.
+        sc.lfo = true;
+        sc.bar.lfo_page = true;
+        parts.render_at(&sc, &under, None, now);
+        sc.field = Field::Double(vec![(0.75, true), (0.25, false)]);
+        sc.lfo = false;
+        sc.bar.lfo_page = false;
+        parts.render_at(&sc, &under, None, now);
+        assert!(!parts.liquid.settled);
+        for _ in 0..45 {
+            now += Duration::from_millis(33);
+            parts.render_at(&sc, &under, None, now);
+        }
+        assert!(
+            parts.liquid.settled,
+            "drops should settle after reopening extension"
+        );
+        let mut fresh2 = StripRenderer::new(scale);
+        let mut t_fresh = t0;
+        fresh2.render_at(&sc, &under, None, t_fresh);
+        for _ in 0..45 {
+            t_fresh += Duration::from_millis(33);
+            fresh2.render_at(&sc, &under, None, t_fresh);
+        }
+        assert!(fresh2.liquid.settled);
+        assert_eq!(
+            parts.frame().data(),
+            fresh2.frame().data(),
+            "extension reopen held-clock change must match fresh full redraw once settled"
+        );
+    }
+
+    /// Partial redraws touching or neighboring lit rail keys must close over every lit key so
+    /// translucent key lights never stack on top of themselves across repeated clicks or combined
+    /// rail + display updates.
+    #[test]
+    fn partial_redraws_do_not_brighten_lit_rail_keys() {
+        let t0 = Instant::now();
+        for width in [860.0, 1068.0, 1554.0] {
+            let scale = width / art::W;
+            let (w, h) = crate::render::size_at(scale);
+            let under = Pixmap::new(w, h).expect("a frame");
+            for rail in [Rail::Plugin, Rail::Effects] {
+                let mut parts = StripRenderer::new(scale);
+                parts.set_rail(rail);
+                let mut sc = scene(0b0011);
+                sc.bar.panel = true;
+                sc.bar.lfo = true;
+                sc.bar.arp = true;
+                sc.bar.mpe = true;
+                sc.bar.macro_glow = true;
+                sc.bar.fx = rail == Rail::Effects;
+                sc.bar.fx_locked = rail == Rail::Effects;
+                let mut now = t0;
+                parts.render_at(&sc, &under, None, now);
+
+                for step in 0..10 {
+                    match step {
+                        0..=5 => {
+                            // Repeatedly toggle LFO page beside lit PANEL / ARP / MPE / MACRO keys.
+                            sc.bar.lfo_page = !sc.bar.lfo_page;
+                        }
+                        6 => {
+                            // Simultaneous rail key toggle + readout change (union box spans keys).
+                            sc.bar.macros = !sc.bar.macros;
+                            sc.readouts[Readout::Drive as usize] = ("4.5".to_owned(), true);
+                        }
+                        7 => {
+                            // Simultaneous preset name + display + favorite + key hover change.
+                            sc.bar.name = "Brass Lead".to_owned();
+                            sc.bar.favorite = true;
+                            sc.hover = Some(StripTarget::Bar(BarTarget::Lfo));
+                            sc.readouts[Readout::Level as usize] = ("-1.5".to_owned(), true);
+                        }
+                        8 => {
+                            sc.bar.fx_locked = false;
+                            sc.hover = None;
+                        }
+                        _ => {
+                            sc.bar.lfo_page = false;
+                            sc.bar.macros = false;
+                            sc.bar.fx_locked = rail == Rail::Effects;
+                        }
+                    }
+                    now += Duration::from_millis(33);
+                    parts.render_at(&sc, &under, None, now);
+
+                    let mut fresh = StripRenderer::new(scale);
+                    fresh.set_rail(rail);
+                    fresh.render_at(&sc, &under, None, now);
+                    assert_eq!(
+                        parts.frame().data(),
+                        fresh.frame().data(),
+                        "width={width} rail={rail:?} step={step}: partial redraw drifted from fresh full redraw"
+                    );
+                }
             }
         }
     }

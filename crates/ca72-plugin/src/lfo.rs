@@ -439,7 +439,12 @@ impl Target {
             "lfo4_shape" => Target::LfoShape(3),
             "lfo4_level" => Target::LfoLevel(3),
             _ => {
-                let k = id.strip_prefix("fx")?.parse::<usize>().ok()?;
+                let rest = id.strip_prefix("fx")?;
+                let bytes = rest.as_bytes();
+                if bytes.is_empty() || bytes[0] == b'0' || !bytes.iter().all(u8::is_ascii_digit) {
+                    return None;
+                }
+                let k = rest.parse::<usize>().ok()?;
                 if (1..=FX_PINS).contains(&k) {
                     Target::Fx(k - 1)
                 } else {
@@ -4542,5 +4547,18 @@ mod tests {
         let base = FADE_RANGE.normalize(rise.unnormalize(base));
         let now = FADE_RANGE.unnormalize(base + 0.5 * d);
         assert!((was - now).abs() < 1e-4, "{was} {now}");
+    }
+
+    #[test]
+    fn fx_target_of_id_requires_canonical_digits() {
+        for k in 1..=FX_PINS {
+            let id = format!("fx{k}");
+            assert_eq!(Target::of_id(&id), Some(Target::Fx(k - 1)), "{id}");
+        }
+        for bad in [
+            "fx", "fx0", "fx00", "fx01", "fx09", "fx+1", "fx+12", "fx-1", "fx17", "fx 1",
+        ] {
+            assert_eq!(Target::of_id(bad), None, "{bad} must be rejected");
+        }
     }
 }
