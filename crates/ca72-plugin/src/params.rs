@@ -1652,6 +1652,126 @@ impl Ca72Params {
         self.controls_with(&|p: &FloatParam| p.value())
     }
 
+    /// The engine's controls with each continuous knob read directly from `smooth` (O(1) array
+    /// indexing, identical to `controls_with(&|k| smooth.value(k))` once `smooth` is landed).
+    pub(crate) fn controls_smoothed(&self, smooth: &crate::smooth::Smooth) -> Controls {
+        if !smooth.is_landed() {
+            return self.controls();
+        }
+        let value = |k: usize| f64::from(smooth.at(k));
+        let ten = |k: usize| value(k) / 10.0;
+        let freq = |k: usize| (value(k) + 7.5) / 15.0;
+        let osc = [
+            OscPanel {
+                range: self.osc1_range.value().into(),
+                waveform: self.osc1_waveform.value().into(),
+                on: self.osc1_on.value(),
+                volume: ten(5),
+                freq: ca72::tuning::FREQ_CENTRE,
+            },
+            OscPanel {
+                range: self.osc2_range.value().into(),
+                waveform: self.osc2_waveform.value().into(),
+                on: self.osc2_on.value(),
+                volume: ten(7),
+                freq: freq(3),
+            },
+            OscPanel {
+                range: self.osc3_range.value().into(),
+                waveform: self.osc3_waveform.value().into(),
+                on: self.osc3_on.value(),
+                volume: ten(9),
+                freq: freq(4),
+            },
+        ];
+        let panel = Panel {
+            osc,
+            osc3_control: self.osc3_control.value(),
+            cutoff: (value(10) + 5.0) / 10.0,
+            emphasis: ten(11),
+            contour_amount: ten(12),
+            keyboard_control_1: self.keyboard_control_1.value(),
+            keyboard_control_2: self.keyboard_control_2.value(),
+            filter_contour: ContourKnobs {
+                attack: ten(13),
+                decay: ten(14),
+                sustain: ten(15),
+            },
+            loudness_contour: ContourKnobs {
+                attack: ten(16),
+                decay: ten(17),
+                sustain: ten(18),
+            },
+            glide: ten(1),
+            glide_on: self.glide_on.value(),
+            glide_long: self.glide_range.value() == GlideRange::Long,
+            decay: self.decay_on.value(),
+            noise_on: self.noise_on.value(),
+            noise_volume: ten(8),
+            noise_pink: self.noise_type.value() == NoiseColor::Pink,
+            mod_mix: ten(2),
+            osc_mod: self.osc_mod.value(),
+            filter_mod: self.filter_mod.value(),
+            filter_mode: self.effective_filter_mode(),
+            filter_poles: self
+                .filter_poles
+                .value()
+                .clamp(FILTER_POLES.0, FILTER_POLES.1) as u8,
+            pitch_wheel: value(27),
+            mod_wheel: value(28),
+            ext_volume: ten(6),
+            ext_on: self.ext_on.value(),
+            a440: self.a440.value(),
+            tune: value(0) / 2.5,
+            quality: Quality::default(),
+            priority: self.note_priority.value().into(),
+            retrigger: self.retrigger.value(),
+            shape: std::array::from_fn(|n| {
+                let (mode, _, modulated, direction) = self.shape_params(n);
+                Shape {
+                    continuous: mode.value() == WaveMode::Continuous,
+                    at: ca72::voice::shape_snapped(value(33 + n) * ca72::voice::SHAPE_PLACES),
+                    modulated: modulated.value(),
+                    direction: direction.value().into(),
+                }
+            }),
+        };
+        Controls {
+            panel,
+            volume: ten(19),
+            main_output: self.main_output.value(),
+            bend_range: f64::from(self.midi_bend_range.value()),
+            power: self.power.value() && !self.bypass.value(),
+            poly: self.poly.value(),
+            voices: usize::try_from(self.voices.value()).unwrap_or(POLY_VOICES.1),
+            entropy: value(21) / 100.0,
+            spread: value(22) / 100.0,
+            inner: value(23) / 100.0,
+            placement: self.placement.value().into(),
+            unison: self.unison.value(),
+            double: if self.doubled.value() {
+                (value(24) / 100.0).max(DOUBLED_AT_NONE)
+            } else {
+                0.0
+            },
+            drive: value(25),
+            level: value(26),
+            auto_gain: self.auto_gain.value(),
+            feedback: ca72::voice::feedback_law(value(20) / 10.0),
+            lock: self.lock.value(),
+            potato: self.quality.value() == QualityMode::Lo,
+            ultra: self.quality.value() == QualityMode::Ultra,
+            reach: Reach {
+                pressure_mod: value(29) / 100.0,
+                pressure_filter: value(30),
+                timbre_mod: value(31) / 100.0,
+                timbre_filter: value(32),
+            },
+            timed: self.timed(),
+            lfo: crate::lfo::controls_smoothed(self, smooth),
+        }
+    }
+
     /// The engine's controls with each knob where `knob` has it (its dial's units): the
     /// parameter's value, or where the voices have it while it glides (`crate::smooth::Smooth`;
     /// decisions.md R34, R-KNOB-GLIDE). Every other conversion is [`Ca72Params::controls`]'.
@@ -1981,6 +2101,23 @@ mod tests {
         let shown = |n: f32| q.normalized_value_to_string(n, false);
         assert_eq!((shown(0.0), shown(1.0)), ("EVEN".into(), "CENTER".into()));
         assert_eq!(p.controls().placement, Placement::Even);
+    }
+
+    #[test]
+    fn controls_smoothed_matches_controls_with() {
+        let p = Ca72Params::default();
+        let _ = p
+            .lfo_patch
+            .assign(crate::lfo::Source::Lfo(0), crate::lfo::Target::Cutoff, 0.3);
+        let _ = p.lfo_patch.assign(
+            crate::lfo::Source::Macro(2),
+            crate::lfo::Target::Osc2Shape,
+            0.5,
+        );
+        let mut s = crate::smooth::Smooth::default();
+        assert_eq!(p.controls_smoothed(&s), p.controls_with(&|k| s.value(k)));
+        s.prepare(48_000.0, 256, &p);
+        assert_eq!(p.controls_smoothed(&s), p.controls_with(&|k| s.value(k)));
     }
 }
 

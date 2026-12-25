@@ -6236,8 +6236,7 @@ fn osc3_control_inert(p: &Ca72Params) -> bool {
 /// and its readout not lit nor typed into, as DETUNE's in SCATTER; its value stays for when it
 /// counts again.
 fn voices_inert(p: &Ca72Params) -> bool {
-    let c = p.controls();
-    !c.poly && !c.unison && (p.doubled.value() || c.spread <= 0.0)
+    !p.poly.value() && !p.unison.value() && (p.doubled.value() || p.spread.value() <= 0.0)
 }
 
 /// How often the screens of modulated controls are read again: at most 30 times a second, as
@@ -6268,31 +6267,45 @@ fn strip_scene(
     live: &[Option<f64>; LIVE.len()],
     was: StripScene,
 ) -> StripScene {
-    let c = p.controls();
+    let unison = p.unison.value();
+    let poly = p.poly.value() && !unison;
+    let mono = !poly && !unison;
+    let doubled = p.doubled.value();
+    let auto_gain = p.auto_gain.value();
+    let base_spread = f64::from(p.spread.value()) / 100.0;
+    let base_inner = f64::from(p.inner.value()) / 100.0;
     // (The screens of the controls a source moves: where the engine has them, modulated, in
     // their own units; lit as those values are. The rest of the strip as set: R-LFO.)
-    let mut r = c;
+    let mut entropy = f64::from(p.entropy.value()) / 100.0;
+    let mut spread = base_spread;
+    let base_double = if doubled {
+        (f64::from(p.double.value()) / 100.0).max(crate::params::DOUBLED_AT_NONE)
+    } else {
+        0.0
+    };
+    let mut double = base_double;
+    let mut drive = f64::from(p.drive.value());
+    let mut level = f64::from(p.level.value());
+    let mut inner = base_inner;
     for (t, v) in LIVE.iter().zip(live) {
         if let Some(v) = *v {
             match t {
-                crate::lfo::Target::Entropy => r.entropy = v,
-                crate::lfo::Target::Spread => r.spread = v,
-                crate::lfo::Target::Double => r.double = v,
-                crate::lfo::Target::Drive => r.drive = v,
-                crate::lfo::Target::Level => r.level = v,
-                _ => r.inner = v,
+                crate::lfo::Target::Entropy => entropy = v,
+                crate::lfo::Target::Spread => spread = v,
+                crate::lfo::Target::Double => double = v,
+                crate::lfo::Target::Drive => drive = v,
+                crate::lfo::Target::Level => level = v,
+                _ => inner = v,
             }
         }
     }
-    let unison = c.unison;
-    let poly = c.poly && !unison;
-    let mono = !poly && !unison;
-    let doubled = p.doubled.value();
     // (MONO with DOUBLE: the one pair, all of WIDTH's way out, whatever VOICES and the
     // placement; without, it scatters over VOICES's places: decisions.md R62.)
     let alone = mono && doubled;
-    let voices = c.voices.clamp(2, 10);
-    let placement = c.placement;
+    let voices = usize::try_from(p.voices.value())
+        .unwrap_or(crate::engine::POLY_VOICES.1)
+        .clamp(2, 10);
+    let placement: place::Placement = p.placement.value().into();
     let mode = Some(if unison { 2 } else { usize::from(poly) });
     // Three places, the readouts' (the mock-up's): a decimal under ten, a sign taking a place.
     let num3 = |v: f64| {
@@ -6312,35 +6325,35 @@ fn strip_scene(
         }
     };
     // (AUTO GAIN's at DRIVE as it plays: the engine reads its curve there.)
-    let auto = if c.auto_gain && r.drive > 0.0 {
+    let auto = if auto_gain && drive > 0.0 {
         let curve = crate::drive::Curve(p.drive_curve.saved().db);
-        (num3(curve.at(r.drive, crate::engine::DRIVE_TOP)), true)
+        (num3(curve.at(drive, crate::engine::DRIVE_TOP)), true)
     } else {
         (String::new(), false)
     };
     let readouts = [
         (format!("{voices}"), !voices_inert(p)),
-        (percent(r.entropy), r.entropy > 0.0),
-        (percent(r.spread), r.spread > 0.0),
+        (percent(entropy), entropy > 0.0),
+        (percent(spread), spread > 0.0),
         (
             if doubled {
-                crate::params::cents(r.double * crate::engine::DOUBLE_CENTS)
+                crate::params::cents(double * crate::engine::DOUBLE_CENTS)
             } else {
                 "OFF".to_owned()
             },
             doubled,
         ),
         auto,
-        (num3(r.drive), r.drive > 0.0),
-        (num3(r.level), true),
-        (percent(r.inner), r.inner > 0.0 && r.spread > 0.0),
+        (num3(drive), drive > 0.0),
+        (num3(level), true),
+        (percent(inner), inner > 0.0 && spread > 0.0),
     ];
     let on = |k: usize| sounding & (1 << k) != 0;
     // Where they sound: in MONO with DOUBLE the one pair, all of WIDTH's way out; else each of
     // VOICES's places by the placement (in MONO the one voice at the place of its last attack,
     // R62), its pair as far out with DOUBLE (decisions.md R45), each in its side's band
     // by INNER: where the engine's gains put it, the kit's (R49).
-    let (width, inner) = (c.spread, c.inner);
+    let (width, inner) = (base_spread, base_inner);
     let field = if alone {
         Field::Double(vec![(place::pair_at(width, inner, place::ALONE), on(0))])
     } else if doubled {
@@ -6368,7 +6381,7 @@ fn strip_scene(
         mode,
         stereo: Some(usize::from(doubled)),
         placement: placement_lit.then_some(p.placement.value().to_index()),
-        auto: c.auto_gain,
+        auto: auto_gain,
         readouts,
         field,
         // Each voice's level by its place in the field (the one instrument's, the output's, at
@@ -6382,7 +6395,7 @@ fn strip_scene(
         .map(|v| (v * 40.0).round() / 40.0)
         .collect(),
         detune: if doubled {
-            c.double * crate::engine::DOUBLE_CENTS
+            base_double * crate::engine::DOUBLE_CENTS
         } else {
             0.0
         },
@@ -7351,6 +7364,7 @@ pub(crate) mod window {
     /// window with an alpha channel, which baseview makes wherever the screen has a 32-bit
     /// visual: there 0 is transparent, and on a compositing desktop the desktop shows through
     /// the panel, added to its colours (decisions.md R38).
+    #[cfg(test)]
     pub fn shown(p: &[u8]) -> u32 {
         0xff00_0000 | (u32::from(p[0]) << 16) | (u32::from(p[1]) << 8) | u32::from(p[2])
     }
@@ -7379,8 +7393,9 @@ pub(crate) mod window {
                     let n = fw.min(w);
                     let from = (y - top) * fw * 4;
                     let src = &f.data()[from..from + n * 4];
-                    for (out, p) in row[..n].iter_mut().zip(src.chunks_exact(4)) {
-                        *out = shown(p);
+                    for (out, &[r, g, b, _]) in row[..n].iter_mut().zip(src.as_chunks::<4>().0) {
+                        *out =
+                            0xff00_0000 | (u32::from(r) << 16) | (u32::from(g) << 8) | u32::from(b);
                     }
                     n
                 }
@@ -7424,8 +7439,12 @@ pub(crate) mod window {
                         let n = fw.min(x1) - x0;
                         let from = ((y - top) * fw + x0) * 4;
                         let src = &f.data()[from..from + n * 4];
-                        for (out, p) in row[..n].iter_mut().zip(src.chunks_exact(4)) {
-                            *out = shown(p);
+                        for (out, &[r, g, b, _]) in row[..n].iter_mut().zip(src.as_chunks::<4>().0)
+                        {
+                            *out = 0xff00_0000
+                                | (u32::from(r) << 16)
+                                | (u32::from(g) << 8)
+                                | u32::from(b);
                         }
                         n
                     }

@@ -20,7 +20,7 @@ pub(crate) struct PresetActions {
     generation: AtomicU64,
     prepared_generation: AtomicU64,
     name: Mutex<Option<(String, String, Option<String>)>>,
-    values: Vec<(String, ParamPtr, AtomicU32)>,
+    values: Vec<(Option<usize>, ParamPtr, AtomicU32)>,
     /// The prepared preset's LFO assignments and EDGES (decisions.md R-LFO).
     lfo: crate::lfo::Patch,
 }
@@ -30,7 +30,13 @@ impl PresetActions {
         let values = params
             .param_map()
             .into_iter()
-            .map(|(id, ptr, _)| (id, ptr, AtomicU32::new(f32::NAN.to_bits())))
+            .map(|(id, ptr, _)| {
+                (
+                    presets::sound_param_index(&id),
+                    ptr,
+                    AtomicU32::new(f32::NAN.to_bits()),
+                )
+            })
             .collect();
         Self {
             params,
@@ -102,13 +108,23 @@ impl PresetActions {
         let Some((generation, request)) = request else {
             return;
         };
-        let mut entries = self.library.entries().0;
-        if let Ok(filter) = self.params.midi_map.preset_list.lock()
-            && let Some(names) = &*filter
-        {
-            entries.retain(|e| names.contains(&e.sound.name));
-        }
-        if entries.is_empty() {
+        let read = self.library.entries_shared();
+        let filtered: Option<Vec<&crate::library::Entry>> = self
+            .params
+            .midi_map
+            .preset_list
+            .lock()
+            .ok()
+            .and_then(|filter| {
+                filter.as_ref().map(|names| {
+                    read.0
+                        .iter()
+                        .filter(|e| names.contains(&e.sound.name))
+                        .collect()
+                })
+            });
+        let count = filtered.as_ref().map_or(read.0.len(), Vec::len);
+        if count == 0 {
             return;
         }
         let current = self
@@ -117,27 +133,30 @@ impl PresetActions {
             .read()
             .map(|s| s.clone())
             .unwrap_or_default();
-        let at = entries
-            .iter()
-            .position(|e| e.sound.name.to_lowercase() == current.to_lowercase());
-        let n = entries.len() as i32;
+        let at = match &filtered {
+            Some(entries) => entries
+                .iter()
+                .position(|e| crate::library::same(&e.sound.name, &current)),
+            None => read
+                .0
+                .iter()
+                .position(|e| crate::library::same(&e.sound.name, &current)),
+        };
+        let n = count as i32;
         let by = if request == 1 { -1 } else { 1 };
         let next = match at {
             Some(i) => (i as i32 + by).rem_euclid(n),
             None if by > 0 => 0,
             None => n - 1,
         } as usize;
-        let entry = &entries[next];
-        let targets = presets::targets(&self.params, entry);
-        for (id, _, value) in &self.values {
-            value.store(
-                targets
-                    .iter()
-                    .find(|(target, _)| target == id)
-                    .map_or(f32::NAN, |(_, v)| *v)
-                    .to_bits(),
-                Ordering::Relaxed,
-            );
+        let entry = match &filtered {
+            Some(entries) => entries[next],
+            None => &read.0[next],
+        };
+        let targets = presets::targets_array(&self.params, &entry.sound);
+        for &(idx, _, ref value) in &self.values {
+            let v = idx.map_or(f32::NAN, |i| targets[i]);
+            value.store(v.to_bits(), Ordering::Relaxed);
         }
         // (What its LFOs modulate, staged here and taken at `apply`: decisions.md R-LFO.)
         self.lfo.load_values(&entry.sound.values);

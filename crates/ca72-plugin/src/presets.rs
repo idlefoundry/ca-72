@@ -19,6 +19,7 @@
 //! when the folder changed); typing in the search and the filters work on the presets as read
 //! (R18).
 
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use ca72_panel::presets::{
@@ -28,7 +29,7 @@ use ca72_panel::presets::{
 use keyboard_types::{Key, KeyState, KeyboardEvent, Modifiers};
 use nih_plug::prelude::*;
 
-use crate::library::{self, Entry, Library, Origin};
+use crate::library::{self, Entry, Library, Origin, Read, same};
 use crate::params::{Ca72Params, QualityMode};
 
 /// How long the drawer takes to slide open or shut.
@@ -129,125 +130,270 @@ impl<T: Enum + PartialEq + 'static> SoundParam for EnumParam<T> {
     }
 }
 
-/// Every parameter a preset sets, by its ID (all but the PITCH wheel and the bypass).
-pub fn sound_params(p: &Ca72Params) -> Vec<(&'static str, &dyn SoundParam)> {
-    let mut all: Vec<(&'static str, &dyn SoundParam)> = vec![
-        ("tune", &p.tune),
-        ("glide", &p.glide),
-        ("mod_mix", &p.mod_mix),
-        ("osc_mod", &p.osc_mod),
-        ("osc3_control", &p.osc3_control),
-        ("osc1_range", &p.osc1_range),
-        ("osc1_waveform", &p.osc1_waveform),
-        ("osc2_range", &p.osc2_range),
-        ("osc2_frequency", &p.osc2_frequency),
-        ("osc2_waveform", &p.osc2_waveform),
-        ("osc3_range", &p.osc3_range),
-        ("osc3_frequency", &p.osc3_frequency),
-        ("osc3_waveform", &p.osc3_waveform),
-        ("osc1_on", &p.osc1_on),
-        ("osc1_volume", &p.osc1_volume),
-        ("ext_on", &p.ext_on),
-        ("ext_volume", &p.ext_volume),
-        ("osc2_on", &p.osc2_on),
-        ("osc2_volume", &p.osc2_volume),
-        ("noise_on", &p.noise_on),
-        ("noise_volume", &p.noise_volume),
-        ("noise_type", &p.noise_type),
-        ("osc3_on", &p.osc3_on),
-        ("osc3_volume", &p.osc3_volume),
-        ("filter_mode", &p.filter_mode),
-        ("filter_shape", &p.filter_shape),
+const BASE_SOUND_PARAM_COUNT: usize = 92;
+const MIDI_BEND_RANGE_IDX: usize = 47;
+const DOUBLE_IDX: usize = 55;
+const DOUBLED_IDX: usize = 59;
+
+pub(crate) const SOUND_PARAM_COUNT: usize =
+    BASE_SOUND_PARAM_COUNT + crate::lfo::LFOS * crate::lfo::PARTS + crate::lfo::MACROS;
+
+pub(crate) fn sound_param_index(id: &str) -> Option<usize> {
+    if let Some(rest) = id.strip_prefix("lfo") {
+        let bytes = rest.as_bytes();
+        if bytes.len() > 2 && bytes[1] == b'_' && (b'1'..=b'4').contains(&bytes[0]) {
+            let n = usize::from(bytes[0] - b'1');
+            let part = match &rest[2..] {
+                "waveform" => 0,
+                "shape_mode" => 1,
+                "shape" => 2,
+                "rate" => 3,
+                "timed" => 4,
+                "division" => 5,
+                "phase" => 6,
+                "fade" => 7,
+                "mode" => 8,
+                "mono" => 9,
+                "polarity" => 10,
+                "reverse" => 11,
+                "on" => 12,
+                "level" => 13,
+                _ => return None,
+            };
+            return Some(BASE_SOUND_PARAM_COUNT + n * crate::lfo::PARTS + part);
+        }
+        return None;
+    }
+    Some(match id {
+        "tune" => 0,
+        "glide" => 1,
+        "mod_mix" => 2,
+        "osc_mod" => 3,
+        "osc3_control" => 4,
+        "osc1_range" => 5,
+        "osc1_waveform" => 6,
+        "osc2_range" => 7,
+        "osc2_frequency" => 8,
+        "osc2_waveform" => 9,
+        "osc3_range" => 10,
+        "osc3_frequency" => 11,
+        "osc3_waveform" => 12,
+        "osc1_on" => 13,
+        "osc1_volume" => 14,
+        "ext_on" => 15,
+        "ext_volume" => 16,
+        "osc2_on" => 17,
+        "osc2_volume" => 18,
+        "noise_on" => 19,
+        "noise_volume" => 20,
+        "noise_type" => 21,
+        "osc3_on" => 22,
+        "osc3_volume" => 23,
+        "filter_mode" => 24,
+        "filter_shape" => 25,
+        "filter_poles" => 26,
+        "filter_mod" => 27,
+        "keyboard_control_1" => 28,
+        "keyboard_control_2" => 29,
+        "cutoff" => 30,
+        "emphasis" => 31,
+        "contour_amount" => 32,
+        "filter_attack" => 33,
+        "filter_decay" => 34,
+        "filter_sustain" => 35,
+        "loudness_attack" => 36,
+        "loudness_decay" => 37,
+        "loudness_sustain" => 38,
+        "volume" => 39,
+        "main_output" => 40,
+        "a440" => 41,
+        "glide_on" => 42,
+        "decay_on" => 43,
+        "note_priority" => 44,
+        "retrigger" => 45,
+        "mod_wheel" => 46,
+        "midi_bend_range" => 47,
+        "poly" => 48,
+        "voices" => 49,
+        "entropy" => 50,
+        "spread" => 51,
+        "inner" => 52,
+        "placement" => 53,
+        "unison" => 54,
+        "double" => 55,
+        "drive" => 56,
+        "level" => 57,
+        "auto_gain" => 58,
+        "doubled" => 59,
+        "feedback" => 60,
+        "lock" => 61,
+        "arp_on" => 62,
+        "arp_latch" => 63,
+        "arp_direction" => 64,
+        "arp_rate" => 65,
+        "arp_octaves" => 66,
+        "arp_gate" => 67,
+        "arp_swing" => 68,
+        "pressure_mod" => 69,
+        "pressure_filter" => 70,
+        "timbre_mod" => 71,
+        "timbre_filter" => 72,
+        "velocity_curve" => 73,
+        "velocity_floor" => 74,
+        "osc2_timed" => 75,
+        "osc2_division" => 76,
+        "osc3_timed" => 77,
+        "osc3_division" => 78,
+        "osc1_shape_mode" => 79,
+        "osc1_shape" => 80,
+        "osc1_shape_mod" => 81,
+        "osc1_shape_mod_dir" => 82,
+        "osc2_shape_mode" => 83,
+        "osc2_shape" => 84,
+        "osc2_shape_mod" => 85,
+        "osc2_shape_mod_dir" => 86,
+        "osc3_shape_mode" => 87,
+        "osc3_shape" => 88,
+        "osc3_shape_mod" => 89,
+        "osc3_shape_mod_dir" => 90,
+        "glide_range" => 91,
+        "macro1" => BASE_SOUND_PARAM_COUNT + crate::lfo::LFOS * crate::lfo::PARTS,
+        "macro2" => BASE_SOUND_PARAM_COUNT + crate::lfo::LFOS * crate::lfo::PARTS + 1,
+        "macro3" => BASE_SOUND_PARAM_COUNT + crate::lfo::LFOS * crate::lfo::PARTS + 2,
+        "macro4" => BASE_SOUND_PARAM_COUNT + crate::lfo::LFOS * crate::lfo::PARTS + 3,
+        "macro5" => BASE_SOUND_PARAM_COUNT + crate::lfo::LFOS * crate::lfo::PARTS + 4,
+        "macro6" => BASE_SOUND_PARAM_COUNT + crate::lfo::LFOS * crate::lfo::PARTS + 5,
+        _ => return None,
+    })
+}
+
+fn sound_param_at(p: &Ca72Params, idx: usize) -> (&'static str, &dyn SoundParam) {
+    match idx {
+        0 => ("tune", &p.tune),
+        1 => ("glide", &p.glide),
+        2 => ("mod_mix", &p.mod_mix),
+        3 => ("osc_mod", &p.osc_mod),
+        4 => ("osc3_control", &p.osc3_control),
+        5 => ("osc1_range", &p.osc1_range),
+        6 => ("osc1_waveform", &p.osc1_waveform),
+        7 => ("osc2_range", &p.osc2_range),
+        8 => ("osc2_frequency", &p.osc2_frequency),
+        9 => ("osc2_waveform", &p.osc2_waveform),
+        10 => ("osc3_range", &p.osc3_range),
+        11 => ("osc3_frequency", &p.osc3_frequency),
+        12 => ("osc3_waveform", &p.osc3_waveform),
+        13 => ("osc1_on", &p.osc1_on),
+        14 => ("osc1_volume", &p.osc1_volume),
+        15 => ("ext_on", &p.ext_on),
+        16 => ("ext_volume", &p.ext_volume),
+        17 => ("osc2_on", &p.osc2_on),
+        18 => ("osc2_volume", &p.osc2_volume),
+        19 => ("noise_on", &p.noise_on),
+        20 => ("noise_volume", &p.noise_volume),
+        21 => ("noise_type", &p.noise_type),
+        22 => ("osc3_on", &p.osc3_on),
+        23 => ("osc3_volume", &p.osc3_volume),
+        24 => ("filter_mode", &p.filter_mode),
+        25 => ("filter_shape", &p.filter_shape),
         // FILTER POLES (decisions.md R-POLES): a preset that does not name it is at 4, as drawn.
-        ("filter_poles", &p.filter_poles),
-        ("filter_mod", &p.filter_mod),
-        ("keyboard_control_1", &p.keyboard_control_1),
-        ("keyboard_control_2", &p.keyboard_control_2),
-        ("cutoff", &p.cutoff),
-        ("emphasis", &p.emphasis),
-        ("contour_amount", &p.contour_amount),
-        ("filter_attack", &p.filter_attack),
-        ("filter_decay", &p.filter_decay),
-        ("filter_sustain", &p.filter_sustain),
-        ("loudness_attack", &p.loudness_attack),
-        ("loudness_decay", &p.loudness_decay),
-        ("loudness_sustain", &p.loudness_sustain),
-        ("volume", &p.volume),
-        ("main_output", &p.main_output),
-        ("a440", &p.a440),
-        ("glide_on", &p.glide_on),
-        ("decay_on", &p.decay_on),
-        ("note_priority", &p.note_priority),
-        ("retrigger", &p.retrigger),
-        ("mod_wheel", &p.mod_wheel),
-        ("midi_bend_range", &p.midi_bend_range),
-        ("poly", &p.poly),
-        ("voices", &p.voices),
-        ("entropy", &p.entropy),
-        ("spread", &p.spread),
-        ("inner", &p.inner),
-        ("placement", &p.placement),
-        ("unison", &p.unison),
-        ("double", &p.double),
-        ("drive", &p.drive),
-        ("level", &p.level),
-        ("auto_gain", &p.auto_gain),
-        ("doubled", &p.doubled),
-        ("feedback", &p.feedback),
-        ("lock", &p.lock),
+        26 => ("filter_poles", &p.filter_poles),
+        27 => ("filter_mod", &p.filter_mod),
+        28 => ("keyboard_control_1", &p.keyboard_control_1),
+        29 => ("keyboard_control_2", &p.keyboard_control_2),
+        30 => ("cutoff", &p.cutoff),
+        31 => ("emphasis", &p.emphasis),
+        32 => ("contour_amount", &p.contour_amount),
+        33 => ("filter_attack", &p.filter_attack),
+        34 => ("filter_decay", &p.filter_decay),
+        35 => ("filter_sustain", &p.filter_sustain),
+        36 => ("loudness_attack", &p.loudness_attack),
+        37 => ("loudness_decay", &p.loudness_decay),
+        38 => ("loudness_sustain", &p.loudness_sustain),
+        39 => ("volume", &p.volume),
+        40 => ("main_output", &p.main_output),
+        41 => ("a440", &p.a440),
+        42 => ("glide_on", &p.glide_on),
+        43 => ("decay_on", &p.decay_on),
+        44 => ("note_priority", &p.note_priority),
+        45 => ("retrigger", &p.retrigger),
+        46 => ("mod_wheel", &p.mod_wheel),
+        47 => ("midi_bend_range", &p.midi_bend_range),
+        48 => ("poly", &p.poly),
+        49 => ("voices", &p.voices),
+        50 => ("entropy", &p.entropy),
+        51 => ("spread", &p.spread),
+        52 => ("inner", &p.inner),
+        53 => ("placement", &p.placement),
+        54 => ("unison", &p.unison),
+        55 => ("double", &p.double),
+        56 => ("drive", &p.drive),
+        57 => ("level", &p.level),
+        58 => ("auto_gain", &p.auto_gain),
+        59 => ("doubled", &p.doubled),
+        60 => ("feedback", &p.feedback),
+        61 => ("lock", &p.lock),
         // The arpeggiator (decisions.md R-ARP): a preset that does not name it plays without it.
-        ("arp_on", &p.arp_on),
-        ("arp_latch", &p.arp_latch),
-        ("arp_direction", &p.arp_direction),
-        ("arp_rate", &p.arp_rate),
-        ("arp_octaves", &p.arp_octaves),
-        ("arp_gate", &p.arp_gate),
-        ("arp_swing", &p.arp_swing),
+        62 => ("arp_on", &p.arp_on),
+        63 => ("arp_latch", &p.arp_latch),
+        64 => ("arp_direction", &p.arp_direction),
+        65 => ("arp_rate", &p.arp_rate),
+        66 => ("arp_octaves", &p.arp_octaves),
+        67 => ("arp_gate", &p.arp_gate),
+        68 => ("arp_swing", &p.arp_swing),
         // Each note's own pressure and timbre's reach (decisions.md R-MPE): a preset that does
         // not name them plays as before, untouched by them.
-        ("pressure_mod", &p.pressure_mod),
-        ("pressure_filter", &p.pressure_filter),
-        ("timbre_mod", &p.timbre_mod),
-        ("timbre_filter", &p.timbre_filter),
+        69 => ("pressure_mod", &p.pressure_mod),
+        70 => ("pressure_filter", &p.pressure_filter),
+        71 => ("timbre_mod", &p.timbre_mod),
+        72 => ("timbre_filter", &p.timbre_filter),
         // The velocity's CURVE and FLOOR (decisions.md R-VELOCITY): a preset that does not name
         // them has a straight line from 0.
-        ("velocity_curve", &p.velocity_curve),
-        ("velocity_floor", &p.velocity_floor),
+        73 => ("velocity_curve", &p.velocity_curve),
+        74 => ("velocity_floor", &p.velocity_floor),
         // The oscillators timed (decisions.md R-OSC-TIMED): a preset that does not name them
         // plays them free.
-        ("osc2_timed", &p.osc2_timed),
-        ("osc2_division", &p.osc2_division),
-        ("osc3_timed", &p.osc3_timed),
-        ("osc3_division", &p.osc3_division),
+        75 => ("osc2_timed", &p.osc2_timed),
+        76 => ("osc2_division", &p.osc2_division),
+        77 => ("osc3_timed", &p.osc3_timed),
+        78 => ("osc3_division", &p.osc3_division),
         // Each oscillator's waveform (decisions.md R-CONTINUOUS-WAVE): a preset that does not
         // name it plays the instrument's switch.
-        ("osc1_shape_mode", &p.osc1_shape_mode),
-        ("osc1_shape", &p.osc1_shape),
-        ("osc1_shape_mod", &p.osc1_shape_mod),
-        ("osc1_shape_mod_dir", &p.osc1_shape_mod_dir),
-        ("osc2_shape_mode", &p.osc2_shape_mode),
-        ("osc2_shape", &p.osc2_shape),
-        ("osc2_shape_mod", &p.osc2_shape_mod),
-        ("osc2_shape_mod_dir", &p.osc2_shape_mod_dir),
-        ("osc3_shape_mode", &p.osc3_shape_mode),
-        ("osc3_shape", &p.osc3_shape),
-        ("osc3_shape_mod", &p.osc3_shape_mod),
-        ("osc3_shape_mod_dir", &p.osc3_shape_mod_dir),
-        ("glide_range", &p.glide_range),
-    ];
-    // The LFOs (decisions.md R-LFO): a preset that does not name them has each at its default;
-    // what they modulate is the preset's too (`lfo::Patch::values`), none where it names none.
-    for (n, ids) in crate::lfo::PARAM_IDS.iter().enumerate() {
-        for (id, q) in ids.iter().zip(crate::lfo::sound_params(p, n)) {
-            all.push((id, q));
+        79 => ("osc1_shape_mode", &p.osc1_shape_mode),
+        80 => ("osc1_shape", &p.osc1_shape),
+        81 => ("osc1_shape_mod", &p.osc1_shape_mod),
+        82 => ("osc1_shape_mod_dir", &p.osc1_shape_mod_dir),
+        83 => ("osc2_shape_mode", &p.osc2_shape_mode),
+        84 => ("osc2_shape", &p.osc2_shape),
+        85 => ("osc2_shape_mod", &p.osc2_shape_mod),
+        86 => ("osc2_shape_mod_dir", &p.osc2_shape_mod_dir),
+        87 => ("osc3_shape_mode", &p.osc3_shape_mode),
+        88 => ("osc3_shape", &p.osc3_shape),
+        89 => ("osc3_shape_mod", &p.osc3_shape_mod),
+        90 => ("osc3_shape_mod_dir", &p.osc3_shape_mod_dir),
+        91 => ("glide_range", &p.glide_range),
+        _ => {
+            let rem = idx - BASE_SOUND_PARAM_COUNT;
+            let lfo_total = crate::lfo::LFOS * crate::lfo::PARTS;
+            if rem < lfo_total {
+                let n = rem / crate::lfo::PARTS;
+                let part = rem % crate::lfo::PARTS;
+                (
+                    crate::lfo::PARAM_IDS[n][part],
+                    crate::lfo::sound_params(p, n)[part],
+                )
+            } else {
+                let m = rem - lfo_total;
+                (crate::lfo::MACRO_IDS[m], p.macro_param(m))
+            }
         }
     }
-    // The macros (decisions.md R-MACROS): a preset that does not name them has each at 0; their
-    // names are the preset's too (`macro_names`), none where it names none.
-    for (n, id) in crate::lfo::MACRO_IDS.iter().enumerate() {
-        all.push((id, p.macro_param(n)));
-    }
-    all
+}
+
+/// Every parameter a preset sets, by its ID (all but the PITCH wheel and the bypass).
+pub fn sound_params(p: &Ca72Params) -> Vec<(&'static str, &dyn SoundParam)> {
+    (0..SOUND_PARAM_COUNT)
+        .map(|idx| sound_param_at(p, idx))
+        .collect()
 }
 
 /// The player's parameters, not the sound's: MIDI BEND RANGE suits the keyboard played. A
@@ -259,8 +405,72 @@ pub const PLAYERS: &[&str] = &["midi_bend_range"];
 /// default (but [`PLAYERS`]'s). POLY, VOICES, ENTROPY and SPREAD are part of a preset like
 /// any other (decisions.md R12; R10 had left POLY and VOICES as they were when a preset did not
 /// name them).
+#[cfg(test)]
 pub(crate) fn targets(p: &Ca72Params, e: &Entry) -> Vec<(&'static str, f32)> {
     targets_for_sound(p, &e.sound)
+}
+
+fn for_each_target(
+    p: &Ca72Params,
+    sound: &crate::library::Sound,
+    mut emit: impl FnMut(usize, &'static str, f32),
+) {
+    let mut named_vals = [None; SOUND_PARAM_COUNT];
+    let mut rise_vals = [None; crate::lfo::LFOS];
+    for (k, v) in &sound.values {
+        if let Some(idx) = sound_param_index(k) {
+            if named_vals[idx].is_none() {
+                named_vals[idx] = Some(*v);
+            }
+        } else if let Some(rest) = k.strip_prefix("lfo") {
+            let bytes = rest.as_bytes();
+            if bytes.len() == 6 && &bytes[1..] == b"_rise" && (b'1'..=b'4').contains(&bytes[0]) {
+                let n = usize::from(bytes[0] - b'1');
+                if rise_vals[n].is_none() {
+                    rise_vals[n] = Some(*v);
+                }
+            }
+        }
+    }
+    // (A preset 0.3.0's beta saved names its LFOs' RISE: their FADE, a fade in, R-LFO-FADE.)
+    for (n, rise) in rise_vals.into_iter().enumerate() {
+        let fade_idx = BASE_SOUND_PARAM_COUNT + n * crate::lfo::PARTS + crate::lfo::FADE_PART;
+        if named_vals[fade_idx].is_none() {
+            named_vals[fade_idx] = rise;
+        }
+    }
+    for idx in 0..SOUND_PARAM_COUNT {
+        let (id, q) = sound_param_at(p, idx);
+        match named_vals[idx] {
+            Some(v) => emit(idx, id, q.normalized_of(v)),
+            None if idx == MIDI_BEND_RANGE_IDX => {}
+            // (A preset saved before DOUBLE was a switch of its own: DOUBLE where its DETUNE
+            // is above 0.)
+            None if idx == DOUBLED_IDX => emit(
+                idx,
+                id,
+                q.normalized_of(f64::from(u8::from(
+                    named_vals[DOUBLE_IDX].is_some_and(|d| d > 0.0),
+                ))),
+            ),
+            None => emit(idx, id, q.default_normalized()),
+        }
+    }
+}
+
+pub(crate) fn targets_array(
+    p: &Ca72Params,
+    sound: &crate::library::Sound,
+) -> [f32; SOUND_PARAM_COUNT] {
+    let mut out = [f32::NAN; SOUND_PARAM_COUNT];
+    for_each_target(p, sound, |idx, _, v| out[idx] = v);
+    out
+}
+
+fn targets_indexed(p: &Ca72Params, sound: &crate::library::Sound) -> Vec<(usize, f32)> {
+    let mut out = Vec::with_capacity(SOUND_PARAM_COUNT);
+    for_each_target(p, sound, |idx, _, v| out.push((idx, v)));
+    out
 }
 
 /// `targets` for a sound (the factory measurements load presets by it: `tests/common`).
@@ -268,25 +478,9 @@ pub fn targets_for_sound(
     p: &Ca72Params,
     sound: &crate::library::Sound,
 ) -> Vec<(&'static str, f32)> {
-    let named = |id: &str| sound.values.iter().find(|(k, _)| k == id).map(|(_, v)| *v);
-    // (A preset 0.3.0's beta saved names its LFOs' RISE: their FADE, a fade in, R-LFO-FADE.)
-    let value = |id: &str| named(id).or_else(|| crate::lfo::rise_id(id).and_then(named));
-    sound_params(p)
-        .into_iter()
-        .filter_map(|(id, q)| match value(id) {
-            Some(v) => Some((id, q.normalized_of(v))),
-            None if PLAYERS.contains(&id) => None,
-            // (A preset saved before DOUBLE was a switch of its own: DOUBLE where its DETUNE
-            // is above 0.)
-            None if id == "doubled" => Some((
-                id,
-                q.normalized_of(f64::from(u8::from(
-                    value("double").is_some_and(|d| d > 0.0),
-                ))),
-            )),
-            None => Some((id, q.default_normalized())),
-        })
-        .collect()
+    let mut out = Vec::with_capacity(SOUND_PARAM_COUNT);
+    for_each_target(p, sound, |_, id, v| out.push((id, v)));
+    out
 }
 
 /// The current sound as a preset's values (plain, four decimals): not [`PLAYERS`]'s.
@@ -319,10 +513,6 @@ fn origin_word(o: Origin) -> Option<&'static str> {
         Origin::Edited => Some("EDITED"),
         Origin::User => Some("YOURS"),
     }
-}
-
-fn same(a: &str, b: &str) -> bool {
-    a.to_lowercase() == b.to_lowercase()
 }
 
 /// A save taking fresh effect snapshots off the editor thread (R-FX-PRESETS).
@@ -386,11 +576,15 @@ pub struct Browser {
     slide: Option<(Instant, bool)>,
     pub bar: BarScene,
     pub drawer: DrawerScene,
-    /// The list as filtered, and every preset.
+    /// The list as filtered, and every preset (shared with the library's cache).
     list: Vec<Entry>,
-    all: Vec<Entry>,
-    /// The current preset's values as set (normalized), to mark it changed.
-    wanted: Option<(String, Vec<(&'static str, f32)>)>,
+    all: Arc<Read>,
+    /// The current preset's values as set (normalized, by sound-param index), to mark it changed.
+    wanted: Option<(String, Vec<(usize, f32)>)>,
+    /// Reusable buffer for reading the current preset name without per-frame allocation.
+    current_buf: String,
+    /// Cached index of the current preset in `self.all.0`.
+    entry_hint: Option<usize>,
     /// Whether what the LFOs modulate is the current preset's: its name, the patch's change
     /// count it was worked out at, and the answer (decisions.md R-LFO).
     lfo_seen: Option<(String, u32, bool)>,
@@ -429,8 +623,10 @@ impl Browser {
             bar: BarScene::default(),
             drawer: DrawerScene::default(),
             list: Vec::new(),
-            all: Vec::new(),
+            all: Arc::new((Vec::new(), Vec::new())),
             wanted: None,
+            current_buf: String::new(),
+            entry_hint: None,
             lfo_seen: None,
             read: None,
             wants_keys: false,
@@ -483,7 +679,8 @@ impl Browser {
     /// list filtered.
     pub fn reread(&mut self, p: &Ca72Params) {
         self.read = Some(Instant::now());
-        self.all = self.library.entries().0;
+        self.all = self.library.entries_shared();
+        self.entry_hint = None;
         self.refilter(p);
     }
 
@@ -497,7 +694,7 @@ impl Browser {
             .map(|(t, _)| t.clone())
             .collect();
         self.list = library::matching(
-            &self.all,
+            &self.all.0,
             &self.drawer.search.text,
             &picked,
             self.drawer.favourites,
@@ -509,7 +706,7 @@ impl Browser {
         if let Ok(mut names) = p.midi_map.preset_list.lock() {
             *names = Some(self.list.iter().map(|e| e.sound.name.clone()).collect());
         }
-        let mut chips: Vec<(String, bool)> = library::tags_of(&self.all)
+        let mut chips: Vec<(String, bool)> = library::tags_of(&self.all.0)
             .into_iter()
             .map(|t| {
                 let on = picked.iter().any(|x| same(x, &t));
@@ -561,6 +758,7 @@ impl Browser {
     fn edited_entry(&self) -> Option<&Entry> {
         let (name, origin) = self.editing.as_ref()?;
         self.all
+            .0
             .iter()
             .find(|e| same(&e.sound.name, name) && e.origin == *origin)
     }
@@ -580,6 +778,10 @@ impl Browser {
 
     fn rows(&mut self, p: &Ca72Params) {
         let current = Self::current(p);
+        self.rows_for(&current);
+    }
+
+    fn rows_for(&mut self, current: &str) {
         self.drawer.rows = self
             .list
             .iter()
@@ -588,14 +790,15 @@ impl Browser {
                 tags: e.sound.tags.join(" "),
                 origin: origin_word(e.origin),
                 favorite: e.favorite,
-                current: same(&e.sound.name, &current),
+                current: same(&e.sound.name, current),
             })
             .collect();
-        self.drawer.total = self.all.len();
+        self.drawer.total = self.all.0.len();
         self.drawer.current = self
             .all
+            .0
             .iter()
-            .find(|e| same(&e.sound.name, &current))
+            .find(|e| same(&e.sound.name, current))
             .map(|e| Current {
                 name: e.sound.name.clone(),
                 origin: origin_word(e.origin),
@@ -604,6 +807,30 @@ impl Browser {
             });
         let most = self.drawer.rows.len().saturating_sub(ROWS_SHOWN);
         self.drawer.first = self.drawer.first.min(most);
+    }
+
+    fn update_current_rows(&mut self, current: &str) {
+        if self.drawer.rows.len() == self.list.len() {
+            for (row, e) in self.drawer.rows.iter_mut().zip(&self.list) {
+                row.current = same(&e.sound.name, current);
+            }
+            self.drawer.total = self.all.0.len();
+            self.drawer.current = self
+                .all
+                .0
+                .iter()
+                .find(|e| same(&e.sound.name, current))
+                .map(|e| Current {
+                    name: e.sound.name.clone(),
+                    origin: origin_word(e.origin),
+                    tags: e.sound.tags.join(" "),
+                    favorite: e.favorite,
+                });
+            let most = self.drawer.rows.len().saturating_sub(ROWS_SHOWN);
+            self.drawer.first = self.drawer.first.min(most);
+        } else {
+            self.rows_for(current);
+        }
     }
 
     /// Brings the bar and the drawer up to the parameters (each frame).
@@ -624,10 +851,14 @@ impl Browser {
         if self.slide.is_some_and(|(t0, _)| t0.elapsed() >= SLIDE) {
             self.slide = None;
         }
-        let current = Self::current(p);
+        self.current_buf.clear();
+        if let Ok(s) = p.preset.read() {
+            self.current_buf.push_str(&s);
+        }
         if self.read.is_none() {
-            self.all = self.library.entries().0;
-            self.list = self.all.clone();
+            self.all = self.library.entries_shared();
+            self.entry_hint = None;
+            self.list = self.all.0.clone();
             self.read = Some(Instant::now());
         }
         // Another preset set (the host, the bar): what a key began on the last one ends, and
@@ -635,26 +866,50 @@ impl Browser {
         if self
             .editing
             .as_ref()
-            .is_some_and(|(name, _)| !same(name, &current))
+            .is_some_and(|(name, _)| !same(name, &self.current_buf))
         {
             self.end_edit();
         }
+        let entry_idx = match self.entry_hint {
+            Some(i)
+                if self
+                    .all
+                    .0
+                    .get(i)
+                    .is_some_and(|e| same(&e.sound.name, &self.current_buf)) =>
+            {
+                Some(i)
+            }
+            _ => {
+                let idx = self
+                    .all
+                    .0
+                    .iter()
+                    .position(|e| same(&e.sound.name, &self.current_buf));
+                self.entry_hint = idx;
+                idx
+            }
+        };
         if self.open
-            && self.drawer.current.as_ref().map(|c| c.name.as_str()) != Some(current.as_str())
-            && self.all.iter().any(|e| same(&e.sound.name, &current))
+            && self.drawer.current.as_ref().map(|c| c.name.as_str())
+                != Some(self.current_buf.as_str())
+            && entry_idx.is_some()
         {
-            self.rows(p);
+            let current = self.current_buf.clone();
+            self.update_current_rows(&current);
         }
-        let entry = self.all.iter().find(|e| same(&e.sound.name, &current));
-        if self.wanted.as_ref().is_none_or(|(n, _)| !same(n, &current)) {
-            self.wanted = entry.map(|e| (current.clone(), targets(p, e)));
+        let entry = entry_idx.map(|i| &self.all.0[i]);
+        if self
+            .wanted
+            .as_ref()
+            .is_none_or(|(n, _)| !same(n, &self.current_buf))
+        {
+            self.wanted = entry.map(|e| (self.current_buf.clone(), targets_indexed(p, &e.sound)));
         }
         let changed = self.wanted.as_ref().is_some_and(|(_, t)| {
-            let now = sound_params(p);
-            t.iter().any(|(id, v)| {
-                now.iter()
-                    .find(|(i, _)| i == id)
-                    .is_some_and(|(_, q)| (q.normalized() - v).abs() > 1e-4)
+            t.iter().any(|&(idx, v)| {
+                let (_, q) = sound_param_at(p, idx);
+                (q.normalized() - v).abs() > 1e-4
             })
         });
         // (What the LFOs modulate, as the preset has it: worked out again only when the patch
@@ -663,11 +918,11 @@ impl Browser {
             || entry.is_some_and(|e| {
                 let at = p.lfo_patch.changes();
                 match &self.lfo_seen {
-                    Some((n, g, d)) if same(n, &current) && *g == at => *d,
+                    Some((n, g, d)) if same(n, &self.current_buf) && *g == at => *d,
                     _ => {
                         let d = !p.lfo_patch.same_as_values(&e.sound.values)
                             || !p.lfo_patch.same_names(&e.sound.macro_names);
-                        self.lfo_seen = Some((current.clone(), at, d));
+                        self.lfo_seen = Some((self.current_buf.clone(), at, d));
                         d
                     }
                 }
@@ -678,27 +933,18 @@ impl Browser {
             .map(|e| e.preset_status())
             .unwrap_or_default();
         let changed = changed || (!fx.locked && fx.differs);
-        self.bar = BarScene {
-            fx_locked: fx.locked,
-            preset_fx: fx.held.is_some(),
-            name: entry.map_or(current.clone(), |e| e.sound.name.clone()),
-            found: entry.is_some(),
-            changed: entry.is_some() && changed,
-            favorite: entry.is_some_and(|e| e.favorite),
-            open: self.open,
-            below: self.below,
-            hover: self.bar.hover,
-            keyboard: self.bar.keyboard,
-            panel: self.bar.panel,
-            arp: self.bar.arp,
-            fx: self.bar.fx,
-            mpe: self.bar.mpe,
-            lfo: self.bar.lfo,
-            page: self.bar.page,
-            lfo_page: self.bar.lfo_page,
-            macros: self.bar.macros,
-            macro_glow: self.bar.macro_glow,
-        };
+        let bar_name = entry.map_or(self.current_buf.as_str(), |e| e.sound.name.as_str());
+        if self.bar.name != bar_name {
+            self.bar.name.clear();
+            self.bar.name.push_str(bar_name);
+        }
+        self.bar.fx_locked = fx.locked;
+        self.bar.preset_fx = fx.held.is_some();
+        self.bar.found = entry.is_some();
+        self.bar.changed = entry.is_some() && changed;
+        self.bar.favorite = entry.is_some_and(|e| e.favorite);
+        self.bar.open = self.open;
+        self.bar.below = self.below;
     }
 
     fn load_effects(&self, p: &Ca72Params, section: Option<String>, load: bool) {
@@ -737,13 +983,12 @@ impl Browser {
         // (What a key began on the last preset, or a save of its sound, ends.)
         self.end_edit();
         self.drawer.hint.clear();
-        let params = sound_params(p);
+        let targets = targets_indexed(p, &e.sound);
         // (Its knobs land at once in the voices, not gliding: decisions.md R-KNOB-GLIDE.)
         let landing = p.lands.begin();
-        for (id, v) in targets(p, e) {
-            if let Some((_, q)) = params.iter().find(|(i, _)| *i == id)
-                && (q.normalized() - v).abs() > 1e-6
-            {
+        for &(idx, v) in &targets {
+            let (id, q) = sound_param_at(p, idx);
+            if (q.normalized() - v).abs() > 1e-6 {
                 p.lands.mark(landing, p, id, v);
                 q.set_once(s, v);
             }
@@ -759,8 +1004,8 @@ impl Browser {
         }
         self.load_effects(p, e.sound.effects.clone(), true);
         Self::set_current(p, &e.sound.name);
-        self.wanted = Some((e.sound.name.clone(), targets(p, e)));
-        self.rows(p);
+        self.wanted = Some((e.sound.name.clone(), targets));
+        self.update_current_rows(&e.sound.name);
     }
 
     /// Start again from this build's fresh-instance sound. Use the parameters' own
@@ -770,8 +1015,9 @@ impl Browser {
         self.end_edit();
         // (Its knobs land at once, as a preset's: decisions.md R-KNOB-GLIDE.)
         let landing = p.lands.begin();
-        for (id, q) in sound_params(p) {
-            if !PLAYERS.contains(&id) {
+        for idx in 0..SOUND_PARAM_COUNT {
+            if idx != MIDI_BEND_RANGE_IDX {
+                let (id, q) = sound_param_at(p, idx);
                 let v = q.default_normalized();
                 if q.normalized() != v {
                     p.lands.mark(landing, p, id, v);
@@ -789,7 +1035,7 @@ impl Browser {
         self.last_row = None;
         self.drawer.focus = Some(FieldId::Search);
         self.drawer.hint = "Initial sound restored. SAVE AS keeps your new patch.".into();
-        self.rows(p);
+        self.update_current_rows("");
         self.tick(p);
     }
 
@@ -841,7 +1087,7 @@ impl Browser {
             BarTarget::Next => self.step(1, p, s),
             BarTarget::Star => {
                 let current = Self::current(p);
-                if let Some(e) = self.all.iter().find(|e| same(&e.sound.name, &current)) {
+                if let Some(e) = self.all.0.iter().find(|e| same(&e.sound.name, &current)) {
                     let on = !e.favorite;
                     let name = e.sound.name.clone();
                     self.report(self.library.favorite(&name, on));
@@ -859,7 +1105,7 @@ impl Browser {
     fn begin_save(&mut self, p: &Ca72Params) {
         self.end_edit();
         let current = Self::current(p);
-        let e = self.all.iter().find(|e| same(&e.sound.name, &current));
+        let e = self.all.0.iter().find(|e| same(&e.sound.name, &current));
         self.drawer.save_name = Field::new(e.map_or("", |e| e.sound.name.as_str()));
         self.drawer.save_tags = Field::new(&e.map_or(String::new(), |e| e.sound.tags.join(", ")));
         self.drawer.editing = Some(Edit::Save);
@@ -878,7 +1124,7 @@ impl Browser {
     fn saving_says(&mut self) {
         let name = self.drawer.save_name.text.trim().to_owned();
         let there = (!name.is_empty())
-            .then(|| self.all.iter().find(|e| same(&e.sound.name, &name)))
+            .then(|| self.all.0.iter().find(|e| same(&e.sound.name, &name)))
             .flatten();
         self.drawer.replace = there.is_some();
         self.drawer.hint = match there {
@@ -1006,7 +1252,7 @@ impl Browser {
     fn saved_sound(&mut self, e: &Entry, p: &Ca72Params) {
         self.load_effects(p, e.sound.effects.clone(), false);
         Self::set_current(p, &e.sound.name);
-        self.wanted = Some((e.sound.name.clone(), targets(p, e)));
+        self.wanted = Some((e.sound.name.clone(), targets_indexed(p, &e.sound)));
         self.reread(p);
     }
 
@@ -1067,7 +1313,7 @@ impl Browser {
 
     /// The presets as last read: every one, and the list as the drawer's filters have it.
     pub fn presets(&self) -> (&[Entry], &[Entry]) {
-        (&self.all, &self.list)
+        (&self.all.0, &self.list)
     }
 
     /// Commits the preset being renamed or tagged, wherever its row is now; none if it has
@@ -1163,6 +1409,7 @@ impl Browser {
         let current = Self::current(p);
         let entry = self
             .all
+            .0
             .iter()
             .find(|e| same(&e.sound.name, &current))
             .cloned();
@@ -1491,9 +1738,8 @@ mod tests {
         b.reread(&p);
         b.wanted = Some((
             e.sound.name.clone(),
-            sound_params(&p)
-                .into_iter()
-                .map(|(id, q)| (id, q.normalized()))
+            (0..SOUND_PARAM_COUNT)
+                .map(|idx| (idx, sound_param_at(&p, idx).1.normalized()))
                 .collect(),
         ));
         b.tick(&p);
@@ -2680,5 +2926,24 @@ mod tests {
             target(&saved, "voices"),
             Some(p.voices.default_normalized_value())
         );
+    }
+
+    #[test]
+    fn sound_param_index_matches_sound_params_and_targets_array() {
+        let p = Ca72Params::default();
+        let all = sound_params(&p);
+        assert_eq!(all.len(), SOUND_PARAM_COUNT);
+        for (i, &(id, _)) in all.iter().enumerate() {
+            assert_eq!(sound_param_index(id), Some(i), "{id}");
+        }
+        assert_eq!(sound_param_index("unknown_param"), None);
+        for s in crate::library::factory() {
+            let expected = targets_for_sound(&p, s);
+            let array = targets_array(&p, s);
+            for (id, v) in expected {
+                let idx = sound_param_index(id).expect("known sound param");
+                assert_eq!(array[idx].to_bits(), v.to_bits(), "{} {id}", s.name);
+            }
+        }
     }
 }

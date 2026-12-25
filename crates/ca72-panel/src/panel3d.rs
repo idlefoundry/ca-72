@@ -376,7 +376,7 @@ pub fn render_knob_smooth(
 }
 
 /// Same as [`render_knob_smooth`], reusing `dst` in-place when its dimensions match `spec`.
-fn render_knob_smooth_into(
+pub(crate) fn render_knob_smooth_into(
     atlas: &Pixmap,
     spec: &SpriteSpec,
     val: f32,
@@ -702,7 +702,7 @@ impl<'a> KnobRows<'a> {
 
 /// Extract one exact discrete cell from an atlas with spatial studio lighting gain applied,
 /// reusing `dst` in-place when its dimensions match `spec`.
-fn extract_cell_lit_into(
+pub(crate) fn extract_cell_lit_into(
     atlas: &Pixmap,
     spec: &SpriteSpec,
     frame_idx: u32,
@@ -864,23 +864,58 @@ fn smoothstep_f32(e0: f32, e1: f32, x: f32) -> f32 {
     t * t * (3.0 - 2.0 * t)
 }
 
+/// Copy-only lamp geometry so callers can transform coordinates without cloning `LampSpec`'s
+/// owned strings.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct LampParams {
+    pub pos: [f32; 2],
+    pub dome_r: f32,
+    pub bezel_outer_r: f32,
+    pub color_srgb: [u8; 3],
+    pub core_srgb: [u8; 3],
+    pub faceted: bool,
+}
+
+impl LampParams {
+    pub(crate) fn from_spec(spec: &LampSpec) -> Self {
+        Self {
+            pos: spec.pos,
+            dome_r: spec.dome_r,
+            bezel_outer_r: spec.bezel_outer_r,
+            color_srgb: spec.color_srgb,
+            core_srgb: spec.core_srgb,
+            faceted: spec.faceted,
+        }
+    }
+
+    pub(crate) fn dirty_rect(self) -> FaceRect {
+        let reach = (self.bezel_outer_r * 3.8).ceil() as i32 + 4;
+        let cx = self.pos[0].round() as i32;
+        let cy = self.pos[1].round() as i32;
+        FaceRect {
+            x0: cx - reach,
+            y0: cy - reach,
+            x1: cx + reach,
+            y1: cy + reach,
+        }
+    }
+}
+
 /// Compute the dirty bounding rectangle of a linear-light lamp on the 4K canvas.
 pub fn lamp_dirty_rect(lamp: &LampSpec) -> FaceRect {
-    let reach = (lamp.bezel_outer_r * 3.8).ceil() as i32 + 4;
-    let cx = lamp.pos[0].round() as i32;
-    let cy = lamp.pos[1].round() as i32;
-    FaceRect {
-        x0: cx - reach,
-        y0: cy - reach,
-        x1: cx + reach,
-        y1: cy + reach,
-    }
+    LampParams::from_spec(lamp).dirty_rect()
 }
 
 /// Physically-based multi-brightness linear-light lamp shader (`vst-3d-ui` Section 5).
 /// Renders directly onto `frame` inside `clip` in linear RGB (`sRGB -> linear -> sRGB`).
 pub fn render_lamp_linear(frame: &mut Pixmap, lamp: &LampSpec, drive: f32, clip: FaceRect) {
-    render_lamp_with_radius(lamp.bezel_outer_r * 3.8, frame, lamp, drive, clip);
+    render_lamp_params_with_radius(
+        lamp.bezel_outer_r * 3.8,
+        frame,
+        LampParams::from_spec(lamp),
+        drive,
+        clip,
+    );
 }
 
 pub(crate) fn render_lamp_with_radius(
@@ -890,13 +925,27 @@ pub(crate) fn render_lamp_with_radius(
     drive: f32,
     clip: FaceRect,
 ) {
+    render_lamp_params_with_radius(max_r, frame, LampParams::from_spec(lamp), drive, clip);
+}
+
+pub(crate) fn render_lamp_params(frame: &mut Pixmap, lamp: LampParams, drive: f32, clip: FaceRect) {
+    render_lamp_params_with_radius(lamp.bezel_outer_r * 3.8, frame, lamp, drive, clip);
+}
+
+fn render_lamp_params_with_radius(
+    max_r: f32,
+    frame: &mut Pixmap,
+    lamp: LampParams,
+    drive: f32,
+    clip: FaceRect,
+) {
     let b = drive.clamp(0.0, 1.0);
     if b <= 0.004 {
         return;
     }
     let fw = frame.width() as i32;
     let fh = frame.height() as i32;
-    let rect = lamp_dirty_rect(lamp);
+    let rect = lamp.dirty_rect();
     let Some(area) = FaceRect {
         x0: rect.x0.max(clip.x0),
         y0: rect.y0.max(clip.y0),
@@ -931,12 +980,19 @@ pub(crate) fn render_lamp_with_radius(
     let hot_shift = smoothstep_f32(0.35, 1.0, b);
     let spill_drive = b.powf(1.65);
 
-    let lin_to_srgb_fast = |x: f32| -> u8 {
+    let lin_to_srgb_from = |x: f32, orig: u8| -> u8 {
         if x <= 0.0 {
             return 0;
         }
         if x >= 1.0 {
             return 255;
+        }
+        let o = usize::from(orig);
+        if x >= lin_lut.thresh[o] && x < lin_lut.thresh[o + 1] {
+            return orig;
+        }
+        if o < 255 && x >= lin_lut.thresh[o + 1] && x < lin_lut.thresh[o + 2] {
+            return orig + 1;
         }
         if x <= 0.003_130_8 {
             return round_clamp_u8((x * 12.92) * 255.0, 255);
@@ -1052,9 +1108,9 @@ pub(crate) fn render_lamp_with_radius(
             }
 
             // 4. Filmic highlight rolloff -> back to sRGB
-            px[0] = lin_to_srgb_fast(filmic_rolloff(base[0] + add[0]));
-            px[1] = lin_to_srgb_fast(filmic_rolloff(base[1] + add[1]));
-            px[2] = lin_to_srgb_fast(filmic_rolloff(base[2] + add[2]));
+            px[0] = lin_to_srgb_from(filmic_rolloff(base[0] + add[0]), px[0]);
+            px[1] = lin_to_srgb_from(filmic_rolloff(base[1] + add[1]), px[1]);
+            px[2] = lin_to_srgb_from(filmic_rolloff(base[2] + add[2]), px[2]);
             px[3] = 255;
         }
     }

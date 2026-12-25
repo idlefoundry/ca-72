@@ -12,12 +12,11 @@
 //! does, the keys only when the pointer or what they are doing does.
 
 use std::borrow::Cow;
-use std::collections::BTreeMap;
 use std::fmt;
 use std::sync::{Arc, Mutex, Weak};
 use std::thread::JoinHandle;
 
-use plugin_kit_materials::{Disc, discs, font, resample, sprite, widened};
+use plugin_kit_materials::{Disc, font, resample, sprite, widened};
 use resvg::tiny_skia::{FilterQuality, IntRect, Pixmap, PixmapPaint, Transform};
 use resvg::usvg;
 
@@ -1171,6 +1170,17 @@ pub struct DrawerRenderer {
     /// What each display shows, and the keys.
     drawn: [Option<Vec<Item>>; 4],
     keys: Option<KeysShown>,
+    /// Reusable scratch buffers for dot-matrix band redraws.
+    scratch: DrawerScratch,
+}
+
+#[derive(Default)]
+struct DrawerScratch {
+    lit: Vec<LitDot>,
+    band: Option<Pixmap>,
+    cover: Vec<u8>,
+    buckets: Vec<Vec<Disc>>,
+    glows: Vec<Disc>,
 }
 
 impl fmt::Debug for DrawerRenderer {
@@ -1859,6 +1869,7 @@ impl DrawerRenderer {
             shown: None,
             drawn: Default::default(),
             keys: None,
+            scratch: DrawerScratch::default(),
         }
     }
 
@@ -1975,16 +1986,20 @@ impl DrawerRenderer {
                     retype(&mut self.frame, &still, self.scale, d, &items, how, band);
                 }
             } else {
-                let lit = lit_dots(d, &items);
+                lit_dots_into(d, &items, &mut self.scratch.lit);
                 for band in bands {
                     redraw(
                         &mut self.frame,
                         &still,
                         self.scale,
                         d,
-                        &lit,
+                        &self.scratch.lit,
                         &self.dress,
                         band,
+                        &mut self.scratch.band,
+                        &mut self.scratch.cover,
+                        &mut self.scratch.buckets,
+                        &mut self.scratch.glows,
                     );
                 }
             }
@@ -2256,19 +2271,31 @@ struct LitDot {
     ink: Ink,
 }
 
-/// Each dot of a display lit by `items`, as bright as the brightest over it (none: 0).
+/// Each dot of a display lit by `items`, as bright as the brightest over it (none: 0),
+/// reusing `lit` in-place to avoid large per-frame allocations.
 /// Gold wins a tie, so hovering the selected star cannot turn it back to ordinary orange.
-fn lit_dots(d: &Display, items: &[Item]) -> Vec<LitDot> {
+fn lit_dots_into(d: &Display, items: &[Item], lit: &mut Vec<LitDot>) {
     let (cols, rows) = (d.cols(), d.rows());
-    let mut lit = vec![LitDot::default(); cols * rows];
+    let len = cols * rows;
+    lit.clear();
+    lit.resize(len, LitDot::default());
     for it in items {
         for (n, ch) in it.text.chars().enumerate() {
             let g = glyph(ch);
-            for (j, bits) in g.iter().enumerate() {
+            for (j, &bits) in g.iter().enumerate() {
+                if bits == 0 {
+                    continue;
+                }
+                let row = it.row + j;
+                if row >= rows {
+                    continue;
+                }
+                let row_off = row * cols;
+                let base_c = it.col + 6 * n;
                 for b in 0..5 {
-                    let (c, row) = (it.col + 6 * n + b, it.row + j);
-                    if bits >> (4 - b) & 1 == 1 && c < cols && row < rows {
-                        let v = &mut lit[row * cols + c];
+                    let c = base_c + b;
+                    if bits >> (4 - b) & 1 == 1 && c < cols {
+                        let v = &mut lit[row_off + c];
                         if it.lv > v.lv || (it.lv == v.lv && it.ink > v.ink) {
                             *v = LitDot {
                                 lv: it.lv,
@@ -2280,31 +2307,31 @@ fn lit_dots(d: &Display, items: &[Item]) -> Vec<LitDot> {
             }
         }
     }
-    lit
 }
 
 /// The bands of a display's dot rows (from, to: a row's middle a whole number) that changed:
 /// each line whose characters changed, a dot round it (its light reaches into the lines
 /// beside it), the bands that meet made one.
 fn changed_bands(was: &[Item], now: &[Item]) -> Vec<(f64, f64)> {
-    let lines = |items: &[Item]| {
-        let mut m: BTreeMap<usize, Vec<Item>> = BTreeMap::new();
-        for it in items {
-            m.entry(it.row).or_default().push(it.clone());
-        }
-        m
-    };
-    let (a, b) = (lines(was), lines(now));
-    let mut rows: Vec<usize> = a
-        .keys()
-        .chain(b.keys())
-        .copied()
-        .filter(|r| a.get(r) != b.get(r))
-        .collect();
+    let mut rows: Vec<usize> = Vec::with_capacity(was.len() + now.len());
+    rows.extend(was.iter().map(|it| it.row));
+    rows.extend(now.iter().map(|it| it.row));
     rows.sort_unstable();
     rows.dedup();
     let mut bands: Vec<(f64, f64)> = Vec::new();
     for r in rows {
+        let mut a = was.iter().filter(|it| it.row == r);
+        let mut b = now.iter().filter(|it| it.row == r);
+        let same = loop {
+            match (a.next(), b.next()) {
+                (Some(x), Some(y)) if x == y => {}
+                (None, None) => break true,
+                _ => break false,
+            }
+        };
+        if same {
+            continue;
+        }
         let (from, to) = (r as f64 - 1.5, (r + LINE) as f64 + 0.5);
         match bands.last_mut() {
             Some(last) if from <= last.1 => last.1 = last.1.max(to),
@@ -2314,10 +2341,153 @@ fn changed_bands(was: &[Item], now: &[Item]) -> Vec<(f64, f64)> {
     bands
 }
 
+/// Exact `x.round() as u8` for non-negative finite `x` in `[0.0, 255.0]` without libm `roundf`.
+#[inline(always)]
+fn round_u8_nonneg(x: f32) -> u8 {
+    let t = x as u32;
+    (t + u32::from(x - t as f32 >= 0.5)) as u8
+}
+
+/// Bit-exact equivalent of `plugin_kit_materials::discs` that computes small-disc coverage in a
+/// single pass (avoiding duplicate `sqrt` loops when `rad < 2.0`) and avoids libm `roundf`.
+fn discs_exact(
+    frame: &mut Pixmap,
+    cover: &mut [u8],
+    at: &[Disc],
+    (r, g, b): (u8, u8, u8),
+    alpha: f32,
+) {
+    let (w, h) = (frame.width() as i32, frame.height() as i32);
+    if cover.len() != (w * h) as usize {
+        return;
+    }
+    let bounds = |&(x, y, rad): &Disc| {
+        if !rad.is_finite() || rad <= 0.0 || !x.is_finite() || !y.is_finite() {
+            return None;
+        }
+        let (x0, y0, x1, y1) = (
+            ((x - rad - 1.0).floor() as i32).max(0),
+            ((y - rad - 1.0).floor() as i32).max(0),
+            ((x + rad + 1.0).ceil() as i32).min(w),
+            ((y + rad + 1.0).ceil() as i32).min(h),
+        );
+        (x0 < x1 && y0 < y1).then_some((x0, y0, x1, y1))
+    };
+    let mut patch = [0.0f32; 64];
+    for d in at {
+        let &(x, y, rad) = d;
+        let Some((x0, y0, x1, y1)) = bounds(d) else {
+            continue;
+        };
+        let bw = (x1 - x0) as usize;
+        let bh = (y1 - y0) as usize;
+        let max_r2 = (rad + 0.5) * (rad + 0.5);
+        if rad < 2.0 && bw * bh <= patch.len() {
+            let mut sum = 0.0f32;
+            let mut idx = 0usize;
+            for py in y0..y1 {
+                let dy = py as f32 + 0.5 - y;
+                let dy2 = dy * dy;
+                for px in x0..x1 {
+                    let dx = px as f32 + 0.5 - x;
+                    let d2 = dx * dx + dy2;
+                    let e = if d2 >= max_r2 {
+                        0.0
+                    } else {
+                        (rad - d2.sqrt() + 0.5).clamp(0.0, 1.0)
+                    };
+                    patch[idx] = e;
+                    sum += e;
+                    idx += 1;
+                }
+            }
+            let k = if sum > 0.0 {
+                (std::f32::consts::PI * rad * rad / sum).min(1.0)
+            } else {
+                0.0
+            };
+            let mut idx = 0usize;
+            for py in y0..y1 {
+                let row = (py * w) as usize;
+                let span_cov = &mut cover[row + x0 as usize..row + x1 as usize];
+                for dst in span_cov {
+                    let e = patch[idx];
+                    idx += 1;
+                    if e > 0.0 {
+                        let c = round_u8_nonneg((e * k) * 255.0);
+                        *dst = (*dst).max(c);
+                    }
+                }
+            }
+        } else {
+            let k = if rad < 2.0 {
+                let mut sum = 0.0f32;
+                for py in y0..y1 {
+                    let dy = py as f32 + 0.5 - y;
+                    let dy2 = dy * dy;
+                    for px in x0..x1 {
+                        let dx = px as f32 + 0.5 - x;
+                        sum += (rad - (dx * dx + dy2).sqrt() + 0.5).clamp(0.0, 1.0);
+                    }
+                }
+                if sum > 0.0 {
+                    (std::f32::consts::PI * rad * rad / sum).min(1.0)
+                } else {
+                    0.0
+                }
+            } else {
+                1.0
+            };
+            for py in y0..y1 {
+                let dy = py as f32 + 0.5 - y;
+                let dy2 = dy * dy;
+                if dy2 >= max_r2 {
+                    continue;
+                }
+                let row = (py * w) as usize;
+                let span_cov = &mut cover[row + x0 as usize..row + x1 as usize];
+                for (idx, dst) in span_cov.iter_mut().enumerate() {
+                    let dx = (x0 + idx as i32) as f32 + 0.5 - x;
+                    let d2 = dx * dx + dy2;
+                    if d2 >= max_r2 {
+                        continue;
+                    }
+                    let c = round_u8_nonneg((rad - d2.sqrt() + 0.5).clamp(0.0, 1.0) * k * 255.0);
+                    *dst = (*dst).max(c);
+                }
+            }
+        }
+    }
+    let pixels = frame.data_mut().as_chunks_mut::<4>().0;
+    let (rf, gf, bf) = (f32::from(r), f32::from(g), f32::from(b));
+    for d in at {
+        let Some((x0, y0, x1, y1)) = bounds(d) else {
+            continue;
+        };
+        for py in y0..y1 {
+            let start = (py * w + x0) as usize;
+            let end = (py * w + x1) as usize;
+            for (cov, p) in cover[start..end].iter_mut().zip(&mut pixels[start..end]) {
+                let c = std::mem::take(cov);
+                if c == 0 {
+                    continue;
+                }
+                let a = alpha * f32::from(c) / 255.0;
+                let keep = 1.0 - a;
+                p[0] = round_u8_nonneg(rf * a + f32::from(p[0]) * keep);
+                p[1] = round_u8_nonneg(gf * a + f32::from(p[1]) * keep);
+                p[2] = round_u8_nonneg(bf * a + f32::from(p[2]) * keep);
+                p[3] = round_u8_nonneg(255.0 * a + f32::from(p[3]) * keep);
+            }
+        }
+    }
+}
+
 /// A band of a display's dot rows drawn again: the still under it, then every lit dot whose
 /// light reaches it (drawn apart, then put in the frame, so a dot across its edge is not drawn
 /// twice over what is there; apart a little beyond the band above and below, as the kit's
 /// `discs` covers a small dot cut off at an edge differently).
+#[allow(clippy::too_many_arguments)]
 fn redraw(
     frame: &mut Pixmap,
     still: &Pixmap,
@@ -2326,6 +2496,10 @@ fn redraw(
     lit: &[LitDot],
     dress: &Dress,
     (from, to): (f64, f64),
+    band_slot: &mut Option<Pixmap>,
+    cover: &mut Vec<u8>,
+    buckets: &mut Vec<Vec<Disc>>,
+    glows: &mut Vec<Disc>,
 ) {
     let (_, oy) = d.origin();
     let pad = 4.0;
@@ -2343,54 +2517,83 @@ fn redraw(
     let margin = (2.1 * r).ceil() as i64 + 2;
     let (top, foot) = ((y0 - margin).max(0), (y1 + margin).min(fh));
     let (bw, bh) = ((x1 - x0) as usize, (foot - top) as usize);
-    let Some(mut band) = Pixmap::new(bw as u32, bh as u32) else {
+    let reuse = band_slot
+        .as_ref()
+        .is_some_and(|p| p.width() == bw as u32 && p.height() == bh as u32);
+    if !reuse {
+        *band_slot = Pixmap::new(bw as u32, bh as u32);
+    }
+    let Some(band) = band_slot.as_mut() else {
         return;
     };
     let row = fw as usize * 4;
+    let band_data = band.data_mut();
+    let still_data = still.data();
     for y in 0..bh {
         let i = (top as usize + y) * row + x0 as usize * 4;
-        band.data_mut()[y * bw * 4..(y + 1) * bw * 4].copy_from_slice(&still.data()[i..i + bw * 4]);
+        band_data[y * bw * 4..(y + 1) * bw * 4].copy_from_slice(&still_data[i..i + bw * 4]);
     }
-    let mut cover = vec![0u8; bw * bh];
+    let cover_len = bw * bh;
+    if cover.len() != cover_len {
+        cover.clear();
+        cover.resize(cover_len, 0);
+    }
     let (cols, rows) = (d.cols(), d.rows());
     let first = (from - 1.0).floor().max(0.0) as usize;
     let last = ((to + 1.0).ceil().max(0.0) as usize).min(rows);
     let (ox, _) = d.origin();
     // Half the preceding brightness step permits a midpoint without rounding ordinary
     // text all the way back. Existing active levels still land on their exact old steps.
-    let mut by: BTreeMap<(Ink, u8), Vec<Disc>> = BTreeMap::new();
+    // Flat bucket table indexed by `ink_idx * 41 + q` matches `BTreeMap<(Ink, u8), Vec<Disc>>`.
+    const LEVELS: usize = 41;
+    if buckets.len() != 2 * LEVELS {
+        buckets.resize_with(2 * LEVELS, Vec::new);
+    }
+    for b in buckets.iter_mut() {
+        b.clear();
+    }
     for j in first..last {
-        for c in 0..cols {
-            let LitDot { lv: v, ink } = lit[j * cols + c];
+        let y = ((oy + j as f64 * d.pitch) * scale) as f32 - top as f32;
+        let row_lit = &lit[j * cols..(j + 1) * cols];
+        for (c, &LitDot { lv: v, ink }) in row_lit.iter().enumerate() {
             if v > 0.0 {
                 let x = ((ox + c as f64 * d.pitch) * scale) as f32 - x0 as f32;
-                let y = ((oy + j as f64 * d.pitch) * scale) as f32 - top as f32;
-                by.entry((ink, (v * 40.0).round() as u8))
-                    .or_default()
-                    .push((x, y, r));
+                let q = ((v * 40.0).round() as usize).min(LEVELS - 1);
+                let ink_idx = usize::from(ink == Ink::Selected);
+                buckets[ink_idx * LEVELS + q].push((x, y, r));
             }
         }
     }
-    for (&(_, q), ds) in &by {
-        let glows: Vec<Disc> = ds.iter().map(|&(x, y, r)| (x, y, r * 2.1)).collect();
-        discs(
-            &mut band,
-            &mut cover,
-            &glows,
-            dress.glow,
-            0.08 * f32::from(q) / 40.0,
-        );
+    for (idx, ds) in buckets.iter().enumerate() {
+        if ds.is_empty() {
+            continue;
+        }
+        let q = (idx % LEVELS) as u8;
+        glows.clear();
+        glows.extend(ds.iter().map(|&(x, y, r)| (x, y, r * 2.1)));
+        discs_exact(band, cover, glows, dress.glow, 0.08 * f32::from(q) / 40.0);
     }
-    for (&(ink, q), ds) in &by {
+    for (idx, ds) in buckets.iter().enumerate() {
+        if ds.is_empty() {
+            continue;
+        }
+        let ink = if idx < LEVELS {
+            Ink::Amber
+        } else {
+            Ink::Selected
+        };
+        let q = (idx % LEVELS) as u8;
         let on = ink.in_dress(dress);
-        discs(&mut band, &mut cover, ds, on, f32::from(q) / 40.0);
+        discs_exact(band, cover, ds, on, f32::from(q) / 40.0);
     }
+    let band_data = band.data();
+    let frame_data = frame.data_mut();
     for y in y0..y1 {
         let (i, b) = (
             y as usize * row + x0 as usize * 4,
             (y - top) as usize * bw * 4,
         );
-        frame.data_mut()[i..i + bw * 4].copy_from_slice(&band.data()[b..b + bw * 4]);
+        frame_data[i..i + bw * 4].copy_from_slice(&band_data[b..b + bw * 4]);
     }
 }
 
@@ -3323,5 +3526,26 @@ mod tests {
                 rows[k]
             );
         }
+    }
+
+    #[test]
+    fn discs_exact_matches_reference() {
+        let mut a = Pixmap::new(64, 48).expect("pixmap");
+        let mut b = Pixmap::new(64, 48).expect("pixmap");
+        for (i, px) in a.data_mut().iter_mut().enumerate() {
+            *px = ((i * 37 + 13) % 256) as u8;
+        }
+        b.data_mut().copy_from_slice(a.data());
+        let mut cover_a = vec![0u8; 64 * 48];
+        let mut cover_b = vec![0u8; 64 * 48];
+        let mut list = Vec::new();
+        for (i, r) in [0.4f32, 0.9, 1.35, 1.99, 2.0, 3.25].into_iter().enumerate() {
+            list.push((8.3 + i as f32 * 8.7, 11.4 + (i % 3) as f32 * 9.6, r));
+        }
+        let color = (232, 168, 72);
+        let alpha = 0.65f32;
+        plugin_kit_materials::discs(&mut a, &mut cover_a, &list, color, alpha);
+        discs_exact(&mut b, &mut cover_b, &list, color, alpha);
+        assert_eq!(a.data(), b.data(), "discs_exact must match pixel-for-pixel");
     }
 }

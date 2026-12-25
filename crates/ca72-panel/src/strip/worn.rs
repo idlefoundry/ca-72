@@ -258,6 +258,10 @@ pub struct StripRenderer {
     key_print: String,
     /// The tabs lit from a look's own picture of them lit: no light spilt round them.
     own_lit: bool,
+    /// Cached parsed SVG trees (star key, lit rail keys, hover highlights) at `scale`.
+    star_trees: [Option<usvg::Tree>; 2],
+    key_light_trees: Vec<(BarTarget, KeyLight, usvg::Tree)>,
+    hover_trees: Vec<(StripTarget, usvg::Tree)>,
     /// The rail's keys: the plug-ins', or the standalone's with FX (decisions.md R-FX-DRAWER).
     rail: Rail,
 }
@@ -323,6 +327,9 @@ impl StripRenderer {
             tab_print: TAB_PRINT.to_owned(),
             key_print: KEY_PRINT.to_owned(),
             own_lit: false,
+            star_trees: [None, None],
+            key_light_trees: Vec::new(),
+            hover_trees: Vec::new(),
             rail: Rail::Plugin,
         }
     }
@@ -445,6 +452,9 @@ impl StripRenderer {
         self.base = None;
         self.glows.clear();
         self.readouts.clear();
+        self.star_trees = [None, None];
+        self.key_light_trees.clear();
+        self.hover_trees.clear();
         self.shown = None;
         self.keyboard.set_look(look, self.lamp);
     }
@@ -464,6 +474,9 @@ impl StripRenderer {
         if rail != self.rail {
             self.rail = rail;
             (self.still, self.print, self.base) = (None, None, None);
+            self.star_trees = [None, None];
+            self.key_light_trees.clear();
+            self.hover_trees.clear();
             self.shown = None;
         }
     }
@@ -494,6 +507,9 @@ impl StripRenderer {
             self.base = None;
             self.glows.clear();
             self.readouts.clear();
+            self.star_trees = [None, None];
+            self.key_light_trees.clear();
+            self.hover_trees.clear();
             self.shown = None;
         }
     }
@@ -543,6 +559,19 @@ impl StripRenderer {
         changed: Option<[i32; 4]>,
         now: Instant,
     ) -> bool {
+        // Fast idle path: nothing under the strip changed, scene is identical, and drops are settled.
+        if !self.whole
+            && self.base.is_some()
+            && self.last.is_some()
+            && changed.is_none()
+            && (!scene.extension() || self.liquid.settled)
+            && self.shown.as_ref() == Some(scene)
+        {
+            self.last = Some(now);
+            self.moved = false;
+            self.damage = None;
+            return false;
+        }
         // (The drops move on as the clock does: they follow the voices, and are drawn no
         // oftener than the rest that does.)
         let dt = self
@@ -553,7 +582,9 @@ impl StripRenderer {
             false
         } else if self.last.is_none() || dt > 0.0 {
             self.last = Some(now);
-            self.liquid.step(scene, dt.min(0.1)).0
+            let (m, s) = self.liquid.step(scene, dt.min(0.1));
+            self.liquid.settled = s;
+            m
         } else {
             false
         };
@@ -589,11 +620,14 @@ impl StripRenderer {
         if moved {
             dirty = Some(union(dirty, self.window()));
         }
-        self.shown = Some(scene.clone());
         let Some(r) = dirty.and_then(|r| within(r, all)) else {
+            if self.shown.as_ref() != Some(scene) {
+                self.shown = Some(scene.clone());
+            }
             self.damage = None;
             return false;
         };
+        self.shown = Some(scene.clone());
         let r = within(self.closed(scene, r), all).unwrap_or(r);
         self.paint(scene, r);
         self.damage = Some(r);
@@ -772,8 +806,19 @@ impl StripRenderer {
             out.push(self.pixels((super::SECTIONS[1].0, PANEL_H + super::RAIL, art::W, art::H)));
         }
         if was.bar != now.bar {
-            out.push(self.name_part());
-            out.extend(self.keys().map(|k| self.key_part(k.2)));
+            if bar_name_changed(&was.bar, &now.bar) {
+                out.push(self.name_part());
+            }
+            if was.bar.favorite != now.bar.favorite {
+                out.push(self.key_part(BarTarget::Star));
+            }
+            for (_, _, target) in self.keys() {
+                if key_light(&was.bar, target) != key_light(&now.bar, target)
+                    || (target == BarTarget::Fx && was.bar.fx_locked != now.bar.fx_locked)
+                {
+                    out.push(self.key_part(target));
+                }
+            }
         }
         if was.hover != now.hover {
             out.extend(self.hover_part(was.hover));
@@ -896,41 +941,90 @@ impl StripRenderer {
             );
         }
         if meets(self.signs_part(scene), r) {
-            let mut o = Svg::default();
+            let (fw, fh) = (self.frame.width(), self.frame.height());
             if let Some(c) = scene.learning.filter(|_| scene.extension()) {
+                let mut o = Svg::default();
                 ring(&mut o, c);
+                svg_over(&self.options, &mut self.frame, s, &o.0);
             }
-            star_key(&mut o, self.rail, scene.bar.favorite, &self.key_print);
-            hovered(&mut o, self.rail, self.rail_key_h, scene.hover);
-            svg_over(&self.options, &mut self.frame, s, &o.0);
+            let fav_idx = usize::from(scene.bar.favorite);
+            if self.star_trees[fav_idx].is_none() {
+                let mut o = Svg::default();
+                star_key(&mut o, self.rail, scene.bar.favorite, &self.key_print);
+                self.star_trees[fav_idx] = svg_tree(&self.options, s, (fw, fh), &o.0);
+            }
+            if let Some(tree) = &self.star_trees[fav_idx] {
+                resvg::render(tree, Transform::identity(), &mut self.frame.as_mut());
+            }
+            if let Some(h) = scene.hover {
+                let idx = match self.hover_trees.iter().position(|(t, _)| *t == h) {
+                    Some(i) => Some(i),
+                    None => {
+                        let mut o = Svg::default();
+                        hovered(&mut o, self.rail, self.rail_key_h, Some(h));
+                        svg_tree(&self.options, s, (fw, fh), &o.0).map(|tree| {
+                            self.hover_trees.push((h, tree));
+                            self.hover_trees.len() - 1
+                        })
+                    }
+                };
+                if let Some(i) = idx {
+                    resvg::render(
+                        &self.hover_trees[i].1,
+                        Transform::identity(),
+                        &mut self.frame.as_mut(),
+                    );
+                }
+            }
         }
         // The print over the caps.
         if let Some(p) = &self.print {
             p.over(&mut self.frame, r);
         }
+        let (fw, fh) = (self.frame.width(), self.frame.height());
         for (x, width, target) in self.keys() {
             // (A page's or a drawer's key lit while it shows, a faint glow while it affects the
             // sound: decisions.md R-LFO.)
-            let light = match key_light(&scene.bar, target) {
+            let state = key_light(&scene.bar, target);
+            let light = match state {
                 KeyLight::Lit => 0.28,
                 KeyLight::Glow => GLOW,
                 KeyLight::Off => 0.0,
             };
             if light > 0.0 && meets(self.key_part(target), r) {
-                let mut o = Svg::default();
-                let compact = self.cycles_tab.is_some() && self.rail_key_h < KEY_HEIGHT;
-                let (inset, radius) = if compact { (1.35, 1.9) } else { (0.0, 7.0) };
-                put!(
-                    o,
-                    "<rect x='{}' y='{}' width='{}' height='{}' rx='{}' fill='#b0702b' opacity='{}'/>",
-                    N(x - width / 2.0 + inset),
-                    N(super::RAIL_Y - PANEL_H - self.rail_key_h / 2.0 + inset),
-                    N(width - 2.0 * inset),
-                    N(self.rail_key_h - 2.0 * inset),
-                    N(radius),
-                    N(light)
-                );
-                svg_over(&self.options, &mut self.frame, s, &o.0);
+                let idx = match self
+                    .key_light_trees
+                    .iter()
+                    .position(|(t, st, _)| *t == target && *st == state)
+                {
+                    Some(i) => Some(i),
+                    None => {
+                        let mut o = Svg::default();
+                        let compact = self.cycles_tab.is_some() && self.rail_key_h < KEY_HEIGHT;
+                        let (inset, radius) = if compact { (1.35, 1.9) } else { (0.0, 7.0) };
+                        put!(
+                            o,
+                            "<rect x='{}' y='{}' width='{}' height='{}' rx='{}' fill='#b0702b' opacity='{}'/>",
+                            N(x - width / 2.0 + inset),
+                            N(super::RAIL_Y - PANEL_H - self.rail_key_h / 2.0 + inset),
+                            N(width - 2.0 * inset),
+                            N(self.rail_key_h - 2.0 * inset),
+                            N(radius),
+                            N(light)
+                        );
+                        svg_tree(&self.options, s, (fw, fh), &o.0).map(|tree| {
+                            self.key_light_trees.push((target, state, tree));
+                            self.key_light_trees.len() - 1
+                        })
+                    }
+                };
+                if let Some(i) = idx {
+                    resvg::render(
+                        &self.key_light_trees[i].2,
+                        Transform::identity(),
+                        &mut self.frame.as_mut(),
+                    );
+                }
             }
         }
         if scene.bar.fx_locked
@@ -1250,6 +1344,30 @@ pub(crate) fn key_light(bar: &BarScene, t: BarTarget) -> KeyLight {
     } else {
         KeyLight::Off
     }
+}
+
+/// Whether any field affecting the preset name display changed between two `BarScene`s.
+fn bar_name_changed(a: &BarScene, b: &BarScene) -> bool {
+    a.name != b.name
+        || a.found != b.found
+        || a.changed != b.changed
+        || a.favorite != b.favorite
+        || a.open != b.open
+        || a.preset_fx != b.preset_fx
+        || (a.hover == Some(BarTarget::Name)) != (b.hover == Some(BarTarget::Name))
+}
+
+/// An SVG body rendered into a tight pixel patch covering `bounds` (`[x0, y0, x1, y1]`) using
+/// the full frame's SVG viewport so subpixel rasterization matches `svg_over` bit-for-bit.
+fn svg_tree(
+    options: &usvg::Options<'_>,
+    scale: f64,
+    (fw, fh): (u32, u32),
+    body: &str,
+) -> Option<usvg::Tree> {
+    let view = [0.0, 0.0, f64::from(fw) / scale, f64::from(fh) / scale];
+    let doc = art::document(view, fw, fh, body);
+    usvg::Tree::from_str(&doc, options).ok()
 }
 
 /// An SVG body (the strip's units: the drawing's, from the strip's top) drawn over `frame`.
@@ -1649,15 +1767,29 @@ fn name(frame: &mut Pixmap, scale: f64, rail: Rail, b: &BarScene, lamp: &Lamp, c
         chars.push('\u{2026}');
     }
     let glyphs: Vec<[u8; 9]> = chars.iter().map(|&c| font::glyph(c)).collect();
+    let (left, _, _, _) = name_places(rail);
+    let (_, y, _, h) = rail.name();
+    let top = y - PANEL_H + h / 2.0 - CAP_LIFT - 3.0 * DOT;
     let r = DOT * 0.36 * scale;
+    let r_glow = (r * 2.1) as f32;
+    let r_core = r as f32;
     let mut glow = PathBuilder::new();
     let mut core = PathBuilder::new();
-    name_dots(scale, rail, |i, j, col, (px, py)| {
-        if glyphs.get(i).is_some_and(|g| g[j] >> (4 - col) & 1 == 1) {
-            glow.push_circle(px, py, (r * 2.1) as f32);
-            core.push_circle(px, py, r as f32);
+    for (i, g) in glyphs.iter().enumerate() {
+        for (j, &row_bits) in g.iter().enumerate() {
+            if row_bits == 0 {
+                continue;
+            }
+            let py = ((top + j as f64 * DOT) * scale) as f32;
+            for col in 0..5 {
+                if row_bits >> (4 - col) & 1 == 1 {
+                    let px = ((left + (6 * i + col) as f64 * DOT) * scale) as f32;
+                    glow.push_circle(px, py, r_glow);
+                    core.push_circle(px, py, r_core);
+                }
+            }
         }
-    });
+    }
     if b.preset_fx {
         let (_, _, _, arrow) = name_places(rail);
         let (_, y, _, h) = rail.name();
@@ -1850,8 +1982,12 @@ struct Drop {
 struct Liquid {
     drops: BTreeMap<u32, Drop>,
     beat: f64,
+    settled: bool,
     sums: (Vec<f32>, Vec<f32>),
     dx2: Vec<f32>,
+    want_scratch: Vec<(u32, f64, bool, Option<u32>)>,
+    homes_scratch: Vec<(u32, f64)>,
+    ds_scratch: Vec<(f64, f64, f64)>,
 }
 
 const TWIN: u32 = 1000;
@@ -1887,21 +2023,24 @@ fn beat_hz(cents: f64) -> f64 {
 
 /// Where the scene puts each drop: its id, its place, whether it sounds, and the drop it comes
 /// out of when it appears (a twin, its voice).
-fn targets(s: &StripScene) -> Vec<(u32, f64, bool, Option<u32>)> {
+fn fill_targets(s: &StripScene, out: &mut Vec<(u32, f64, bool, Option<u32>)>) {
+    out.clear();
     match &s.field {
-        Field::Scatter(places) => places
-            .iter()
-            .enumerate()
-            .map(|(i, &(p, on))| (i as u32, p.clamp(-1.0, 1.0), on, None))
-            .collect(),
-        Field::Double(pairs) => pairs
-            .iter()
-            .enumerate()
-            .flat_map(|(i, &(w, on))| {
+        Field::Scatter(places) => {
+            out.extend(
+                places
+                    .iter()
+                    .enumerate()
+                    .map(|(i, &(p, on))| (i as u32, p.clamp(-1.0, 1.0), on, None)),
+            );
+        }
+        Field::Double(pairs) => {
+            for (i, &(w, on)) in pairs.iter().enumerate() {
                 let (i, w) = (i as u32, w.clamp(0.0, 1.0));
-                [(i, w, on, None), (TWIN + i, -w, on, Some(i))]
-            })
-            .collect(),
+                out.push((i, w, on, None));
+                out.push((TWIN + i, -w, on, Some(i)));
+            }
+        }
     }
 }
 
@@ -1909,14 +2048,15 @@ impl Liquid {
     /// The drops eased `dt` seconds towards the scene's places and their voices' levels, and
     /// DOUBLE's beat moved on: whether any moved, and whether all are where they are going.
     fn step(&mut self, s: &StripScene, dt: f64) -> (bool, bool) {
-        let want = targets(s);
+        fill_targets(s, &mut self.want_scratch);
+        let want = &self.want_scratch;
         let mut moved = false;
         let mut settled = true;
         let level_of = |id: u32| {
             let voice = if id >= TWIN { id - TWIN } else { id } as usize;
             s.levels.get(voice).copied().unwrap_or(0.0).clamp(0.0, 1.0)
         };
-        for &(id, x, on, from) in &want {
+        for &(id, x, on, from) in want {
             if !self.drops.contains_key(&id) {
                 let x0 = from.and_then(|f| self.drops.get(&f)).map_or(x, |d| d.x);
                 let lit = f64::from(u8::from(on));
@@ -1935,12 +2075,18 @@ impl Liquid {
         let kx = 1.0 - (-dt * 7.0).exp();
         let kr = 1.0 - (-dt * 11.0).exp();
         let (up, down) = (1.0 - (-dt * LEVEL_UP).exp(), 1.0 - (-dt * LEVEL_DOWN).exp());
-        let homes: BTreeMap<u32, f64> = self.drops.iter().map(|(&k, d)| (k, d.x)).collect();
+        self.homes_scratch.clear();
+        self.homes_scratch
+            .extend(self.drops.iter().map(|(&k, d)| (k, d.x)));
+        let homes = &self.homes_scratch;
         self.drops.retain(|&id, d| {
             let t = want.iter().find(|w| w.0 == id);
             let tx = match t {
                 Some(t) => t.1,
-                None if id >= TWIN => homes.get(&(id - TWIN)).copied().unwrap_or(d.x),
+                None if id >= TWIN => homes
+                    .iter()
+                    .find(|(k, _)| *k == id - TWIN)
+                    .map_or(d.x, |&(_, x)| x),
                 None => d.x,
             };
             let (ts, tl) = t.map_or((0.0, 0.0), |t| (1.0, f64::from(u8::from(t.2))));
@@ -2033,12 +2179,16 @@ impl Liquid {
         if x1 <= x0 || y1 <= y0 {
             return;
         }
-        let ds: Vec<(f64, f64, f64)> = self
-            .drops
+        self.ds_scratch.clear();
+        for (&id, d) in &self.drops {
+            self.ds_scratch
+                .push(self.shape(id, d, cx, half, scale, detune));
+        }
+        if self
+            .ds_scratch
             .iter()
-            .map(|(&id, d)| self.shape(id, d, cx, half, scale, detune))
-            .collect();
-        if ds.iter().all(|&(_, a, b)| a <= 0.0 && b <= 0.0) {
+            .all(|&(_, a, b)| a <= 0.0 && b <= 0.0)
+        {
             return;
         }
         let w = (x1 - x0) as usize;
@@ -2050,7 +2200,7 @@ impl Liquid {
         sums_b.resize(n, 0.0);
         // (Where any drop reaches: the part of the window looked at again below.)
         let mut reached = [x1, y1, x0, y0];
-        for &(dx0, a, b) in &ds {
+        for &(dx0, a, b) in &self.ds_scratch {
             if a <= 0.0 && b <= 0.0 {
                 continue;
             }

@@ -124,8 +124,12 @@ impl Entry {
     }
 }
 
-fn same(a: &str, b: &str) -> bool {
-    a.to_lowercase() == b.to_lowercase()
+pub(crate) fn same(a: &str, b: &str) -> bool {
+    if a.is_ascii() && b.is_ascii() {
+        a.eq_ignore_ascii_case(b)
+    } else {
+        a.to_lowercase() == b.to_lowercase()
+    }
 }
 
 /// A sound from its table (`name`, `description?`, `tags?`, `values`).
@@ -349,7 +353,9 @@ fn set_mark(marks: &mut toml::Table, key: &str, on: bool) {
 type Seen = Vec<(OsString, u64, Option<SystemTime>)>;
 
 /// The presets as read, and the files that could not be.
-type Read = (Vec<Entry>, Vec<String>);
+pub(crate) type Read = (Vec<Entry>, Vec<String>);
+
+type CachedRead = Arc<Mutex<Option<(Seen, Arc<Read>)>>>;
 
 /// The library: its folder.
 #[derive(Clone, Debug)]
@@ -357,7 +363,7 @@ pub struct Library {
     dir: PathBuf,
     /// The presets as last read and the folder as it was then: read again only when a file's
     /// name, size or modification time changes, or this library writes (decisions.md R18).
-    last: Arc<Mutex<Option<(Seen, Read)>>>,
+    last: CachedRead,
 }
 
 impl Library {
@@ -520,21 +526,27 @@ impl Library {
         r
     }
 
-    /// Every preset, by name (ignoring case), and the files that could not be read: as last
-    /// read while the folder is as it was then (decisions.md R18).
-    pub fn entries(&self) -> (Vec<Entry>, Vec<String>) {
+    /// Shared cached handle to every preset and unread file list, avoiding deep clones when
+    /// callers only need read access.
+    pub fn entries_shared(&self) -> Arc<Read> {
         let seen = self.seen();
         if let Ok(last) = self.last.lock()
             && let Some((then, read)) = last.as_ref()
             && *then == seen
         {
-            return read.clone();
+            return Arc::clone(read);
         }
-        let read = self.read();
+        let read = Arc::new(self.read());
         if let Ok(mut last) = self.last.lock() {
-            *last = Some((seen, read.clone()));
+            *last = Some((seen, Arc::clone(&read)));
         }
         read
+    }
+
+    /// Every preset, by name (ignoring case), and the files that could not be read: as last
+    /// read while the folder is as it was then (decisions.md R18).
+    pub fn entries(&self) -> (Vec<Entry>, Vec<String>) {
+        (*self.entries_shared()).clone()
     }
 
     /// Every preset, read from the folder.
@@ -622,20 +634,21 @@ impl Library {
 
     /// The preset of this name (ignoring case).
     pub fn find(&self, name: &str) -> Option<Entry> {
-        self.entries()
+        self.entries_shared()
             .0
-            .into_iter()
+            .iter()
             .find(|e| same(&e.sound.name, name))
+            .cloned()
     }
 
     /// The presets that match ([`matching`]).
     pub fn search(&self, query: &str, tags: &[String], favorite: bool, mine: bool) -> Vec<Entry> {
-        matching(&self.entries().0, query, tags, favorite, mine)
+        matching(&self.entries_shared().0, query, tags, favorite, mine)
     }
 
     /// Every tag in use, by name ([`tags_of`]).
     pub fn tags(&self) -> Vec<String> {
-        tags_of(&self.entries().0)
+        tags_of(&self.entries_shared().0)
     }
 
     /// Whether `file` is free for a preset: no file of the folder has its name, ignoring case

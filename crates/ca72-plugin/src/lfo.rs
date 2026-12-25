@@ -386,7 +386,67 @@ impl Target {
 
     /// The target whose parameter's ID is `id`.
     pub fn of_id(id: &str) -> Option<Target> {
-        Target::ALL.into_iter().find(|t| t.id() == id)
+        Some(match id {
+            "tune" => Target::Tune,
+            "glide" => Target::Glide,
+            "mod_mix" => Target::ModMix,
+            "osc2_frequency" => Target::Osc2Frequency,
+            "osc3_frequency" => Target::Osc3Frequency,
+            "osc1_volume" => Target::Osc1Volume,
+            "ext_volume" => Target::ExtVolume,
+            "osc2_volume" => Target::Osc2Volume,
+            "noise_volume" => Target::NoiseVolume,
+            "osc3_volume" => Target::Osc3Volume,
+            "cutoff" => Target::Cutoff,
+            "emphasis" => Target::Emphasis,
+            "contour_amount" => Target::ContourAmount,
+            "filter_attack" => Target::FilterAttack,
+            "filter_decay" => Target::FilterDecay,
+            "filter_sustain" => Target::FilterSustain,
+            "loudness_attack" => Target::LoudnessAttack,
+            "loudness_decay" => Target::LoudnessDecay,
+            "loudness_sustain" => Target::LoudnessSustain,
+            "volume" => Target::Volume,
+            "feedback" => Target::Feedback,
+            "entropy" => Target::Entropy,
+            "spread" => Target::Spread,
+            "double" => Target::Double,
+            "drive" => Target::Drive,
+            "inner" => Target::Inner,
+            "osc1_shape" => Target::Osc1Shape,
+            "osc2_shape" => Target::Osc2Shape,
+            "osc3_shape" => Target::Osc3Shape,
+            "level" => Target::Level,
+            "tempo" => Target::Tempo,
+            "lfo1_rate" => Target::LfoRate(0),
+            "lfo1_phase" => Target::LfoPhase(0),
+            "lfo1_fade" => Target::LfoFade(0),
+            "lfo1_shape" => Target::LfoShape(0),
+            "lfo1_level" => Target::LfoLevel(0),
+            "lfo2_rate" => Target::LfoRate(1),
+            "lfo2_phase" => Target::LfoPhase(1),
+            "lfo2_fade" => Target::LfoFade(1),
+            "lfo2_shape" => Target::LfoShape(1),
+            "lfo2_level" => Target::LfoLevel(1),
+            "lfo3_rate" => Target::LfoRate(2),
+            "lfo3_phase" => Target::LfoPhase(2),
+            "lfo3_fade" => Target::LfoFade(2),
+            "lfo3_shape" => Target::LfoShape(2),
+            "lfo3_level" => Target::LfoLevel(2),
+            "lfo4_rate" => Target::LfoRate(3),
+            "lfo4_phase" => Target::LfoPhase(3),
+            "lfo4_fade" => Target::LfoFade(3),
+            "lfo4_shape" => Target::LfoShape(3),
+            "lfo4_level" => Target::LfoLevel(3),
+            _ => {
+                let k = id.strip_prefix("fx")?.parse::<usize>().ok()?;
+                if (1..=FX_PINS).contains(&k) {
+                    Target::Fx(k - 1)
+                } else {
+                    return None;
+                }
+            }
+        })
     }
 
     /// The target a saved assignment names (a session's or a preset's), and what its depth is
@@ -538,6 +598,44 @@ impl Target {
             Target::LfoLevel(n) => &p.lfo_level(n).level,
             Target::Tempo => &p.tempo_knob,
             Target::Fx(_) => return None,
+        })
+    }
+
+    /// Index into [`crate::smooth::KNOBS`] if this target glides, else `None`.
+    #[inline(always)]
+    pub(crate) fn smooth_index(self) -> Option<usize> {
+        Some(match self {
+            Target::Tune => 0,
+            Target::Glide => 1,
+            Target::ModMix => 2,
+            Target::Osc2Frequency => 3,
+            Target::Osc3Frequency => 4,
+            Target::Osc1Volume => 5,
+            Target::ExtVolume => 6,
+            Target::Osc2Volume => 7,
+            Target::NoiseVolume => 8,
+            Target::Osc3Volume => 9,
+            Target::Cutoff => 10,
+            Target::Emphasis => 11,
+            Target::ContourAmount => 12,
+            Target::FilterAttack => 13,
+            Target::FilterDecay => 14,
+            Target::FilterSustain => 15,
+            Target::LoudnessAttack => 16,
+            Target::LoudnessDecay => 17,
+            Target::LoudnessSustain => 18,
+            Target::Volume => 19,
+            Target::Feedback => 20,
+            Target::Entropy => 21,
+            Target::Spread => 22,
+            Target::Inner => 23,
+            Target::Double => 24,
+            Target::Drive => 25,
+            Target::Level => 26,
+            Target::Osc1Shape => 33,
+            Target::Osc2Shape => 34,
+            Target::Osc3Shape => 35,
+            _ => return None,
         })
     }
 
@@ -891,8 +989,30 @@ impl Source {
         }
     }
 
+    /// Static string ID for zero-allocation matching.
+    pub fn id_str(self) -> &'static str {
+        match self {
+            Source::Lfo(0) => "lfo1",
+            Source::Lfo(1) => "lfo2",
+            Source::Lfo(2) => "lfo3",
+            Source::Lfo(3) => "lfo4",
+            Source::Macro(0) => "macro1",
+            Source::Macro(1) => "macro2",
+            Source::Macro(2) => "macro3",
+            Source::Macro(3) => "macro4",
+            Source::Macro(4) => "macro5",
+            Source::Macro(5) => "macro6",
+            Source::Velocity => "velocity",
+            _ => "",
+        }
+    }
+
     /// As presets and sessions save it: `lfo1` to `lfo4`, `macro1` on, `velocity`.
     pub fn id(self) -> String {
+        let s = self.id_str();
+        if !s.is_empty() {
+            return s.to_owned();
+        }
         match self {
             Source::Lfo(n) => format!("lfo{}", n + 1),
             Source::Macro(n) => format!("macro{}", n + 1),
@@ -907,7 +1027,20 @@ impl Source {
     }
 
     pub fn of_id(id: &str) -> Option<Source> {
-        Source::all().find(|s| s.id() == id)
+        Some(match id {
+            "lfo1" => Source::Lfo(0),
+            "lfo2" => Source::Lfo(1),
+            "lfo3" => Source::Lfo(2),
+            "lfo4" => Source::Lfo(3),
+            "macro1" => Source::Macro(0),
+            "macro2" => Source::Macro(1),
+            "macro3" => Source::Macro(2),
+            "macro4" => Source::Macro(3),
+            "macro5" => Source::Macro(4),
+            "macro6" => Source::Macro(5),
+            "velocity" => Source::Velocity,
+            _ => return None,
+        })
     }
 
     /// The LFO it is, if it is one.
@@ -946,10 +1079,35 @@ pub fn name_within(text: &str) -> String {
 
 /// A name as one word: its characters' bytes, the first lowest (none: 0).
 fn name_word(name: &str) -> u64 {
-    name_within(name)
-        .bytes()
-        .enumerate()
-        .fold(0, |w, (i, b)| w | (u64::from(b) << (8 * i)))
+    let mut buf = [0u8; NAME_MOST];
+    let mut len = 0usize;
+    let mut started = false;
+    for ch in name.chars() {
+        let up = ch.to_ascii_uppercase();
+        if !(' '..='~').contains(&up) {
+            continue;
+        }
+        if !started {
+            if up == ' ' {
+                continue;
+            }
+            started = true;
+        }
+        if len < NAME_MOST {
+            buf[len] = up as u8;
+            len += 1;
+        } else {
+            break;
+        }
+    }
+    while len > 0 && buf[len - 1] == b' ' {
+        len -= 1;
+    }
+    let mut w = 0u64;
+    for (i, &b) in buf[..len].iter().enumerate() {
+        w |= u64::from(b) << (8 * i);
+    }
+    w
 }
 
 fn of_name_word(w: u64) -> String {
@@ -1201,8 +1359,10 @@ impl Patch {
 
     /// Whether these names are a preset's (`names`, as [`Patch::load_names`] reads them).
     pub fn same_names(&self, names: &[String]) -> bool {
-        (0..MACROS)
-            .all(|k| self.name(k) == names.get(k).map_or_else(String::new, |n| name_within(n)))
+        self.names
+            .iter()
+            .enumerate()
+            .all(|(k, w)| w.load(Ordering::Acquire) == names.get(k).map_or(0, |n| name_word(n)))
     }
 
     /// LFO `lfo`'s (0 to 3) EDGES.
@@ -1341,57 +1501,140 @@ impl Patch {
         out
     }
 
+    /// Parse preset modulation values into sorted per-source slots and LFO edge flags without
+    /// heap allocations.
+    fn parse_values(
+        values: &[(String, f64)],
+    ) -> (
+        [[Option<Assignment>; MOST]; SOURCES],
+        [usize; SOURCES],
+        [bool; LFOS],
+    ) {
+        let mut parsed = [[None::<Assignment>; MOST]; SOURCES];
+        let mut counts = [0usize; SOURCES];
+        let mut sharp = [false; LFOS];
+        for (k, v) in values {
+            let v = *v;
+            let Some((src_str, rest)) = k.split_once('_') else {
+                continue;
+            };
+            let Some(source) = Source::of_id(src_str) else {
+                continue;
+            };
+            if rest == "edges" {
+                if let Some(l) = source.lfo()
+                    && v >= 0.5
+                {
+                    sharp[l] = true;
+                }
+                continue;
+            }
+            let Some(target_str) = rest.strip_prefix("to_") else {
+                continue;
+            };
+            let Some((target, scale)) = Target::of_saved(target_str) else {
+                continue;
+            };
+            if target.is_fx() {
+                continue;
+            }
+            let depth = (v / 100.0) as f32 * scale;
+            if !depth.is_finite() {
+                continue;
+            }
+            let depth = depth_within(depth);
+            let i = source.index();
+            let slots = &mut parsed[i];
+            let n = counts[i];
+            // Keep first occurrence per target (matches stable sort + first-wins `taken` in `load`).
+            if slots[..n].iter().flatten().any(|a| a.target == target) {
+                continue;
+            }
+            let pos = slots[..n]
+                .iter()
+                .position(|a| a.is_some_and(|x| x.target > target))
+                .unwrap_or(n);
+            if pos < MOST {
+                let end = n.min(MOST - 1);
+                for j in (pos..end).rev() {
+                    slots[j + 1] = slots[j];
+                }
+                slots[pos] = Some(Assignment { target, depth });
+                if n < MOST {
+                    counts[i] = n + 1;
+                }
+            }
+        }
+        (parsed, counts, sharp)
+    }
+
     /// A preset's assignments and EDGES (its [`Patch::values`]) in place of what it had: a
     /// preset that names none, nothing assigned and every EDGES SOFT. In the targets' order. Its
     /// macros' names are not values: [`Patch::load_names`] (none until then).
     pub fn load_values(&self, values: &[(String, f64)]) {
-        let mut saved = Saved::default();
-        for s in Source::all() {
-            let prefix = format!("{}_to_", s.id());
-            let edges = format!("{}_edges", s.id());
-            let mut to: Vec<(Target, f32)> = values
-                .iter()
-                .filter_map(|(k, v)| {
-                    let (t, scale) = Target::of_saved(k.strip_prefix(&prefix)?)?;
-                    Some((t, (*v / 100.0) as f32 * scale))
-                })
-                .collect();
-            to.sort_by_key(|(t, _)| *t);
-            saved.sources.push(SavedSource {
-                source: s.id(),
-                to: to
-                    .into_iter()
-                    .map(|(t, d)| (t.id().to_owned(), d))
-                    .collect(),
-                sharp: values.iter().any(|(k, v)| *k == edges && *v >= 0.5),
-            });
+        let (parsed, counts, sharp) = Self::parse_values(values);
+        for source in Source::all() {
+            let i = source.index();
+            let mut w = [0u64; MOST];
+            for (dst, a) in w.iter_mut().zip(&parsed[i][..counts[i]]) {
+                *dst = word(*a);
+            }
+            let kept = self.keeping_fx(source, &w);
+            for (slot, word_val) in self.slots[i].iter().zip(kept) {
+                slot.store(word_val, Ordering::Release);
+            }
         }
-        self.load(&saved);
+        for (s, v) in self.sharp.iter().zip(sharp) {
+            s.store(v, Ordering::Release);
+        }
+        for w in &self.names {
+            w.store(0, Ordering::Release);
+        }
+        self.changed();
     }
 
     /// Whether these are what a preset's values (`values`, its [`Patch::values`]) give: the
     /// same assignments, in any order, their depths within a hundredth of a percent, and the same
     /// EDGES (the presets' bar marks a preset changed where not).
     pub fn same_as_values(&self, values: &[(String, f64)]) -> bool {
-        let theirs = Patch::default();
-        theirs.load_values(values);
-        let sorted = |p: &Patch, s: Source| {
-            let mut a: Vec<Assignment> = p
-                .assignments(s)
-                .into_iter()
-                .flatten()
-                .filter(|a| !a.target.is_fx())
-                .collect();
-            a.sort_by_key(|a| a.target);
-            a
-        };
-        Source::all().all(|s| {
-            let (a, b) = (sorted(self, s), sorted(&theirs, s));
-            a.len() == b.len()
-                && a.iter()
-                    .zip(&b)
-                    .all(|(x, y)| x.target == y.target && (x.depth - y.depth).abs() < 1e-4)
-        }) && (0..LFOS).all(|l| self.edges(l) == theirs.edges(l))
+        let (theirs, their_counts, their_sharp) = Self::parse_values(values);
+        for (l, &sharp) in their_sharp.iter().enumerate() {
+            if (self.edges(l) == Edges::Sharp) != sharp {
+                return false;
+            }
+        }
+        for source in Source::all() {
+            let i = source.index();
+            let mut ours = [None::<Assignment>; MOST];
+            let mut our_n = 0usize;
+            for s in &self.slots[i] {
+                if let Some(a) = of_word(s.load(Ordering::Acquire))
+                    && !a.target.is_fx()
+                {
+                    let pos = ours[..our_n]
+                        .iter()
+                        .position(|x| x.is_some_and(|y| y.target > a.target))
+                        .unwrap_or(our_n);
+                    for j in (pos..our_n).rev() {
+                        ours[j + 1] = ours[j];
+                    }
+                    ours[pos] = Some(a);
+                    our_n += 1;
+                }
+            }
+            if our_n != their_counts[i] {
+                return false;
+            }
+            for k in 0..our_n {
+                let (Some(x), Some(y)) = (ours[k], theirs[i][k]) else {
+                    return false;
+                };
+                if x.target != y.target || (x.depth - y.depth).abs() >= 1e-4 {
+                    return false;
+                }
+            }
+        }
+        true
     }
 
     /// `other`'s assignments and EDGES in place of these, without allocating (a preset a MIDI
@@ -2983,6 +3226,55 @@ pub fn settings(p: &Ca72Params, n: usize, edges: Edges) -> Settings {
         level: (f64::from(p.lfo_level(n).level.value()) / 100.0).clamp(0.0, 1.0),
         continuous: q.shape_mode.value() == WaveMode::Continuous,
     }
+}
+
+/// The LFOs for the engine, reading continuous knobs directly from `smooth` (O(1), no pointer
+/// search or dynamic dispatch).
+pub(crate) fn controls_smoothed(p: &Ca72Params, smooth: &crate::smooth::Smooth) -> Lfos {
+    let patch = &p.lfo_patch;
+    let law = p.freq_law();
+    let mut l = Lfos {
+        law: law.into(),
+        ..Lfos::default()
+    };
+    for n in 0..LFOS {
+        l.lfo[n] = settings(p, n, patch.edges(n));
+    }
+    let standalone = p.is_standalone();
+    for s in Source::all() {
+        let i = s.index();
+        l.to[i] = patch.assignments(s);
+        for a in &mut l.to[i] {
+            if a.is_some_and(|a| (a.target == Target::Tempo && !standalone) || !s.takes(a.target)) {
+                *a = None;
+            }
+        }
+        for a in l.to[i].iter().flatten() {
+            let t = a.target;
+            l.base[t.index()] = if t == Target::Tempo {
+                tempo_travel(p.tempo()) as f32
+            } else if let Some(k) = t.smooth_index() {
+                t.travel(p, smooth.at(k), law)
+            } else if let Some(q) = t.param(p) {
+                t.travel(p, q.value(), law)
+            } else {
+                0.0
+            };
+        }
+    }
+    for n in 0..MACROS {
+        if l.to[Source::Macro(n).index()]
+            .iter()
+            .flatten()
+            .any(|a| a.depth != 0.0)
+        {
+            l.macros[n] = (smooth.at(36 + n) / 100.0).clamp(0.0, 1.0);
+        }
+    }
+    if l.velocity_active() {
+        l.velocity = response(p);
+    }
+    l
 }
 
 /// The LFOs for the engine: each one's settings, the patch's assignments, and each assigned
