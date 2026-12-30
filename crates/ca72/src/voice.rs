@@ -30,6 +30,7 @@ use crate::a440::A440;
 use crate::contour::{ContourCircuit, Contours, Controls, Panel as ContourPanel};
 use crate::expo::Input;
 use crate::keyboard::{Keyboard, KeyboardCircuit, Load};
+use crate::light::laws;
 use crate::modulation::{LineLoads, MOD_WHEEL_FULL, Modulation, mod_wheel_r, pitch_wheel_volts};
 use crate::noise::{Gauss, Noise, NoiseCircuit, NoiseLoads, NoiseOut};
 use crate::preamp::{InLoop, Preamp, PreampCircuit};
@@ -1085,10 +1086,12 @@ pub struct KeyboardPart {
     to: f64,
     /// The keyboard's output's volts a key over the instrument's keys (the string's scale as
     /// its current, the amplifier and the load give it), and the keys beyond the string's
-    /// ends in volts as they stand, gliding as the hold capacitor does (decisions.md, "The
-    /// full MIDI range": the plug-in's extension).
+    /// ends in volts as they stand, sliding at the circuit's rate (decisions.md, "The
+    /// full MIDI range": the plug-in's extension); the output with the end keys (F, C)
+    /// held, V, where the one slide takes over from the other.
     step: f64,
     beyond: f64,
+    ends: (f64, f64),
 }
 
 /// The contour generators at their sub-rate, interpolated, and the noise source: what
@@ -1378,6 +1381,12 @@ impl Voice {
                 (k, v)
             })
             .collect();
+        let end = |k: i32| {
+            keyboard
+                .static_out(k as usize)
+                .unwrap_or(f64::from(k) * crate::tuning::KEY_STEP)
+        };
+        let ends = (end(0), end(KEYS - 1));
         let volts = |k: u32| {
             played
                 .iter()
@@ -1476,6 +1485,7 @@ impl Voice {
                 count: 0,
                 step: (volts(HIGH_A) - volts(LOW_A)) / f64::from(HIGH_A - LOW_A),
                 beyond: 0.0,
+                ends,
             },
             ctl,
             bias,
@@ -2127,9 +2137,10 @@ impl KeyboardPart {
             self.keyboard.set_glide(glide_r(p.glide, p.glide_on));
             self.keyboard.set_load(keyboard_load(p));
             self.from = self.to;
-            self.to = self.keyboard.tick(c.keys, c.gate);
             if c.foot != 0 || self.beyond != 0.0 {
-                self.to += self.beyond(p, c);
+                self.to = self.beyond(p, c);
+            } else {
+                self.to = self.keyboard.tick(c.keys, c.gate);
             }
         }
         self.count += 1;
@@ -2143,26 +2154,54 @@ impl KeyboardPart {
         v_kbd
     }
 
-    /// The keys beyond the string's ends, in volts at the keyboard's output, a tick on
-    /// (decisions.md, "The full MIDI range": the plug-in's extension, not the circuit's). The circuit plays the
-    /// end key, and this adds the keys between it and the key sounding at the output's own
-    /// volts a key, so the scale continues. While the trigger contact is closed it moves as
-    /// the circuit's output does, through R61 and GLIDE onto the hold capacitor C6; while it
-    /// is open, it holds, as C6 does.
+    /// The keyboard's output, V, a tick on, with keys beyond the string's ends sounding or
+    /// left behind (decisions.md, "The full MIDI range": the plug-in's extension, not the
+    /// circuit's). The circuit plays the end key, and this adds the keys between it and the
+    /// key sounding at the output's own volts a key, so the scale continues. While the
+    /// trigger contact is closed they slide at the circuit's own rate for GLIDE
+    /// ([`laws::GLIDE_RATE`]); while it is open they hold, as C6 does. One slide after the
+    /// other: outwards once the circuit is at its end key, and back to that key before the
+    /// circuit leaves it. With GLIDE off they move with the circuit, through R61 alone onto
+    /// C6: a third of a millisecond.
     fn beyond(&mut self, p: &Panel, c: Contacts) -> f64 {
         let target = self.step * f64::from(c.foot);
-        if c.gate {
-            let k = &self.keyboard.circuit;
-            let farads = if p.glide_long { k.c6 * 5.0 } else { k.c6 };
-            let tau = (k.r61 + glide_r(p.glide, p.glide_on)) * farads;
-            let h = self.every as f64 / self.rate;
-            let a = crate::ulp::exp(-h / tau);
-            self.beyond = target + (self.beyond - target) * a;
-            if (self.beyond - target).abs() < 1e-12 {
-                self.beyond = target;
+        if !p.glide_on {
+            let out = self.keyboard.tick(c.keys, c.gate);
+            if c.gate {
+                let k = &self.keyboard.circuit;
+                let farads = if p.glide_long { k.c6 * 5.0 } else { k.c6 };
+                let tau = (k.r61 + glide_r(p.glide, p.glide_on)) * farads;
+                let h = self.every as f64 / self.rate;
+                let a = crate::ulp::exp(-h / tau);
+                self.beyond = target + (self.beyond - target) * a;
+                if (self.beyond - target).abs() < 1e-12 {
+                    self.beyond = target;
+                }
             }
+            return out + self.beyond;
         }
-        self.beyond
+        // The end the keys beyond are past, and whether they have to come back to it first.
+        let back = c.gate && c.keys.is_some() && self.beyond * target <= 0.0 && self.beyond != 0.0;
+        let end = if self.beyond > 0.0 { KEYS - 1 } else { 0 } as usize;
+        let keys = if back { Some((end, end)) } else { c.keys };
+        let before = self.keyboard.out();
+        let out = self.keyboard.tick(keys, c.gate);
+        if c.gate {
+            // At its end key: within half a key, or no longer moving (the loads move the
+            // output a little from where it was measured).
+            let to = if c.foot > 0 { self.ends.1 } else { self.ends.0 };
+            let there = (out - to).abs() < 0.5 * self.step || (out - before).abs() < 1e-9;
+            let goal = if back || (self.beyond == 0.0 && !there) {
+                0.0
+            } else {
+                target
+            };
+            let long = if p.glide_long { 5.0 } else { 1.0 };
+            let ohms = self.keyboard.circuit.r61 + glide_r(p.glide, p.glide_on);
+            let up = self.step * laws::GLIDE_RATE / (ohms * long) * self.every as f64 / self.rate;
+            self.beyond += (goal - self.beyond).clamp(-up * laws::GLIDE_FALLING, up);
+        }
+        out + self.beyond
     }
 }
 

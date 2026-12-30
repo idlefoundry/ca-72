@@ -143,7 +143,13 @@ session sounds as before. Ported from the DAW, where each part was measured firs
 ### The full MIDI range
 - Beyond the instrument's 44 keys, the circuit plays its end key (F or C) and the keys
   beyond are added at the keyboard's output, at the output's own volts a key, gliding with
-  GLIDE while the trigger is closed: the plug-in's extension, not the circuit's. Moving the
+  GLIDE while the trigger is closed: the plug-in's extension, not the circuit's. They glide
+  at the rate the circuit glides on its keys (`light::laws::GLIDE_RATE`), after the circuit
+  has reached its end key and before it leaves it. Until then they took GLIDE's resistance and
+  the hold's 1 uF as an RC: an octave at GLIDE 2.2 came within 0.3 semitone in 488 ms beyond
+  the keys and 18 ms on them, so short high notes never reached their pitch
+  (`crates/ca72/tests/glide_beyond.rs`). With GLIDE off they move through the hold's 330 ohm
+  and 1 uF, as before. Moving the
   key string's foot in the circuit instead saturates the keyboard's amplifier (-2.86 and
   +6.92 V), so MIDI 0 to 7 and 122 to 127 each played one pitch.
 - Every note's keyboard voltage is within 0.12 mV of the scale, and on 8' every note is
