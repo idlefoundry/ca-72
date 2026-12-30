@@ -109,8 +109,8 @@ spread = 0
 name = "Feedback Funk"
 description = "Narrow pulses with a high pulse on top, a squelchy resonant filter and the output fed back into the mixer: a late-night funk bass."
 tags = ["bass", "funk", "feedback"]
-drive_curve = [-4.4459853, -7.7843866, -8.892198, -9.993983]
-drive_curve_lo = [-3.514435, -6.6952267, -8.71837, -9.501238]
+drive_curve = [-4.4745073, -8.325865, -10.183832, -10.609662]
+drive_curve_lo = [-3.6340988, -6.7940655, -8.687693, -9.333512]
 
 [preset.values]
 a440 = 0
@@ -337,8 +337,8 @@ volume = 10
 name = "Singing Drift"
 description = "A loud 2' square over two quiet 16' squares, resonant and gliding, driven 7 dB into the filter and DOUBLE, its two instruments a little apart (ENTROPY 25, SPREAD 32): a hollow, singing lead."
 tags = ["lead", "glide", "prog"]
-drive_curve = [-5.166911, -9.271169, -12.04971, -13.130716]
-drive_curve_lo = [-4.8355947, -9.315902, -12.411315, -12.95354]
+drive_curve = [-5.153352, -9.0731125, -11.634498, -12.837908]
+drive_curve_lo = [-4.895822, -9.403087, -12.404659, -12.895334]
 
 [preset.values]
 a440 = 0
@@ -405,8 +405,8 @@ volume = 9.105
 name = "Horn Bloom"
 description = "One sawtooth opened slowly by the filter, a soft attack and a long glide, driven 16 dB into the filter and DOUBLE 17 cents wide; POLY's ten voices spread across the whole field, and the mod wheel adds a tremolo. A broad mid-70s synth horn."
 tags = ["lead", "brass", "glide", "slow"]
-drive_curve = [-5.141208, -8.586751, -10.217424, -10.9840145]
-drive_curve_lo = [-5.171143, -8.739637, -10.158769, -10.53461]
+drive_curve = [-5.107811, -8.601767, -10.419865, -11.270438]
+drive_curve_lo = [-5.1637187, -8.700019, -10.090721, -10.467743]
 
 [preset.values]
 a440 = 0
@@ -1374,8 +1374,8 @@ spread = 0
 name = "Cycle of Fifths"
 description = "Four UNISON voices of two sawtooths at 8', about a fifth apart, each note DOUBLE 30 cents wide across the whole field, gliding; the last key held sounds."
 tags = ["fat", "glide"]
-drive_curve = [-4.2784667, -6.7758193, -8.040049, -8.748422]
-drive_curve_lo = [-4.3580794, -6.725092, -7.716546, -8.09175]
+drive_curve = [-4.2500696, -6.761927, -8.07367, -8.780369]
+drive_curve_lo = [-4.368746, -6.7562804, -7.766327, -8.2120075]
 
 [preset.values]
 a440 = 0
@@ -1534,8 +1534,8 @@ volume = 8.192
 name = "Acid Squelch"
 description = "One sawtooth at 16' into a filter on the edge of singing, a short decay and a quick glide between held keys (NOTE PRIORITY LAST, single triggering): a squelchy acid line. MACRO 1 (SQUELCH) pushes the emphasis and the contour; MACRO 2 (DECAY) lengthens the filter's decay."
 tags = ["bass", "acid", "glide", "macros"]
-drive_curve = [-4.1884174, -7.9607916, -11.264543, -13.15174]
-drive_curve_lo = [-3.6277394, -7.875197, -12.447357, -14.544626]
+drive_curve = [-4.1402335, -7.8204145, -11.084918, -13.022323]
+drive_curve_lo = [-3.708344, -7.938981, -12.409359, -14.396038]
 macro_names = ["SQUELCH", "DECAY"]
 
 [preset.values]
@@ -2238,8 +2238,8 @@ lfo1_to_osc2_frequency = 30
 name = "Deep Boom"
 description = "Triangles at 32' and 16' dropping three semitones into each note (an LFO in ENV mode), driven 15 dB and left to ring out, gliding between held keys: a long, saturated sub bass for hip-hop and trap lines. MACRO 1 (GROWL) drives it harder."
 tags = ["bass", "sub", "glide", "lfo", "macros"]
-drive_curve = [-4.854903, -8.120412, -10.066155, -10.45161]
-drive_curve_lo = [-4.7615495, -7.48284, -8.423847, -8.759419]
+drive_curve = [-4.9500957, -7.857145, -9.264939, -9.824251]
+drive_curve_lo = [-4.652277, -7.003092, -7.794656, -8.303557]
 macro_names = ["GROWL"]
 
 [preset.values]
@@ -3200,8 +3200,8 @@ lfo4_fade = 0
 name = "Pressure Solo"
 description = "A sawtooth and a square at 8', gliding, with a vibrato that rises in after each note starts (an LFO on TUNE, FADE in about a second). Pressure, a note's own (MPE) or the keyboard's, opens the filter up to an octave and a half; MPE's slide (timbre) adds a noisy growl through the mod wheel. An expressive solo lead."
 tags = ["lead", "expressive", "glide", "lfo"]
-drive_curve = [-5.137578, -9.238162, -11.322357, -11.826011]
-drive_curve_lo = [-5.427994, -10.0415125, -11.655596, -11.565901]
+drive_curve = [-5.1101556, -9.217712, -11.276522, -11.764402]
+drive_curve_lo = [-5.4171586, -10.007819, -11.672509, -11.620869]
 
 [preset.values]
 tune = 0
